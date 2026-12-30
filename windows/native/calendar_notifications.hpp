@@ -35,7 +35,7 @@ using CalendarNotificationFactory=std::function<std::unique_ptr<CalendarNotifica
 // (reported, not hidden; the fallback follows each):
 //  * A ScheduledToastNotification fires at an absolute instant, whereas the Mac
 //    UNCalendarNotificationTrigger matches floating civil components. If the
-//    time zone changes while EndfieldHUD is not running, a toast fires at the
+//    time zone changes while Aster is not running, a toast fires at the
 //    old zone's 09:00. Fallback: reconcile at launch, on WM_TIMECHANGE /
 //    WM_SETTINGCHANGE and on resume; each signature contains the 09:00
 //    instant in the current zone, so a zone change re-registers every toast. Catch-ups are relative on

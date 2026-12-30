@@ -238,16 +238,16 @@ final class HUDSourceFrostedGlass {
         descriptor.colorAttachments[0].isBlendingEnabled = false
         descriptor.colorAttachments[0].writeMask = .all
         var reflection: MTLRenderPipelineReflection?
-        let pipeline = try device.makeRenderPipelineState(descriptor: descriptor, options: .argumentInfo, reflection: &reflection)
+        let pipeline = try device.makeRenderPipelineState(descriptor: descriptor, options: HUDMetalReflection.options, reflection: &reflection)
         guard let reflection else { throw HUDSourceError.invalid("Compiled FrostedGlass reflection unavailable") }
-        func uniforms(_ stage: HUDSourceJSONValue, _ arguments: [MTLArgument]?) throws -> [Uniform] {
+        func uniforms(_ stage: HUDSourceJSONValue, _ arguments: [HUDMetalReflection.Buffer]) throws -> [Uniform] {
             try stage["uniforms"].array.map { source in
                 guard let name = source["name"].string, let slot = source["msl_index"].number,
                       let size = source["size"].number,
-                      let argument = arguments?.first(where: { $0.type == .buffer && $0.index == Int(slot) }),
-                      let structure = argument.bufferStructType,
-                      argument.bufferDataSize >= Int(size),
-                      argument.bufferDataSize <= ((Int(size) + 15) / 16) * 16 else {
+                      let argument = arguments.first(where: { $0.index == Int(slot) }),
+                      let structure = argument.structure,
+                      argument.byteCount >= Int(size),
+                      argument.byteCount <= ((Int(size) + 15) / 16) * 16 else {
                     throw HUDSourceError.invalid("Compiled FrostedGlass constant-buffer size differs")
                 }
                 // Metal may add only tail alignment padding (e.g. original
@@ -265,11 +265,11 @@ final class HUDSourceFrostedGlass {
                         throw HUDSourceError.invalid("Original FrostedGlass named field is invalid")
                     }
                 }
-                return Uniform(name: name, index: Int(slot), byteCount: argument.bufferDataSize, fields: fields)
+                return Uniform(name: name, index: Int(slot), byteCount: argument.byteCount, fields: fields)
             }
         }
-        return Pass(pipeline: pipeline, vertexUniforms: try uniforms(vertex, reflection.vertexArguments),
-            fragmentUniforms: try uniforms(fragment, reflection.fragmentArguments),
+        return Pass(pipeline: pipeline, vertexUniforms: try uniforms(vertex, HUDMetalReflection.buffers(reflection, stage: .vertex)),
+            fragmentUniforms: try uniforms(fragment, HUDMetalReflection.buffers(reflection, stage: .fragment)),
             textureIndex: Int(textureSlot), samplerIndex: Int(samplerSlot))
     }
 }

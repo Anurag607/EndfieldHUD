@@ -282,49 +282,11 @@ final class NowPlayingLyricsLoader {
 
 /// Public LRCLIB metadata lookup. No cookies, accounts, library reads or audio
 /// uploads. Only title/artist/album/duration are sent when the current song changes.
-final class NowPlayingLyricsDownload: NSObject, URLSessionDataDelegate {
+/// Remote fetching is deliberately absent; embedded player data still works.
+final class NowPlayingLyricsDownload {
     static let maximumBytes = 1024 * 1024
-    private var session: URLSession?
-    private var task: URLSessionDataTask?
-    private var bytes = Data()
-    private var accepted = false
-    private var completion: ((Data?) -> Void)?
-    static func isAllowedURL(_ url: URL) -> Bool {
-        guard url.scheme == "https", url.user == nil, url.password == nil, url.port == nil,
-              url.fragment == nil, url.absoluteString.utf8.count <= 8192 else { return false }
-        if url.host == "lrclib.net" { return ["/api/get", "/api/search"].contains(url.path) }
-        return url.host == "music.163.com" && ["/api/cloudsearch/pc", "/api/song/lyric"].contains(url.path)
-    }
     static func fetch(_ url: URL, completion: @escaping (Data?) -> Void) -> (() -> Void) {
-        guard isAllowedURL(url) else { completion(nil); return {} }
-        let value = NowPlayingLyricsDownload(); value.completion = completion
-        let config = URLSessionConfiguration.ephemeral
-        config.urlCache = nil; config.httpCookieStorage = nil; config.httpShouldSetCookies = false
-        config.timeoutIntervalForRequest = 8; config.timeoutIntervalForResource = 10
-        let queue = OperationQueue(); queue.maxConcurrentOperationCount = 1; queue.qualityOfService = .utility
-        let session = URLSession(configuration: config, delegate: value, delegateQueue: queue); value.session = session
-        var request = URLRequest(url: url)
-        request.setValue("EndfieldHUD/1.0", forHTTPHeaderField: "User-Agent")
-        if url.host == "music.163.com" { request.setValue("https://music.163.com/", forHTTPHeaderField: "Referer") }
-        let task = session.dataTask(with: request); value.task = task; task.resume()
-        return { task.cancel() }
-    }
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        guard let response = response as? HTTPURLResponse, response.statusCode == 200,
-              response.expectedContentLength <= Int64(Self.maximumBytes),
-              ["application/json", "text/plain"].contains(response.mimeType?.lowercased() ?? "") else { completionHandler(.cancel); return }
-        accepted = true; completionHandler(.allow)
-    }
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard accepted, data.count <= Self.maximumBytes - bytes.count else { dataTask.cancel(); return }
-        bytes.append(data)
-    }
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        let callback = completion; completion = nil
-        callback?(error == nil && accepted ? bytes : nil)
-        self.task = nil; self.session = nil; session.finishTasksAndInvalidate()
+        completion(nil)
+        return {}
     }
 }

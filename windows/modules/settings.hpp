@@ -31,7 +31,7 @@ struct SettingsUpdateStatus {
 // HUDAboutInformation (Sources/HUDSettingsController.swift): the version is
 // "<version> (<build>)"; the repository is an https github.com page or empty.
 struct SettingsCredit {std::string name,role,url;};
-struct SettingsAbout {std::string name="EndfieldHUD",version="Development",author="DDDuoDuo",license="MIT",repository;};
+struct SettingsAbout {std::string name="Aster",version="Development",author="DDDuoDuo",license="MIT",repository;};
 // HUDAboutInformation.current's credits in `language` (roles localized).
 std::vector<SettingsCredit> settingsCredits(core::Language);
 // HUDSettingsCanvas.feedbackURL: the Tencent questionnaire in Simplified Chinese, the Google form otherwise.

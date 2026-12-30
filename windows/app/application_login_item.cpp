@@ -24,17 +24,14 @@ bool approvedOff(HKEY root, const std::wstring& key, const std::wstring& name) {
 // Windows-only text (the Run key and Windows Settings' Startup page have no
 // Mac source) in the five source languages, in the catalog's "Launch at
 // login" terms.
-constexpr core::TranslationEntry registrationFailed{"Startup registration could not be changed", "无法更改登录时启动设置", "無法變更登入時啟動設定",
-    "ログイン時に起動の設定を変更できませんでした", "로그인 시 실행 설정을 변경할 수 없습니다"};
-constexpr core::TranslationEntry turnedOffInSettings{"Turned off in Windows Settings → Apps → Startup", "已在 Windows 设置 → 应用 → 启动 中关闭",
-    "已在 Windows 設定 → 應用程式 → 啟動 中關閉", "Windows の設定 → アプリ → スタートアップ でオフになっています",
-    "Windows 설정 → 앱 → 시작 프로그램에서 꺼져 있습니다"};
+constexpr core::TranslationEntry registrationFailed{"Startup registration could not be changed", "Startup registration could not be changed", "Startup registration could not be changed", "Startup registration could not be changed", "Startup registration could not be changed"};
+constexpr core::TranslationEntry turnedOffInSettings{"Turned off in Windows Settings → Apps → Startup", "Turned off in Windows Settings → Apps → Startup", "Turned off in Windows Settings → Apps → Startup", "Turned off in Windows Settings → Apps → Startup", "Turned off in Windows Settings → Apps → Startup"};
 std::string failure(core::Language language) { return std::string(core::translated(registrationFailed, language)); }
 }
 
 LoginItemLocation LoginItemLocation::production(const std::filesystem::path& executable) {
     return {HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",
-            L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run", L"EndfieldHUD",
+            L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run", L"Aster",
             L"\"" + executable.wstring() + L"\" --login"};
 }
 LoginItemRegistration::LoginItemRegistration(LoginItemLocation location) : location_(std::move(location)) {
@@ -77,7 +74,7 @@ std::optional<std::string> LoginItemRegistration::ensureEnabled(core::Language l
 std::string LoginItemRegistration::statusDescription(const LoginItemStatus& status, core::Language language) {
     if (status.disabledByUser && (status.registered || status.stale))
         return std::string(core::translated(turnedOffInSettings, language));
-    return status.enabled() ? core::localized("Enabled", "已启用", language) : core::localized("Disabled", "已停用", language);
+    return status.enabled() ? core::localized("Enabled", "Enabled", language) : core::localized("Disabled", "Disabled", language);
 }
 std::string LoginItemRegistration::attentionDescription(const LoginItemStatus& status, core::Language language) {
     return status.disabledByUser && (status.registered || status.stale) ? statusDescription(status, language) : std::string();

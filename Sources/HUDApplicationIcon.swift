@@ -5,7 +5,7 @@ import ImageIO
 /// source rectangles, prepared into small images at build time so opening the
 /// picker never decodes the 59-megapixel sheet. Final variants use a bounded cache.
 enum HUDApplicationIcon: String, CaseIterable {
-    case endfield, watch, originium, orundum, perlica, rhodesIsland, babel, rhineLab, blacksteel, penguinLogistics, ddd
+    case aster, endfield, watch, originium, orundum, perlica, rhodesIsland, babel, rhineLab, blacksteel, penguinLogistics, ddd
     case eliteOps, alphaFour, alphaSix, humanResources, sweep, projectRed, rimBilliton
     case kjerag, ursusStudents, obsidianFestival, dossoles, contingencyContract, ambienceSynesthesia, coralCoast, vitafield
     case ccBarrenland, ccPyrite, ccCinder, ccLeadSeal, ccSpectrum, ccPineSoot
@@ -101,42 +101,43 @@ enum HUDApplicationIcon: String, CaseIterable {
         case .gameBaker: return "Baker"
         case .gameExclamationMark: return "Exclamation Mark"
         case .gameStrength: return "Strength"
+        case .aster: return "Aster"
         case .endfield: return "Endfield"
-        case .originium: return L10n.text("Originium", "源石")
-        case .orundum: return L10n.text("Orundum", "合成玉")
-        case .perlica: return L10n.text("Perlica", "佩丽卡")
-        case .rhodesIsland: return L10n.text("Rhodes Island", "罗德岛")
-        case .babel: return L10n.text("Babel", "巴别塔")
-        case .rhineLab: return L10n.text("Rhine Lab", "莱茵生命")
-        case .blacksteel: return L10n.text("Blacksteel", "黑钢国际")
-        case .penguinLogistics: return L10n.text("Penguin Logistics", "企鹅物流")
+        case .originium: return L10n.text("Originium")
+        case .orundum: return L10n.text("Orundum")
+        case .perlica: return L10n.text("Perlica")
+        case .rhodesIsland: return L10n.text("Rhodes Island")
+        case .babel: return L10n.text("Babel")
+        case .rhineLab: return L10n.text("Rhine Lab")
+        case .blacksteel: return L10n.text("Blacksteel")
+        case .penguinLogistics: return L10n.text("Penguin Logistics")
         case .ddd: return "D.D.D."
-        case .eliteOps: return L10n.text("Elite Operators", "精英干员")
-        case .alphaFour: return L10n.text("Reserve Team A4", "预备行动组 A4")
-        case .alphaSix: return L10n.text("Reserve Team A6", "预备行动组 A6")
-        case .humanResources: return L10n.text("Human Resources", "人力资源部")
+        case .eliteOps: return L10n.text("Elite Operators")
+        case .alphaFour: return L10n.text("Reserve Team A4")
+        case .alphaSix: return L10n.text("Reserve Team A6")
+        case .humanResources: return L10n.text("Human Resources")
         case .sweep: return "S.W.E.E.P."
         case .projectRed: return "Project Red"
-        case .rimBilliton: return L10n.text("Rim Billiton", "雷姆必拓")
-        case .kjerag: return L10n.text("Kjerag", "谢拉格")
-        case .ursusStudents: return L10n.text("Ursus Student Group", "乌萨斯学生自治团")
-        case .obsidianFestival: return L10n.text("Obsidian Festival", "黑曜石音乐节")
-        case .dossoles: return L10n.text("Dossoles", "多索雷斯")
-        case .contingencyContract: return L10n.text("Contingency Contract", "危机合约")
-        case .ambienceSynesthesia: return L10n.text("Ambience Synesthesia", "音律联觉")
-        case .coralCoast: return L10n.text("Coral Coast", "珊瑚海岸")
-        case .vitafield: return L10n.text("Vitafield", "生命之地")
-        case .ccBarrenland: return L10n.text("Contingency Contract: Barrenland", "危机合约：荒芜行动")
-        case .ccPyrite: return L10n.text("Contingency Contract: Pyrite", "危机合约：黄铁行动")
-        case .ccCinder: return L10n.text("Contingency Contract: Cinder", "危机合约：燃灰行动")
-        case .ccLeadSeal: return L10n.text("Contingency Contract: Lead Seal", "危机合约：铅封行动")
-        case .ccSpectrum: return L10n.text("Contingency Contract: Spectrum", "危机合约：光谱行动")
-        case .ccPineSoot: return L10n.text("Contingency Contract: Pine Soot", "危机合约：松烟行动")
-        case .rhodesKitchen: return L10n.text("Rhodes Kitchen", "罗德厨房")
-        case .cambrian: return L10n.text("Cambrian", "寒武纪")
-        case .marthe: return L10n.text("Marthe", "玛尔特")
-        case .icefieldMessenger: return L10n.text("Icefield Messenger", "冰原信使")
-        case .watch: return L10n.text("Watch", "腕表")
+        case .rimBilliton: return L10n.text("Rim Billiton")
+        case .kjerag: return L10n.text("Kjerag")
+        case .ursusStudents: return L10n.text("Ursus Student Group")
+        case .obsidianFestival: return L10n.text("Obsidian Festival")
+        case .dossoles: return L10n.text("Dossoles")
+        case .contingencyContract: return L10n.text("Contingency Contract")
+        case .ambienceSynesthesia: return L10n.text("Ambience Synesthesia")
+        case .coralCoast: return L10n.text("Coral Coast")
+        case .vitafield: return L10n.text("Vitafield")
+        case .ccBarrenland: return L10n.text("Contingency Contract: Barrenland")
+        case .ccPyrite: return L10n.text("Contingency Contract: Pyrite")
+        case .ccCinder: return L10n.text("Contingency Contract: Cinder")
+        case .ccLeadSeal: return L10n.text("Contingency Contract: Lead Seal")
+        case .ccSpectrum: return L10n.text("Contingency Contract: Spectrum")
+        case .ccPineSoot: return L10n.text("Contingency Contract: Pine Soot")
+        case .rhodesKitchen: return L10n.text("Rhodes Kitchen")
+        case .cambrian: return L10n.text("Cambrian")
+        case .marthe: return L10n.text("Marthe")
+        case .icefieldMessenger: return L10n.text("Icefield Messenger")
+        case .watch: return L10n.text("Watch")
         }
     }
 
@@ -194,7 +195,9 @@ enum HUDApplicationIcon: String, CaseIterable {
         let cacheKey = "\(rawValue):\(dimension):\(menuBar)"
         if let cached = Self.renderCache.object(forKey: cacheKey as NSString) { return cached }
         let image: NSImage
-        if self == .originium || self == .orundum {
+        if self == .aster && menuBar {
+            image = rendered(size: dimension, menuBar: true) { Self.drawAster(in: $0, rect: $1) }
+        } else if self == .originium || self == .orundum {
             image = Self.resourceImage(size: CGFloat(dimension), menuBar: menuBar, crystal: self == .originium)
         } else if let source = sourceImage() {
             image = rendered(size: dimension, menuBar: menuBar) { context, target in
@@ -228,6 +231,7 @@ enum HUDApplicationIcon: String, CaseIterable {
         }
         let name: String
         switch self {
+        case .aster: name = "Branding/Aster.png"
         case .endfield: name = "EndfieldIndustriesSource.png"
         case .perlica: name = "AppIconSources/Perlica.png"
         case .rhodesIsland: name = "AppIconSources/RhodesIsland.png"
@@ -421,6 +425,26 @@ enum HUDApplicationIcon: String, CaseIterable {
     /// points, with a notch as wide as the hand. It is drawn in white at the
     /// target's own pixel size, so it stays sharp at any size and becomes an
     /// adaptive silhouette through the menu-bar template path.
+    /// A separate monochrome mark keeps the menu-bar icon legible at 20 points.
+    private static func drawAster(in context: CGContext, rect: CGRect) {
+        context.setStrokeColor(NSColor.black.cgColor)
+        context.setLineWidth(max(1, rect.width * 0.11))
+        context.setLineJoin(.miter)
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let radius = min(rect.width, rect.height) * 0.40
+        for quadrant in 0..<4 {
+            context.saveGState()
+            context.translateBy(x: center.x, y: center.y)
+            context.rotate(by: CGFloat(quadrant) * .pi / 2)
+            context.move(to: CGPoint(x: -radius, y: radius * 0.12))
+            context.addLine(to: CGPoint(x: -radius * 0.42, y: radius * 0.12))
+            context.addLine(to: CGPoint(x: -radius * 0.12, y: radius * 0.42))
+            context.addLine(to: CGPoint(x: -radius * 0.12, y: radius))
+            context.strokePath()
+            context.restoreGState()
+        }
+    }
+
     private static func drawWatch(in context: CGContext, rect: CGRect) {
         // A 100-unit square around the face's centre, strap upright before
         // the turn; the turned strap corners reach about 49.2 units out.

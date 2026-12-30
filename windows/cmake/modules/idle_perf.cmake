@@ -31,11 +31,11 @@ if(WIN32 AND BUILD_TESTING)
       target_compile_options(application_idle_probe PRIVATE /W4 /permissive- /EHsc)
     endif()
   endif()
-  if(TARGET watch_session_preview AND TARGET EndfieldHUD AND ehud_app_inputs AND EXISTS "${ehud_app_inputs}/runtime-compiled-animation/runtime-input.json"
+  if(TARGET watch_session_preview AND TARGET Aster AND ehud_app_inputs AND EXISTS "${ehud_app_inputs}/runtime-compiled-animation/runtime-input.json"
      AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/app/run_idle_trace.cmake")
     add_test(NAME application_idle_trace COMMAND "${CMAKE_COMMAND}" "-DPREVIEW=$<TARGET_FILE:watch_session_preview>"
       "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/idle-trace-work" "-DINPUTS=${ehud_app_inputs}" "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
-      "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" "-DPACKAGE=$<TARGET_FILE_DIR:EndfieldHUD>/resources"
+      "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" "-DPACKAGE=$<TARGET_FILE_DIR:Aster>/resources"
       -DSECONDS=4 -DGRACE=3 -P "${CMAKE_CURRENT_SOURCE_DIR}/app/run_idle_trace.cmake")
     # The traces measure real-clock idle windows: one runs at a time.
     set_tests_properties(application_idle_trace PROPERTIES TIMEOUT 600 RESOURCE_LOCK idle_trace)
@@ -45,7 +45,7 @@ if(WIN32 AND BUILD_TESTING)
     foreach(ending button locked)
       add_test(NAME application_idle_trace_quit_${ending} COMMAND "${CMAKE_COMMAND}" "-DPREVIEW=$<TARGET_FILE:watch_session_preview>"
         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/idle-trace-quit-${ending}-work" "-DINPUTS=${ehud_app_inputs}" "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
-        "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" "-DPACKAGE=$<TARGET_FILE_DIR:EndfieldHUD>/resources"
+        "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" "-DPACKAGE=$<TARGET_FILE_DIR:Aster>/resources"
         -DSECONDS=4 -DGRACE=3 -DEXTRA=--idle-trace-quit-${ending} -P "${CMAKE_CURRENT_SOURCE_DIR}/app/run_idle_trace.cmake")
       set_tests_properties(application_idle_trace_quit_${ending} PROPERTIES TIMEOUT 600 RESOURCE_LOCK idle_trace)
     endforeach()
@@ -57,7 +57,7 @@ if(WIN32 AND BUILD_TESTING)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/app/run_animation_trace.cmake")
       add_test(NAME application_animation_trace COMMAND "${CMAKE_COMMAND}" "-DPREVIEW=$<TARGET_FILE:watch_session_preview>"
         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/animation-trace-work" "-DINPUTS=${ehud_app_inputs}" "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
-        "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" "-DPACKAGE=$<TARGET_FILE_DIR:EndfieldHUD>/resources"
+        "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" "-DPACKAGE=$<TARGET_FILE_DIR:Aster>/resources"
         -DGRACE=3 -P "${CMAKE_CURRENT_SOURCE_DIR}/app/run_animation_trace.cmake")
       set_tests_properties(application_animation_trace PROPERTIES TIMEOUT 600 RESOURCE_LOCK idle_trace)
     endif()

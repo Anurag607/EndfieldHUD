@@ -221,9 +221,9 @@ std::string loginDiagnosticTag(LoginDiagnostic d,int code) {
 
 LoginSession::Strings LoginSession::strings(Region r,core::Language l,AccountWording wording) {
     const auto t=[&](std::string_view e,std::string_view z){return accountText(e,z,l,wording);};
-    return {r==Region::mainland?"EndfieldHUD / 森空岛":"EndfieldHUD / SKPORT",t("Connect through the official website","通过官方网站关联"),
+    return {r==Region::mainland?"Aster / 森空岛":"Aster / SKPORT",t("Connect through the official website","Connect through the official website"),
         t(macConsentDetail,macConsentDetailChinese),
-        login_policy::siteURL(r),t("Continue to official sign-in","继续前往官方登录"),t("Cancel","取消"),t("Retry","重试")};
+        login_policy::siteURL(r),t("Continue to official sign-in","Continue to official sign-in"),t("Cancel","Cancel"),t("Retry","Retry")};
 }
 LoginSession::LoginSession(Region r,std::string nonce):region_(r),nonce_(std::move(nonce)) {
     if(!validNonce(nonce_)) throw std::invalid_argument("Login sessions need a fresh random nonce");
@@ -313,10 +313,10 @@ const std::string& LoginSession::status() const noexcept {return status_;}
 std::string LoginSession::statusText(core::Language l) const {
     const auto t=[&](std::string_view e,std::string_view z){return core::localized(e,z,l);};
     if(status_=="site") return login_policy::siteURL(region_);
-    if(status_=="loading") return t("Loading…","正在载入…");
+    if(status_=="loading") return t("Loading…","Loading…");
     if(status_=="host") return host_;
-    if(status_=="failed") return t("The sign-in page could not load. Retry to continue","登录页面未能载入，请重试");
-    if(status_=="blocked") return t("This sign-in route is not supported here. Use the official page’s email or phone sign-in, or cancel","此登录方式暂不支持，请使用官方页面的邮箱或手机号登录，或取消");
+    if(status_=="failed") return t("The sign-in page could not load. Retry to continue","The sign-in page could not load. Retry to continue");
+    if(status_=="blocked") return t("This sign-in route is not supported here. Use the official page’s email or phone sign-in, or cancel","This sign-in route is not supported here. Use the official page’s email or phone sign-in, or cancel");
     return {};
 }
 const std::vector<std::string>& LoginSession::diagnostics() const noexcept {return diagnostics_;}

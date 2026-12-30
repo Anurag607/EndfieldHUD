@@ -1,6 +1,6 @@
 #pragma once
 // System providers coverage area (cmake/modules/providers.cmake registers it
-// with the "|coverage" scope: hidden coverage only, never EndfieldHUD.exe).
+// with the "|coverage" scope: hidden coverage only, never Aster.exe).
 // Clipboard, Event Log, Activity Monitor and Storage remain built-in owners of
 // the Application; this test-only area runs the provider pieces added for
 // them on the production harness's shared services, with synthetic inputs in

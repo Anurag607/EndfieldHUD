@@ -1,9 +1,9 @@
-// EndfieldHUD.exe: production entry point (Mac AppDelegate launch path).
+// Aster.exe: production entry point (Mac AppDelegate launch path).
 //
 //   1. A second launch forwards its arguments to the running copy and exits
 //      without touching data (single instance; also the activation path when
 //      Windows hides the tray icon).
-//   2. The versioned %LOCALAPPDATA%\EndfieldHUD root is opened; a newer or
+//   2. The versioned %LOCALAPPDATA%\Aster root is opened; a newer or
 //      damaged root is reported and preserved, never erased.
 //   3. Packaged resources are verified once against resources/resources.json
 //      (app/application_package.hpp); a missing or damaged module resource
@@ -82,46 +82,24 @@ core::Language interfaceLanguage() { return endfield::native::preferredSystemLan
 // resources, launch arguments) and have no Mac source: Windows-only text in
 // the five source languages, in the catalog's terms.
 using Text = core::TranslationEntry;
-constexpr Text newerData{"This EndfieldHUD data was created by a newer version. It was left unchanged; install the newer EndfieldHUD to use it",
-    "此 EndfieldHUD 数据由更新版本创建，已保持原样。请安装更新版本的 EndfieldHUD 后使用",
-    "此 EndfieldHUD 資料由較新版本建立，已保持原樣。請安裝較新版本的 EndfieldHUD 後使用",
-    "この EndfieldHUD のデータは新しいバージョンで作成されたため、変更せずに残しました。使用するには新しいバージョンの EndfieldHUD をインストールしてください",
-    "이 EndfieldHUD 데이터는 최신 버전에서 만들어져 변경하지 않고 그대로 두었습니다. 사용하려면 최신 버전의 EndfieldHUD를 설치하세요"};
-constexpr Text dataFolderFailed{"EndfieldHUD could not open its data folder. Nothing was changed",
-    "EndfieldHUD 无法打开数据文件夹，未作任何更改", "EndfieldHUD 無法開啟資料所在的資料夾，未作任何變更",
-    "EndfieldHUD のデータフォルダーを開けませんでした。何も変更されていません", "EndfieldHUD 데이터 폴더를 열 수 없습니다. 변경된 내용은 없습니다"};
-constexpr Text invalidArguments{"EndfieldHUD received invalid launch arguments", "EndfieldHUD 收到了无效的启动参数", "EndfieldHUD 收到了無效的啟動參數",
-    "EndfieldHUD に無効な起動引数が渡されました", "EndfieldHUD에 잘못된 실행 인수가 전달되었습니다"};
-constexpr Text displayResourcesDamaged{"The EndfieldHUD display resources are missing or damaged. Reinstall EndfieldHUD; your data was not changed",
-    "EndfieldHUD 显示资源缺失或已损坏。请重新安装 EndfieldHUD；数据未被更改", "EndfieldHUD 顯示資源遺失或已損毀。請重新安裝 EndfieldHUD；資料未被變更",
-    "EndfieldHUD の表示リソースが見つからないか、破損しています。EndfieldHUD を再インストールしてください。データは変更されていません",
-    "EndfieldHUD 표시 리소스가 없거나 손상되었습니다. EndfieldHUD를 다시 설치하세요. 데이터는 변경되지 않았습니다"};
-constexpr Text modulesDisabled{"Some EndfieldHUD resources are missing or damaged, so these modules are disabled:",
-    "部分 EndfieldHUD 资源缺失或已损坏，以下模块已停用：", "部分 EndfieldHUD 資源遺失或已損毀，以下模組已停用：",
-    "EndfieldHUD の一部のリソースが見つからないか破損しているため、次のモジュールを無効にしました：",
-    "일부 EndfieldHUD 리소스가 없거나 손상되어 다음 모듈이 비활성화되었습니다:"};
-constexpr Text reinstallModules{"Reinstall EndfieldHUD to restore them", "请重新安装 EndfieldHUD 以恢复", "請重新安裝 EndfieldHUD 以還原",
-    "復元するには EndfieldHUD を再インストールしてください", "복원하려면 EndfieldHUD를 다시 설치하세요"};
-constexpr Text displayFailed{"EndfieldHUD could not start its display. Your data was not changed", "EndfieldHUD 无法启动显示界面，数据未被更改",
-    "EndfieldHUD 無法啟動顯示介面，資料未被變更", "EndfieldHUD の表示を開始できませんでした。データは変更されていません",
-    "EndfieldHUD 화면을 시작할 수 없습니다. 데이터는 변경되지 않았습니다"};
-constexpr Text stoppedByError{"EndfieldHUD stopped because of an error. Your saved data was not changed", "EndfieldHUD 因错误而停止，已保存的数据未被更改",
-    "EndfieldHUD 因錯誤而停止，已儲存的資料未被變更", "エラーのため EndfieldHUD が停止しました。保存されたデータは変更されていません",
-    "오류로 인해 EndfieldHUD가 중지되었습니다. 저장된 데이터는 변경되지 않았습니다"};
+constexpr Text newerData{"This Aster data was created by a newer version. It was left unchanged; install the newer Aster to use it", "This Aster data was created by a newer version. It was left unchanged; install the newer Aster to use it", "This Aster data was created by a newer version. It was left unchanged; install the newer Aster to use it", "This Aster data was created by a newer version. It was left unchanged; install the newer Aster to use it", "This Aster data was created by a newer version. It was left unchanged; install the newer Aster to use it"};
+constexpr Text dataFolderFailed{"Aster could not open its data folder. Nothing was changed", "Aster could not open its data folder. Nothing was changed", "Aster could not open its data folder. Nothing was changed", "Aster could not open its data folder. Nothing was changed", "Aster could not open its data folder. Nothing was changed"};
+constexpr Text invalidArguments{"Aster received invalid launch arguments", "Aster received invalid launch arguments", "Aster received invalid launch arguments", "Aster received invalid launch arguments", "Aster received invalid launch arguments"};
+constexpr Text displayResourcesDamaged{"The Aster display resources are missing or damaged. Reinstall EndfieldHUD; your data was not changed", "The Aster display resources are missing or damaged. Reinstall EndfieldHUD; your data was not changed", "The Aster display resources are missing or damaged. Reinstall EndfieldHUD; your data was not changed", "The Aster display resources are missing or damaged. Reinstall EndfieldHUD; your data was not changed", "The Aster display resources are missing or damaged. Reinstall EndfieldHUD; your data was not changed"};
+constexpr Text modulesDisabled{"Some Aster resources are missing or damaged, so these modules are disabled:", "Some Aster resources are missing or damaged, so these modules are disabled:", "Some Aster resources are missing or damaged, so these modules are disabled:", "Some Aster resources are missing or damaged, so these modules are disabled:", "Some Aster resources are missing or damaged, so these modules are disabled:"};
+constexpr Text reinstallModules{"Reinstall Aster to restore them", "Reinstall Aster to restore them", "Reinstall Aster to restore them", "Reinstall Aster to restore them", "Reinstall Aster to restore them"};
+constexpr Text displayFailed{"Aster could not start its display. Your data was not changed", "Aster could not start its display. Your data was not changed", "Aster could not start its display. Your data was not changed", "Aster could not start its display. Your data was not changed", "Aster could not start its display. Your data was not changed"};
+constexpr Text stoppedByError{"Aster stopped because of an error. Your saved data was not changed", "Aster stopped because of an error. Your saved data was not changed", "Aster stopped because of an error. Your saved data was not changed", "Aster stopped because of an error. Your saved data was not changed", "Aster stopped because of an error. Your saved data was not changed"};
 // Windows has no host backdrop before Windows 11 (build 22000), and the HUD's
 // blurred background needs it.
-constexpr Text windows11Required{"EndfieldHUD requires Windows 11 (build 22000 or later): this version of Windows cannot draw the HUD's blurred background. Your data was not changed",
-    "EndfieldHUD 需要 Windows 11（内部版本 22000 或更高版本）：此版本的 Windows 无法绘制 HUD 的模糊背景。数据未被更改",
-    "EndfieldHUD 需要 Windows 11（組建 22000 或更新版本）：此版本的 Windows 無法繪製 HUD 的模糊背景。資料未被變更",
-    "EndfieldHUD には Windows 11（ビルド 22000 以降）が必要です。このバージョンの Windows では HUD のぼかし背景を描画できません。データは変更されていません",
-    "EndfieldHUD를 사용하려면 Windows 11(빌드 22000 이상)이 필요합니다. 이 버전의 Windows에서는 HUD의 흐림 배경을 그릴 수 없습니다. 데이터는 변경되지 않았습니다"};
+constexpr Text windows11Required{"Aster requires Windows 11 (build 22000 or later): this version of Windows cannot draw the HUD's blurred background. Your data was not changed", "Aster requires Windows 11 (build 22000 or later): this version of Windows cannot draw the HUD's blurred background. Your data was not changed", "Aster requires Windows 11 (build 22000 or later): this version of Windows cannot draw the HUD's blurred background. Your data was not changed", "Aster requires Windows 11 (build 22000 or later): this version of Windows cannot draw the HUD's blurred background. Your data was not changed", "Aster requires Windows 11 (build 22000 or later): this version of Windows cannot draw the HUD's blurred background. Your data was not changed"};
 void report(const Text& text) {
-    MessageBoxW(nullptr, wide(core::translated(text, interfaceLanguage())).c_str(), L"EndfieldHUD", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+    MessageBoxW(nullptr, wide(core::translated(text, interfaceLanguage())).c_str(), L"Aster", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
 }
 fs::path executableDirectory() {
     std::wstring buffer(32768, L'\0');
     const auto length = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
-    if (!length || length >= buffer.size()) throw std::runtime_error("Cannot locate EndfieldHUD.exe");
+    if (!length || length >= buffer.size()) throw std::runtime_error("Cannot locate Aster.exe");
     buffer.resize(length);
     return fs::path(buffer).parent_path();
 }
@@ -145,7 +123,7 @@ app::ApplicationOptions productionOptions(const app::PackagedResources& package,
     a.nativeVolume = a.nativeBattery = a.nativeEventLog = modules;
     a.startup = arguments.startup;
     a.isolateModuleFailures = true;
-    a.windowTitle = L"EndfieldHUD";
+    a.windowTitle = L"Aster";
     return a;
 }
 
@@ -160,7 +138,7 @@ void reportDisabled(const app::PackagedResources& package) {
         names += app::moduleCaption(id, language, id);
     }
     const auto text = std::string(core::translated(modulesDisabled, language)) + "\n" + names + "\n\n" + std::string(core::translated(reinstallModules, language));
-    MessageBoxW(nullptr, wide(text).c_str(), L"EndfieldHUD", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
+    MessageBoxW(nullptr, wide(text).c_str(), L"Aster", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
 }
 
 int verifyPackage() {
@@ -193,7 +171,7 @@ fs::path fatalDataFolder;
 // Best effort: never throws, never replaces the message box below.
 void writeFatal(std::string_view type, std::string_view message, std::optional<std::uint32_t> hresult) noexcept {
     try {
-        std::string text = "EndfieldHUD fatal error\n";
+        std::string text = "Aster fatal error\n";
         char stamp[32]{};
         const auto now = std::time(nullptr);
         std::tm utc{};
@@ -359,17 +337,17 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     if (argv) LocalFree(argv);
     try { return run(values); }
     catch (const app::SystemBackdropUnavailable& e) {
-        std::fprintf(stderr, "EndfieldHUD failed: %s (HRESULT %08x)\n", e.what(), static_cast<unsigned>(e.result()));
+        std::fprintf(stderr, "Aster failed: %s (HRESULT %08x)\n", e.what(), static_cast<unsigned>(e.result()));
         writeFatal("SystemBackdropUnavailable", e.what(), static_cast<std::uint32_t>(e.result()));
         report(windows11Required);
         return 1;
     } catch (const winrt::hresult_error& e) {
-        std::fprintf(stderr, "EndfieldHUD failed: HRESULT %08x\n", static_cast<unsigned>(e.code().value));
+        std::fprintf(stderr, "Aster failed: HRESULT %08x\n", static_cast<unsigned>(e.code().value));
         writeFatal("winrt::hresult_error", narrow(e.message()), static_cast<std::uint32_t>(e.code().value));
         report(displayFailed);
         return 1;
     } catch (const std::exception& e) {
-        std::fprintf(stderr, "EndfieldHUD failed: %s\n", e.what());
+        std::fprintf(stderr, "Aster failed: %s\n", e.what());
         // RendererError and std::system_error carry their HRESULT/Win32 code in the message.
         writeFatal(typeid(e).name(), e.what(), std::nullopt);
         report(stoppedByError);

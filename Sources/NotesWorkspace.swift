@@ -188,7 +188,7 @@ final class NotesWorkspace: NSObject {
         visibleNotes.compactMap { original in
             guard original.media?.kind == .video, let duration = original.media?.duration, duration > 0 else { return nil }
             let item = displayed(original)
-            return NotesCanvasAction(id: item.id.uuidString, label: L10n.text("Playback position", "播放进度"),
+            return NotesCanvasAction(id: item.id.uuidString, label: L10n.text("Playback position"),
                 rect: mediaSeekRect(item).offsetBy(dx: item.x, dy: item.y))
         }
     }
@@ -206,8 +206,8 @@ final class NotesWorkspace: NSObject {
             output.append(contentsOf: actions(for: note))
             if note.id == selectedNoteID {
                 let corner = CGRect(x: note.x + note.width - 16, y: note.y + note.height - 16, width: 16, height: 16)
-                output.append(NotesCanvasAction(id: noteAction(note, "grow"), label: L10n.text("Enlarge note", "放大便笺"), rect: corner))
-                output.append(NotesCanvasAction(id: noteAction(note, "shrink"), label: L10n.text("Reduce note size", "缩小便笺"), rect: corner.offsetBy(dx: -17, dy: 0)))
+                output.append(NotesCanvasAction(id: noteAction(note, "grow"), label: L10n.text("Enlarge note"), rect: corner))
+                output.append(NotesCanvasAction(id: noteAction(note, "shrink"), label: L10n.text("Reduce note size"), rect: corner.offsetBy(dx: -17, dy: 0)))
             }
         }
         output.append(contentsOf: deletionActions())
@@ -526,7 +526,7 @@ final class NotesWorkspace: NSObject {
             if !erasing && !gesture.stroke.points.isEmpty {
                 var drawing = gesture.note.drawing ?? NotesDrawing()
                 if drawing.append(gesture.stroke) { gesture.note.drawing = drawing; gesture.erased = true }
-                else { errorMessage = L10n.text("Drawing limit reached. Create another drawing note", "画画容量已满，请新建画画便笺") }
+                else { errorMessage = L10n.text("Drawing limit reached. Create another drawing note") }
             }
             if gesture.erased {
                 replace(gesture.note)
@@ -749,7 +749,7 @@ final class NotesWorkspace: NSObject {
                         styleStroke(live, stroke: gesture.stroke, size: viewport.size)
                     }
                 }
-            } else { errorMessage = L10n.text("Stroke limit reached. Release to start a new stroke", "笔画长度已满，松开后可开始下一笔") }
+            } else { errorMessage = L10n.text("Stroke limit reached. Release to start a new stroke") }
         }
         drawingGesture = gesture
         mouseMoved(at: point)
@@ -1083,30 +1083,30 @@ final class NotesWorkspace: NSObject {
 
     private func noteAction(_ item: CanvasNote, _ verb: String) -> String { "note:\(item.id.uuidString):\(verb)" }
     private func noteLabel(_ item: CanvasNote) -> String {
-        let title = item.kind == .text ? L10n.text("Text", "文字") : item.kind == .todo ? L10n.text("Checklist", "待办") : item.kind == .drawing ? L10n.text("Drawing", "画画") : L10n.text("Image/Video", "图片/视频")
+        let title = item.kind == .text ? L10n.text("Text") : item.kind == .todo ? L10n.text("Checklist", "TODO") : item.kind == .drawing ? L10n.text("Drawing") : L10n.text("Image/Video")
         return item.kind == .text && !item.text.isEmpty ? "\(title): \(item.text.prefix(64))" : title
     }
 
     private func actions(for original: CanvasNote) -> [NotesCanvasAction] {
         let item = displayed(original)
-        var output = [NotesCanvasAction(id: noteAction(item, "pin"), label: item.isPinned ? L10n.text("Unpin note", "取消固定") : L10n.text("Pin note", "固定便笺"), rect: CGRect(x: item.x + item.width - 44, y: item.y + 3, width: 18, height: 18)),
-                      NotesCanvasAction(id: noteAction(item, "delete"), label: L10n.text("Delete note", "删除便笺"), rect: CGRect(x: item.x + item.width - 23, y: item.y + 3, width: 18, height: 18))]
+        var output = [NotesCanvasAction(id: noteAction(item, "pin"), label: item.isPinned ? L10n.text("Unpin note", "Unpin") : L10n.text("Pin note"), rect: CGRect(x: item.x + item.width - 44, y: item.y + 3, width: 18, height: 18)),
+                      NotesCanvasAction(id: noteAction(item, "delete"), label: L10n.text("Delete note"), rect: CGRect(x: item.x + item.width - 23, y: item.y + 3, width: 18, height: 18))]
         if item.kind == .text {
-            output.append(NotesCanvasAction(id: noteAction(item, "edit"), label: L10n.text("Edit text", "编辑文字"),
+            output.append(NotesCanvasAction(id: noteAction(item, "edit"), label: L10n.text("Edit text"),
                 rect: contentViewport(item).offsetBy(dx: item.x, dy: item.y)))
-            let formatLabels = [("formatSize", L10n.text("Font size", "字号")), ("formatFont", L10n.text("Font", "字体")),
-                                ("formatColor", L10n.text("Color", "颜色")), ("formatSpecial", L10n.text("Text style", "特殊"))]
+            let formatLabels = [("formatSize", L10n.text("Font size")), ("formatFont", L10n.text("Font")),
+                                ("formatColor", L10n.text("Color")), ("formatSpecial", L10n.text("Text style"))]
             let side = NotesDesktopPopup.buttonSide, pitch = NotesDesktopPopup.buttonPitch
             for (index, value) in formatLabels.enumerated() where editing?.noteID == item.id {
                 output.append(NotesCanvasAction(id: noteAction(item, value.0), label: value.1,
                     rect: CGRect(x: item.x + 5 + Double(index) * pitch, y: item.y + item.height - 25, width: side, height: side)))
             }
         } else if item.kind == .drawing, item.id == selectedNoteID {
-            output.append(NotesCanvasAction(id: noteAction(item, "formatColor"), label: L10n.text("Drawing color", "画笔颜色"),
+            output.append(NotesCanvasAction(id: noteAction(item, "formatColor"), label: L10n.text("Drawing color", "Pen color"),
                 rect: CGRect(x: item.x + 5, y: item.y + item.height - 25, width: NotesDesktopPopup.buttonSide, height: NotesDesktopPopup.buttonSide)))
         } else if item.kind == .image, item.media?.kind != .image, item.media != nil {
             output.append(NotesCanvasAction(id: noteAction(item, "mediaPlayback"),
-                label: nodes[item.id]?.media?.isPlaying == true ? L10n.text("Pause", "暂停") : L10n.text("Play", "播放"),
+                label: nodes[item.id]?.media?.isPlaying == true ? L10n.text("Pause") : L10n.text("Play"),
                 rect: CGRect(x: item.x + 5, y: item.y + item.height - 25, width: NotesDesktopPopup.buttonSide, height: NotesDesktopPopup.buttonSide)))
         } else if item.kind == .todo {
             let geometry = contentGeometry(for: item), viewport = contentViewport(item)
@@ -1121,15 +1121,15 @@ final class NotesWorkspace: NSObject {
                 let child = item.items[index]
                 let y = viewport.minY + geometry.rowOrigins[index] - offset
                 let suffix = ":\(child.id.uuidString)"
-                append(NotesCanvasAction(id: noteAction(item, "check") + suffix, label: child.isChecked ? L10n.text("Uncheck", "取消勾选") + " " + child.text : L10n.text("Check", "勾选") + " " + child.text, rect: CGRect(x: 5, y: y, width: 21, height: 22)))
-                append(NotesCanvasAction(id: noteAction(item, "editItem") + suffix, label: L10n.text("Edit item", "编辑事项") + " " + child.text,
+                append(NotesCanvasAction(id: noteAction(item, "check") + suffix, label: child.isChecked ? L10n.text("Uncheck") + " " + child.text : L10n.text("Check") + " " + child.text, rect: CGRect(x: 5, y: y, width: 21, height: 22)))
+                append(NotesCanvasAction(id: noteAction(item, "editItem") + suffix, label: L10n.text("Edit item") + " " + child.text,
                     rect: checklistTextRect(item, geometry: geometry, index: index, offset: offset)))
-                let controls: [(String, String, CGFloat)] = [("up", L10n.text("Move up", "上移"), 58), ("down", L10n.text("Move down", "下移"), 40), ("remove", L10n.text("Delete item", "删除事项"), 22)]
+                let controls: [(String, String, CGFloat)] = [("up", L10n.text("Move up"), 58), ("down", L10n.text("Move down"), 40), ("remove", L10n.text("Delete item"), 22)]
                 for (verb, label, trailing) in controls {
                     append(NotesCanvasAction(id: noteAction(item, verb) + suffix, label: label, rect: CGRect(x: CGFloat(item.width) - trailing, y: y, width: 17, height: 22)))
                 }
             }
-            output.append(NotesCanvasAction(id: noteAction(item, "add"), label: L10n.text("Add item", "添加事项"), rect: CGRect(x: item.x + 5, y: item.y + item.height - 25, width: item.width - 24, height: NotesDesktopPopup.buttonSide)))
+            output.append(NotesCanvasAction(id: noteAction(item, "add"), label: L10n.text("Add item", "Add event"), rect: CGRect(x: item.x + 5, y: item.y + item.height - 25, width: item.width - 24, height: NotesDesktopPopup.buttonSide)))
         }
         return output
     }
@@ -1142,7 +1142,7 @@ final class NotesWorkspace: NSObject {
     }
 
     private func updateStatus() {
-        statusMessage = errorMessage.map { L10n.text("Could not save: ", "无法保存：") + $0 }
+        statusMessage = errorMessage.map { L10n.text("Could not save: ") + $0 }
     }
 
     private func render(_ original: CanvasNote) {
@@ -1192,7 +1192,7 @@ final class NotesWorkspace: NSObject {
         let grip = CAShapeLayer()
         grip.frame = CGRect(x: 7, y: 6, width: 8, height: 12); grip.path = HUDDragGrip.dots(columns: 2, rows: 3)
         grip.fillColor = muted.cgColor; head.addSublayer(grip)
-        let title = item.kind == .text ? L10n.text("TEXT", "文字") : item.kind == .todo ? L10n.text("TODO", "待办") : item.kind == .drawing ? L10n.text("DRAWING", "画画") : L10n.text("IMAGE/VIDEO", "图片/视频")
+        let title = item.kind == .text ? L10n.text("TEXT", "Text") : item.kind == .todo ? L10n.text("TODO") : item.kind == .drawing ? L10n.text("DRAWING", "Drawing") : L10n.text("IMAGE/VIDEO", "Image/Video")
         let label = HUDTextLayer(title, style: HUDTextStyle(size: 9.5, weight: .bold, color: muted.cgColor, tracking: 0.12, uppercase: true))
         label.lineFrame = CGRect(x: 20, y: 7.5, width: max(10, CGFloat(item.width) - 76), height: 9.5)
         label.contentsScale = scale
@@ -1246,7 +1246,7 @@ final class NotesWorkspace: NSObject {
                 bitmap.minificationFilter = .trilinear
                 card.addSublayer(bitmap)
             } else {
-                addText(L10n.text("Image unavailable", "图片不可用"), rect: CGRect(x: 10, y: 40, width: item.width - 20, height: 35), size: 11, color: muted, parent: card, wrapped: true)
+                addText(L10n.text("Image unavailable"), rect: CGRect(x: 10, y: 40, width: item.width - 20, height: 35), size: 11, color: muted, parent: card, wrapped: true)
             }
         }
         // The card's buttons are the redesign's own controls (spec §2.8):
@@ -1275,7 +1275,7 @@ final class NotesWorkspace: NSObject {
                                          side: frame.width, iconSize: 9, env: env)
                 node.playButton = play; control = play
             case "add":
-                control = NotesFormatToggle(id: action.id, label: action.label, glyph: .label(L10n.text("+ Add item", "+ 添加事项")),
+                control = NotesFormatToggle(id: action.id, label: action.label, glyph: .label(L10n.text("+ Add item")),
                                             isOn: false, size: frame.size, env: env)
             default: continue
             }
@@ -1351,12 +1351,12 @@ final class NotesWorkspace: NSObject {
         node.footer.contentsScale = scale
         // A message replaces the playback controls; otherwise the play button shows the state.
         let message = node.media?.error?.localizedDescription
-            ?? (node.media?.state == .loading ? L10n.text("Loading media…", "正在载入媒体…") : "")
+            ?? (node.media?.state == .loading ? L10n.text("Loading media…") : "")
         node.footer.string = message
         let playing = node.media?.isPlaying == true
         node.playButton.map { button in
             button.setIcon(playing ? .pause : .play)
-            button.label = playing ? L10n.text("Pause", "暂停") : L10n.text("Play", "播放")
+            button.label = playing ? L10n.text("Pause") : L10n.text("Play")
             HUDMotion.perform { button.layer.isHidden = !message.isEmpty }
         }
         HUDMotion.perform { [node.mediaRail, node.mediaFill, node.mediaHandle].forEach { $0.isHidden = !message.isEmpty } }
@@ -1382,7 +1382,7 @@ final class NotesWorkspace: NSObject {
             node.scrollThumb.backgroundColor = accent.cgColor
         }
         if item.kind == .text {
-            let value = item.text.isEmpty ? L10n.text("Start writing", "开始书写") : item.text
+            let value = item.text.isEmpty ? L10n.text("Start writing") : item.text
             let layout = wrappedText(value, noteID: item.id, width: viewport.width, fontSize: 12, richText: item.richText)
             let visible = editing?.noteID == item.id ? 0..<0 : layout.visibleLines(from: offset, to: offset + viewport.height)
             updateTextLines(&node.textLines, parent: node.content, layout: layout, visible: visible,
@@ -1407,7 +1407,7 @@ final class NotesWorkspace: NSObject {
                 makeChecklistControls(item, index: index, row: row)
             }
             row.layer.frame = CGRect(x: 0, y: geometry.rowOrigins[index], width: viewport.width, height: geometry.rowHeights[index])
-            let value = child.text.isEmpty ? L10n.text("New item…", "新事项…") : child.text
+            let value = child.text.isEmpty ? L10n.text("New item…") : child.text
             let width = max(20, CGFloat(item.width) - 89)
             let layout = wrappedText(value, noteID: item.id, itemID: child.id, width: width, fontSize: 11)
             let origin = CGPoint(x: 23, y: 3)
@@ -1446,13 +1446,13 @@ final class NotesWorkspace: NSObject {
     private func makeChecklistControls(_ item: CanvasNote, index: Int, row: ChecklistRowNode) {
         let wasBuilding = gate.building; gate.building = true; defer { gate.building = wasBuilding }
         let child = item.items[index], suffix = ":" + child.id.uuidString
-        let check = NotesFormatToggle(id: noteAction(item, "check") + suffix, label: L10n.text("Check", "勾选"), glyph: .check,
+        let check = NotesFormatToggle(id: noteAction(item, "check") + suffix, label: L10n.text("Check"), glyph: .check,
                                       isOn: child.isChecked, size: CGSize(width: 14, height: 14), env: env)
         var controls: [(HUDControl, CGRect)] = [(check, CGRect(x: 3.5, y: 4, width: 14, height: 14))]
         let moves: [(String, HUDIcon, String, CGFloat, Bool)] = [
-            ("up", .left, L10n.text("Move up", "上移"), 63, index > 0),
-            ("down", .right, L10n.text("Move down", "下移"), 45, index + 1 < item.items.count),
-            ("remove", .x, L10n.text("Delete item", "删除事项"), 27, true)]
+            ("up", .left, L10n.text("Move up"), 63, index > 0),
+            ("down", .right, L10n.text("Move down"), 45, index + 1 < item.items.count),
+            ("remove", .x, L10n.text("Delete item"), 27, true)]
         for (verb, icon, label, trailing, enabled) in moves {
             let button = HUDIconButton(id: noteAction(item, verb) + suffix, label: label, icon: icon, side: 16, iconSize: verb == "remove" ? 7 : 8, env: env)
             button.isEnabled = enabled
@@ -1490,9 +1490,9 @@ final class NotesWorkspace: NSObject {
         // These same rectangles drive rendering, pointer hits and accessibility.
         let x = min(workspaceBounds.maxX - 56, max(workspaceBounds.minX, CGFloat(item.x + item.width) - 61))
         let y = min(workspaceBounds.maxY - 25, max(workspaceBounds.minY, CGFloat(item.y) + 27))
-        return [NotesCanvasAction(id: noteAction(item, "cancelDelete"), label: L10n.text("Cancel deletion", "取消删除"),
+        return [NotesCanvasAction(id: noteAction(item, "cancelDelete"), label: L10n.text("Cancel deletion"),
                                   rect: CGRect(x: x, y: y, width: 25, height: 25)),
-                NotesCanvasAction(id: noteAction(item, "confirmDelete"), label: L10n.text("Confirm deletion", "确认删除"),
+                NotesCanvasAction(id: noteAction(item, "confirmDelete"), label: L10n.text("Confirm deletion"),
                                   rect: CGRect(x: x + 31, y: y, width: 25, height: 25))]
     }
 
@@ -1594,7 +1594,7 @@ final class NotesWorkspace: NSObject {
     }
 
     private func reportUnavailable() {
-        errorMessage = L10n.text("Notes storage is unavailable", "便笺存储不可用")
+        errorMessage = L10n.text("Notes storage is unavailable", "NOTES UNAVAILABLE")
         withoutActions { updateStatus() }
         onChange?()
     }

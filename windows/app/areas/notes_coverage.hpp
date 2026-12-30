@@ -1,6 +1,6 @@
 #pragma once
 // Test-only Notes area (cmake/modules/notes.cmake registers it with the
-// "|coverage" scope: hidden coverage only, never EndfieldHUD.exe). Notes,
+// "|coverage" scope: hidden coverage only, never Aster.exe). Notes,
 // Archive and Projection are built-in owners of the Application; this area
 // exercises the Notes long-document path inside the real application process:
 // each coverage cycle opens a long synthetic note in a NativeNotesWorkspace on

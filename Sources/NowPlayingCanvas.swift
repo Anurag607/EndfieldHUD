@@ -189,11 +189,11 @@ final class NowPlayingCanvas: HUDDesignCanvas {
         lyricWindow = lyrics
         let timeline = buildTimeline()
         let transport = HUDLayer.plain("nowPlaying.transport"), extras = HUDLayer.plain("nowPlaying.extras")
-        let previous = HUDIconButton(id: "previous", label: L10n.text("Previous track", "上一首"), icon: .prev, round: true, big: true, env: env)
+        let previous = HUDIconButton(id: "previous", label: L10n.text("Previous track"), icon: .prev, round: true, big: true, env: env)
         let play = NowPlayingPlayButton(env: env)
-        let next = HUDIconButton(id: "next", label: L10n.text("Next track", "下一首"), icon: .next, round: true, big: true, env: env)
-        let volume = HUDIconButton(id: "volume", label: L10n.text("App volume", "应用音量"), icon: .vol, env: env)
-        let lyricsToggle = HUDIconButton(id: "lyrics", label: L10n.text("Lyrics", "歌词"), icon: .lyric, env: env)
+        let next = HUDIconButton(id: "next", label: L10n.text("Next track"), icon: .next, round: true, big: true, env: env)
+        let volume = HUDIconButton(id: "volume", label: L10n.text("App volume"), icon: .vol, env: env)
+        let lyricsToggle = HUDIconButton(id: "lyrics", label: L10n.text("Lyrics"), icon: .lyric, env: env)
         previous.onActivate = { [weak self] in self?.previousTrack() }
         play.onActivate = { [weak self] in self?.controller.perform(.playPause) }
         next.onActivate = { [weak self] in self?.nextTrack() }
@@ -235,7 +235,7 @@ final class NowPlayingCanvas: HUDDesignCanvas {
         }
         guard let track else {
             let hatch = HUDLayer.shape("nowPlaying.cover.hatch")
-            let label = HUDTextLayer(L10n.text("No music playing", "未在播放音乐"), style: HUDType.label, alignment: .center)
+            let label = HUDTextLayer(L10n.text("No music playing"), style: HUDType.label, alignment: .center)
             HUDMotion.perform {
                 hatch.frame = bounds; hatch.path = Self.hatch(size); hatch.fillColor = HUDColor.white(0.14)
                 // 72 px ring, 14 px gap and the 10 px label, centred as one block.
@@ -672,7 +672,7 @@ private final class NowPlayingTrackReadout: HUDControl {
     override func contains(_ point: CGPoint) -> Bool { false }
     override var accessibilityRole: HUDAccessibilityItem.Role? {
         .text(track.map { [$0.title, $0.artist, $0.album].filter { !$0.isEmpty }.joined(separator: " / ") }
-              ?? L10n.text("No music playing", "未在播放音乐"))
+              ?? L10n.text("No music playing"))
     }
 }
 
@@ -767,7 +767,7 @@ private final class NowPlayingSeekBar: HUDControl {
 
     init(width: CGFloat, env: HUDDesignEnvironment) {
         self.width = width
-        super.init(id: "seek", label: L10n.text("Playback position", "播放进度"), env: env)
+        super.init(id: "seek", label: L10n.text("Playback position"), env: env)
         HUDMotion.perform {
             layer.bounds = CGRect(x: 0, y: 0, width: width, height: 22)
             track.frame = CGRect(x: 0, y: 8, width: width, height: 3); track.backgroundColor = HUDColor.ringField
@@ -878,7 +878,7 @@ private final class NowPlayingVolumePopup: HUDControl {
     var onChange: ((Double, Bool) -> Void)?
 
     init(env: HUDDesignEnvironment) {
-        super.init(id: "appVolume", label: L10n.text("Playing app volume", "当前播放应用音量"), env: env)
+        super.init(id: "appVolume", label: L10n.text("Playing app volume"), env: env)
         let bounds = CGRect(x: 0, y: 0, width: 44, height: 150)
         HUDMotion.perform {
             layer.bounds = bounds
@@ -966,12 +966,12 @@ private final class NowPlayingPlayButton: HUDControl {
         didSet {
             guard isPlaying != oldValue else { return }
             HUDMotion.perform { glyph.set(isPlaying ? .pause : .play, size: 22) }
-            label = isPlaying ? L10n.text("Pause", "暂停") : L10n.text("Play", "播放")
+            label = isPlaying ? L10n.text("Pause") : L10n.text("Play")
         }
     }
 
     init(env: HUDDesignEnvironment) {
-        super.init(id: "playPause", label: L10n.text("Play", "播放"), env: env)
+        super.init(id: "playPause", label: L10n.text("Play"), env: env)
         let bounds = CGRect(x: 0, y: 0, width: 54, height: 54)
         HUDMotion.perform {
             layer.bounds = bounds

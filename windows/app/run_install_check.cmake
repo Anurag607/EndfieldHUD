@@ -1,4 +1,4 @@
-# Installs only the EndfieldHUD runtime component into a NEW owned prefix and
+# Installs only the Aster runtime component into a NEW owned prefix and
 # verifies the installed package: every resource matches its SHA-256 pin and
 # nothing but the executable, fonts and resources is installed.
 cmake_minimum_required(VERSION 3.25)
@@ -8,21 +8,21 @@ foreach(required BUILD CONFIG PREFIX)
   endif()
 endforeach()
 file(REMOVE_RECURSE "${PREFIX}")
-execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD}" --config "${CONFIG}" --prefix "${PREFIX}" --component EndfieldHUD
+execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD}" --config "${CONFIG}" --prefix "${PREFIX}" --component Aster
   RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE errors)
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "Install failed:\n${output}\n${errors}")
 endif()
 file(GLOB entries RELATIVE "${PREFIX}" "${PREFIX}/*")
 list(SORT entries)
-if(NOT entries STREQUAL "EndfieldHUD.exe;THIRD-PARTY-NOTICES.txt;fonts;resources")
+if(NOT entries STREQUAL "Aster.exe;THIRD-PARTY-NOTICES.txt;fonts;resources")
   message(FATAL_ERROR "Unexpected installed entries: ${entries}")
 endif()
 file(GLOB_RECURSE forbidden "${PREFIX}/*.pdb" "${PREFIX}/*.ilk" "${PREFIX}/*_tests.exe" "${PREFIX}/*.tar.gz" "${PREFIX}/*.mp4")
 if(forbidden)
   message(FATAL_ERROR "Development artifacts were installed: ${forbidden}")
 endif()
-execute_process(COMMAND "${PREFIX}/EndfieldHUD.exe" --verify-package RESULT_VARIABLE verified OUTPUT_VARIABLE report ERROR_VARIABLE verifyErrors)
+execute_process(COMMAND "${PREFIX}/Aster.exe" --verify-package RESULT_VARIABLE verified OUTPUT_VARIABLE report ERROR_VARIABLE verifyErrors)
 if(NOT verified EQUAL 0)
   message(FATAL_ERROR "Installed package does not verify (${verified}):\n${report}\n${verifyErrors}")
 endif()
@@ -32,5 +32,5 @@ foreach(file IN LISTS installed)
   file(SIZE "${file}" size)
   math(EXPR bytes "${bytes}+${size}")
 endforeach()
-message(STATUS "Installed EndfieldHUD package verifies: ${bytes} bytes")
+message(STATUS "Installed Aster package verifies: ${bytes} bytes")
 file(REMOVE_RECURSE "${PREFIX}")

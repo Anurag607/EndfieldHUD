@@ -188,7 +188,7 @@ DiagnosticReason classifyServiceMessage(const Json& value) {
     auto text=value.string();if(text.size()>1024) return DiagnosticReason::other;
     for(auto& c:text) if(c>='A'&&c<='Z') c=static_cast<char>(c-'A'+'a');
     const auto any=[&](std::initializer_list<std::string_view> words){return std::any_of(words.begin(),words.end(),[&](std::string_view w){return text.find(w)!=std::string::npos;});};
-    if(any({"设备","設備","device"})) return DiagnosticReason::device;
+    if(any({"Devices","設備","device"})) return DiagnosticReason::device;
     if(any({"签名","簽名","signature","invalid sign"})) return DiagnosticReason::signature;
     if(any({"参数","參數","parameter"})) return DiagnosticReason::parameters;
     if(any({"实名","實名","real-name","real name"})) return DiagnosticReason::identity;

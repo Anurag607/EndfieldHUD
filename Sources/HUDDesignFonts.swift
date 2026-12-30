@@ -1,7 +1,7 @@
 import AppKit
 import CoreText
 
-/// The shared font folder, Resources/Fonts (EndfieldHUD.app/Contents/Resources/Fonts).
+/// The shared font folder, Resources/Fonts (Aster.app/Contents/Resources/Fonts).
 /// Its manifest.json is the only list of fonts: every family whose files exist
 /// is registered for this process alone (nothing is installed into macOS), so
 /// adding a font is a file drop plus a manifest entry.
@@ -143,7 +143,7 @@ enum HUDTextLanguage {
         return tag
     }
 
-    /// A language's own name (e.g. 日本語 in the Language menu) is set in its own face.
+    /// A language's own name (e.g. Japanese in the Language menu) is set in its own face.
     static func tag(naming language: AppLanguage) -> String? {
         switch language {
         case .simplifiedChinese: return simplifiedChinese

@@ -615,10 +615,10 @@ private:
         if (!hudVisible_) return std::nullopt;
         const auto language = applied_ ? applied_->language : core::Language::english;
         gpu::PowerAutomationElement e;
-        e.name = core::localized("Power / Device Battery", "电源 / 设备电量", language); // HUDModule.power.navigationTitle
+        e.name = core::localized("Power / Device Battery", "Power / Device Battery", language); // HUDModule.power.navigationTitle
         e.help = badge_->accessibilityLabel();
-        e.value = host_.selectedModule() == core::Module::power ? core::localized("Selected", "已选择", language)
-                                                                : core::localized("Not selected", "未选择", language);
+        e.value = host_.selectedModule() == core::Module::power ? core::localized("Selected", "Selected", language)
+                                                                : core::localized("Not selected", "Not selected", language);
         e.rect = badge_->clientHitBounds();
         e.enabled = inputAllowed();
         return e;
@@ -799,9 +799,9 @@ void PowerArea::coverage(app::ModuleCoverage& step) {
             return value;
         };
         const auto selected = host_.selectedModule() == core::Module::power;
-        check(property(UIA_NamePropertyId) == core::localized("Power / Device Battery", "电源 / 设备电量", language) &&
+        check(property(UIA_NamePropertyId) == core::localized("Power / Device Battery", "Power / Device Battery", language) &&
               property(UIA_HelpTextPropertyId) == powerAccessibilityLabel() &&
-              property(UIA_ValueValuePropertyId) == (selected ? core::localized("Selected", "已选择", language) : core::localized("Not selected", "未选择", language)),
+              property(UIA_ValueValuePropertyId) == (selected ? core::localized("Selected", "Selected", language) : core::localized("Not selected", "Not selected", language)),
               "Power area: the entry carries the navigation title, the live charge help and the selection value");
         VARIANT enabled;
         VariantInit(&enabled);
@@ -1064,10 +1064,10 @@ void PowerArea::alertAutomation(app::ModuleCoverage& step, bool inspect) {
     if (!listed) return;
     if (inspect) {
         check(property(children[0].Get(), UIA_NamePropertyId) == panel.accessibilityLabel() &&
-              property(children[1].Get(), UIA_NamePropertyId) == core::localized("Size", "大小", language) &&
-              property(children[2].Get(), UIA_NamePropertyId) == core::localized("Length", "长度", language) &&
-              property(children[3].Get(), UIA_NamePropertyId) == core::localized("Cancel", "取消", language) &&
-              property(children[4].Get(), UIA_NamePropertyId) == core::localized("Confirm", "确认", language),
+              property(children[1].Get(), UIA_NamePropertyId) == core::localized("Size", "SIZE", language) &&
+              property(children[2].Get(), UIA_NamePropertyId) == core::localized("Length", "Length", language) &&
+              property(children[3].Get(), UIA_NamePropertyId) == core::localized("Cancel", "Cancel", language) &&
+              property(children[4].Get(), UIA_NamePropertyId) == core::localized("Confirm", "Confirm", language),
               "Power area: the indicator label and the strip's slider and pill names follow the Mac texts");
         // The coverage window is never shown, so its peers are offscreen; the
         // panel reports their frames in screen pixels.

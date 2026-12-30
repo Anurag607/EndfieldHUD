@@ -50,8 +50,8 @@ ResourceLocator ResourceLocator::open(const std::filesystem::path& root) {
     Json manifest;
     try { manifest = Json::parse(*bytes, 8 * 1024 * 1024); } catch (const std::exception&) { invalid("Resource manifest is invalid"); }
     if (!manifest.isObject() || !manifest["format"].isString() || manifest["format"].string() != resourceManifestFormat || !manifest["schema"].isNumber())
-        invalid("Resource manifest is not an EndfieldHUD resource manifest");
-    if (manifest["schema"].integer() > resourceManifestSchema) invalid("Resource manifest requires a newer EndfieldHUD");
+        invalid("Resource manifest is not an Aster resource manifest");
+    if (manifest["schema"].integer() > resourceManifestSchema) invalid("Resource manifest requires a newer Aster");
     if (manifest["schema"].integer() != resourceManifestSchema || !manifest["resources"].isObject()) invalid("Resource manifest schema is unsupported");
     ResourceLocator out;
     out.root_ = root;

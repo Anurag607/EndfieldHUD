@@ -654,6 +654,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
+        needsLayout = true
         notesInteraction?.finishEditing()
         notesInteraction?.mouseUp()
         updateContentsScale()
@@ -1434,7 +1435,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
                                                        y: HUDChargeBadge.frame.midY + self.chargeSourceOffset)
             self.industryWordmark.backgroundColor = (self.industryWordmark.contents != nil ? NSColor.clear : (self.currentDark ? NSColor.white : NSColor(white: 0.12, alpha: 1))).cgColor
             self.artwork?.update(dark: self.currentDark, chargeColor: color, accentColor: self.currentAccent)
-            self.setAccessibilityLabel(L10n.text("System interface", "系统界面") + ", " + self.selectedModule.title)
+            self.setAccessibilityLabel(L10n.text("System interface") + ", " + self.selectedModule.title)
         }
         updateLegacyProgress(color: color, animated: true)
         updateMapOcclusionPresentation()
@@ -2070,9 +2071,9 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         let interactive = allowsInputBesidePlacement
         let hidden = !usesSourceShell || !interactive
         let language = L10n.resolvedLanguage
-        let workLabel = L10n.text("Work Mode", "工作模式", language: language)
-        let styleLabel = L10n.text("Clock style", "时钟样式", language: language)
-        let selectedLabel = L10n.text("Selected", "已选择", language: language)
+        let workLabel = L10n.text("Work Mode", language: language)
+        let styleLabel = L10n.text("Clock style", language: language)
+        let selectedLabel = L10n.text("Selected", language: language)
         for button in clockControls {
             if button.isHidden != hidden { button.isHidden = hidden }
             if button.isEnabled != interactive { button.isEnabled = interactive }
@@ -2140,7 +2141,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         refreshAppNavigation(animated: false)
         let field = sourceWatchFailure ?? NSTextField(wrappingLabelWithString: "")
         NSLog("Source Watch render failure: %@", reason)
-        field.stringValue = L10n.text("The original menu could not be rendered. Please check the log", "原始菜单无法渲染，请查看日志")
+        field.stringValue = L10n.text("The original menu could not be rendered. Please check the log")
         field.textColor = .labelColor
         field.alignment = .center
         field.font = HUDFontResolver.nsFont(size: 15)
@@ -2643,7 +2644,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             button.action = #selector(activateNavigationButton(_:))
             button.isEnabled = false
             if entry.module == .power {
-                button.setAccessibilityHelp(L10n.text("Open battery menu", "打开电池菜单"))
+                button.setAccessibilityHelp(L10n.text("Open battery menu"))
             }
             button.acceptsPoint = { [weak self] point in
                 guard let self = self else { return false }
@@ -2673,9 +2674,9 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         clearControlHighlights()
         navigation.hover(nil); identityCard.resetInteraction(animated: true)
         quitPromptOpen = true
-        designContext.confirm(HUDConfirmRequest(id: "quit", title: L10n.text("Quit EndfieldHUD?", "退出 EndfieldHUD？"),
-                                                message: L10n.text("Notes, shelf files and settings are saved", "便笺、暂存文件与设置均已保存"),
-                                                confirmTitle: L10n.text("Quit", "退出"), danger: true, icon: .power),
+        designContext.confirm(HUDConfirmRequest(id: "quit", title: L10n.text("Quit Aster?"),
+                                                message: L10n.text("Notes, shelf files and settings are saved"),
+                                                confirmTitle: L10n.text("Quit"), danger: true, icon: .power),
                               onConfirm: { [weak self] in self?.confirmQuit() },
                               onCancel: { [weak self] in self?.quitPromptOpen = false; self?.window?.makeFirstResponder(self) })
         window?.makeFirstResponder(self)
@@ -2742,7 +2743,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         sourceWatch?.inputEnabled = usesSourceShell && sourceOverviewPresented && allowsInput
         closeHUDButton.isHidden = usesSourceShell
         closeHUDButton.isEnabled = allowsInput && !usesSourceShell
-        closeHUDButton.setAccessibilityLabel(L10n.text("Quit EndfieldHUD", "退出 EndfieldHUD"))
+        closeHUDButton.setAccessibilityLabel(L10n.text("Quit Aster"))
         let visible = Set(navigation.visibleEntries.map(\.target))
         for entry in navigation.entries {
             guard let button = navigationButtons[entry.target] else { continue }
@@ -2755,12 +2756,12 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             if arrangingModules, entry.group == .right {
                 button.setAccessibilityHelp(HUDModuleLayout.arrangeHelp(draggable: entry.module.map(HUDModuleLayout.configurable.contains) == true))
             } else if HUDModuleLayout.isArrangeHelp(button.accessibilityHelp()) { button.setAccessibilityHelp(nil) }
-            button.setAccessibilityValue(entry.isSelected ? L10n.text("Selected", "已选择") : L10n.text("Not selected", "未选择"))
+            button.setAccessibilityValue(entry.isSelected ? L10n.text("Selected") : L10n.text("Not selected"))
         }
         for (direction, button) in navigationScrollButtons {
             button.isHidden = usesSourceShell
             button.isEnabled = allowsInput && (direction < 0 ? navigation.canScrollUp : navigation.canScrollDown)
-            button.setAccessibilityLabel(direction < 0 ? L10n.text("Scroll modules up", "向上滚动模块") : L10n.text("Scroll modules down", "向下滚动模块"))
+            button.setAccessibilityLabel(direction < 0 ? L10n.text("Scroll modules up") : L10n.text("Scroll modules down"))
         }
     }
 
@@ -2872,15 +2873,15 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             let contrast = dark ? NSColor.black : NSColor.white
             self.moduleContrast.colors = [contrast.withAlphaComponent(0.58).cgColor,
                 contrast.withAlphaComponent(0.40).cgColor, contrast.withAlphaComponent(0).cgColor]
-            self.backdrop.backgroundColor = (dark ? NSColor(white: 0.015, alpha: CGFloat(self.configuration.backgroundDarkness))
-                : NSColor(white: 0.90, alpha: CGFloat(self.configuration.backgroundDarkness))).cgColor
+            // Shade the desktop uniformly, independently of the HUD's theme.
+            self.backdrop.backgroundColor = NSColor.black
+                .withAlphaComponent(CGFloat(self.configuration.backgroundDarkness)).cgColor
             let blur = self.configuration.lowPowerVisualMode ? 0 : self.configuration.blurAmount
             self.backgroundBlur.alphaValue = CGFloat(blur)
             self.backgroundBlur.isHidden = blur == 0
-            self.backgroundBlur.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-            self.vignette.colors = [NSColor.clear.cgColor,
-                NSColor.black.withAlphaComponent(dark ? 0.06 : 0.02).cgColor,
-                NSColor.black.withAlphaComponent(dark ? 0.38 : 0.14).cgColor]
+            self.backgroundBlur.appearance = NSAppearance(named: .darkAqua)
+            // Additional edge shading would exceed the configured black opacity.
+            self.vignette.colors = Array(repeating: NSColor.clear.cgColor, count: 3)
             for label in self.primaryTexts { label.foregroundColor = foreground.cgColor }
             for label in self.mutedTexts { label.foregroundColor = muted.cgColor }
             for label in self.accentTexts { label.foregroundColor = yellow.cgColor }
@@ -2907,11 +2908,11 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             self.updateButtonStates()
             self.updateLegacyProgress(color: self.selectedModule == .power ? tone : yellow, animated: false)
             self.updateWorkPresentation(force: true)
-            self.hintLabel.string = "ESC / \(self.configuration.summonShortcut.displayName.uppercased()) / " + L10n.text("CLICK OUTSIDE TO CLOSE", "点击外侧关闭")
+            self.hintLabel.string = "ESC / \(self.configuration.summonShortcut.displayName.uppercased()) / " + L10n.text("CLICK OUTSIDE TO CLOSE")
             // Display > Close hint. The line sits alone below
             // the design box, so hiding it leaves no gap to close.
             self.hintLabel.isHidden = !self.configuration.showsCloseHint
-            self.setAccessibilityLabel(L10n.text("System interface", "系统界面") + ", " + self.selectedModule.title)
+            self.setAccessibilityLabel(L10n.text("System interface") + ", " + self.selectedModule.title)
             self.updateContentsScale()
         }
     }
@@ -3828,8 +3829,8 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
                 if button.frame != rect { button.frame = rect }
                 if button.accessibilityLabel() != action.label { button.setAccessibilityLabel(action.label) }
                 let value = action.id == "toggle" && accountGauge.isPopoverOpen
-                    ? L10n.text("Next recovery", "下次回复") + " " + accountGauge.nextRecoveryText + "; "
-                        + L10n.text("Full recovery", "全部回复") + " " + accountGauge.fullRecoveryText : nil
+                    ? L10n.text("Next recovery") + " " + accountGauge.nextRecoveryText + "; "
+                        + L10n.text("Full recovery") + " " + accountGauge.fullRecoveryText : nil
                 if button.accessibilityValue() as? String != value { button.setAccessibilityValue(value) }
             }
         }

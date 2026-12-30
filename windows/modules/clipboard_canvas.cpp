@@ -139,7 +139,7 @@ void ClipboardCanvas::storeChanged() {
     const auto status = snapshot_.status;
     const auto previous = std::exchange(lastStatus_, status);
     if (!isActive() || copying_ || !status || status == previous) return;
-    toast(d::Icon::warn, "Notice", "提示", *status);
+    toast(d::Icon::warn, "Notice", "Notice", *status);
 }
 
 // --- Page (:122-185) ----------------------------------------------------------------
@@ -148,15 +148,15 @@ void ClipboardCanvas::buildPage(d::Page& page) {
     renderedStructure_ = structure();
     cards_.clear();
     const auto visible = visibleItems();
-    auto& clear = page.make<d::Button>("clipboard.clear", text("Clear", "清空"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& clear = page.make<d::Button>("clipboard.clear", text("Clear", "Clear"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
     clear.place({0, 0});
     clear.setEnabled(std::any_of(snapshot_.items.begin(), snapshot_.items.end(), [](const auto& r) { return !r.pinned; }));
     clear.onActivate = [this] { confirmClear(); };
-    header().configure({"CLIPBOARD"}, "MOD-03", title("Clipboard", "剪贴板缓存"),
+    header().configure({"CLIPBOARD"}, "MOD-03", title("Clipboard", "Clipboard"),
         d::format::pad2(std::int64_t(snapshot_.items.size())) + "/" + d::format::pad2(std::int64_t(snapshot_.capacity)), false, {&clear});
 
-    auto& tabs = page.makeTabs("clipboard.filter", {{text("All", "全部"), std::nullopt}, {text("Text", "文字"), std::nullopt},
-        {text("Link", "链接"), std::nullopt}, {text("Image", "图片"), std::nullopt}, {text("File", "文件"), std::nullopt}},
+    auto& tabs = page.makeTabs("clipboard.filter", {{text("All", "All"), std::nullopt}, {text("Text", "Text"), std::nullopt},
+        {text("Link", "Link"), std::nullopt}, {text("Image", "Image"), std::nullopt}, {text("File", "File"), std::nullopt}},
         int(filter_), d::metric::boxWidth);
     tabs.onSelect = [this](int index, double direction) {
         if (index < 0 || index >= int(filterCount)) return;
@@ -177,7 +177,7 @@ void ClipboardCanvas::buildPage(d::Page& page) {
     list_ = &scroll;
     const double width = d::metric::boxWidth - 6 - (contentHeight > height ? 4 : 0);
     if (visible.empty()) {
-        auto& empty = d::emptyState::bilingual(page.builder(), "clipboard.empty", "NO RECORDS", "剪贴板为空", {width, 250});
+        auto& empty = d::emptyState::bilingual(page.builder(), "clipboard.empty", "NO RECORDS", "NO RECORDS", {width, 250});
         empty.setOrigin({0, 0});
         scroll.content().add(empty);
         page.stagger(empty);
@@ -188,21 +188,21 @@ void ClipboardCanvas::buildPage(d::Page& page) {
         const ClipboardRecord& record = *visible[index];
         const std::uint64_t id = record.id;
         // Recording mode keeps the title from VoiceOver too.
-        const std::string spoken = recording ? text("Redacted", "已隐藏") : recordTitle(record, language);
+        const std::string spoken = recording ? text("Redacted", "Redacted") : recordTitle(record, language);
         const std::string prefix = "clip:" + std::to_string(index);
         // Row actions (light 24 px icon buttons): pin is lit while pinned; delete is off for a pinned record.
-        auto& pin = page.make<d::IconButton>(prefix + ":pin", (record.pinned ? text("Unpin: ", "取消固定：") : text("Pin: ", "固定：")) + spoken,
+        auto& pin = page.make<d::IconButton>(prefix + ":pin", (record.pinned ? text("Unpin: ", "Unpin: ") : text("Pin: ", "Pin: ")) + spoken,
             d::Icon::pin, d::IconButton::Style::light, false, false, 24.0, 13.0);
         pin.setOn(record.pinned);
         pin.onActivate = [this, id] { togglePin(id); };
-        auto& del = page.make<d::IconButton>(prefix + ":delete", text("Delete: ", "删除：") + spoken, d::Icon::trash,
+        auto& del = page.make<d::IconButton>(prefix + ":delete", text("Delete: ", "Delete: ") + spoken, d::Icon::trash,
             d::IconButton::Style::light, false, false, 24.0, 13.0);
         del.setEnabled(!record.pinned);
         del.onActivate = [this, id] { remove(id); };
         auto& card = page.make<d::ListCard>(prefix, cardKind(record.kind), recordTitle(record, language), meta(record, language),
             age(record.createdAt, date, language), record.pinned, width, recording ? std::nullopt : record.thumbnail,
-            text("COPY", "复制"), recording, std::vector<d::Control*>{&pin, &del});
-        card.label = text("Copy: ", "复制：") + spoken;
+            text("COPY", "Copy"), recording, std::vector<d::Control*>{&pin, &del});
+        card.label = text("Copy: ", "Copy: ") + spoken;
         card.setFocused(focusedID_ == id);
         card.onActivate = [this, id] { copy(id); };
         // As on the Mac (:176-178), frame.origin is set after the focus lift
@@ -237,9 +237,9 @@ void ClipboardCanvas::copy(std::uint64_t id) {
     lastStatus_ = snapshot_.status;
     if (success) {
         for (const auto& [cardID, card] : cards_) if (cardID == id) { card->flashCopied(); break; }
-        toast(d::Icon::copy, "Copied", "已复制到剪贴板");
+        toast(d::Icon::copy, "Copied", "Copied");
     } else {
-        toast(d::Icon::warn, "Notice", "提示", snapshot_.status.value_or(text("Could not restore this item", "无法恢复此项目")));
+        toast(d::Icon::warn, "Notice", "Notice", snapshot_.status.value_or(text("Could not restore this item", "Could not restore this item")));
     }
 }
 void ClipboardCanvas::togglePin(std::uint64_t id) {
@@ -267,15 +267,15 @@ void ClipboardCanvas::confirmClear() {
     if (removable <= 0) return;
     const std::string count = number(removable), kept = number(pinned);
     const std::array<std::string_view, 2> args{count, kept};
-    const std::string message = pinned > 0 ? text("{0} records / {1} pinned kept", "{0} 条记录 / 保留 {1} 条固定记录", args)
-                                           : text("{0} records", "{0} 条记录", std::span(args.data(), 1));
+    const std::string message = pinned > 0 ? text("{0} records / {1} pinned kept", "{0} records / {1} pinned kept", args)
+                                           : text("{0} records", "{0} records", std::span(args.data(), 1));
     d::ConfirmRequest request;
-    request.id = "clipboard.clear"; request.title = text("Clear clipboard history?", "清空剪贴板记录？"); request.message = message;
-    request.confirmTitle = text("Clear", "清空"); request.danger = true; request.icon = d::Icon::trash;
+    request.id = "clipboard.clear"; request.title = text("Clear clipboard history?", "Clear clipboard history?"); request.message = message;
+    request.confirmTitle = text("Clear", "Clear"); request.danger = true; request.icon = d::Icon::trash;
     confirm(std::move(request), [this] {
         if (!actions_.clearUnpinned || !actions_.clearUnpinned()) return;
         storeChanged();
-        toast(d::Icon::trash, "History cleared", "剪贴板记录已清空");
+        toast(d::Icon::trash, "History cleared", "History cleared");
     });
 }
 // Selects a filter tab the way the tab bar does (verification and tests, :238-243).
@@ -343,9 +343,9 @@ bool ClipboardCanvas::handleRightPointerDown(d::Point point) {
     const std::uint64_t id = *hit;
     setFocus(id);
     std::vector<d::Menu::Item> items;
-    items.push_back({.id = "copy", .title = text("Copy", "复制")});
-    items.push_back({.id = "pin", .title = record->pinned ? text("Unpin", "取消固定") : text("Pin", "固定")});
-    items.push_back({.id = "delete", .title = text("Delete", "删除"), .danger = true, .separatorBefore = true, .enabled = !record->pinned});
+    items.push_back({.id = "copy", .title = text("Copy", "Copy")});
+    items.push_back({.id = "pin", .title = record->pinned ? text("Unpin", "Unpin") : text("Pin", "Pin")});
+    items.push_back({.id = "delete", .title = text("Delete", "Delete"), .danger = true, .separatorBefore = true, .enabled = !record->pinned});
     openMenu("clipboard.menu", std::move(items), d::Rect{point.x, point.y, 1, 1}, nullptr, 150.0, [this, id](const d::Menu::Item& pick) {
         if (pick.id == "copy") copy(id);
         else if (pick.id == "pin") togglePin(id);
@@ -365,7 +365,7 @@ d::ListCard::Kind ClipboardCanvas::cardKind(ClipboardRecordKind kind) noexcept {
     return d::ListCard::Kind::text;
 }
 std::string ClipboardCanvas::recordTitle(const ClipboardRecord& record, core::Language language) {
-    return record.kind == ClipboardRecordKind::image ? core::localized("Image", "图片", language) : record.preview;
+    return record.kind == ClipboardRecordKind::image ? core::localized("Image", "Image", language) : record.preview;
 }
 // The meta line keeps its triple spaces: `Notes   28 chars`, `Safari`,
 // `PNG   2880 × 1872`, `Finder   48.2 MB`.
@@ -379,7 +379,7 @@ std::string ClipboardCanvas::meta(const ClipboardRecord& record, core::Language 
     };
     switch (record.kind) {
     case ClipboardRecordKind::text:
-        parts = {details.source, details.characters ? std::optional(count("{0} chars", "{0} 字符", *details.characters)) : std::nullopt};
+        parts = {details.source, details.characters ? std::optional(count("{0} chars", "{0} chars", *details.characters)) : std::nullopt};
         break;
     case ClipboardRecordKind::url: parts = {details.source ? details.source : host(record.preview)}; break;
     case ClipboardRecordKind::image:
@@ -388,9 +388,9 @@ std::string ClipboardCanvas::meta(const ClipboardRecord& record, core::Language 
         break;
     case ClipboardRecordKind::files: {
         std::string extent;
-        if (details.fileCount && *details.fileCount > 1) extent = count("{0} items", "{0} 项", *details.fileCount);
+        if (details.fileCount && *details.fileCount > 1) extent = count("{0} items", "{0} items", *details.fileCount);
         else if (details.byteCount) extent = fileSize(*details.byteCount);
-        else extent = core::localized("Folder", "文件夹", language);
+        else extent = core::localized("Folder", "Folder", language);
         parts = {details.source, extent};
         break;
     }
@@ -407,17 +407,17 @@ std::string ClipboardCanvas::meta(const ClipboardRecord& record, core::Language 
 std::string ClipboardCanvas::age(double createdAt, double now, core::Language language) {
     const double elapsed = now - createdAt;
     const std::int64_t seconds = std::isfinite(elapsed) && elapsed > 0 ? std::int64_t(std::min(elapsed, 9.2e18)) : 0;
-    if (seconds < 60) return core::localized("NOW", "刚刚", language);
+    if (seconds < 60) return core::localized("NOW", "NOW", language);
     const auto value = [&](std::string_view en, std::string_view zh, std::int64_t n) {
         const std::string text = number(n);
         const std::array<std::string_view, 1> args{text};
         return core::localized(en, zh, language, args);
     };
     const std::int64_t minutes = seconds / 60;
-    if (minutes < 60) return value("{0} MIN", "{0} 分钟", minutes);
+    if (minutes < 60) return value("{0} MIN", "{0} MIN", minutes);
     const std::int64_t hours = minutes / 60;
-    if (hours < 24) return value("{0} H", "{0} 小时", hours);
-    return value("{0} D", "{0} 天", hours / 24);
+    if (hours < 24) return value("{0} H", "{0} H", hours);
+    return value("{0} D", "{0} D", hours / 24);
 }
 // ByteCountFormatter (.file): design::format::fileSize (shared with the File Shelf).
 std::string ClipboardCanvas::fileSize(std::int64_t bytes) { return d::format::fileSize(bytes); }

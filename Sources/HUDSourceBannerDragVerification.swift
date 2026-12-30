@@ -79,7 +79,7 @@ enum HUDSourceBannerDragVerification {
             priorAction = source.onAction; priorWidgetState = source.widgetState
             priorSourcePointer = priorSourcePointer ?? source.pointerLocationProvider
             var state = HUDSourceWatchWidgets.State.desktopReference
-            state.profile = HUDSourceWatchWidgets.Profile(displayName: "管理员", level: 60, isMaximumLevel: true,
+            state.profile = HUDSourceWatchWidgets.Profile(displayName: "Administrator", level: 60, isMaximumLevel: true,
                 avatarArtwork: "icon_chr_0004_pelica", frameArtwork: "icon_user_avatar_frame_bp_1")
             state.bannerArtworks = ["yvonne_banner", "weapon_typhoeus_banner"]
             state.bannerPaused = true

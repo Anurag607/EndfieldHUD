@@ -9,8 +9,7 @@ namespace endfield::modules {
 // per-app switch lives in Windows Settings > System > Notifications. Every
 // other Calendar caption and error keeps its Mac source pair.
 inline constexpr core::TranslationEntry calendarWindowsNotificationsOff{
-    "Notifications are off in Windows Settings","通知已在 Windows 设置中关闭","通知已在 Windows 設定中關閉",
-    "Windows の設定で通知が無効になっています","Windows 설정에서 알림이 꺼져 있습니다"};
+    "Notifications are off in Windows Settings", "Notifications are off in Windows Settings", "Notifications are off in Windows Settings", "Notifications are off in Windows Settings", "Notifications are off in Windows Settings"};
 std::string calendarNotificationsOff(core::Language);
 // HUDCalendarController.reminderStatus in the current language (the Calendar
 // Reminders toast's caption when reminders are off, MODS-660).

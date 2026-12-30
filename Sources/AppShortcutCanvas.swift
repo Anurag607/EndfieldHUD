@@ -58,7 +58,7 @@ final class AppShortcutCanvas: HUDDesignCanvas {
         rerender()
     }
 
-    func showError(_ message: String) { toast(icon: .warn, "Notice", "提示", detail: message) }
+    func showError(_ message: String) { toast(icon: .warn, "Notice", "Notice", detail: message) }
 
     /// An application dragged over the screen (the host forwards file drags);
     /// the plane holds still while it is over the drop target.
@@ -85,9 +85,9 @@ final class AppShortcutCanvas: HUDDesignCanvas {
 
     /// Adds the one application in `urls` (chooser, drop or paste).
     @discardableResult func importURLs(_ urls: [URL]) -> Bool {
-        guard let store else { showError(L10n.text("Shortcut storage is unavailable", "快捷方式存储不可用")); return false }
+        guard let store else { showError(L10n.text("Shortcut storage is unavailable")); return false }
         guard urls.count == 1, let url = urls.first else {
-            showError(L10n.text("Choose one application to customize", "请选择一个应用进行设置")); return false
+            showError(L10n.text("Choose one application to customize")); return false
         }
         do {
             let candidate = try store.inspect(url: url)
@@ -95,7 +95,7 @@ final class AppShortcutCanvas: HUDDesignCanvas {
             revealsEnd = true
             reload()
             onSaved?(saved)
-            toast(icon: .plus, "App added", "已添加到右侧列表", detail: L10n.text("Click the icon to change it", "点击图标即可更换"))
+            toast(icon: .plus, "App added", "App added", detail: L10n.text("Click the icon to change it"))
             return true
         } catch { showError(error.localizedDescription); return false }
     }
@@ -104,11 +104,11 @@ final class AppShortcutCanvas: HUDDesignCanvas {
 
     override func buildPage(_ page: HUDDesignPage) {
         rows = [:]; tiles = [:]; grips = []; reorder = nil
-        let add = HUDButton(id: "apps:add", title: L10n.text("Add App", "添加应用"), icon: .plus, kind: .primary, size: .small, env: env)
+        let add = HUDButton(id: "apps:add", title: L10n.text("Add App"), icon: .plus, kind: .primary, size: .small, env: env)
         add.place(at: .zero)
         add.isEnabled = store != nil
         add.onActivate = { [weak self] in self?.chooseApplication() }
-        header.configure(crumbs: ["SHORTCUTS"], code: "MOD-18", title: HUDModuleTitle("Shortcuts", "应用快捷方式"),
+        header.configure(crumbs: ["SHORTCUTS"], code: "MOD-18", title: HUDModuleTitle("Shortcuts", "Shortcuts"),
                          counter: HUDFormat.pad2(items.count), showsBack: false, actions: [add])
         let top = HUDMetric.headerHeight
         if items.isEmpty {
@@ -152,31 +152,31 @@ final class AppShortcutCanvas: HUDDesignCanvas {
         let centre: CGFloat = 8 + (Self.rowHeight - 14) / 2
         // The row's left edge: drag to reorder; a press opens the item menu (Change icon, move,
         // Remove), which is also how keyboard and VoiceOver reach those actions.
-        let grip = HUDDragGrip(id: "apps:\(item.id.uuidString):grip", label: L10n.text("App options", "应用选项") + ", " + item.name,
+        let grip = HUDDragGrip(id: "apps:\(item.id.uuidString):grip", label: L10n.text("App options") + ", " + item.name,
                                size: CGSize(width: 14, height: Self.rowHeight), dotsAt: CGPoint(x: 5, y: centre - 5), env: env)
         grip.onActivate = { [weak self, weak grip] in self?.openItemMenu(item.id, anchor: grip) }
         grip.onDrag = { [weak self, weak grip] phase, point in
             guard let self, let grip else { return }
             self.dragRow(item.id, phase: phase, at: self.root.convert(point, from: grip.layer))
         }
-        let tile = AppShortcutTile(id: "apps:\(item.id.uuidString):icon", label: L10n.text("Change icon", "更换图标") + ", " + item.name,
+        let tile = AppShortcutTile(id: "apps:\(item.id.uuidString):icon", label: L10n.text("Change icon") + ", " + item.name,
                                    artwork: artwork(item.iconPreset, for: item), env: env)
         tile.onActivate = { [weak self, weak tile] in
             guard let self, let tile else { return }
             if self.isMenuOpen { self.closeMenu() } else { self.openIconMenu(item, anchor: tile) }
         }
-        let remove = HUDIconButton(id: "apps:\(item.id.uuidString):remove", label: L10n.text("Remove", "移除") + " " + item.name, icon: .x, env: env)
+        let remove = HUDIconButton(id: "apps:\(item.id.uuidString):remove", label: L10n.text("Remove") + " " + item.name, icon: .x, env: env)
         remove.onActivate = { [weak self] in self?.confirmRemove(item) }
-        let open = HUDIconButton(id: "apps:\(item.id.uuidString):open", label: L10n.text("Open", "打开") + " " + item.name, icon: .ext, style: .light, env: env)
+        let open = HUDIconButton(id: "apps:\(item.id.uuidString):open", label: L10n.text("Open") + " " + item.name, icon: .ext, style: .light, env: env)
         open.onActivate = { [weak self] in
             self?.onLaunch?(item.id)
-            self?.toast(icon: .ext, "Opening", "正在打开", detail: item.name)
+            self?.toast(icon: .ext, "Opening", "Opening", detail: item.name)
         }
         let fieldX: CGFloat = 16 + 40 + 14
         let removeX = width - 10 - 30, openX = removeX - 8 - 30
         var options = HUDDesignTextField.Options()
         options.light = true; options.maximumLength = Self.nameLimit
-        let field = HUDDesignTextField(id: "apps:\(item.id.uuidString):name", label: L10n.text("Shortcut name", "快捷方式名称"),
+        let field = HUDDesignTextField(id: "apps:\(item.id.uuidString):name", label: L10n.text("Shortcut name"),
                                        text: item.name, size: CGSize(width: openX - 8 - fieldX, height: 30), options: options, env: env)
         field.onCommit = { [weak self, weak field] text in self?.rename(item.id, to: text, field: field) }
         register(field)
@@ -199,10 +199,10 @@ final class AppShortcutCanvas: HUDDesignCanvas {
         guard let index = items.firstIndex(where: { $0.id == id }), let row = rows[id] else { return }
         if isMenuOpen { closeMenu(); return }
         let item = items[index]
-        let entries = [HUDMenu.Item(id: "icon", title: L10n.text("Change icon", "更换图标")),
-                       HUDMenu.Item(id: "up", title: L10n.text("Move up", "上移"), separatorBefore: true, enabled: index > 0),
-                       HUDMenu.Item(id: "down", title: L10n.text("Move down", "下移"), enabled: index + 1 < items.count),
-                       HUDMenu.Item(id: "remove", title: L10n.text("Remove", "移除"), danger: true, separatorBefore: true)]
+        let entries = [HUDMenu.Item(id: "icon", title: L10n.text("Change icon")),
+                       HUDMenu.Item(id: "up", title: L10n.text("Move up"), separatorBefore: true, enabled: index > 0),
+                       HUDMenu.Item(id: "down", title: L10n.text("Move down"), enabled: index + 1 < items.count),
+                       HUDMenu.Item(id: "remove", title: L10n.text("Remove"), danger: true, separatorBefore: true)]
         openMenu(id: "apps:item", items: entries, anchorRect: anchor?.rect(in: root) ?? row.rect(in: root), anchor: anchor,
                  minimumWidth: 168) { [weak self] picked in
             guard let self else { return }
@@ -314,15 +314,15 @@ final class AppShortcutCanvas: HUDDesignCanvas {
     }
 
     private func confirmRemove(_ item: AppShortcut) {
-        confirm(HUDConfirmRequest(id: "apps:remove", title: L10n.text("Remove \(item.name)?", "移除 \(item.name)？"),
-                                  message: L10n.text("The app itself stays installed", "应用本身不会被卸载"),
-                                  confirmTitle: L10n.text("Remove", "移除"), danger: true, icon: .trash)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "apps:remove", title: L10n.text("Remove \(item.name)?"),
+                                  message: L10n.text("The app itself stays installed"),
+                                  confirmTitle: L10n.text("Remove"), danger: true, icon: .trash)) { [weak self] in
             guard let self, let store = self.store else { return }
             do {
                 try store.remove(id: item.id)
                 self.reload()
                 self.onRemoved?(item.name)
-                self.toast(icon: .trash, "Shortcut removed", "应用未被卸载")
+                self.toast(icon: .trash, "Shortcut removed", "Shortcut removed")
             } catch { self.showError(error.localizedDescription) }
         }
     }
@@ -333,8 +333,8 @@ final class AppShortcutCanvas: HUDDesignCanvas {
         guard store != nil, chooser == nil, let window = context.host?.window else { return }
         endEditing(commit: true)
         let panel = NSOpenPanel()
-        panel.title = L10n.text("Choose an application", "选择应用")
-        panel.prompt = L10n.text("Choose", "选择")
+        panel.title = L10n.text("Choose an application")
+        panel.prompt = L10n.text("Choose")
         panel.canChooseFiles = true; panel.canChooseDirectories = false
         panel.treatsFilePackagesAsDirectories = false; panel.allowsMultipleSelection = false
         panel.allowsOtherFileTypes = false; panel.resolvesAliases = true

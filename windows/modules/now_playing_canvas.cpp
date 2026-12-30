@@ -119,7 +119,7 @@ private:
 // release commits once. Between clock ticks the bar runs linearly.
 class NowPlayingCanvas::SeekBar final : public d::Control {
 public:
-    SeekBar(d::Builder& b, double width) : Control(b.env, "seek", core::localized("Playback position", "播放进度", b.env.language), b.layer("seek")), b_(&b), width_(width) {
+    SeekBar(d::Builder& b, double width) : Control(b.env, "seek", core::localized("Playback position", "Playback position", b.env.language), b.layer("seek")), b_(&b), width_(width) {
         const auto& p = palette();
         auto& l = layer();
         l.setBounds({width, 22});
@@ -223,7 +223,7 @@ private:
 class NowPlayingCanvas::VolumePopup final : public d::Control {
 public:
     static constexpr Rect track{19, 30, 6, 106};
-    explicit VolumePopup(d::Builder& b) : Control(b.env, "appVolume", core::localized("Playing app volume", "当前播放应用音量", b.env.language), b.layer("appVolume")) {
+    explicit VolumePopup(d::Builder& b) : Control(b.env, "appVolume", core::localized("Playing app volume", "Playing app volume", b.env.language), b.layer("appVolume")) {
         const auto& p = palette();
         auto& l = layer();
         const Rect bounds{0, 0, 44, 150};
@@ -294,7 +294,7 @@ private:
 // primary gradient; hover scales it 1.06 and brightens it, a press .95.
 class NowPlayingCanvas::PlayButton final : public d::Control {
 public:
-    explicit PlayButton(d::Builder& b) : Control(b.env, "playPause", core::localized("Play", "播放", b.env.language), b.layer("playPause")) {
+    explicit PlayButton(d::Builder& b) : Control(b.env, "playPause", core::localized("Play", "Play", b.env.language), b.layer("playPause")) {
         const auto& p = palette();
         auto& l = layer();
         const Rect bounds{0, 0, 54, 54};
@@ -320,7 +320,7 @@ public:
         if (v == playing_) return;
         playing_ = v;
         d::setIcon(*glyph_, v ? d::Icon::pause : d::Icon::play, 22, d::fixed::nearBlack);
-        label = v ? core::localized("Pause", "暂停", env().language) : core::localized("Play", "播放", env().language);
+        label = v ? core::localized("Pause", "Pause", env().language) : core::localized("Play", "Play", env().language);
     }
     void hoverChanged() override { d::applyHoverMotion(*this, 0, 1.06, .95, brighten_); }
     void pressChanged() override { d::applyHoverMotion(*this, 0, 1.06, .95, brighten_); }
@@ -450,11 +450,11 @@ void NowPlayingCanvas::buildPage(d::Page& page) {
     auto& timeline = buildTimeline(page);
     auto& transport = page.makeLayer("nowPlaying.transport");
     auto& extras = page.makeLayer("nowPlaying.extras");
-    auto& previous = page.make<d::IconButton>("previous", text("Previous track", "上一首"), d::Icon::prev, d::IconButton::Style::dark, true, true);
+    auto& previous = page.make<d::IconButton>("previous", text("Previous track", "Previous track"), d::Icon::prev, d::IconButton::Style::dark, true, true);
     auto& play = page.make<PlayButton>();
-    auto& next = page.make<d::IconButton>("next", text("Next track", "下一首"), d::Icon::next, d::IconButton::Style::dark, true, true);
-    auto& volume = page.make<d::IconButton>("volume", text("App volume", "应用音量"), d::Icon::vol);
-    auto& lyricsToggle = page.make<d::IconButton>("lyrics", text("Lyrics", "歌词"), d::Icon::lyric);
+    auto& next = page.make<d::IconButton>("next", text("Next track", "Next track"), d::Icon::next, d::IconButton::Style::dark, true, true);
+    auto& volume = page.make<d::IconButton>("volume", text("App volume", "App volume"), d::Icon::vol);
+    auto& lyricsToggle = page.make<d::IconButton>("lyrics", text("Lyrics", "Lyrics"), d::Icon::lyric);
     previous.onActivate = [this] { previousTrack(); };
     play.onActivate = [this] { if (services_.perform) services_.perform({NowPlayingIntentKind::playPause, input().session}); };
     next.onActivate = [this] { nextTrack(); };
@@ -478,7 +478,7 @@ void NowPlayingCanvas::buildPage(d::Page& page) {
     page.layer().add(panel.layer());
     popup_ = &panel;
     // The track for UI Automation (title / artist / album, or nothing playing) on the cover; it never takes a press.
-    auto& readout = page.builder().controls.make<d::Readout>(env(), "track", text("Now Playing", "当前播放"), trackStatus(), cover);
+    auto& readout = page.builder().controls.make<d::Readout>(env(), "track", text("Now Playing", "Now Playing"), trackStatus(), cover);
     trackReadout_ = &readout;
     page.add(readout);
     page.add(*seek_);
@@ -507,7 +507,7 @@ d::Layer& NowPlayingCanvas::buildCover(d::Page& page, const std::optional<NowPla
     if (!track) {
         auto& stripes = page.makeLayer("nowPlaying.cover.hatch");
         stripes.setFrame(bounds); d::setPath(stripes, hatch(size), d::white(.14));
-        auto& label = textLayer(b, "nowPlaying.cover.label", text("No music playing", "未在播放音乐"), d::type::label(p),
+        auto& label = textLayer(b, "nowPlaying.cover.label", text("No music playing", "No music playing"), d::type::label(p),
             {0, (size.height - 96) / 2 + 86, size.width, 10}, d::TextAlignment::center);
         // 72 px ring, 14 px gap and the 10 px label, centred as one block.
         ring.setPosition({size.width / 2, (size.height - 96) / 2 + 36});
@@ -559,7 +559,7 @@ d::Layer& NowPlayingCanvas::buildTimeline(d::Page& page) {
 // --- In-place updates (:290-398) ---------------------------------------------------------------
 std::string NowPlayingCanvas::trackStatus() const {
     const auto& t = input().track;
-    if (!t) return text("No music playing", "未在播放音乐");
+    if (!t) return text("No music playing", "No music playing");
     std::string out;
     for (const auto* part : {&t->title, &t->artist, &t->album}) {
         if (part->empty()) continue;

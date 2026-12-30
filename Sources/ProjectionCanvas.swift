@@ -50,9 +50,9 @@ final class ProjectionCanvas: HUDDesignCanvas {
         page.stagger(toolbar)
         y += toolbar.bounds.height + 10
 
-        let widthRow = HUDRowPlate(id: "row:penWidth", title: L10n.text("Pen width", "画笔粗细"), variant: .slider, width: width, env: env)
+        let widthRow = HUDRowPlate(id: "row:penWidth", title: L10n.text("Pen width", "Brush thickness"), variant: .slider, width: width, env: env)
         let area = widthRow.controlArea
-        let slider = HUDSlider(id: "penWidth", label: L10n.text("Pen width", "画笔粗细"),
+        let slider = HUDSlider(id: "penWidth", label: L10n.text("Pen width", "Brush thickness"),
                                value: min(ProjectionSettings.widthRange.upperBound, settings.values.width),
                                range: HUDSlider.Range(minimum: ProjectionSettings.widthRange.lowerBound,
                                                       maximum: ProjectionSettings.widthRange.upperBound, step: 1),
@@ -70,8 +70,8 @@ final class ProjectionCanvas: HUDDesignCanvas {
         }
         page.add(widthRow); page.add(slider)
 
-        let backgroundRow = HUDRowPlate(id: "row:dotted", title: L10n.text("Dotted background", "点阵背景"), width: width, env: env)
-        let toggle = HUDToggle(id: "dotted", label: L10n.text("Dotted background", "点阵背景"), isOn: settings.values.background, env: env)
+        let backgroundRow = HUDRowPlate(id: "row:dotted", title: L10n.text("Dotted background"), width: width, env: env)
+        let toggle = HUDToggle(id: "dotted", label: L10n.text("Dotted background"), isOn: settings.values.background, env: env)
         toggle.onChange = { [weak self] on in self?.change { $0.background = on } }
         binders.append { [weak self, weak toggle] in guard let self else { return }; toggle?.setOn(self.settings.values.background, animated: true) }
         backgroundRow.setCluster([toggle.layer])
@@ -83,16 +83,16 @@ final class ProjectionCanvas: HUDDesignCanvas {
             y += row.layer.bounds.height + HUDMetric.rowGap
         }
 
-        let open = HUDButton(id: "open", title: L10n.text("Open projection", "打开投影"), icon: .ext, kind: .primary, size: .large, env: env)
+        let open = HUDButton(id: "open", title: L10n.text("Open projection"), icon: .ext, kind: .primary, size: .large, env: env)
         open.place(at: CGPoint(x: ((width - open.preferredWidth) / 2).rounded(), y: y - HUDMetric.rowGap + 12))
         open.onActivate = { [weak self] in
             self?.onOpen?()
-            self?.toast(icon: .ext, "Projection", "投影已打开")
+            self?.toast(icon: .ext, "Projection", "Projection")
         }
         HUDMotion.perform { page.layer.addSublayer(open.layer) }
         page.add(open); page.stagger(open.layer)
 
-        header.configure(crumbs: ["PROJECTION"], code: "MOD-09", title: HUDModuleTitle("Projection", "投影"),
+        header.configure(crumbs: ["PROJECTION"], code: "MOD-09", title: HUDModuleTitle("Projection", "Projection"),
                          counter: counter, showsBack: false)
     }
 
@@ -144,7 +144,7 @@ final class ProjectionCanvas: HUDDesignCanvas {
         var x: CGFloat = 6
         for hex in ProjectionSettings.palette {
             let name = String(format: "%06X", hex)
-            let swatch = HUDSwatch(id: "color:" + name, label: L10n.text("Pen color", "画笔颜色") + " #" + name,
+            let swatch = HUDSwatch(id: "color:" + name, label: L10n.text("Pen color") + " #" + name,
                                    color: HUDColor.rgb(hex), size: 22, env: env)
             swatch.onActivate = { [weak self] in self?.change { $0.color = hex; $0.erasing = false } }
             binders.append { [weak self, weak swatch] in guard let self else { return }; swatch?.isSelected = self.settings.values.color == hex }
@@ -153,7 +153,7 @@ final class ProjectionCanvas: HUDDesignCanvas {
             x += 22 + 6
         }
         // Any other colour: the shared custom-colour picker (wheel + brightness).
-        let custom = HUDSwatch(id: "color:custom", label: L10n.text("Custom color", "自定义颜色"), color: nil, size: 22, env: env)
+        let custom = HUDSwatch(id: "color:custom", label: L10n.text("Custom color"), color: nil, size: 22, env: env)
         custom.onActivate = { [weak self, weak custom] in guard let self, let custom else { return }; self.openColorPicker(anchor: custom) }
         binders.append { [weak self, weak custom] in
             guard let self else { return }; custom?.isSelected = !ProjectionSettings.palette.contains(self.settings.values.color)
@@ -169,10 +169,10 @@ final class ProjectionCanvas: HUDDesignCanvas {
         }
         x += 4 + 1 + 4 + 6
         let tools: [(String, String, HUDIcon, (ProjectionSettings.Values) -> Bool, () -> Void)] = [
-            ("pen", L10n.text("Pen", "画笔"), .pen, { !$0.erasing }, { [weak self] in self?.change { $0.erasing = false } }),
-            ("eraser", L10n.text("Eraser", "橡皮擦"), .eraser, { $0.erasing }, { [weak self] in self?.change { $0.erasing = true } }),
-            ("background", L10n.text("Background", "背景"), .grid, { $0.background }, { [weak self] in self?.change { $0.background.toggle() } }),
-            ("media", L10n.text("Insert media", "插入媒体"), .image, { _ in false }, { [weak self] in self?.insertMedia() })
+            ("pen", L10n.text("Pen"), .pen, { !$0.erasing }, { [weak self] in self?.change { $0.erasing = false } }),
+            ("eraser", L10n.text("Eraser"), .eraser, { $0.erasing }, { [weak self] in self?.change { $0.erasing = true } }),
+            ("background", L10n.text("Background"), .grid, { $0.background }, { [weak self] in self?.change { $0.background.toggle() } }),
+            ("media", L10n.text("Insert media"), .image, { _ in false }, { [weak self] in self?.insertMedia() })
         ]
         for (id, label, icon, on, action) in tools {
             let button = HUDIconButton(id: id, label: label, icon: icon, env: env)
@@ -182,7 +182,7 @@ final class ProjectionCanvas: HUDDesignCanvas {
             page.add(button)
             x += 30 + 6
         }
-        let clear = HUDButton(id: "clear", title: L10n.text("Clear all", "全部清除"), icon: .trash, kind: .secondary, size: .small, env: env)
+        let clear = HUDButton(id: "clear", title: L10n.text("Clear all"), icon: .trash, kind: .secondary, size: .small, env: env)
         clear.place(at: CGPoint(x: HUDMetric.box.width - 6 - clear.preferredWidth, y: (height - HUDButton.Size.small.height) / 2))
         clear.onActivate = { [weak self] in self?.confirmClear() }
         binders.append { [weak self, weak clear] in guard let self else { return }; clear?.isEnabled = self.settings.hasDrawing }
@@ -195,7 +195,7 @@ final class ProjectionCanvas: HUDDesignCanvas {
 
     private func openColorPicker(anchor: HUDControl) {
         if isPopoverOpen { closePopover(); return }
-        let picker = NotesFormatBar.colorPicker(id: "penColor", title: L10n.text("PEN COLOR", "画笔颜色"), color: settings.values.color,
+        let picker = NotesFormatBar.colorPicker(id: "penColor", title: L10n.text("PEN COLOR", "Pen color"), color: settings.values.color,
                                                 env: env, bubbleHost: top) { [weak self] hex in
             self?.change { $0.color = hex; $0.erasing = false }
         }
@@ -208,13 +208,13 @@ final class ProjectionCanvas: HUDDesignCanvas {
     }
 
     private func confirmClear() {
-        confirm(HUDConfirmRequest(id: "projectionClear", title: L10n.text("Clear the projection canvas?", "清空投影画布？"),
-                                  message: L10n.text("Source files stay intact", "源文件保持不变"),
-                                  confirmTitle: L10n.text("Clear all", "全部清除"), danger: true, icon: .trash)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "projectionClear", title: L10n.text("Clear the projection canvas?"),
+                                  message: L10n.text("Source files stay intact"),
+                                  confirmTitle: L10n.text("Clear all"), danger: true, icon: .trash)) { [weak self] in
             guard let self else { return }
             self.settings.clearDrawing()
             self.refresh()
-            self.toast(icon: .trash, "Canvas cleared", "画布已清空")
+            self.toast(icon: .trash, "Canvas cleared", "Canvas cleared")
         }
     }
 

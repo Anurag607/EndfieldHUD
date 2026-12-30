@@ -37,7 +37,7 @@ std::string failureMessage(std::string_view message);
 // sites, each inside FatalStage("start", owner)): reported like a disabled
 // owner, with operation "start". Called inside the catch.
 ModuleFailure startFailure(std::string_view owner, const std::exception&);
-// The stderr / OutputDebugString line: "EndfieldHUD module <owner> could not
+// The stderr / OutputDebugString line: "Aster module <owner> could not
 // start (<type>)" or "... was disabled after a <type> during <operation>",
 // then ": <message>" and " (<stage>)".
 std::string failureLine(const ModuleFailure&);
@@ -69,7 +69,7 @@ bool appendBoundedRecord(const std::filesystem::path& path, std::string_view rec
 class ModuleFailureLog final {
 public:
     static constexpr std::size_t maximumBytes = 16 * 1024;
-    static constexpr std::string_view header = "EndfieldHUD module failure\n";
+    static constexpr std::string_view header = "Aster module failure\n";
     // A failure, a rebuild, the next failure ... and the stop at the repair cap.
     static constexpr std::size_t recordsPerOwner = 8;
     explicit ModuleFailureLog(std::filesystem::path path) : path_(std::move(path)) {}

@@ -114,7 +114,7 @@ std::vector<std::uint8_t> pixel() {
     return {png.begin(), png.end()};
 }
 constexpr UINT serviceNotice = WM_APP + 0x31;
-constexpr wchar_t windowClass[] = L"EndfieldHUD.SystemProvidersCoverage";
+constexpr wchar_t windowClass[] = L"Aster.SystemProvidersCoverage";
 LRESULT CALLBACK serviceWindow(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
     auto* services = reinterpret_cast<gpu::SystemServices*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
     if (services && services->handle_message(message, w, l)) return 0;
@@ -248,7 +248,7 @@ public:
                    "Detaching returns to the 5 s session history");
 
         // Storage title and Clipboard status vocabulary.
-        step.check(gpu::storageVolumeTitle("", "Local Disk (C:)", "C:\\", "Startup disk") == "Local Disk" && gpu::storageVolumeTitle("", "", "C:\\", "启动磁盘") == "启动磁盘",
+        step.check(gpu::storageVolumeTitle("", "Local Disk (C:)", "C:\\", "Startup disk") == "Local Disk" && gpu::storageVolumeTitle("", "", "C:\\", "Startup disk") == "Startup disk",
                    "An unlabelled volume takes Explorer's name");
         step.check(!gpu::clipboardStatusText(gpu::clipboard_status::pending, core::Language::english) &&
                    gpu::clipboardStatusText(gpu::clipboard_status::tooManyFiles, core::Language::english) == "This file selection is too large to cache",
@@ -279,7 +279,7 @@ private:
                    "GPU: the total load (3D + Copy on the busier adapter), per app and overall");
         const auto language = cycle % 2 ? core::Language::japanese : core::Language::simplifiedChinese;
         step.check(gpu::activityGPUInstance("pid_4_luid_0x0_0x1_phys_0_eng_0_engtype_3D").has_value() && modules::telemetry::percent(37.5) == "37.5%" &&
-                   core::localized("TOTAL LOAD", "总负载", language) == (cycle % 2 ? "合計負荷" : "总负载"),
+                   core::localized("TOTAL LOAD", "TOTAL LOAD", language) == (cycle % 2 ? "合計負荷" : "TOTAL LOAD"),
                    "Activity parses GPU engine instances; the GPU row reads its total load like CPU (Total Load in the HUD language)");
         // Storage: the startup disk first, internal before removable disks, then
         // by name; a chosen eighth disk keeps the menu's last place.
@@ -310,7 +310,7 @@ private:
     const gpu::ClipboardItem* front() const { const auto& items = services_.clipboard().items(); return items.empty() ? nullptr : &items.front(); }
 
     void clipboard(app::ModuleCoverage& step, unsigned cycle) {
-        const auto url = board_->id(L"UniformResourceLocatorW"), owner = board_->id(L"EndfieldHUD.Windows.ClipboardOwner.v1"), png = board_->id(L"PNG");
+        const auto url = board_->id(L"UniformResourceLocatorW"), owner = board_->id(L"Aster.Windows.ClipboardOwner.v1"), png = board_->id(L"PNG");
         // ClipboardStore.read: the explicit URL type is the link, the string its original text.
         const std::u16string digit(1, static_cast<char16_t>(u'0' + cycle));
         const auto original = u"Endfield 链接 " + digit;

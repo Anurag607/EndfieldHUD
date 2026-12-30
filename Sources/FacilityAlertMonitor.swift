@@ -24,9 +24,9 @@ enum FacilityAlertKind: String, CaseIterable {
 
     private func title(language: AppLanguage?) -> String {
         switch self {
-        case .disk: return L10n.text("LOW DISK SPACE", "存储空间不足", language: language)
-        case .memory: return L10n.text("HIGH MEMORY PRESSURE", "内存压力过高", language: language)
-        case .heat: return L10n.text("OVERHEATING", "设备过热", language: language)
+        case .disk: return L10n.text("LOW DISK SPACE", language: language)
+        case .memory: return L10n.text("HIGH MEMORY PRESSURE", language: language)
+        case .heat: return L10n.text("OVERHEATING", language: language)
         }
     }
 }
@@ -145,21 +145,21 @@ struct FacilityAlert: Equatable {
         case .disk(let disk): return "\(disk.freePercent)%"
         case .memory(let memory):
             if let usage = memory.usage { return "\(usage.usedPercent)%" }
-            return memory.pressure == .critical ? L10n.text("CRITICAL", "危急") : L10n.text("WARNING", "警告")
+            return memory.pressure == .critical ? L10n.text("CRITICAL") : L10n.text("WARNING")
         case .heat(let heat):
             if let celsius = heat.temperatureCelsius { return "\(Int(celsius.rounded()))°C" }
-            return heat.state == .critical ? L10n.text("CRITICAL", "危急") : L10n.text("SERIOUS", "严重")
+            return heat.state == .critical ? L10n.text("CRITICAL") : L10n.text("SERIOUS")
         }
     }
 
     /// The small label under the banner value.
     var unit: String {
         switch measurement {
-        case .disk: return L10n.text("FREE", "可用")
-        case .memory: return L10n.text("PRESSURE", "压力")
+        case .disk: return L10n.text("FREE")
+        case .memory: return L10n.text("PRESSURE")
         case .heat(let heat):
             // Public APIs expose no CPU die temperature; the reading is the battery's.
-            return heat.temperatureCelsius == nil ? L10n.text("THERMAL STATE", "热状态") : L10n.text("BATTERY", "电池")
+            return heat.temperatureCelsius == nil ? L10n.text("THERMAL STATE") : L10n.text("BATTERY")
         }
     }
 
@@ -168,14 +168,14 @@ struct FacilityAlert: Equatable {
         switch measurement {
         case .disk(let disk):
             let name = disk.volumeName, left = Self.storage(bytes: disk.availableBytes)
-            return L10n.text("\(name)  \(left) left", "\(name)  剩余 \(left)")
+            return L10n.text("\(name)  \(left) left")
         case .memory(let memory):
             guard let usage = memory.usage else { return "" }
             let used = Self.gigabytes(usage.usedBytes), total = Self.gigabytes(usage.totalBytes)
-            return L10n.text("\(used) / \(total) GB in use", "已用 \(used) / \(total) GB")
+            return L10n.text("\(used) / \(total) GB in use")
         case .heat:
             // The thermal state documentation: at serious, fans run at maximum speed.
-            return L10n.text("Fans at maximum", "风扇全速运转")
+            return L10n.text("Fans at maximum")
         }
     }
 
@@ -183,9 +183,9 @@ struct FacilityAlert: Equatable {
     /// `DISK 8% FREE`, `RAM 92% PRESSURE`, `HEAT 92°C`.
     var tagLabel: String {
         switch kind {
-        case .disk: return L10n.text("DISK", "磁盘")
-        case .memory: return L10n.text("RAM", "RAM")
-        case .heat: return L10n.text("HEAT", "温度")
+        case .disk: return L10n.text("DISK")
+        case .memory: return L10n.text("RAM")
+        case .heat: return L10n.text("HEAT")
         }
     }
     var tagSuffix: String? { kind == .heat ? nil : unit }

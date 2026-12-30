@@ -57,7 +57,7 @@ if(WIN32)
 
   # Power module area (app/module_owner.hpp, "Adding a module area"): the HUD
   # charge badge, the floating alert and the battery rules as ONE ModuleOwner,
-  # registered for EndfieldHUD.exe and the hidden coverage harness. The alert
+  # registered for Aster.exe and the hidden coverage harness. The alert
   # window renders with the packaged shell.shader resource (app.cmake).
   add_library(hud_power_area STATIC app/areas/power_module.cpp)
   target_include_directories(hud_power_area PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

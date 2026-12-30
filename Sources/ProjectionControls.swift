@@ -29,15 +29,15 @@ final class ProjectionToolbar {
 
     init(env: HUDDesignEnvironment) {
         self.env = env
-        custom = HUDSwatch(id: "color:custom", label: L10n.text("Custom color", "自定义颜色"), color: nil, size: 22, env: env)
-        pen = HUDIconButton(id: "pen", label: L10n.text("Pen", "画笔"), icon: .pen, env: env)
-        eraser = HUDIconButton(id: "eraser", label: L10n.text("Eraser", "橡皮擦"), icon: .eraser, env: env)
-        brush = HUDDropdown(id: "brush", label: L10n.text("Brush thickness", "画笔粗细"), value: "80 PX", size: .small, width: 84, env: env)
-        background = HUDIconButton(id: "background", label: L10n.text("Background", "背景"), icon: .grid, env: env)
-        let appearance = HUDIconButton(id: "appearance", label: L10n.text("Background appearance", "背景外观"), icon: .eye, env: env)
-        let media = HUDIconButton(id: "media", label: L10n.text("Image/Video", "图片/视频"), icon: .image, env: env)
-        let clear = HUDButton(id: "clear", title: L10n.text("Clear all", "清空"), icon: .trash, kind: .secondary, size: .small, env: env)
-        let close = HUDButton(id: "close", title: L10n.text("Return", "返回"), icon: .back, kind: .primary, size: .small, env: env)
+        custom = HUDSwatch(id: "color:custom", label: L10n.text("Custom color"), color: nil, size: 22, env: env)
+        pen = HUDIconButton(id: "pen", label: L10n.text("Pen"), icon: .pen, env: env)
+        eraser = HUDIconButton(id: "eraser", label: L10n.text("Eraser"), icon: .eraser, env: env)
+        brush = HUDDropdown(id: "brush", label: L10n.text("Brush thickness"), value: "80 PX", size: .small, width: 84, env: env)
+        background = HUDIconButton(id: "background", label: L10n.text("Background"), icon: .grid, env: env)
+        let appearance = HUDIconButton(id: "appearance", label: L10n.text("Background appearance"), icon: .eye, env: env)
+        let media = HUDIconButton(id: "media", label: L10n.text("Image/Video"), icon: .image, env: env)
+        let clear = HUDButton(id: "clear", title: L10n.text("Clear all", "Clear"), icon: .trash, kind: .secondary, size: .small, env: env)
+        let close = HUDButton(id: "close", title: L10n.text("Return"), icon: .back, kind: .primary, size: .small, env: env)
         let height = Self.height
         var x: CGFloat = 12
         func place(_ control: HUDControl) {
@@ -56,7 +56,7 @@ final class ProjectionToolbar {
         }
         for hex in ProjectionSettings.palette {
             let name = String(format: "%06X", hex)
-            let swatch = HUDSwatch(id: "color:" + name, label: L10n.text("Pen color", "画笔颜色") + " #" + name, color: HUDColor.rgb(hex), size: 22, env: env)
+            let swatch = HUDSwatch(id: "color:" + name, label: L10n.text("Pen color") + " #" + name, color: HUDColor.rgb(hex), size: 22, env: env)
             swatches.append((hex, swatch)); place(swatch)
         }
         place(custom)

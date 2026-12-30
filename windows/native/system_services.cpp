@@ -1319,7 +1319,7 @@ HRESULT SystemServices::start(HWND owner, UINT notification_message, Changed cha
         impl_->route = std::make_shared<NotificationRoute>(); impl_->route->owner = owner; impl_->route->message = notification_message;
         impl_->route->token = next_route.fetch_add(1, std::memory_order_relaxed);
         auto& board = *impl_->board;
-        impl_->owner_format = board.register_format(L"EndfieldHUD.Windows.ClipboardOwner.v1");
+        impl_->owner_format = board.register_format(L"Aster.Windows.ClipboardOwner.v1");
         impl_->history_format = board.register_format(L"CanIncludeInClipboardHistory");
         impl_->png_format = board.register_format(L"PNG");
         impl_->drop_effect_format = board.register_format(L"Preferred DropEffect");

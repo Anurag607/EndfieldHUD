@@ -7,7 +7,7 @@ final class WorldMapRasterController {
     let layer = CALayer()
     private let detail = CALayer()
     private let backgrounds = (-1...1).map { _ in CALayer() }
-    private let queue = DispatchQueue(label: "EndfieldHUD.map-paint", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "Aster.map-paint", qos: .userInitiated)
     private let worker = Worker()
     private var token = Cancellation()
     private var scheduled: DispatchWorkItem?

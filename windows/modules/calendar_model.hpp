@@ -11,7 +11,7 @@ namespace endfield::modules {
 using CalendarJson=ehud::data::Json;
 inline constexpr std::size_t calendarMaximumEvents=256,calendarMaximumUpcoming=30,calendarMaximumBytes=3*1024*1024;
 inline constexpr double calendarFoundationToUnix=978307200.;
-inline constexpr std::string_view calendarNotificationPrefix="EndfieldHUD.Calendar.";
+inline constexpr std::string_view calendarNotificationPrefix="Aster.Calendar.";
 enum class CalendarErrorCode {invalidData,changedOnDisk,capacity,upcomingCapacity,invalidDate,missing,notifications};
 class CalendarError final:public std::runtime_error {
 public:explicit CalendarError(CalendarErrorCode);CalendarErrorCode code()const noexcept{return code_;}

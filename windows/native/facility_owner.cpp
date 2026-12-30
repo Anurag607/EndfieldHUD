@@ -172,7 +172,7 @@ struct FacilityOwner::Impl {
         };
         // No thermal source on Windows (D4).
         s.runWorker = [this](std::function<modules::FacilityReadings()> read, std::function<void(modules::FacilityReadings)> apply) {
-            *startupName = core::localized("Startup disk", "启动磁盘", context.env().language);
+            *startupName = core::localized("Startup disk", "Startup disk", context.env().language);
             if (!options.executor) { apply(read()); return; }
             auto result = std::make_shared<modules::FacilityReadings>();
             const bool accepted = options.executor->submit(route, [read = std::move(read), result] { *result = read(); },

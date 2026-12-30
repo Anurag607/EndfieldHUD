@@ -31,7 +31,7 @@ std::optional<int>field(std::wstring_view s){
 }
 // ChooseColorW hook: the dialog procedure's messages arrive here first.
 constexpr UINT settleMessage=WM_APP+0x51;
-constexpr wchar_t streamProperty[]=L"EndfieldHUD.ProfileColorStream";
+constexpr wchar_t streamProperty[]=L"Aster.ProfileColorStream";
 struct HookState {ProfileColorStream stream;std::wstring title;ProfilePickerSession*session{};};
 struct Detach {ProfilePickerSession*session;~Detach(){if(session)session->detach();}};
 std::wstring text(HWND dialog,int id){wchar_t buffer[8]{};const UINT n=GetDlgItemTextW(dialog,id,buffer,8);return std::wstring(buffer,std::min<std::size_t>(n,7));}
@@ -54,8 +54,8 @@ UINT_PTR CALLBACK colorHook(HWND dialog,UINT message,WPARAM w,LPARAM l){
 }
 ProfileImagePickerText profileImagePickerText(modules::ProfileImageKind kind,core::Language language){
     const bool avatar=kind==modules::ProfileImageKind::avatar;
-    return {wide(avatar?core::localized("Choose profile picture","选择头像",language):core::localized("Choose profile background","选择名片背景",language)),
-        wide(core::localized("Choose","选择",language)),wide(core::translated(core::imageFilesFilter,language))};
+    return {wide(avatar?core::localized("Choose profile picture","Choose profile picture",language):core::localized("Choose profile background","Choose profile background",language)),
+        wide(core::localized("Choose","Choose",language)),wide(core::translated(core::imageFilesFilter,language))};
 }
 std::wstring profileImageFilterSpec(){
     ComPtr<IWICImagingFactory>factory;checked(CoCreateInstance(CLSID_WICImagingFactory,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&factory)),"Create WIC factory");
@@ -102,7 +102,7 @@ std::optional<std::filesystem::path>chooseProfileImage(HWND owner,modules::Profi
     PWSTR path{};checked(item->GetDisplayName(SIGDN_FILESYSPATH,&path),"Resolve the chosen image path");
     std::filesystem::path result(path);CoTaskMemFree(path);return result;
 }
-std::wstring profileColorPickerTitle(core::Language language){return wide(core::localized("Card color","名片颜色",language));}
+std::wstring profileColorPickerTitle(core::Language language){return wide(core::localized("Card color","Card color",language));}
 std::wstring profileColorPickerTitle(std::string_view title){
     if(title.empty()||title.size()>256||title.find('\0')!=std::string_view::npos)throw std::invalid_argument("A colour picker title is 1...256 bytes without NUL");
     return wide(title); // rejects invalid UTF-8

@@ -1,7 +1,7 @@
 # Registered hidden integration test over the production Application owner:
 # runs watch_session_preview with the validator's --module-coverage arguments
 # in a NEW owned work directory, then requires the report's production
-# lifecycle/quit section. With PACKAGE (the build's staged EndfieldHUD
+# lifecycle/quit section. With PACKAGE (the build's staged Aster
 # resources) the module areas resolve the verified package; every area named
 # in EHUD_EXPECTED_AREAS (set by cmake/modules/app.cmake) must then be
 # constructed and covered. Never shows a window or touches user data.
@@ -16,7 +16,7 @@ file(MAKE_DIRECTORY "${WORK}")
 set(package_arguments "")
 if(PACKAGE)
   if(NOT IS_DIRECTORY "${PACKAGE}" OR NOT EXISTS "${PACKAGE}/resources.json")
-    message(FATAL_ERROR "The staged EndfieldHUD package is missing: ${PACKAGE}")
+    message(FATAL_ERROR "The staged Aster package is missing: ${PACKAGE}")
   endif()
   set(package_arguments --package "${PACKAGE}")
 endif()

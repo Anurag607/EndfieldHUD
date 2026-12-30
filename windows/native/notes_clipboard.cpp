@@ -94,7 +94,7 @@ ProjectedEditorResult notesClipboardDeleteSelection(NativeNotesEditor& editor,co
 
 namespace {
 using Microsoft::WRL::ComPtr;
-CLIPFORMAT richFormat(){static const auto format=static_cast<CLIPFORMAT>(RegisterClipboardFormatW(L"EndfieldHUD.NotesRichText.v1"));return format;}
+CLIPFORMAT richFormat(){static const auto format=static_cast<CLIPFORMAT>(RegisterClipboardFormatW(L"Aster.NotesRichText.v1"));return format;}
 HGLOBAL globalCopy(const void* bytes,std::size_t size){
     auto memory=GlobalAlloc(GMEM_MOVEABLE|GMEM_ZEROINIT,size?size:1);if(!memory)return nullptr;auto* target=GlobalLock(memory);if(!target){GlobalFree(memory);return nullptr;}
     if(size)std::memcpy(target,bytes,size);GlobalUnlock(memory);return memory;

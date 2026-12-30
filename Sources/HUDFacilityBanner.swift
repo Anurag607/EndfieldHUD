@@ -236,7 +236,7 @@ final class HUDFacilityBanner {
     private func render(_ alert: FacilityAlert) {
         let english = L10n.resolvedLanguage == .english
         HUDMotion.perform {
-            label.text = L10n.text("FACILITY ALERT", "设施警报")
+            label.text = L10n.text("FACILITY ALERT")
             // Outside English the game's bilingual pattern: the English name beside
             // the label, the UI-language title below. English shows English only.
             name.text = english ? "" : alert.englishTitle
@@ -258,7 +258,7 @@ final class HUDFacilityBanner {
             detail.lineFrame = CGRect(x: x, y: top + 38, width: width, height: 11)
             detail.isHidden = alert.detail.isEmpty
         }
-        hit.label = [L10n.text("FACILITY ALERT", "设施警报"), alert.title, "\(alert.value) \(alert.unit)"].joined(separator: ", ")
+        hit.label = [L10n.text("FACILITY ALERT"), alert.title, "\(alert.value) \(alert.unit)"].joined(separator: ", ")
         env.applyScale(to: layer)
     }
 

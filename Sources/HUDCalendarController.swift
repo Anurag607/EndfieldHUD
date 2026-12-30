@@ -77,7 +77,7 @@ final class HUDCalendarNativeNotifications: HUDCalendarNotificationScheduling {
                 let signature = reminder.signature + "|" + calendarIdentity + "|" + language.rawValue
                 if existing[reminder.identifier]?.content.userInfo["calendarSignature"] as? String == signature { continue }
                 let content = UNMutableNotificationContent(); content.title = reminder.title
-                content.body = (reminder.previousDay ? L10n.text("Tomorrow", "明天", language: language) : L10n.text("Today", "今天", language: language)) + " " + reminder.day.string
+                content.body = (reminder.previousDay ? L10n.text("Tomorrow", language: language) : L10n.text("Today", language: language)) + " " + reminder.day.string
                 content.sound = .default; content.userInfo = ["calendarSignature": signature, "calendarEventID": reminder.eventID.uuidString]
                 let trigger: UNNotificationTrigger
                 if reminder.catchUp { trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, reminder.date.timeIntervalSinceNow), repeats: false) }
@@ -114,7 +114,7 @@ final class HUDCalendarController {
     private let scheduler: HUDCalendarNotificationScheduling
     private let now: () -> Date, timeZone: () -> TimeZone
     private let observeSystemChanges: Bool
-    private let queue = DispatchQueue(label: "EndfieldHUD.Calendar", qos: .utility)
+    private let queue = DispatchQueue(label: "Aster.Calendar", qos: .utility)
     private let writes = DispatchGroup()
     // Accessed only on queue, including initialization and the first stat/read.
     private var store: Result<HUDCalendarStore, Error>?
@@ -132,10 +132,10 @@ final class HUDCalendarController {
     var zone: TimeZone { timeZone() }
     var reminderStatus: String {
         switch permission {
-        case .authorized: return L10n.text("Reminders: 09:00, the day before and on the date", "提醒：前一天及当天 09:00")
-        case .denied: return L10n.text("Notifications are off in System Settings", "通知已在系统设置中关闭")
-        case .unknown: return L10n.text("Allow notifications when adding your first event", "添加首个事项时允许通知")
-        case .unavailable: return L10n.text("Notifications are unavailable", "通知暂不可用")
+        case .authorized: return L10n.text("Reminders: 09:00, the day before and on the date")
+        case .denied: return L10n.text("Notifications are off in System Settings")
+        case .unknown: return L10n.text("Allow notifications when adding your first event")
+        case .unavailable: return L10n.text("Notifications are unavailable")
         }
     }
     convenience init() {
@@ -145,7 +145,7 @@ final class HUDCalendarController {
             scheduler: diagnostic ? HUDCalendarNoopNotifications() : HUDCalendarNativeNotifications(), observeSystemChanges: !diagnostic)
     }
     static func fixture() -> HUDCalendarController {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("EndfieldHUD-Calendar-Fixture-" + UUID().uuidString)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Aster-Calendar-Fixture-" + UUID().uuidString)
         return HUDCalendarController(loadStore: { try HUDCalendarStore(directory: directory) }, hasStoredData: { false }, scheduler: HUDCalendarNoopNotifications())
     }
     init(loadStore: @escaping () throws -> HUDCalendarStore, hasStoredData: @escaping () -> Bool = { true },

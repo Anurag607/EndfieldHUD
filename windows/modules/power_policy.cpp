@@ -241,16 +241,16 @@ std::optional<BatteryReading::Capacity> batteryCapacityPercent(std::optional<uns
 
 // AppDelegate.updateMenu (:589-596): "<NN%> — <state>", the no-battery row.
 std::string powerTrayDescription(const BatteryReading& value, core::Language language) {
-    if (!value.present) return tr("No internal battery — preview available", "无内置电池，可预览效果", language);
-    const auto percent = value.percentage ? std::to_string(*value.percentage) + "%" : tr("Unknown charge", "电量未知", language);
-    const auto state = value.charging ? tr("Charging", "正在充电", language)
-                     : value.pluggedIn ? tr("Power connected", "已连接电源", language) : tr("On battery", "使用电池", language);
+    if (!value.present) return tr("No internal battery — preview available", "No internal battery — preview available", language);
+    const auto percent = value.percentage ? std::to_string(*value.percentage) + "%" : tr("Unknown charge", "Unknown charge", language);
+    const auto state = value.charging ? tr("Charging", "Charging", language)
+                     : value.pluggedIn ? tr("Power connected", "Power connected", language) : tr("On battery", "On battery", language);
     return percent + " — " + state;
 }
 std::string powerTrayTooltip(const BatteryReading& value, core::Language language) {
-    return "EndfieldHUD — " + powerTrayDescription(value, language);
+    return "Aster — " + powerTrayDescription(value, language);
 }
-std::string powerPreviewMenuTitle(core::Language language) { return tr("Preview charging effect", "预览充电效果", language); }
+std::string powerPreviewMenuTitle(core::Language language) { return tr("Preview charging effect", "Preview charging effect", language); }
 BatteryReading chargeDemoReading() {
     BatteryReading demo;
     demo.percentage = 75; demo.present = demo.pluggedIn = demo.charging = true;
@@ -260,10 +260,10 @@ BatteryReading chargeDemoReading() {
 
 std::string deviceHostName(core::Language language) {
     switch (language) {
-    case core::Language::simplifiedChinese: return "此电脑";
-    case core::Language::traditionalChinese: return "本機";
+    case core::Language::simplifiedChinese: return "This PC";
+    case core::Language::traditionalChinese: return "This PC";
     case core::Language::japanese: return "PC";
-    case core::Language::korean: return "내 PC";
+    case core::Language::korean: return "This PC";
     default: return "This PC";
     }
 }

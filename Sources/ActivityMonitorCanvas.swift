@@ -119,7 +119,7 @@ final class ActivityMonitorCanvas: HUDDesignCanvas {
     override func buildPage(_ page: HUDDesignPage) {
         rows = []; table = nil
         let selected = isShowingApps ? 1 : 0
-        let tabs = HUDTabs(id: "activityTabs", titles: [(L10n.text("Overview", "概览"), nil), (L10n.text("Apps", "应用"), nil)],
+        let tabs = HUDTabs(id: "activityTabs", titles: [(L10n.text("Overview"), nil), (L10n.text("Apps", "App"), nil)],
                            selectedIndex: leavingTab ?? selected, width: HUDMetric.box.width, env: env)
         tabs.select(selected, notify: false)
         leavingTab = nil
@@ -131,7 +131,7 @@ final class ActivityMonitorCanvas: HUDDesignCanvas {
     }
 
     private func buildOverview(_ page: HUDDesignPage) {
-        header.configure(crumbs: ["ACTIVITY"], code: "SYS-11", title: HUDModuleTitle("Activity", "活动监视器"),
+        header.configure(crumbs: ["ACTIVITY"], code: "SYS-11", title: HUDModuleTitle("Activity", "Activity"),
                          counter: "LIVE", showsBack: false)
         rows = ActivityRow.Metric.allCases.map { ActivityRow(metric: $0, env: env) }
         HUDMotion.perform {
@@ -152,7 +152,7 @@ final class ActivityMonitorCanvas: HUDDesignCanvas {
     }
 
     private func buildApps(_ page: HUDDesignPage) {
-        header.configure(crumbs: ["ACTIVITY"], code: "SYS-11", title: HUDModuleTitle("Activity", "活动监视器"),
+        header.configure(crumbs: ["ACTIVITY"], code: "SYS-11", title: HUDModuleTitle("Activity", "Activity"),
                          counter: HUDFormat.pad2(apps.snapshot.items.count), showsBack: false)
         let columns = AppTable.columns.map { column in
             SortColumn(key: column.key, title: column.title, frame: CGRect(x: column.x, y: 133, width: column.width, height: 10),
@@ -301,9 +301,9 @@ final class ActivityRow: HUDControl {
         let bottom = two ? top.colored(Self.cyan) : HUDTextStyle(size: 10.5, weight: .regular, color: HUDColor.steel, lineHeight: 1.5)
         primary = HUDTextLayer(style: top, alignment: .right)
         secondary = HUDTextLayer(style: bottom, alignment: .right)
-        let names: [String] = ["GPU", "CPU", L10n.text("RAM", "RAM"), L10n.text("Network", "网络"), L10n.text("Disk I/O", "磁盘 I/O")]
-        let captions = [L10n.text("TOTAL LOAD", "总负载"), L10n.text("TOTAL LOAD", "总负载"), L10n.text("USED / TOTAL", "已用 / 总计"),
-                        L10n.text("UP / DOWN", "上传 / 下载"), L10n.text("READ / WRITE", "读取 / 写入")]
+        let names: [String] = ["GPU", "CPU", L10n.text("RAM"), L10n.text("Network"), L10n.text("Disk I/O")]
+        let captions = [L10n.text("TOTAL LOAD"), L10n.text("TOTAL LOAD"), L10n.text("USED / TOTAL"),
+                        L10n.text("UP / DOWN"), L10n.text("READ / WRITE")]
         super.init(id: "activity.row.\(metric.rawValue)", label: names[metric.rawValue], env: env)
         let bounds = CGRect(origin: .zero, size: Self.size)
         let shape = HUDShape.chamfer(bounds, cut: HUDMetric.rowChamfer)
@@ -372,8 +372,8 @@ final class ActivityRow: HUDControl {
             let read = history.map(\.diskReadBytesPerSecond), write = history.map(\.diskWriteBytesPerSecond)
             let ceiling = peak([read, write])
             graph.update([scaled(write, ceiling), scaled(read, ceiling)])
-            lines = [L10n.text("R ", "读 ") + TelemetryFormat.rate(value.diskReadBytesPerSecond),
-                     L10n.text("W ", "写 ") + TelemetryFormat.rate(value.diskWriteBytesPerSecond)]
+            lines = [L10n.text("R ") + TelemetryFormat.rate(value.diskReadBytesPerSecond),
+                     L10n.text("W ") + TelemetryFormat.rate(value.diskWriteBytesPerSecond)]
         }
         guard lines != readoutLines else { return }
         readoutLines = lines
@@ -419,8 +419,8 @@ final class SortColumn: HUDControl {
             text.runs = [HUDText.Run(title + (active ? (descending ? " ▼" : " ▲") : ""),
                                      text.textStyle.colored(active ? HUDColor.accentInk : HUDColor.steel))]
         }
-        label = L10n.text("Sort by ", "排序：") + title
-            + (active ? (descending ? L10n.text(", descending", "，降序") : L10n.text(", ascending", "，升序")) : "")
+        label = L10n.text("Sort by ") + title
+            + (active ? (descending ? L10n.text(", descending") : L10n.text(", ascending")) : "")
         env.applyScale(to: text)
     }
 }
@@ -430,11 +430,11 @@ final class SortColumn: HUDControl {
 /// the hover pass. Rows are rebound to items by index on samples and scrolls.
 final class AppTable {
     struct Column { let key: AppActivitySortKey; let title: String; let x: CGFloat; let width: CGFloat }
-    static var columns: [Column] { [Column(key: .name, title: L10n.text("App", "应用"), x: 18, width: 274),
+    static var columns: [Column] { [Column(key: .name, title: L10n.text("App"), x: 18, width: 274),
                           Column(key: .gpu, title: "GPU", x: 300, width: 60),
                           Column(key: .cpu, title: "CPU", x: 368, width: 60),
-                          Column(key: .memory, title: L10n.text("RAM", "RAM"), x: 436, width: 66),
-                          Column(key: .threads, title: L10n.text("Threads", "线程"), x: 510, width: 62)] }
+                          Column(key: .memory, title: L10n.text("RAM"), x: 436, width: 66),
+                          Column(key: .threads, title: L10n.text("Threads"), x: 510, width: 62)] }
     static let rowHeight: CGFloat = 40
     static var pitch: CGFloat { rowHeight + HUDMetric.rowGap }
     static let rowWidth: CGFloat = 584
@@ -537,7 +537,7 @@ final class AppTable {
         }
         let showsEmpty = items.isEmpty && !waiting
         if showsEmpty, empty == nil {
-            let state = HUDEmptyState.bilingual("NO APP READINGS", "暂无应用读数", size: CGSize(width: HUDMetric.box.width, height: 250), env: env)
+            let state = HUDEmptyState.bilingual("NO APP READINGS", "No app readings available", size: CGSize(width: HUDMetric.box.width, height: 250), env: env)
             HUDMotion.perform { state.frame.origin = .zero; area.content.addSublayer(state) }
             empty = state
             return state

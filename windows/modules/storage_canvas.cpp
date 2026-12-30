@@ -38,10 +38,10 @@ void StorageCanvas::changed() {
     const auto& snapshot = controller_->snapshot();
     if (pendingRefreshToast_ && !snapshot.isLoading) {
         pendingRefreshToast_ = false;
-        if (!snapshot.error) toast(d::Icon::refresh, "Readings updated", "读数已更新", volumeTitle());
+        if (!snapshot.error) toast(d::Icon::refresh, "Readings updated", "Readings updated", volumeTitle());
     }
     if (!snapshot.isLoading && snapshot.error && snapshot.error != lastError_)
-        toast(d::Icon::warn, "Storage unavailable", "存储不可用", localizedError(snapshot.error, env().language));
+        toast(d::Icon::warn, "Storage unavailable", "Storage unavailable", localizedError(snapshot.error, env().language));
     if (!snapshot.isLoading) lastError_ = snapshot.error;
 }
 
@@ -53,7 +53,7 @@ bool StorageCanvas::perform(std::string_view actionID, double now) {
     return false;
 }
 void StorageCanvas::openSettings() {
-    toast(d::Icon::ext, "Storage settings", "系统设置");
+    toast(d::Icon::ext, "Storage settings", "Storage settings");
     if (onOpenSystemStorage) onOpenSystemStorage();
 }
 void StorageCanvas::refresh() {
@@ -87,20 +87,20 @@ void StorageCanvas::openVolumeMenu(const d::Dropdown& anchor) {
 std::string StorageCanvas::volumeTitle() const {
     if (const auto* current = controller_->currentVolume()) return current->name();
     if (const auto& capacity = controller_->snapshot().capacity) return capacity->volumeName;
-    return text("Startup disk", "启动磁盘");
+    return text("Startup disk", "Startup disk");
 }
 void StorageCanvas::buildPage(d::Page& page) {
-    auto& volume = page.make<d::Dropdown>("volume", text("Disk", "磁盘"), volumeTitle());
+    auto& volume = page.make<d::Dropdown>("volume", text("Disk", "DISK"), volumeTitle());
     volume.onActivate = [this, &volume] { openVolumeMenu(volume); };
-    auto& refreshButton = page.make<d::IconButton>("refresh", text("Refresh storage", "刷新存储"), d::Icon::refresh);
+    auto& refreshButton = page.make<d::IconButton>("refresh", text("Refresh storage", "Refresh storage"), d::Icon::refresh);
     refreshButton.onActivate = [this] { refresh(); };
-    header().configure({"STORAGE"}, "SYS-10", title("Storage", "存储空间"), std::string(telemetry::missing), false, {&volume, &refreshButton});
+    header().configure({"STORAGE"}, "SYS-10", title("Storage", "Storage"), std::string(telemetry::missing), false, {&volume, &refreshButton});
 
     const auto& p = env().palette;
     const double width = d::metric::boxWidth;
     d::Layer& readoutRow = page.makeLayer("storage.readout");
-    d::Layer& availableLabel = d::makeText(page.builder(), "storage.available.label", text("Available", "可用"), d::type::label(p), {0, 0, 300, 10});
-    d::Layer& usedLabel = d::makeText(page.builder(), "storage.used.label", text("Used", "已用"), d::type::label(p), {width - 300, 49, 300, 10}, d::TextAlignment::right);
+    d::Layer& availableLabel = d::makeText(page.builder(), "storage.available.label", text("Available", "FREE"), d::type::label(p), {0, 0, 300, 10});
+    d::Layer& usedLabel = d::makeText(page.builder(), "storage.used.label", text("Used", "Used"), d::type::label(p), {width - 300, 49, 300, 10}, d::TextAlignment::right);
     auto& cells = page.own<d::Cells>("storage.cells", 40, width, true, 30);
     const auto frames = d::StatPlate::gridFrames(3, width);
     Live live;
@@ -125,7 +125,7 @@ void StorageCanvas::buildPage(d::Page& page) {
     page.layer().add(readoutRow); page.layer().add(cells.layer());
     for (auto* plate : live.plates) page.layer().add(plate->layer());
     page.layer().add(readoutFrame);
-    auto& settings = page.make<d::Button>("settings", text("Storage Settings", "存储设置"), d::Icon::ext, d::Button::Kind::primary, d::Button::Height::large);
+    auto& settings = page.make<d::Button>("settings", text("Storage Settings", "Storage Settings"), d::Icon::ext, d::Button::Kind::primary, d::Button::Height::large);
     settings.place({std::round((width - settings.preferredWidth()) / 2), 304});
     settings.onActivate = [this] { openSettings(); };
     page.layer().add(settings.layer());
@@ -152,7 +152,7 @@ void StorageCanvas::applyReadings(bool animated) {
     const bool low = capacity && capacity->isLowOnSpace();
     live.cells->set(filled, low ? std::optional(d::Cells::Tone{d::rgb(0xFF6B6D), d::rgb(0xB8262A)}) : std::nullopt, false, animated);
     cellFill_ = {filled, low};
-    const std::array<std::string, 3> labels{text("Total", "总计"), text("Used", "已用"), text("Available", "可用")};
+    const std::array<std::string, 3> labels{text("Total", "Total"), text("Used", "Used"), text("Available", "FREE")};
     std::array<std::string, 3> values;
     const std::array<std::optional<std::int64_t>, 3> bytes{capacity ? std::optional(capacity->totalBytes) : std::nullopt,
         capacity ? std::optional(capacity->usedBytes()) : std::nullopt, capacity ? std::optional(capacity->availableBytes) : std::nullopt};
@@ -168,14 +168,14 @@ void StorageCanvas::applyReadings(bool animated) {
         for (std::size_t index = 0; index < labels.size(); ++index) value += (index ? ", " : "") + labels[index] + " " + values[index];
         live.readout->value = value + ", " + *usedPercent;
     } else {
-        live.readout->value = controller_->snapshot().isLoading ? text("Refreshing", "正在刷新") : localizedError(controller_->snapshot().error, env().language);
+        live.readout->value = controller_->snapshot().isLoading ? text("Refreshing", "Refreshing") : localizedError(controller_->snapshot().error, env().language);
     }
 }
 
 // localizedError (:259-265): the controller's two messages, also for none.
 std::string StorageCanvas::localizedError(const std::optional<std::string>& value, core::Language language) {
-    if (value && *value == "The startup filesystem is unavailable") return core::localized("The startup filesystem is unavailable", "启动文件系统不可用", language);
-    if (!value || *value == "Storage capacity is unavailable") return core::localized("Storage capacity is unavailable", "无法读取存储容量", language);
+    if (value && *value == "The startup filesystem is unavailable") return core::localized("The startup filesystem is unavailable", "The startup filesystem is unavailable", language);
+    if (!value || *value == "Storage capacity is unavailable") return core::localized("Storage capacity is unavailable", "Storage capacity is unavailable", language);
     return *value;
 }
 } // namespace endfield::modules

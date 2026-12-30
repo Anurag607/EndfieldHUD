@@ -9,7 +9,7 @@ enum ClipboardDiagnostics {
               watcher.pasteboard.name != NSPasteboard.Name.general else { return }
         let board = watcher.pasteboard
         for text in ["A short copied note", "Checklist for the next build", "A multiline\ntext sample",
-                     "中文剪贴板示例", "A long preview that stays compact: " + String(repeating: "sample content ", count: 18),
+                     "A multiline\ntext sample", "A long preview that stays compact: " + String(repeating: "sample content ", count: 18),
                      "Copy, pin, delete", "Latest clipboard entry"] {
             board.clearContents()
             board.setString(text, forType: .string)

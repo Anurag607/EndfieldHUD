@@ -1,23 +1,23 @@
 # Packaging area: unpackaged per-user installer, portable zip, release
 # staging, CI support, the section 9 performance-gate tooling and the Windows
 # updater (windows/packaging/README.md). Only the updater (the windowsUpdates
-# area) is linked into EndfieldHUD.exe; the installer is its own small
+# area) is linked into Aster.exe; the installer is its own small
 # program. Tests use temporary folders, a loopback HTTP fixture server and a
-# private HKCU\Software\EndfieldHUD-Test-<id> subtree only: never the real
+# private HKCU\Software\Aster-Test-<id> subtree only: never the real
 # Start menu, Run key, Classes key, notification platform, network or user data.
 set(EHUD_PACKAGING_TARGETS "")
 
 # --- Third-party notices (packaging/third-party-notices.json) -----------------
 # THIRD-PARTY-NOTICES.txt, rendered at configure time, ships next to
-# EndfieldHUD.exe in the install tree, so it is in the portable zip, the
+# Aster.exe in the install tree, so it is in the portable zip, the
 # setup's payload and the install manifest the uninstaller removes. The
 # contract fails when a shipped component's notice is missing, including a
 # licence file inside any folder staged into resources/.
 include("${CMAKE_CURRENT_SOURCE_DIR}/packaging/third_party_notices.cmake")
 set(EHUD_THIRD_PARTY_NOTICES "${CMAKE_CURRENT_BINARY_DIR}/THIRD-PARTY-NOTICES.txt")
 ehud_write_third_party_notices("${CMAKE_CURRENT_SOURCE_DIR}" "${EHUD_THIRD_PARTY_NOTICES}")
-if(TARGET EndfieldHUD)
-  install(FILES "${EHUD_THIRD_PARTY_NOTICES}" DESTINATION . COMPONENT EndfieldHUD)
+if(TARGET Aster)
+  install(FILES "${EHUD_THIRD_PARTY_NOTICES}" DESTINATION . COMPONENT Aster)
 endif()
 if(BUILD_TESTING)
   add_test(NAME packaging_third_party_notices_contracts COMMAND "${CMAKE_COMMAND}" "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
@@ -91,7 +91,7 @@ if(WIN32)
   add_library(hud_packaging_io packaging/package_io.cpp)
   target_compile_definitions(hud_packaging_io PRIVATE ${EHUD_PACKAGING_DEFINITIONS})
   target_link_libraries(hud_packaging_io PUBLIC hud_packaging_format PRIVATE bcrypt cabinet)
-  # Starting EndfieldHUD (from Setup) and Setup (from the updater) suspended
+  # Starting Aster (from Setup) and Setup (from the updater) suspended
   # until the launcher has passed on its right to take the foreground.
   add_library(hud_packaging_launch packaging/foreground_launch.cpp)
   target_include_directories(hud_packaging_launch PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -105,9 +105,9 @@ if(WIN32)
     hud_application_core PRIVATE rstrtmgr ole32 shell32 advapi32 bcrypt windowsapp)
   list(APPEND EHUD_PACKAGING_TARGETS hud_packaging_io hud_packaging_launch hud_packaging_installer)
 
-  # EndfieldHUD-Setup.exe (stub; the release step appends the payload) and
+  # Aster-Setup.exe (stub; the release step appends the payload) and
   # uninstall.exe, from one source with the version of source-authority.json.
-  set(EHUD_APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/resources/app/EndfieldHUD.ico")
+  set(EHUD_APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/resources/app/Aster.ico")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/source-authority.json")
   file(READ "${CMAKE_CURRENT_SOURCE_DIR}/source-authority.json" ehud_packaging_authority)
   string(JSON EHUD_APP_RELEASE GET "${ehud_packaging_authority}" release)
@@ -119,16 +119,16 @@ if(WIN32)
   set(ehud_update_release "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}.${CMAKE_MATCH_3}")
   foreach(role IN ITEMS setup uninstall)
     if(role STREQUAL "setup")
-      set(EHUD_SETUP_NAME "EndfieldHUD-Setup")
-      set(EHUD_SETUP_FILE "EndfieldHUD-Setup.exe")
-      set(EHUD_SETUP_DESCRIPTION "EndfieldHUD Setup")
+      set(EHUD_SETUP_NAME "Aster-Setup")
+      set(EHUD_SETUP_FILE "Aster-Setup.exe")
+      set(EHUD_SETUP_DESCRIPTION "Aster Setup")
       set(ehud_target endfieldhud_setup_stub)
-      set(ehud_output "EndfieldHUD-Setup-stub")
+      set(ehud_output "Aster-Setup-stub")
       set(ehud_role EHUD_SETUP_ROLE_INSTALL)
     else()
-      set(EHUD_SETUP_NAME "EndfieldHUD-Uninstall")
+      set(EHUD_SETUP_NAME "Aster-Uninstall")
       set(EHUD_SETUP_FILE "uninstall.exe")
-      set(EHUD_SETUP_DESCRIPTION "Uninstall EndfieldHUD")
+      set(EHUD_SETUP_DESCRIPTION "Uninstall Aster")
       set(ehud_target endfieldhud_uninstaller)
       set(ehud_output "uninstall")
       set(ehud_role EHUD_SETUP_ROLE_UNINSTALL)
@@ -150,7 +150,7 @@ if(WIN32)
   list(APPEND EHUD_PACKAGING_TARGETS package_payload)
 
   # Windows updater services (WinHTTP, installed-copy check, verification,
-  # Setup hand-off) and the windowsUpdates area in EndfieldHUD.exe.
+  # Setup hand-off) and the windowsUpdates area in Aster.exe.
   add_library(hud_packaging_update_platform packaging/update_platform.cpp)
   target_compile_definitions(hud_packaging_update_platform PRIVATE ${EHUD_PACKAGING_DEFINITIONS})
   target_link_libraries(hud_packaging_update_platform PUBLIC hud_packaging_updates hud_packaging_io hud_packaging_launch PRIVATE winhttp wintrust crypt32 advapi32 user32)
@@ -163,10 +163,10 @@ if(WIN32)
   set_property(GLOBAL APPEND PROPERTY EHUD_APP_AREAS
     "windowsUpdates|hud_windows_updates_area|app/areas/update_module.hpp|endfield::areas::windowsUpdatesModule")
 
-  # Section 9 performance gates against EndfieldHUD.exe (temporary data root),
+  # Section 9 performance gates against Aster.exe (temporary data root),
   # measured from outside: windows/tools/package_perf_gate.cpp. The real run
   # shows the HUD, so no test, CI step or build target ever starts it against
-  # EndfieldHUD.exe: the user runs "package_perf_gate --desktop" on the
+  # Aster.exe: the user runs "package_perf_gate --desktop" on the
   # laptop's desktop (windows/packaging/README.md, Performance gates).
   add_library(hud_packaging_perf packaging/perf_probe.cpp packaging/perf_runner.cpp)
   target_compile_definitions(hud_packaging_perf PRIVATE ${EHUD_PACKAGING_DEFINITIONS})
@@ -183,15 +183,15 @@ if(WIN32)
   set(EHUD_SIGN_TIMESTAMP_URL "" CACHE STRING "RFC 3161 timestamp server for signtool")
   set(ehud_release_command "${CMAKE_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
     "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/packaging/dist" "-DPACKER=$<TARGET_FILE:package_payload>" "-DSTUB=$<TARGET_FILE:endfieldhud_setup_stub>"
-    "-DUNINSTALLER=$<TARGET_FILE:endfieldhud_uninstaller>" "-DSYMBOLS=$<TARGET_PDB_FILE:EndfieldHUD>" "-DALLOW_INCOMPLETE=${EHUD_RELEASE_ALLOW_INCOMPLETE}"
+    "-DUNINSTALLER=$<TARGET_FILE:endfieldhud_uninstaller>" "-DSYMBOLS=$<TARGET_PDB_FILE:Aster>" "-DALLOW_INCOMPLETE=${EHUD_RELEASE_ALLOW_INCOMPLETE}"
     "-DSIGN_SHA1=${EHUD_SIGN_CERTIFICATE_SHA1}" "-DSIGN_TIMESTAMP=${EHUD_SIGN_TIMESTAMP_URL}" -P "${CMAKE_CURRENT_SOURCE_DIR}/packaging/stage_release.cmake")
-  if(TARGET EndfieldHUD)
-    add_custom_target(endfieldhud_release COMMAND ${ehud_release_command} COMMENT "Staging EndfieldHUD release artifacts" VERBATIM USES_TERMINAL)
-    add_dependencies(endfieldhud_release EndfieldHUD endfieldhud_resources endfieldhud_setup_stub endfieldhud_uninstaller package_payload)
+  if(TARGET Aster)
+    add_custom_target(endfieldhud_release COMMAND ${ehud_release_command} COMMENT "Staging Aster release artifacts" VERBATIM USES_TERMINAL)
+    add_dependencies(endfieldhud_release Aster endfieldhud_resources endfieldhud_setup_stub endfieldhud_uninstaller package_payload)
   endif()
 
   if(BUILD_TESTING)
-    # Stand-in EndfieldHUD.exe (session-end protocol, restart registration,
+    # Stand-in Aster.exe (session-end protocol, restart registration,
     # performance-gate fixture modes); never the real app.
     add_executable(packaging_fixture_app WIN32 packaging/tests/package_fixture_app.cpp)
     target_compile_definitions(packaging_fixture_app PRIVATE ${EHUD_PACKAGING_DEFINITIONS})
@@ -206,7 +206,7 @@ if(WIN32)
       "$<TARGET_FILE:endfieldhud_uninstaller>" "$<TARGET_FILE:packaging_fixture_app>")
     set_tests_properties(packaging_installer_contracts PROPERTIES TIMEOUT 600)
     list(APPEND EHUD_PACKAGING_TARGETS packaging_installer_tests)
-    # The gate runner and tool against the stand-in app (never EndfieldHUD).
+    # The gate runner and tool against the stand-in app (never Aster).
     add_executable(packaging_perf_probe_tests packaging/tests/perf_probe_tests.cpp)
     target_compile_definitions(packaging_perf_probe_tests PRIVATE ${EHUD_PACKAGING_DEFINITIONS})
     target_link_libraries(packaging_perf_probe_tests PRIVATE hud_packaging_perf)
@@ -251,7 +251,7 @@ if(WIN32)
     add_test(NAME packaging_os_text_data_contracts COMMAND package_os_capabilities
       --requirements "${CMAKE_CURRENT_SOURCE_DIR}/packaging/os-requirements.json")
     list(APPEND EHUD_PACKAGING_TARGETS package_os_capabilities)
-    if(TARGET EndfieldHUD)
+    if(TARGET Aster)
       # The real install tree staged, packed, installed and removed in
       # temporary folders (complete when the Mac-exported inputs are configured).
       set(ehud_release_complete OFF)
@@ -260,11 +260,11 @@ if(WIN32)
       endif()
       add_test(NAME endfieldhud_release_contracts COMMAND "${CMAKE_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
         "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}" "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/packaging-release-check" "-DPACKER=$<TARGET_FILE:package_payload>"
-        "-DSTUB=$<TARGET_FILE:endfieldhud_setup_stub>" "-DUNINSTALLER=$<TARGET_FILE:endfieldhud_uninstaller>" "-DSYMBOLS=$<TARGET_PDB_FILE:EndfieldHUD>"
+        "-DSTUB=$<TARGET_FILE:endfieldhud_setup_stub>" "-DUNINSTALLER=$<TARGET_FILE:endfieldhud_uninstaller>" "-DSYMBOLS=$<TARGET_PDB_FILE:Aster>"
         "-DREQUIRE_COMPLETE=${ehud_release_complete}" "-DCHECKER=$<TARGET_FILE:packaging_installer_tests>"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/packaging/run_release_check.cmake")
       set_tests_properties(endfieldhud_release_contracts PROPERTIES TIMEOUT 900)
-      add_dependencies(packaging_installer_tests EndfieldHUD package_payload)
+      add_dependencies(packaging_installer_tests Aster package_payload)
     endif()
   endif()
 
@@ -275,7 +275,7 @@ if(WIN32)
       "#include \"native/calendar_notification_identity.hpp\"\n#include \"packaging/installer.hpp\"\n\
 static_assert(endfield::native::calendarNotificationAppUserModelID == endfield::packaging::installedAppUserModelID);\n\
 static_assert(endfield::native::calendarNotificationActivatorCLSID == endfield::packaging::installedActivatorCLSID);\n\
-int main() { return endfield::native::calendarNotificationShortcutName == \"EndfieldHUD.lnk\" ? 0 : 1; }\n" @ONLY)
+int main() { return endfield::native::calendarNotificationShortcutName == \"Aster.lnk\" ? 0 : 1; }\n" @ONLY)
     add_executable(packaging_identity_consistency "${CMAKE_CURRENT_BINARY_DIR}/packaging/identity_consistency.cpp")
     target_compile_definitions(packaging_identity_consistency PRIVATE ${EHUD_PACKAGING_DEFINITIONS})
     target_link_libraries(packaging_identity_consistency PRIVATE hud_calendar_notification_identity hud_packaging_installer)

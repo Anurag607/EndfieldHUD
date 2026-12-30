@@ -34,12 +34,12 @@ bool contains(Rect r, Point p) noexcept { return p.x >= r.x && p.y >= r.y && p.x
 // OrbiPomCanvas.skillName / skillIcon (:500-511).
 std::pair<std::string_view, std::string_view> skillName(OrbiPomSkill s) {
     switch (s) {
-    case OrbiPomSkill::clear: return {"Eliminate", "消除"};
-    case OrbiPomSkill::wind: return {"Wind", "风场"};
-    case OrbiPomSkill::shake: return {"Shake", "震动"};
+    case OrbiPomSkill::clear: return {"Eliminate", "Eliminate"};
+    case OrbiPomSkill::wind: return {"Wind", "Wind"};
+    case OrbiPomSkill::shake: return {"Shake", "Shake"};
     case OrbiPomSkill::swap: break;
     }
-    return {"Swap", "交换"};
+    return {"Swap", "Swap"};
 }
 d::Icon skillIcon(OrbiPomSkill s) {
     switch (s) {
@@ -372,14 +372,14 @@ void OrbiPomCanvas::startGame(bool announceGame) {
     (void)session_->start();
     lastSkillUses_ = 0; lastState_ = session_->snapshot().state; lastSkill_.reset();
     if (session_->error()) showError();
-    if (announceGame) toast(d::Icon::reset, "New game", "新的一局");
+    if (announceGame) toast(d::Icon::reset, "New game", "New game");
     reconcileClock();
 }
 void OrbiPomCanvas::finishBoot() {
     if (!std::exchange(booting_, false)) return;
     if (!session_->hasRuntime() || session_->snapshot().state == "idle") startGame(false);
 }
-void OrbiPomCanvas::showError() { toast(d::Icon::warn, "Notice", "提示", session_->error().value_or("")); }
+void OrbiPomCanvas::showError() { toast(d::Icon::warn, "Notice", "Notice", session_->error().value_or("")); }
 
 // --- Actions (:157-223) -----------------------------------------------------------------
 void OrbiPomCanvas::perform(std::string_view id) {
@@ -414,9 +414,9 @@ void OrbiPomCanvas::requestRestart() {
     reconcileClock();
     d::ConfirmRequest request;
     request.id = "minigameRestart";
-    request.title = text("Restart the game?", "重新开始游戏？");
-    request.message = text("The current score is lost", "当前得分将会丢失");
-    request.confirmTitle = text("Restart", "重新开始");
+    request.title = text("Restart the game?", "Restart the game?");
+    request.message = text("The current score is lost", "The current score is lost");
+    request.confirmTitle = text("Restart", "Restart");
     request.icon = d::Icon::reset;
     confirm(std::move(request), [this] { restartConfirmation_ = false; startGame(true); },
         [this] { restartConfirmation_ = false; reconcileClock(); });
@@ -432,29 +432,29 @@ void OrbiPomCanvas::openRules() {
     // then filled into the pop-over's content.
     const auto lay = [&](d::Builder* b, d::Layer* content) {
         GuideColumn left(env(), b, "orbipom.guide.left", columnWidth), right(env(), b, "orbipom.guide.right", columnWidth);
-        left.heading(text("Goal", "目标"));
+        left.heading(text("Goal", "Goal"));
         left.paragraph(text("Drop pieces into the box. Two identical pieces that touch merge into the next, larger piece. Two of the largest (level 11) merge and vanish",
-            "将山团团投入容器。两个相同的山团团接触后，会合成更大一级的山团团。两个最大的山团团（第 11 级）合成后会消失"));
-        left.heading(text("Controls", "操作"));
-        left.key(text("Aim", "瞄准"), text("Move the pointer over the box, or the arrow keys", "在容器上移动指针，或使用方向键"));
-        left.key(text("Drop", "投放"), text("Click, or Return", "点击，或按 Return 键"));
-        left.key(text("Skill", "技能"), text("Click a skill, or 1–4", "点击技能，或按 1–4"));
-        left.key(text("Cancel skill", "取消技能"), text("Esc, or click the skill again", "按 Esc，或再次点击该技能"));
-        left.key(text("Pause", "暂停"), text("Space or P", "空格键或 P"));
-        left.heading(text("Game over", "游戏结束"));
+            "Drop pieces into the box. Two identical pieces that touch merge into the next, larger piece. Two of the largest (level 11) merge and vanish"));
+        left.heading(text("Controls", "Controls"));
+        left.key(text("Aim", "Aim"), text("Move the pointer over the box, or the arrow keys", "Move the pointer over the box, or the arrow keys"));
+        left.key(text("Drop", "Drop"), text("Click, or Return", "Click, or Return"));
+        left.key(text("Skill", "Skill"), text("Click a skill, or 1–4", "Click a skill, or 1–4"));
+        left.key(text("Cancel skill", "Cancel skill"), text("Esc, or click the skill again", "Esc, or click the skill again"));
+        left.key(text("Pause", "Pause"), text("Space or P", "Space or P"));
+        left.heading(text("Game over", "Game over"));
         left.paragraph(text("Pieces resting above the red dashed line start a 5-second countdown. Get them back below the line in time, or the game ends",
-            "山团团停在红色虚线上方时，会开始 5 秒倒计时。倒计时结束前让它们回到线下，否则游戏结束"));
-        right.heading(text("Score", "计分"));
+            "Pieces resting above the red dashed line start a 5-second countdown. Get them back below the line in time, or the game ends"));
+        right.heading(text("Score", "Score"));
         right.paragraph(text("Bigger merges score more: 1, 3, 6, 10 … up to 66 points. New pieces come from the five smallest sizes; NEXT shows the one after the current piece. BEST keeps your highest score",
-            "合成的山团团越大，得分越高：1、3、6、10……最高 66 分。新的山团团来自最小的五种；NEXT 显示当前之后的一个。BEST 记录最高分"));
-        right.heading(text("SP and skills", "能量与技能"));
+            "Bigger merges score more: 1, 3, 6, 10 … up to 66 points. New pieces come from the five smallest sizes; NEXT shows the one after the current piece. BEST keeps your highest score"));
+        right.heading(text("SP and skills", "SP and skills"));
         right.paragraph(text("Each merge fills one SP cell; 12 cells give 1 SP, up to 3. Choose a skill, then click a piece or the box to use it",
-            "每次合成填充一格能量，12 格积满获得 1 点 SP，最多 3 点。选择技能后，点击山团团或容器即可发动"));
-        const std::array<std::string, 4> costs{text("1 SP", "1 SP"), text("2 SP", "2 SP"), text("3 SP", "3 SP"), text("6 SP spent", "消耗 6 SP")};
-        const std::array<std::string, 4> details{text("Removes the piece you pick", "移除选中的山团团"),
-            text("A rising wind fills the box for a few seconds and lifts the pieces", "上升气流充满容器数秒，托起山团团"),
-            text("Shakes the box from side to side", "左右摇晃容器"),
-            text("Pick two pieces to trade places. It charges with the SP you spend on the other skills", "选择两个山团团交换位置。在其他技能上消耗 SP 即可充能")};
+            "Each merge fills one SP cell; 12 cells give 1 SP, up to 3. Choose a skill, then click a piece or the box to use it"));
+        const std::array<std::string, 4> costs{text("1 SP", "1 SP"), text("2 SP", "2 SP"), text("3 SP", "3 SP"), text("6 SP spent", "6 SP spent")};
+        const std::array<std::string, 4> details{text("Removes the piece you pick", "Removes the piece you pick"),
+            text("A rising wind fills the box for a few seconds and lifts the pieces", "A rising wind fills the box for a few seconds and lifts the pieces"),
+            text("Shakes the box from side to side", "Shakes the box from side to side"),
+            text("Pick two pieces to trade places. It charges with the SP you spend on the other skills", "Pick two pieces to trade places. It charges with the SP you spend on the other skills")};
         for (std::size_t i = 0; i < allSkills.size(); ++i) {
             const auto name = skillName(allSkills[i]);
             right.skill(allSkills[i], text(name.first, name.second), costs[i], details[i]);
@@ -469,7 +469,7 @@ void OrbiPomCanvas::openRules() {
         content->add(left.layer()); content->add(rule); content->add(right.layer());
         return height;
     };
-    auto popover = std::make_unique<d::Popover>(env(), uppercase(text("How to play", "玩法说明")), std::nullopt, width, lay(nullptr, nullptr));
+    auto popover = std::make_unique<d::Popover>(env(), uppercase(text("How to play", "How to play")), std::nullopt, width, lay(nullptr, nullptr));
     (void)lay(&popover->builder(), &popover->content());
     openPopover(std::move(popover), rulesButton_, std::nullopt, {});
     rulesPresented_ = true; pointerPressed_ = false;
@@ -557,11 +557,11 @@ bool OrbiPomCanvas::handleKey(const d::KeyInput& key) {
 // --- Page (:303-448) ------------------------------------------------------------------------
 void OrbiPomCanvas::buildPage(d::Page& page) {
     bodies_.clear(); pool_.clear(); ghostOwned_.reset(); nextOwned_.reset(); rendered_.reset(); skillButtons_ = {}; dangerShown_ = false; dangerPulse_.reset(); dangerCounting_.reset();
-    auto& rules = page.make<d::IconButton>("rules", text("How to play", "玩法说明"), d::Icon::help, d::IconButton::Style::dark, true);
+    auto& rules = page.make<d::IconButton>("rules", text("How to play", "How to play"), d::Icon::help, d::IconButton::Style::dark, true);
     rules.onActivate = [this] { perform("rules"); };
     rules.setOn(rulesPresented_);
     rulesButton_ = &rules;
-    header().configure({"MINIGAME"}, "MOD-06", title("Minigame", "小游戏"), "SCORE", false, {&rules});
+    header().configure({"MINIGAME"}, "MOD-06", title("Minigame", "Minigame"), "SCORE", false, {&rules});
     buildBoard(page);
     buildColumn(page);
     render();
@@ -685,10 +685,10 @@ void OrbiPomCanvas::buildColumn(d::Page& page) {
     y += skills.bounds().height + 8;
 
     auto& actions = page.makeLayer("orbipom.actions");
-    auto& restart = page.make<d::IconButton>("restart", text("Restart", "重新开始"), d::Icon::reset, d::IconButton::Style::dark, false, false, 32.);
+    auto& restart = page.make<d::IconButton>("restart", text("Restart", "Restart"), d::Icon::reset, d::IconButton::Style::dark, false, false, 32.);
     const double flexible = width - 6 - 32;
-    auto& pause = page.make<d::Button>("pause", text("Pause", "暂停"), d::Icon::pause, d::Button::Kind::primary);
-    auto& resume = page.make<d::Button>("resume", text("Resume", "继续"), d::Icon::play, d::Button::Kind::primary);
+    auto& pause = page.make<d::Button>("pause", text("Pause", "Pause"), d::Icon::pause, d::Button::Kind::primary);
+    auto& resume = page.make<d::Button>("resume", text("Resume", "Resume"), d::Icon::play, d::Button::Kind::primary);
     pause.place({0, 0}, flexible); resume.place({0, 0}, flexible);
     restart.layer().setOrigin({width - 32, 0});
     pause.onActivate = [this] { togglePause(); };
@@ -741,10 +741,10 @@ void OrbiPomCanvas::announce(const OrbiPomSnapshot& s) {
     if (s.skill) lastSkill_ = s.skill;
     if (s.skillUseCount > lastSkillUses_ && lastSkill_) {
         const auto name = skillName(*lastSkill_);
-        toast(skillIcon(*lastSkill_), name.first, name.second, text("Skill activated", "技能已发动"));
+        toast(skillIcon(*lastSkill_), name.first, name.second, text("Skill activated", "Skill activated"));
     }
     lastSkillUses_ = s.skillUseCount;
-    if (s.state == "over" && lastState_ == "playing") toast(d::Icon::x, "Game over", "游戏结束", d::format::grouped(s.score));
+    if (s.state == "over" && lastState_ == "playing") toast(d::Icon::x, "Game over", "Game over", d::format::grouped(s.score));
     lastState_ = s.state;
 }
 // `[ TITLE ]` with yellow brackets. The Mac's fade (opacity to 1 over .16 s)

@@ -42,9 +42,10 @@ DesktopBackdropTrack track(const ehud::data::Json& value){
     unit(s.blurAmount,"Backdrop blur opacity outside unit range");unit(s.backgroundDarkness,"Backdrop tint opacity outside unit range");unit(s.sourceOpacity,"Backdrop source opacity outside unit range");
 }
 }
-DesktopBackdropStyle desktopBackdropStyle(bool dark,bool projectionPlane) noexcept{
-    if(projectionPlane)return DesktopBackdropStyle{};
-    DesktopBackdropStyle result;result.tintWhite=dark?.015:.90;result.vignetteAlpha=dark?std::array<double,3>{0,.06,.38}:std::array<double,3>{0,.02,.14};return result;
+DesktopBackdropStyle desktopBackdropStyle(bool, bool) noexcept {
+    // The backdrop stays black in either HUD theme. Zero vignette alpha keeps
+    // the configured darkness uniform instead of adding extra edge shading.
+    return DesktopBackdropStyle{};
 }
 double DesktopBackdropTrack::alpha(double elapsed)const{
     need(std::isfinite(elapsed)&&std::isfinite(duration)&&duration>0,"Invalid finite WatchBlur time");

@@ -232,12 +232,12 @@ final class MediaAssemblyStage {
 
     init(env: HUDDesignEnvironment) {
         self.env = env
-        zoomOut = HUDIconButton(id: "zoomOut", label: L10n.text("Zoom out", "缩小"), icon: .minus, env: env)
-        zoomIn = HUDIconButton(id: "zoomIn", label: L10n.text("Zoom in", "放大"), icon: .plus, env: env)
+        zoomOut = HUDIconButton(id: "zoomOut", label: L10n.text("Zoom out"), icon: .minus, env: env)
+        zoomIn = HUDIconButton(id: "zoomIn", label: L10n.text("Zoom in"), icon: .plus, env: env)
         zoomValue = MediaAssemblyZoomValue(env: env)
-        play = HUDIconButton(id: "play", label: L10n.text("Play", "播放"), icon: .play, env: env)
-        pause = HUDIconButton(id: "pause", label: L10n.text("Pause", "暂停"), icon: .pause, env: env)
-        open = HUDButton(id: "emptyOpen", title: L10n.text("Open", "打开"), icon: .open, kind: .primary, size: .small, env: env)
+        play = HUDIconButton(id: "play", label: L10n.text("Play"), icon: .play, env: env)
+        pause = HUDIconButton(id: "pause", label: L10n.text("Pause"), icon: .pause, env: env)
+        open = HUDButton(id: "emptyOpen", title: L10n.text("Open"), icon: .open, kind: .primary, size: .small, env: env)
         let size = Self.size
         HUDMotion.perform {
             layer.bounds = Self.bounds; layer.masksToBounds = true
@@ -568,7 +568,7 @@ final class MediaAssemblyStage {
             seek = nil; return nil
         }
         if let seek, seek.range.maximum == max(0.1, duration) { return seek }
-        let slider = HUDSlider(id: "seek", label: L10n.text("Playback position", "播放进度"), value: 0,
+        let slider = HUDSlider(id: "seek", label: L10n.text("Playback position"), value: 0,
                                range: HUDSlider.Range(minimum: 0, maximum: max(0.1, duration), step: 0.01), format: .clock,
                                width: playback.bounds.width - 42 - 8 - 76 - 10, dark: true, showsReadout: false, env: env)
         HUDMotion.perform {

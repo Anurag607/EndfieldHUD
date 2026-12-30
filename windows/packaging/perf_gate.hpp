@@ -1,7 +1,7 @@
 #pragma once
 // WINDOWS-MIGRATION.md section 9 performance gates (portable evaluation).
 //
-// windows/tools/package_perf_gate.cpp samples a running EndfieldHUD.exe from
+// windows/tools/package_perf_gate.cpp samples a running Aster.exe from
 // outside (packaging/perf_probe.hpp: process CPU time, per-thread context
 // switches, handles, threads, GDI/USER objects, private bytes, working set
 // and, where Windows exposes them, GPU engine time and GPU memory) and this
@@ -34,7 +34,7 @@
 
 namespace endfield::packaging {
 // The closed HUD's graphics grace (app/application.hpp
-// closedGraphicsGraceSeconds, since 3eecf89): EndfieldHUD keeps its graphics
+// closedGraphicsGraceSeconds, since 3eecf89): Aster keeps its graphics
 // device, swap chain and composition target for ten minutes after closing
 // (and after launch), so a reopening within them stays fast, and releases
 // them afterwards. While the device lives, the graphics driver's thread wakes
@@ -43,7 +43,7 @@ namespace endfield::packaging {
 // on both sides of the grace.
 inline constexpr double productionGraphicsGraceSeconds = 600;
 // The environment variable through which a gate run shortens that grace.
-// EndfieldHUD.exe honours it ONLY together with --data-root (an isolated
+// Aster.exe honours it ONLY together with --data-root (an isolated
 // temporary root); the gate sets it for its separate "released" launch only.
 inline constexpr std::string_view graceOverrideVariable{"ENDFIELDHUD_CLOSED_GRAPHICS_GRACE"};
 struct ThreadActivity {
@@ -95,7 +95,7 @@ struct FootprintPoint {
 // What a thread's start module is, for the report: the Windows thread pool
 // (`threadPool`: the start address of this machine's pool workers), the
 // measured program itself (`program`: its file name), graphics drivers and the
-// system components EndfieldHUD uses. Case-insensitive; "" when unknown.
+// system components Aster uses. Case-insensitive; "" when unknown.
 std::string threadRole(std::string_view module, bool threadPool, std::string_view program);
 // Groups threads by (start, description), largest groups first, ties by start.
 std::vector<ThreadGroup> groupThreads(std::vector<ThreadGroup> threads);

@@ -35,11 +35,11 @@ std::optional<MediaAssemblyTool> mediaAssemblyTool(std::string_view id) noexcept
 }
 std::string mediaAssemblyToolTitle(MediaAssemblyTool tool, core::Language l) {
     switch (tool) {
-    case MediaAssemblyTool::crop: return core::localized("Crop", "裁剪", l);
-    case MediaAssemblyTool::adjust: return core::localized("Adjust", "调整", l);
-    case MediaAssemblyTool::curves: return core::localized("Curves", "曲线", l);
-    case MediaAssemblyTool::levels: return core::localized("Levels", "色阶", l);
-    case MediaAssemblyTool::trim: return core::localized("Trim", "剪辑", l);
+    case MediaAssemblyTool::crop: return core::localized("Crop", "Crop", l);
+    case MediaAssemblyTool::adjust: return core::localized("Adjust", "Adjust", l);
+    case MediaAssemblyTool::curves: return core::localized("Curves", "Curves", l);
+    case MediaAssemblyTool::levels: return core::localized("Levels", "Levels", l);
+    case MediaAssemblyTool::trim: return core::localized("Trim", "Trim", l);
     }
     return {};
 }
@@ -68,14 +68,14 @@ std::vector<MediaAssemblyParameter> MediaAssemblyParameter::parameters(MediaAsse
     std::vector<MediaAssemblyParameter> out;
     switch (tool) {
     case MediaAssemblyTool::adjust:
-        out.push_back(make("brightness", "Brightness", "亮度", -1, 1, .01, 0, [](const A& a) { return a.brightness; }, [](A& a, double v) { a.brightness = v; }));
-        out.push_back(make("contrast", "Contrast", "对比度", 0, 4, .01, 1, [](const A& a) { return a.contrast; }, [](A& a, double v) { a.contrast = v; }));
-        out.push_back(make("saturation", "Saturation", "饱和度", 0, 2, .01, 1, [](const A& a) { return a.saturation; }, [](A& a, double v) { a.saturation = v; }));
-        out.push_back(make("temperature", "Temperature", "色温", 2000, 12000, 100, 6500, [](const A& a) { return a.temperature; }, [](A& a, double v) { a.temperature = v; }));
-        out.push_back(make("tint", "Tint", "色调", -200, 200, 1, 0, [](const A& a) { return a.tint; }, [](A& a, double v) { a.tint = v; }));
-        out.push_back(make("highlights", "Highlights", "高光", 0, 1, .01, 1, [](const A& a) { return a.highlights; }, [](A& a, double v) { a.highlights = v; }));
-        out.push_back(make("shadows", "Shadows", "阴影", 0, 1, .01, 0, [](const A& a) { return a.shadows; }, [](A& a, double v) { a.shadows = v; }));
-        out.push_back(make("exposure", "Exposure", "曝光度", -4, 4, .01, 0, [](const A& a) { return a.exposure; }, [](A& a, double v) { a.exposure = v; }));
+        out.push_back(make("brightness", "Brightness", "Brightness", -1, 1, .01, 0, [](const A& a) { return a.brightness; }, [](A& a, double v) { a.brightness = v; }));
+        out.push_back(make("contrast", "Contrast", "Contrast", 0, 4, .01, 1, [](const A& a) { return a.contrast; }, [](A& a, double v) { a.contrast = v; }));
+        out.push_back(make("saturation", "Saturation", "Saturation", 0, 2, .01, 1, [](const A& a) { return a.saturation; }, [](A& a, double v) { a.saturation = v; }));
+        out.push_back(make("temperature", "Temperature", "Temperature", 2000, 12000, 100, 6500, [](const A& a) { return a.temperature; }, [](A& a, double v) { a.temperature = v; }));
+        out.push_back(make("tint", "Tint", "Tint", -200, 200, 1, 0, [](const A& a) { return a.tint; }, [](A& a, double v) { a.tint = v; }));
+        out.push_back(make("highlights", "Highlights", "Highlights", 0, 1, .01, 1, [](const A& a) { return a.highlights; }, [](A& a, double v) { a.highlights = v; }));
+        out.push_back(make("shadows", "Shadows", "Shadows", 0, 1, .01, 0, [](const A& a) { return a.shadows; }, [](A& a, double v) { a.shadows = v; }));
+        out.push_back(make("exposure", "Exposure", "Exposure", -4, 4, .01, 0, [](const A& a) { return a.exposure; }, [](A& a, double v) { a.exposure = v; }));
         break;
     case MediaAssemblyTool::curves:
         // "\(index * 25)%" titles (no translation), defaults 0, .25, .5, .75, 1.
@@ -87,17 +87,17 @@ std::vector<MediaAssemblyParameter> MediaAssemblyParameter::parameters(MediaAsse
         break;
     case MediaAssemblyTool::levels:
         // The engine needs the white point at least .01 above the black point.
-        out.push_back(make("black", "Black point", "黑场", 0, 1, .01, 0, [](const A& a) { return a.levelsBlack; },
+        out.push_back(make("black", "Black point", "Black point", 0, 1, .01, 0, [](const A& a) { return a.levelsBlack; },
             [](A& a, double v) { a.levelsBlack = std::min({v, .99, a.levelsWhite - .01}); }));
-        out.push_back(make("gamma", "Midtones", "中间调", .1, 4, .01, 1, [](const A& a) { return a.levelsGamma; }, [](A& a, double v) { a.levelsGamma = v; }));
-        out.push_back(make("white", "White point", "白场", 0, 1, .01, 1, [](const A& a) { return a.levelsWhite; },
+        out.push_back(make("gamma", "Midtones", "Midtones", .1, 4, .01, 1, [](const A& a) { return a.levelsGamma; }, [](A& a, double v) { a.levelsGamma = v; }));
+        out.push_back(make("white", "White point", "White point", 0, 1, .01, 1, [](const A& a) { return a.levelsWhite; },
             [](A& a, double v) { a.levelsWhite = std::max({v, .01, a.levelsBlack + .01}); }));
         break;
     case MediaAssemblyTool::trim: {
         const double length = std::max(.1, duration);
-        out.push_back(make("trimStart", "Start", "开始", 0, length, .05, 0, [](const A& a) { return a.trimStart; },
+        out.push_back(make("trimStart", "Start", "Start", 0, length, .05, 0, [](const A& a) { return a.trimStart; },
             [length](A& a, double v) { a.trimStart = std::min(std::max(0., v), a.trimEnd.value_or(length) - .0501); }));
-        out.push_back(make("trimEnd", "End", "结束", 0, length, .05, length, [length](const A& a) { return a.trimEnd.value_or(length); },
+        out.push_back(make("trimEnd", "End", "End", 0, length, .05, length, [length](const A& a) { return a.trimEnd.value_or(length); },
             [length](A& a, double v) { a.trimEnd = std::min(length, std::max(v, a.trimStart + .0501)); }));
         break;
     }
@@ -289,12 +289,12 @@ MediaAssemblyStage::MediaAssemblyStage(d::Environment& env, std::string prefix, 
     auto& b = builder_;
     const auto& p = env.palette;
     const auto text = [&](std::string_view english, std::string_view chinese) { return core::localized(english, chinese, env.language); };
-    zoomOut_ = &b.make<d::IconButton>("zoomOut", text("Zoom out", "缩小"), d::Icon::minus);
-    zoomIn_ = &b.make<d::IconButton>("zoomIn", text("Zoom in", "放大"), d::Icon::plus);
-    zoomValue_ = &b.make<MediaAssemblyZoomValue>(text("Reset zoom", "重置缩放"));
-    play_ = &b.make<d::IconButton>("play", text("Play", "播放"), d::Icon::play);
-    pause_ = &b.make<d::IconButton>("pause", text("Pause", "暂停"), d::Icon::pause);
-    open_ = &b.make<d::Button>("emptyOpen", text("Open", "打开"), d::Icon::open, d::Button::Kind::primary, d::Button::Height::compact);
+    zoomOut_ = &b.make<d::IconButton>("zoomOut", text("Zoom out", "Zoom out"), d::Icon::minus);
+    zoomIn_ = &b.make<d::IconButton>("zoomIn", text("Zoom in", "Zoom in"), d::Icon::plus);
+    zoomValue_ = &b.make<MediaAssemblyZoomValue>(text("Reset zoom", "Reset zoom"));
+    play_ = &b.make<d::IconButton>("play", text("Play", "Play"), d::Icon::play);
+    pause_ = &b.make<d::IconButton>("pause", text("Pause", "Pause"), d::Icon::pause);
+    open_ = &b.make<d::Button>("emptyOpen", text("Open", "Open"), d::Icon::open, d::Button::Kind::primary, d::Button::Height::compact);
 
     layer_ = &b.layer("media.stage");
     layer_->setPartRoot(true);

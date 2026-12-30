@@ -2,7 +2,7 @@
 // Section 9 performance gate: opening timings and the readable report
 // (portable; windows/tools/package_perf_gate.cpp, packaging/perf_runner.hpp).
 //
-// Openings come from EndfieldHUD.exe's own opt-in startup trace
+// Openings come from Aster.exe's own opt-in startup trace
 // (ENDFIELDHUD_STARTUP_TRACE=1 writes <data root>\v1\Diagnostics\
 // startup-trace.json once the first two openings completed, or at exit with
 // what was recorded; numbers only, app/application_impl.hpp StartupTrace).
@@ -51,7 +51,7 @@ struct OpeningLimits {
 
 // Nearest-rank percentile (fraction 0...1) of a non-empty list.
 double percentile(std::vector<double> values, double fraction);
-// The openings of an EndfieldHUD startup trace (schema 1). Throws
+// The openings of an Aster startup trace (schema 1). Throws
 // std::invalid_argument when it is not one or its numbers are malformed.
 std::vector<OpeningSummary> summarizeOpenings(const ehud::data::Json& trace);
 std::vector<GateResult> gateOpening(const OpeningSummary&, const OpeningLimits&);
@@ -69,7 +69,7 @@ ehud::data::Json openingsScenario(const ehud::data::Json& trace, const OpeningLi
 // bytes, closed after launch 352.54 MiB (limit 160.00 MiB)".
 ehud::data::Json footprintScenario(std::span<const FootprintPoint> points, std::size_t cycles, std::vector<std::string>& failures);
 
-// Markdown rendering of an EndfieldHUD.Windows.PerformanceGate report (the
+// Markdown rendering of an Aster.Windows.PerformanceGate report (the
 // JSON perf_runner writes): verdict, machine, every scenario with its values,
 // limits and results (a closed window also says which side of the graphics
 // grace it measured), the opening timings, lifecycle growth, the busiest

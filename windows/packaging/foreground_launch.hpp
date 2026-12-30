@@ -1,13 +1,13 @@
 #pragma once
-// Starting a program that may come to the front: EndfieldHUD from Setup
+// Starting a program that may come to the front: Aster from Setup
 // (*Open EndfieldHUD*, --open, the restart after an update) and Setup from
-// the in-app updater, which reopens EndfieldHUD.
+// the in-app updater, which reopens Aster.
 //
 // Windows' foreground lock lets a process bring its window to the front
 // (SetForegroundWindow) only while it may set the foreground window: it is
 // the foreground process or was started by it, it received the last input,
 // or a process that may set it passed that right on (AllowSetForegroundWindow).
-// EndfieldHUD started by Setup after Setup's own window had closed had none
+// Aster started by Setup after Setup's own window had closed had none
 // of these, so the HUD it opened stayed behind the active window (tester
 // report on release candidate 136). Each launcher in the chain therefore
 // starts the program suspended, passes its own right on to the new process

@@ -125,11 +125,11 @@ final class StorageCanvas: HUDDesignCanvas {
         if pendingRefreshToast, !snapshot.isLoading {
             pendingRefreshToast = false
             if snapshot.error == nil {
-                toast(icon: .refresh, "Readings updated", "读数已更新", detail: volumeTitle)
+                toast(icon: .refresh, "Readings updated", "Readings updated", detail: volumeTitle)
             }
         }
         if !snapshot.isLoading, let error = snapshot.error, error != lastError {
-            toast(icon: .warn, "Storage unavailable", "存储不可用", detail: Self.localizedError(error))
+            toast(icon: .warn, "Storage unavailable", "Storage unavailable", detail: Self.localizedError(error))
         }
         if !snapshot.isLoading { lastError = snapshot.error }
     }
@@ -146,7 +146,7 @@ final class StorageCanvas: HUDDesignCanvas {
     }
 
     private func openSettings() {
-        toast(icon: .ext, "Storage settings", "系统设置")
+        toast(icon: .ext, "Storage settings", "Storage settings")
         onOpenSystemStorage?()
     }
 
@@ -176,21 +176,21 @@ final class StorageCanvas: HUDDesignCanvas {
     // MARK: Page
 
     private var volumeTitle: String {
-        controller.currentVolume?.name ?? controller.snapshot.capacity?.volumeName ?? L10n.text("Startup disk", "启动磁盘")
+        controller.currentVolume?.name ?? controller.snapshot.capacity?.volumeName ?? L10n.text("Startup disk")
     }
 
     override func buildPage(_ page: HUDDesignPage) {
-        let volume = HUDDropdown(id: "volume", label: L10n.text("Disk", "磁盘"), value: volumeTitle, env: env)
+        let volume = HUDDropdown(id: "volume", label: L10n.text("Disk", "DISK"), value: volumeTitle, env: env)
         volume.onActivate = { [weak self, weak volume] in if let volume { self?.openVolumeMenu(volume) } }
-        let refresh = HUDIconButton(id: "refresh", label: L10n.text("Refresh storage", "刷新存储"), icon: .refresh, env: env)
+        let refresh = HUDIconButton(id: "refresh", label: L10n.text("Refresh storage"), icon: .refresh, env: env)
         refresh.onActivate = { [weak self] in self?.refresh() }
-        header.configure(crumbs: ["STORAGE"], code: "SYS-10", title: HUDModuleTitle("Storage", "存储空间"),
+        header.configure(crumbs: ["STORAGE"], code: "SYS-10", title: HUDModuleTitle("Storage", "Storage"),
                          counter: TelemetryFormat.missing, showsBack: false, actions: [volume, refresh])
 
         let width = HUDMetric.box.width
         let readoutRow = HUDLayer.plain("storage.readout")
-        let availableLabel = HUDTextLayer(L10n.text("Available", "可用"), style: HUDType.label)
-        let usedLabel = HUDTextLayer(L10n.text("Used", "已用"), style: HUDType.label, alignment: .right)
+        let availableLabel = HUDTextLayer(L10n.text("Available", "FREE"), style: HUDType.label)
+        let usedLabel = HUDTextLayer(L10n.text("Used"), style: HUDType.label, alignment: .right)
         let cells = HUDCells(count: 40, width: width, capacity: true, height: 30, env: env)
         let frames = HUDStatPlate.gridFrames(count: 3, width: width)
         let plates = frames.map { _ in HUDStatPlate(width: frames[0].width, env: env) }
@@ -212,7 +212,7 @@ final class StorageCanvas: HUDDesignCanvas {
             plates.forEach { page.layer.addSublayer($0.layer) }
             page.layer.addSublayer(readout.layer)
         }
-        let settings = HUDButton(id: "settings", title: L10n.text("Storage Settings", "存储设置"), icon: .ext,
+        let settings = HUDButton(id: "settings", title: L10n.text("Storage Settings"), icon: .ext,
                                  kind: .primary, size: .large, env: env)
         settings.place(at: CGPoint(x: ((width - settings.preferredWidth) / 2).rounded(), y: 304))
         settings.onActivate = { [weak self] in self?.openSettings() }
@@ -240,7 +240,7 @@ final class StorageCanvas: HUDDesignCanvas {
         let low = capacity?.isLowOnSpace == true
         live.cells.set(filled: filled, tone: low ? (HUDColor.rgb(0xFF6B6D), HUDColor.rgb(0xB8262A)) : nil, animated: animated)
         cellFill = (filled, low)
-        let labels = [L10n.text("Total", "总计"), L10n.text("Used", "已用"), L10n.text("Available", "可用")]
+        let labels = [L10n.text("Total"), L10n.text("Used"), L10n.text("Available", "FREE")]
         let values = [capacity?.totalBytes, capacity?.usedBytes, capacity?.availableBytes].map { bytes in
             bytes.map { let value = TelemetryFormat.storage($0); return value.number + " " + value.unit } ?? TelemetryFormat.missing
         }
@@ -251,15 +251,15 @@ final class StorageCanvas: HUDDesignCanvas {
         if let usedPercent {
             live.readout.value = zip(labels, values).map { $0 + " " + $1 }.joined(separator: ", ") + ", " + usedPercent
         } else {
-            live.readout.value = controller.snapshot.isLoading ? L10n.text("Refreshing", "正在刷新") : Self.localizedError(controller.snapshot.error)
+            live.readout.value = controller.snapshot.isLoading ? L10n.text("Refreshing") : Self.localizedError(controller.snapshot.error)
         }
         env.applyScale(to: live.available.layer); env.applyScale(to: live.used.layer)
     }
 
     static func localizedError(_ value: String?) -> String {
         switch value {
-        case "The startup filesystem is unavailable": return L10n.text("The startup filesystem is unavailable", "启动文件系统不可用")
-        case "Storage capacity is unavailable", nil: return L10n.text("Storage capacity is unavailable", "无法读取存储容量")
+        case "The startup filesystem is unavailable": return L10n.text("The startup filesystem is unavailable")
+        case "Storage capacity is unavailable", nil: return L10n.text("Storage capacity is unavailable")
         case let value?: return value
         }
     }

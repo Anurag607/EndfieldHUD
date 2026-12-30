@@ -126,7 +126,7 @@ struct OverlayLayout {
     static constexpr std::string_view key{"hudOverlayLayout"};
     static constexpr double minimumSize{.5}, maximumSize{2}, offsetLimit{1000};
     static constexpr std::size_t textLimit{24};
-    static constexpr std::string_view defaultTitle{"ENDFIELDHUD"}, defaultSubtitle{"SYSTEM INTERFACE"};
+    static constexpr std::string_view defaultTitle{"ASTER"}, defaultSubtitle{"SYSTEM INTERFACE"};
     Placement title, sanity, alerts;
     bool showsTitle{true}, showsSanity{true};
     std::string titleText, subtitleText; // one string for every language; empty shows the default

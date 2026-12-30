@@ -7,11 +7,11 @@ enum MediaAssemblyTool: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .crop: return L10n.text("Crop", "裁剪")
-        case .adjust: return L10n.text("Adjust", "调整")
-        case .curves: return L10n.text("Curves", "曲线")
-        case .levels: return L10n.text("Levels", "色阶")
-        case .trim: return L10n.text("Trim", "剪辑")
+        case .crop: return L10n.text("Crop")
+        case .adjust: return L10n.text("Adjust")
+        case .curves: return L10n.text("Curves")
+        case .levels: return L10n.text("Levels")
+        case .trim: return L10n.text("Trim")
         }
     }
 
@@ -50,15 +50,15 @@ struct MediaAssemblyParameter {
         switch tool {
         case .adjust:
             return [
-                Self("brightness", L10n.text("Brightness", "亮度"), -1, 1, default: 0, read: { $0.brightness }, write: { $0.brightness = $1 }),
-                Self("contrast", L10n.text("Contrast", "对比度"), 0, 4, default: 1, read: { $0.contrast }, write: { $0.contrast = $1 }),
-                Self("saturation", L10n.text("Saturation", "饱和度"), 0, 2, default: 1, read: { $0.saturation }, write: { $0.saturation = $1 }),
-                Self("temperature", L10n.text("Temperature", "色温"), 2000, 12000, step: 100, default: 6500,
+                Self("brightness", L10n.text("Brightness"), -1, 1, default: 0, read: { $0.brightness }, write: { $0.brightness = $1 }),
+                Self("contrast", L10n.text("Contrast"), 0, 4, default: 1, read: { $0.contrast }, write: { $0.contrast = $1 }),
+                Self("saturation", L10n.text("Saturation"), 0, 2, default: 1, read: { $0.saturation }, write: { $0.saturation = $1 }),
+                Self("temperature", L10n.text("Temperature"), 2000, 12000, step: 100, default: 6500,
                      read: { $0.temperature }, write: { $0.temperature = $1 }),
-                Self("tint", L10n.text("Tint", "色调"), -200, 200, step: 1, default: 0, read: { $0.tint }, write: { $0.tint = $1 }),
-                Self("highlights", L10n.text("Highlights", "高光"), 0, 1, default: 1, read: { $0.highlights }, write: { $0.highlights = $1 }),
-                Self("shadows", L10n.text("Shadows", "阴影"), 0, 1, default: 0, read: { $0.shadows }, write: { $0.shadows = $1 }),
-                Self("exposure", L10n.text("Exposure", "曝光度"), -4, 4, default: 0, read: { $0.exposure }, write: { $0.exposure = $1 })
+                Self("tint", L10n.text("Tint"), -200, 200, step: 1, default: 0, read: { $0.tint }, write: { $0.tint = $1 }),
+                Self("highlights", L10n.text("Highlights"), 0, 1, default: 1, read: { $0.highlights }, write: { $0.highlights = $1 }),
+                Self("shadows", L10n.text("Shadows"), 0, 1, default: 0, read: { $0.shadows }, write: { $0.shadows = $1 }),
+                Self("exposure", L10n.text("Exposure"), -4, 4, default: 0, read: { $0.exposure }, write: { $0.exposure = $1 })
             ]
         case .curves:
             return (0..<5).map { index in
@@ -68,18 +68,18 @@ struct MediaAssemblyParameter {
         case .levels:
             // The engine needs the white point at least .01 above the black point.
             return [
-                Self("black", L10n.text("Black point", "黑场"), 0, 1, default: 0, read: { $0.levelsBlack },
+                Self("black", L10n.text("Black point"), 0, 1, default: 0, read: { $0.levelsBlack },
                      write: { $0.levelsBlack = min($1, 0.99, $0.levelsWhite - 0.01) }),
-                Self("gamma", L10n.text("Midtones", "中间调"), 0.1, 4, default: 1, read: { $0.levelsGamma }, write: { $0.levelsGamma = $1 }),
-                Self("white", L10n.text("White point", "白场"), 0, 1, default: 1, read: { $0.levelsWhite },
+                Self("gamma", L10n.text("Midtones"), 0.1, 4, default: 1, read: { $0.levelsGamma }, write: { $0.levelsGamma = $1 }),
+                Self("white", L10n.text("White point"), 0, 1, default: 1, read: { $0.levelsWhite },
                      write: { $0.levelsWhite = max($1, 0.01, $0.levelsBlack + 0.01) })
             ]
         case .trim:
             let length = max(0.1, duration)
             return [
-                Self("trimStart", L10n.text("Start", "开始"), 0, length, step: 0.05, default: 0, read: { $0.trimStart },
+                Self("trimStart", L10n.text("Start"), 0, length, step: 0.05, default: 0, read: { $0.trimStart },
                      write: { $0.trimStart = min(max(0, $1), ($0.trimEnd ?? length) - 0.0501) }),
-                Self("trimEnd", L10n.text("End", "结束"), 0, length, step: 0.05, default: length, read: { $0.trimEnd ?? length },
+                Self("trimEnd", L10n.text("End"), 0, length, step: 0.05, default: length, read: { $0.trimEnd ?? length },
                      write: { $0.trimEnd = min(length, max($1, $0.trimStart + 0.0501)) })
             ]
         case .crop:
@@ -210,7 +210,7 @@ final class MediaAssemblyZoomValue: HUDControl {
     private let text = HUDTextLayer(style: HUDTextStyle(size: 12, weight: .bold, color: HUDColor.textOnDark, tabular: true), alignment: .center)
 
     init(env: HUDDesignEnvironment) {
-        super.init(id: "zoomReset", label: L10n.text("Reset zoom", "重置缩放"), env: env)
+        super.init(id: "zoomReset", label: L10n.text("Reset zoom"), env: env)
         let bounds = CGRect(x: 0, y: 0, width: 58, height: 30)
         HUDMotion.perform {
             layer.bounds = bounds

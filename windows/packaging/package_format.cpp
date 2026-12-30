@@ -179,7 +179,7 @@ template <class File> void validateFiles(const std::vector<File>& files) {
     const auto has = [&](std::string_view name) {
         return std::any_of(files.begin(), files.end(), [&](const File& f) { return f.path == name; });
     };
-    require(has(applicationExecutable), "The package has no EndfieldHUD.exe");
+    require(has(applicationExecutable), "The package has no Aster.exe");
 }
 ProductVersion versionFields(const Json& root) {
     const auto release = stringField(root["release"], "Package release is missing");
@@ -219,7 +219,7 @@ PayloadManifest decodePayloadManifest(std::string_view json, std::uint64_t dataB
     require(json.size() <= maximumManifestBytes, "Package manifest is too large");
     const Json root = parseJson(json, "Package manifest is not JSON");
     require(root.isObject(), "Package manifest is not an object");
-    require(root["format"].isString() && root["format"].string() == payloadFormat, "Not an EndfieldHUD payload");
+    require(root["format"].isString() && root["format"].string() == payloadFormat, "Not an Aster payload");
     require(integerField(root["schema"], "Payload schema is invalid", 1, 1000) == payloadSchema, "Unsupported payload schema");
     PayloadManifest m;
     m.version = versionFields(root);
@@ -384,7 +384,7 @@ std::string encodeInstallManifest(const InstallManifest& m) {
 InstallManifest decodeInstallManifest(std::string_view json) {
     require(json.size() <= maximumManifestBytes, "Install manifest is too large");
     const Json root = parseJson(json, "Install manifest is not JSON");
-    require(root.isObject() && root["format"].isString() && root["format"].string() == installManifestFormat, "Not an EndfieldHUD install manifest");
+    require(root.isObject() && root["format"].isString() && root["format"].string() == installManifestFormat, "Not an Aster install manifest");
     require(integerField(root["schema"], "Install manifest schema is invalid", 1, 1000) == installManifestSchema, "Unsupported install manifest schema");
     InstallManifest m;
     m.version = versionFields(root);

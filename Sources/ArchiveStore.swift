@@ -4,7 +4,7 @@ import SQLite3
 
 enum ArchiveTemplate: String, Codable, CaseIterable {
     case journal, research
-    var title: String { self == .journal ? L10n.text("Journal", "日记") : L10n.text("Q&A", "问答") }
+    var title: String { self == .journal ? L10n.text("Journal") : L10n.text("Q&A") }
 }
 enum ArchiveCategoryNameIssue: Equatable { case empty, tooLong, invalidCharacters, reserved, duplicate, unknownCategory }
 enum ArchiveCategoryRenameResult: Equatable { case renamed, unchanged, rejected(ArchiveCategoryNameIssue) }
@@ -29,7 +29,7 @@ struct ArchiveCategory: Codable, Equatable, Identifiable {
     static func isReservedName(_ name: String) -> Bool {
         let key = nameKey(name)
         return AppLanguage.allCases.contains { language in
-            nameKey(L10n.text("All", "全部", language: language)) == key || nameKey(L10n.text("Uncategorized", "未分类", language: language)) == key
+            nameKey(L10n.text("All", language: language)) == key || nameKey(L10n.text("Uncategorized", language: language)) == key
         }
     }
     /// Validation for a new or renamed category, applied to the trimmed name.
@@ -100,12 +100,12 @@ enum ArchiveError: LocalizedError {
     case invalid, unavailable, newerVersion, full, passwordMissing, keychainUnavailable
     var errorDescription: String? {
         switch self {
-        case .invalid: return L10n.text("This archive could not be read. The original was preserved", "无法读取档案，原始数据已保留")
-        case .unavailable: return L10n.text("The archive could not be saved", "无法保存档案")
-        case .newerVersion: return L10n.text("This archive needs a newer app version", "此档案需要更新版本的应用")
-        case .full: return L10n.text("The archive is full", "档案库已满")
-        case .passwordMissing: return L10n.text("This document's password is missing from the Keychain. It stays classified", "钥匙串中缺少此文档的密码，文档仍保持机密")
-        case .keychainUnavailable: return L10n.text("The Keychain could not be read. The document stays classified", "无法读取钥匙串，文档仍保持机密")
+        case .invalid: return L10n.text("This archive could not be read. The original was preserved")
+        case .unavailable: return L10n.text("The archive could not be saved")
+        case .newerVersion: return L10n.text("This archive needs a newer app version")
+        case .full: return L10n.text("The archive is full")
+        case .passwordMissing: return L10n.text("This document's password is missing from the Keychain. It stays classified")
+        case .keychainUnavailable: return L10n.text("The Keychain could not be read. The document stays classified")
         }
     }
 }
@@ -704,7 +704,7 @@ final class ArchiveController {
     /// A supplied worker must preserve FIFO order, like the production queue.
     init(store: ArchiveStore, work: Executor? = nil, deliver: Executor? = nil, ownerAuthentication: ArchiveOwnerAuthenticating? = nil) {
         self.store = store
-        let queue = DispatchQueue(label: "EndfieldHUD.Archive", qos: .utility)
+        let queue = DispatchQueue(label: "Aster.Archive", qos: .utility)
         self.work = work ?? { queue.async(execute: $0) }
         // AppKit can enter its termination/modal run loop from a main GCD
         // callback. That loop cannot re-enter the same dispatch queue.
@@ -861,7 +861,7 @@ final class ArchiveController {
     func nextCategoryName() -> String {
         var number = categories.count + 1
         while true {
-            let name = L10n.text("Category \(number)", "分类 \(number)")
+            let name = L10n.text("Category \(number)")
             if ArchiveCategory.nameIssue(name, among: categories) == nil || number > 2 * ArchiveStore.maximumCategories { return name }
             number += 1
         }
@@ -993,7 +993,7 @@ final class ArchiveController {
               !classificationWork.contains(id), unlocking == nil,
               newPassword.map({ ArchivePassword.issue($0) == nil }) ?? true else { completion(.failure(ArchiveError.invalid)); return }
         let token = visit; classificationWork.insert(id); changed()
-        let reason = L10n.text("restore access to a classified document", "恢复对机密文档的访问")
+        let reason = L10n.text("restore access to a classified document")
         ownerAuthentication.authenticateOwner(reason: reason) { [weak self] approved in
             self?.deliver { [weak self] in self?.finishRecovery(id, newPassword: newPassword, approved: approved, visit: token, completion: completion) }
         }

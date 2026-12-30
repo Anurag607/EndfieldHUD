@@ -1,6 +1,6 @@
 // Hidden offscreen benchmark and module coverage over the production owner.
 // Linked only into watch_session_preview (hud_application_verification); the
-// production EndfieldHUD.exe never contains this harness. Every input is an
+// production Aster.exe never contains this harness. Every input is an
 // explicit synthetic fixture in a new temporary data root; nothing is shown.
 #include "app/application_impl.hpp"
 #include "app/process_diagnostics.hpp"
@@ -484,7 +484,7 @@ int Application::Impl::runIdleTrace(){
     closeHUD();pump(1,{});
     const auto stats=host.stats();
     const Json report=Json::Object{{"schema",2},
-        {"scope","EndfieldHUD hidden idle trace: wake-ups, CPU and frames per window on the real clock through the production frame scheduling; numbers, owner and system module names only"},
+        {"scope","Aster hidden idle trace: wake-ups, CPU and frames per window on the real clock through the production frame scheduling; numbers, owner and system module names only"},
         {"device",renderer.deviceInfo().name},{"warp",args.warp},{"refreshHz",stats.refreshRate},{"logicalWidth",metrics.width},{"logicalHeight",metrics.height},
         {"closedGraphicsGraceSeconds",grace},{"productionClosedGraphicsGraceSeconds",closedGraphicsGraceSeconds},{"closedSeconds",closedFor},{"releaseExpected",releaseExpected},
         {"sharedMedia",bool(mediaBroker)},
@@ -972,7 +972,7 @@ int Application::Impl::runAnimationTrace(){
         for(unsigned n=0;n<2;++n){pump(1.5,{},{});cycle("module-"+id+"-"+std::to_string(n));}
     }
     const Json report=Json::Object{{"schema",1},
-        {"scope","EndfieldHUD hidden animation trace: every frame of the openings and closings on the real clock through the production frame scheduling; numbers, owner and module names only"},
+        {"scope","Aster hidden animation trace: every frame of the openings and closings on the real clock through the production frame scheduling; numbers, owner and module names only"},
         {"device",renderer.deviceInfo().name},{"refreshHz",args.idleTraceRefreshRate},{"closedGraphicsGraceSeconds",closedGraphicsGrace()},{"cyclesPerMillisecond",cyclesPerMS},
         {"logicalWidth",metrics.width},{"logicalHeight",metrics.height},{"dpiScale",metrics.scale},{"contentScale",contentScale},{"densityReplayMilliseconds",replayMS},{"launchStartUnderDefaults",launchStartDefault},{"launchStart",launchStart},{"cutRecorded",cutRecorded.value_or(0.)},{"cutLive",cutLive.value_or(0.)},{"cutSteps",cutSteps},{"firstPoseRawUnderDefaults",firstRawDefault},{"firstPoseRaw",firstRaw},{"densityPlaneResolves",std::int64_t(designDensityResolves)},{"densityPlaneResolveMilliseconds",designDensityResolveMilliseconds},{"segments",std::move(segments)}};
     const std::size_t bound=32*1024*1024;ehud::data::detail::replaceFile(args.animationTrace,std::nullopt,report.encode(bound),bound);
@@ -1331,7 +1331,7 @@ int Application::Impl::runHiddenVerification(){
                         if(cycle<2){
                             // The only file opened in this hidden path is generated here.
                             const auto fixture=args.dataRoot/(cycle?"Reader fixture.pdf":"Reader fixture.txt");std::string text;
-                            if(cycle)text=ownedReaderPDF();else for(unsigned n=0;n<500;++n)text+="EndfieldHUD 阅读器 · Temporary isolated sample " +std::to_string(n)+".\n";
+                            if(cycle)text=ownedReaderPDF();else for(unsigned n=0;n<500;++n)text+="Aster 阅读器 · Temporary isolated sample " +std::to_string(n)+".\n";
                             ehud::data::detail::replaceFile(fixture,std::nullopt,text,128*1024);
                             press("readerTabs:0",time+.72);frames(time+.73,12);
                             press("chooseFile",time+.94);auto action=reader->takeImportAction();
@@ -2060,7 +2060,7 @@ int Application::Impl::runHiddenVerification(){
                         " pages, "+std::to_string(rasters)+" of "+std::to_string(bound->second.second)+" rasterizations)");};
                 const auto toast=[&]{const auto&t=designContext.overlay().toastState().current();return t?t->title:std::string();};
                 // The HUD's language (the system's on the laptop).
-                const auto openedTitle=designContext.text("Opened","已打开"),exportedTitle=designContext.text("Exported","已覆盖原文件");
+                const auto openedTitle=designContext.text("Opened","Opened"),exportedTitle=designContext.text("Exported","Exported");
                 // A window of frames after an action that ends later (an export's progress display).
                 const auto timeWindow=[&](core::Module m,const char*name,double seconds,const std::function<bool()>&done){
                     const auto raster0=rasterizer.stats();const auto pages0=designContext.pagesBuilt();double worst=0;bool finished=false;
@@ -2606,7 +2606,7 @@ int Application::Impl::runHiddenVerification(){
                     const bool inputBefore=session->inputEnabled();session->setInputEnabled(true,time);present(time,true);
                     HudAutomation uia(host.hwnd(),automationSource());(void)uia.refresh();
                     const auto notesTitle=moduleCaption("notes",watchAppearance.language,"notes");
-                    const auto selectedText=core::localized("Selected","已选择",watchAppearance.language==core::Language::system?core::Language::english:watchAppearance.language);
+                    const auto selectedText=core::localized("Selected","Selected",watchAppearance.language==core::Language::system?core::Language::english:watchAppearance.language);
                     ComPtr<IRawElementProviderFragment>notesEntry,quitButton,scrollUp,scrollDown;std::size_t selectedEntries{};
                     for(std::size_t n=0;n<navigationAutomation->automationCount();++n){ComPtr<IRawElementProviderFragment>f;
                         if(FAILED(navigationAutomation->automationChild(n,&f))||!f)continue;
@@ -2882,7 +2882,7 @@ int Application::Impl::runHiddenVerification(){
                         const auto pointer=[&](PointerKind kind,core::Point p,double at){(void)at;return onPointer({kind,kind==PointerKind::move?PointerButton::none:PointerButton::left,p.x,p.y,kind==PointerKind::move?std::uint32_t(MK_LBUTTON):0u});};
                         const auto&a=tiles[0];const auto&b=tiles[2];const auto saved=configuration.moduleLayout();
                         hostCheck(arrangeableModule(a.centre)==std::optional<std::string_view>(a.module)&&cursorAt(a.centre)==ModuleCursor::openHand,"The open hand shows over a module tile");
-                        {std::vector<HudButtonPeer> peers;navigationPeers(peers);const auto drag=core::localized("Drag to reorder","拖动以调整顺序",watchAppearance.language==core::Language::system?core::Language::english:watchAppearance.language);
+                        {std::vector<HudButtonPeer> peers;navigationPeers(peers);const auto drag=core::localized("Drag to reorder","Drag to reorder",watchAppearance.language==core::Language::system?core::Language::english:watchAppearance.language);
                             hostCheck(std::any_of(peers.begin(),peers.end(),[&](const HudButtonPeer&peer){return peer.help==drag;})&&
                                 std::none_of(peers.begin(),peers.end(),[&](const HudButtonPeer&peer){return peer.help==drag&&navigationPress(peer);}),"The module tiles say they are dragged, and a press through UI Automation opens nothing");}
                         // Whatever reaches a tile's activation opens nothing (SystemHUDView onAction).
@@ -3731,9 +3731,9 @@ int Application::Impl::runHiddenVerification(){
                  // The Mac pairs in the run's language (the coverage record's).
                  const auto language=designOverlay->context().env().language;
                  lifecycleCheck(quitPromptOpen&&overlay.capturesInput()&&request&&request->id=="quit"&&request->danger&&request->icon==modules::design::Icon::power&&
-                     request->title==core::localized("Quit EndfieldHUD?","退出 EndfieldHUD？",language)&&
-                     request->message==core::localized("Notes, shelf files and settings are saved","便笺、暂存文件与设置均已保存",language)&&
-                     request->confirmTitle==core::localized("Quit","退出",language)&&request->cancelTitle.empty(),
+                     request->title==core::localized("Quit Aster?","Quit Aster?",language)&&
+                     request->message==core::localized("Notes, shelf files and settings are saved","Notes, shelf files and settings are saved",language)&&
+                     request->confirmTitle==core::localized("Quit","Quit",language)&&request->cancelTitle.empty(),
                      state.c_str());}
                 lifecycleCheck(registry.covers({metrics.width*.5,metrics.height*.5})&&registry.covers({1,1}),"The bar covers every underlying control");
                 lifecycleCheck(designOverlay->contentFilter(t,0,1).has_value(),"The bar dims the module content");

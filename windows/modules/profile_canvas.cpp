@@ -297,7 +297,7 @@ void ProfileCanvas::didActivate() {
     scheduleHours();
     refreshWorkDuration();
     refreshMinigameBest();
-    if (!store_ && errorMessage_) toast(d::Icon::warn, "Notice", "提示", *errorMessage_);
+    if (!store_ && errorMessage_) toast(d::Icon::warn, "Notice", "Notice", *errorMessage_);
 }
 void ProfileCanvas::didDeactivate() {
     stopHoursTimer();
@@ -391,7 +391,7 @@ std::string ProfileCanvas::hoursText() const { return refs_.hours.value ? d::tex
 std::string ProfileCanvas::bestText() const { return refs_.best.value ? d::textOf(*refs_.best.value).text() : std::string(); }
 void ProfileCanvas::showError(std::string message) {
     errorMessage_ = message;
-    if (isActive()) toast(d::Icon::warn, "Notice", "提示", std::move(message));
+    if (isActive()) toast(d::Icon::warn, "Notice", "Notice", std::move(message));
 }
 bool ProfileCanvas::canEdit(ProfileField field) const {
     if (!store_) return false;
@@ -451,7 +451,7 @@ void ProfileCanvas::imagesChanged() {
 void ProfileCanvas::buildPage(d::Page& page) {
     refs_ = Refs{}; accentBinders_.clear();
     const auto& p = displayed();
-    header().configure({"PERSONAL ID"}, "MOD-15", title("Personal ID", "个人名片"), loaded_ ? "#" + p.tag : std::string(), false);
+    header().configure({"PERSONAL ID"}, "MOD-15", title("Personal ID", "PERSONAL PROFILE"), loaded_ ? "#" + p.tag : std::string(), false);
     if (!loaded_) return;     // the record is still being read
     Layer& wrapper = page.makeLayer("profile.wrapper");
     Layer& card = page.makeLayer("profile.card");
@@ -528,7 +528,7 @@ void ProfileCanvas::buildPlate(d::Page& page, Layer& card, bool art) {
 void ProfileCanvas::buildIdentity(d::Page& page, Layer& main, std::vector<d::Control*>& controls) {
     const auto& p = displayed();
     // Title: PERSONAL PROFILE + 个人名片 (flipped for CJK UIs).
-    const auto lines = title("PERSONAL PROFILE", "个人名片").lines(env().language);
+    const auto lines = title("PERSONAL PROFILE", "PERSONAL PROFILE").lines(env().language);
     Layer& titleText = d::makeText(page.builder(), "profile.title", lines.title, style::title, {});
     Layer& subtitle = d::makeText(page.builder(), "profile.subtitle", lines.subtitle, style::titleSmall, {});
     d::editText(titleText, [&](d::TextBlock& block) { block.language = lines.titleLanguage; });
@@ -563,7 +563,7 @@ void ProfileCanvas::buildIdentity(d::Page& page, Layer& main, std::vector<d::Con
     d::setLine(nameText, {4, 0, nameWidth + 1, 30});
     d::setLine(tagText, {4 + nameWidth + 2, 0, tagWidth + 1, 30});
     name.setFrame({132, 50, 4 + nameWidth + 2 + tagWidth + 4, 30}, {&nameText, &tagText});
-    name.label = text("Edit name", "修改名称") + ", " + p.displayedName() + " #" + p.tag;
+    name.label = text("Edit name", "Edit name") + ", " + p.displayedName() + " #" + p.tag;
     refs_.values[ProfileField::tag] = &name.layer();
     // Registration mark.
     Layer& mark = page.makeLayer("profile.registration");
@@ -580,7 +580,7 @@ void ProfileCanvas::buildIdentity(d::Page& page, Layer& main, std::vector<d::Con
     buildDateChip(page, main, controls);
     buildUID(page, main, controls);
     // ⋯ menu.
-    auto& more = page.make<ProfileCircleButton>("profile:menu", text("Edit personal profile", "编辑个人名片"), ProfileCircleButton::Style::more);
+    auto& more = page.make<ProfileCircleButton>("profile:menu", text("Edit personal profile", "Edit personal profile"), ProfileCircleButton::Style::more);
     more.layer().setFrame(moreFrame);
     main.add(more.layer());
     more.onActivate = [this, &more] { openMoreMenu(more); };
@@ -594,8 +594,8 @@ void ProfileCanvas::buildDateChip(d::Page& page, Layer& main, std::vector<d::Con
     const auto& p = displayed();
     Layer& kindLayer = page.makeLayer("profile:toggleDateLabel");
     auto& kind = page.builder().controls.make<d::Control>(env(), "profile:toggleDateLabel",
-        p.showsBirthday ? text("Show awakening day", "切换为苏醒日") : text("Show birthday", "切换为生日"), kindLayer);
-    Layer& kindText = d::makeText(page.builder(), "profile.date.kind", p.showsBirthday ? text("Birthday", "生日") : text("Awakening", "苏醒日"), style::dateKind, {});
+        p.showsBirthday ? text("Show awakening day", "Show awakening day") : text("Show birthday", "Show birthday"), kindLayer);
+    Layer& kindText = d::makeText(page.builder(), "profile.date.kind", p.showsBirthday ? text("Birthday", "Birthday") : text("Awakening", "Awakening"), style::dateKind, {});
     Layer& chevrons = page.makeLayer("profile.date.chevrons");
     const double kindTextWidth = std::ceil(d::preferredWidth(d::textOf(kindText), env().text));
     const double kindWidth = 6 + 12 + 6 + kindTextWidth + 8;
@@ -689,10 +689,10 @@ void ProfileCanvas::buildLevels(d::Page& page, Layer& main, std::vector<d::Contr
             d::setBackground(bullet, withAlpha(c, .9));
         });
     }
-    Layer& region = d::makeText(page.builder(), "profile.region", text("REGION CONSTRUCTION", "地区建设概况"), style::region(accent()), {22, regionY, 300, 11.5});
+    Layer& region = d::makeText(page.builder(), "profile.region", text("REGION CONSTRUCTION", "REGION CONSTRUCTION"), style::region(accent()), {22, regionY, 300, 11.5});
     accentBinders_.push_back([&region](Color c) { d::editText(region, [&](d::TextBlock& b) { b.setColor(c); }); });
-    refs_.hours = plateReadout(page, "profile.work", text("Work Mode", "工作模式"), text("h", "小时"), readoutFrames[0]);
-    refs_.best = plateReadout(page, "profile.minigameBest", text("OrbiPom! MERGE! best", "融合！山团团！最高分"), std::nullopt, readoutFrames[1]);
+    refs_.hours = plateReadout(page, "profile.work", text("Work Mode", "Work Mode"), text("h", "h"), readoutFrames[0]);
+    refs_.best = plateReadout(page, "profile.minigameBest", text("OrbiPom! MERGE! best", "OrbiPom! MERGE! best"), std::nullopt, readoutFrames[1]);
     main.add(region); main.add(*refs_.hours.layer); main.add(*refs_.best.layer);
     setReadout(refs_.hours, formattedHours()); setReadout(refs_.best, formattedBest());
 }
@@ -765,7 +765,7 @@ void ProfileCanvas::buildIntroduction(d::Page& page, Layer& main, std::vector<d:
     d::editText(textLayer, [&](d::TextBlock& b) { b.maximumLines = maximumLines; });
     d::setLine(textLayer, {6, 4, introFrame.width - 12, double(maximumLines) * 13 * 1.5});
     intro.setFrame(introFrame, {&textLayer});
-    intro.label = text("Edit introduction", "编辑个人介绍");
+    intro.label = text("Edit introduction", "Edit introduction");
 }
 
 // buildToolbar (:602-623): right 20, bottom 16, gap 10: Card theme, divider, eye.
@@ -773,7 +773,7 @@ void ProfileCanvas::buildToolbar(d::Page& page, Layer& card, std::vector<d::Cont
     auto& eye = page.make<ProfileCircleButton>("profile:visibility", "", ProfileCircleButton::Style::eye);
     const Rect eyeFrame{cardSize.width - 20 - 32, cardSize.height - 16 - 32, 32, 32};
     Layer& divider = page.makeLayer("profile.toolbar.divider");
-    auto& theme = page.make<ProfileThemeButton>("profile:backgroundMenu", text("Card theme", "更换名片主题"));
+    auto& theme = page.make<ProfileThemeButton>("profile:backgroundMenu", text("Card theme", "Card theme"));
     const double themeWidth = theme.layer().bounds().width;
     eye.layer().setFrame(eyeFrame);
     divider.setFrame({eyeFrame.x - 10 - 1.3, eyeFrame.y + eyeFrame.height / 2 - 9, 1.3, 18});
@@ -895,7 +895,7 @@ void ProfileCanvas::renderVisibility(bool animated) {
     for (Layer* layer : refs_.plate) d::motion::animate(*layer, d::Channel::opacity, hidden ? 0 : 1, animated ? .24 : 0, clock(), d::easing::ease);
     if (refs_.eye) {
         refs_.eye->setSlashed(!hidden);
-        refs_.eye->label = hidden ? text("Show text", "显示文字") : text("Show background", "显示背景");
+        refs_.eye->label = hidden ? text("Show text", "Show text") : text("Show background", "Show background");
     }
     for (auto& [field, control] : refs_.editables) control->setEnabled(!hidden && canEdit(field));
     if (refs_.more) refs_.more->setEnabled(!hidden);
@@ -1019,7 +1019,7 @@ bool ProfileCanvas::isValid(ProfileField field, std::string_view raw, const Prof
 // commit (:815-840).
 void ProfileCanvas::commit(ProfileField field, const std::string& raw) {
     if (!canEdit(field)) return;
-    if (!store_) { showError(core::localized("Profile storage is unavailable", "个人名片存储不可用", env().language)); return; }
+    if (!store_) { showError(core::localized("Profile storage is unavailable", "Profile storage is unavailable", env().language)); return; }
     const auto input = text_.trim(raw, true);
     errorMessage_.reset();
     try {
@@ -1058,11 +1058,11 @@ void ProfileCanvas::playValueChange(Layer& layer) {
 void ProfileCanvas::openMoreMenu(const d::Control& anchor) {
     const auto item = [](std::string id, std::string title, bool enabled = true) { d::Menu::Item i; i.id = std::move(id); i.title = std::move(title); i.enabled = enabled; return i; };
     std::vector<d::Menu::Item> items{
-        item("name", text("Edit name", "修改名称"), canEdit(ProfileField::name)),
-        item("tag", text("Edit #", "修改 #"), canEdit(ProfileField::tag)),
-        item("picture", text("Change profile picture", "更换头像"), store_ != nullptr),
-        item("portrait", text("Adjust portrait", "调整头像")),
-        item("restore", text("Restore default picture", "恢复默认头像"), store_ != nullptr),
+        item("name", text("Edit name", "Edit name"), canEdit(ProfileField::name)),
+        item("tag", text("Edit #", "Edit #"), canEdit(ProfileField::tag)),
+        item("picture", text("Change profile picture", "Change profile picture"), store_ != nullptr),
+        item("portrait", text("Adjust portrait", "PORTRAIT")),
+        item("restore", text("Restore default picture", "Restore default picture"), store_ != nullptr),
         item("system", std::string(core::translated(useWindowsAccountInfo, env().language)), canUseSystemAccount())};
     items.back().separatorBefore = true;
     openMenu("profile.more", std::move(items), anchor, std::nullopt, [this](const d::Menu::Item& picked) {
@@ -1100,13 +1100,13 @@ void ProfileCanvas::restoreAvatar() {
     if (!store_) return;
     try {
         store_->removeImage(ProfileImageKind::avatar);
-        toast(d::Icon::reset, "Default picture", "已恢复默认头像");
+        toast(d::Icon::reset, "Default picture", "Default picture");
     } catch (const std::exception& e) { showError(profileErrorText(e, env().language)); }
 }
 // Card theme + colour (350 wide, above the button): presets, custom colour,
 // Follow HUD, Background / Default, then the art and thumbnail sliders.
 void ProfileCanvas::openThemePopover(const d::Control& anchor) {
-    const auto lines = title("CARD THEME", "名片主题").lines(env().language);
+    const auto lines = title("CARD THEME", "CARD THEME").lines(env().language);
     const double width = 350, inner = width - 24;
     const double height = 36 + 32 + double(geometryFields.size()) * 34 + 17;
     closePopups();                               // openPopover would; the side arena must outlive this pop-over only
@@ -1118,14 +1118,14 @@ void ProfileCanvas::openThemePopover(const d::Control& anchor) {
     trackArena(&side_->arena);
     for (std::size_t index = 0; index < settingsPresetAccents.size(); ++index) {
         const std::string hex(settingsPresetAccents[index]);
-        auto& swatch = b.make<d::Swatch>("theme:" + hex, text("Card color ", "名片颜色 ") + "#" + hex, hexColor(hex).value_or(env().palette.yellow()));
+        auto& swatch = b.make<d::Swatch>("theme:" + hex, text("Card color ", "Card color ") + "#" + hex, hexColor(hex).value_or(env().palette.yellow()));
         swatch.layer().setOrigin({double(index) * 32, 2});
         swatch.onActivate = [this, hex] { setThemeColor(hex); };
         popover->content().add(swatch.layer());
         popoverBinders_.push_back([this, &swatch, hex] { swatch.setSelected(displayed().themeColorHex == hex); });
         controls.push_back(&swatch);
     }
-    auto& custom = b.make<d::Swatch>("theme:custom", text("Custom card color", "自定名片颜色"), std::nullopt);
+    auto& custom = b.make<d::Swatch>("theme:custom", text("Custom card color", "Custom card color"), std::nullopt);
     custom.layer().setOrigin({double(settingsPresetAccents.size()) * 32, 2});
     custom.onActivate = [this] { chooseColor(resolvedAccent()); };
     popover->content().add(custom.layer());
@@ -1136,7 +1136,7 @@ void ProfileCanvas::openThemePopover(const d::Control& anchor) {
     controls.push_back(&custom);
     for (const auto kind : {d::Button::Kind::primary, d::Button::Kind::secondary}) {
         auto& builder = kind == d::Button::Kind::primary ? b : side_->builder;
-        auto& follow = builder.make<d::Button>("theme:follow", text("Follow HUD", "跟随浮层"), std::nullopt, kind, d::Button::Height::compact);
+        auto& follow = builder.make<d::Button>("theme:follow", text("Follow HUD", "Follow HUD"), std::nullopt, kind, d::Button::Height::compact);
         follow.place({0, 0});
         follow.layer().setOrigin({inner - follow.layer().bounds().width, 1});
         follow.onActivate = [this] { toggleFollow(); };
@@ -1145,10 +1145,10 @@ void ProfileCanvas::openThemePopover(const d::Control& anchor) {
         controls.push_back(&follow);
     }
     const double half = (inner - 6) / 2;
-    auto& background = b.make<d::Button>("theme:background", text("Background", "背景"), d::Icon::image, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& background = b.make<d::Button>("theme:background", text("Background", "Background"), d::Icon::image, d::Button::Kind::secondary, d::Button::Height::compact);
     background.place({0, 36}, half);
     background.onActivate = [this] { chooseImage(ProfileImageKind::background); };
-    auto& reset = b.make<d::Button>("theme:default", text("Default", "默认"), d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& reset = b.make<d::Button>("theme:default", text("Default", "Default"), d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
     reset.place({half + 6, 36}, half);
     reset.onActivate = [this] { resetBackground(); };
     popover->content().add(background.layer()); popover->content().add(reset.layer());
@@ -1169,7 +1169,7 @@ void ProfileCanvas::openThemePopover(const d::Control& anchor) {
 }
 // The portrait pop-up (330 wide). It opens below ⋯ so the portrait stays visible.
 void ProfileCanvas::openPortraitPopover(const d::Control& anchor) {
-    const auto lines = title("PORTRAIT", "调整头像").lines(env().language);
+    const auto lines = title("PORTRAIT", "PORTRAIT").lines(env().language);
     const double width = 330;
     auto popover = std::make_unique<d::Popover>(env(), lines.title, lines.subtitle, width, 3 * 34);
     popoverBinders_.clear();
@@ -1235,7 +1235,7 @@ void ProfileCanvas::resetBackground() {
     try { store_->removeImage(ProfileImageKind::background); } catch (const std::exception& e) { showError(profileErrorText(e, env().language)); }
 }
 void ProfileCanvas::imageImported(ProfileImageKind kind) {
-    if (kind == ProfileImageKind::avatar) toast(d::Icon::user, "Picture changed", "已更换头像");
+    if (kind == ProfileImageKind::avatar) toast(d::Icon::user, "Picture changed", "Picture changed");
 }
 
 // --- File chooser and colour panel (:1113-1174) ---------------------------------------------------
@@ -1254,7 +1254,7 @@ void ProfileCanvas::chooserFinished(ProfileImageKind kind, std::optional<std::st
     if (context().onInputStateChange) context().onInputStateChange();
     if (!isActive()) return;
     if (!path) return;
-    if (!store_) { showError(core::localized("Profile storage is unavailable", "个人名片存储不可用", env().language)); return; }
+    if (!store_) { showError(core::localized("Profile storage is unavailable", "Profile storage is unavailable", env().language)); return; }
     if (services_.importImage) (void)services_.importImage(kind, *path);
 }
 void ProfileCanvas::chooseColor(std::array<double, 3> initial) {

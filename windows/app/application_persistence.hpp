@@ -1,7 +1,7 @@
 #pragma once
 // Production storage entry points of the Notes and File Shelf owners.
 //
-// EndfieldHUD.exe opens the persistent versioned data root
+// Aster.exe opens the persistent versioned data root
 // (core/data/application_root.hpp) through the owners' persistent entry points
 //   NotesPreview(..., NotesPreviewMediaOptions, bool persistentDataRoot)
 //   ShelfServiceOptions::persistentDataRoot

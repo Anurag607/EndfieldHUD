@@ -133,7 +133,7 @@ final class ReaderCanvas: HUDDesignCanvas {
     }
 
     private func controllerChanged() {
-        if let error = controller.error, error != lastError, isActive { toast(icon: .warn, "Notice", "提示", detail: error) }
+        if let error = controller.error, error != lastError, isActive { toast(icon: .warn, "Notice", "Notice", detail: error) }
         lastError = controller.error
         if isActive, controller.books.map({ $0.id.uuidString + $0.path }) != checkedBooks { refreshMissing() }
         if controller.book?.id != imageBook { imageBook = controller.book?.id; imageView = ReaderImageView() }
@@ -151,17 +151,17 @@ final class ReaderCanvas: HUDDesignCanvas {
         case .imported:
             guard let pending = pendingImport else { break }
             pendingImport = nil
-            if pending.shelf { toast(icon: .folder, "From shelf", "从暂存架添加", detail: pending.name) }
-            else { toast(icon: .open, "Book added", "已加入书库", detail: pending.name) }
+            if pending.shelf { toast(icon: .folder, "From shelf", "From shelf", detail: pending.name) }
+            else { toast(icon: .open, "Book added", "Book added", detail: pending.name) }
             refreshMissing()
             if tab != .reading { select(.reading) }
         case .deleted:
-            if pendingRemoval { pendingRemoval = false; toast(icon: .trash, "Removed", "已从书库移除") }
+            if pendingRemoval { pendingRemoval = false; toast(icon: .trash, "Removed", "Removed") }
         case .bookmarkChanged:
             guard let pending = pendingBookmark else { break }
             pendingBookmark = nil
-            if pending.added { toast(icon: .bookmark, "Bookmarked", "已添加书签", detail: "P. \(pending.page)") }
-            else { toast(icon: .bookmark, "Bookmark removed", "已移除书签", detail: "P. \(pending.page)") }
+            if pending.added { toast(icon: .bookmark, "Bookmarked", "Bookmarked", detail: "P. \(pending.page)") }
+            else { toast(icon: .bookmark, "Bookmark removed", "Bookmark removed", detail: "P. \(pending.page)") }
         case .preferencesChanged, .progressChanged: break
         }
     }
@@ -211,8 +211,8 @@ final class ReaderCanvas: HUDDesignCanvas {
     override func buildPage(_ page: HUDDesignPage) {
         binders = []
         renderedStructure = structure
-        let tabs = HUDTabs(id: "readerTabs", titles: [(L10n.text("Open", "打开"), .open), (L10n.text("Library", "书库"), .apps),
-                                                       (L10n.text("Reading", "阅读"), .text), (L10n.text("Marks", "书签"), .bookmark)],
+        let tabs = HUDTabs(id: "readerTabs", titles: [(L10n.text("Open"), .open), (L10n.text("Library"), .apps),
+                                                       (L10n.text("Reading"), .text), (L10n.text("Marks", "Bookmark"), .bookmark)],
                            selectedIndex: tab.rawValue, width: HUDMetric.box.width, env: env)
         tabs.onSelect = { [weak self] index, direction in
             guard let self, let next = Tab(rawValue: index) else { return }
@@ -233,7 +233,7 @@ final class ReaderCanvas: HUDDesignCanvas {
         if tab == .reading, let title = controller.book?.title, controller.current != nil {
             crumbs.append(title.count > 44 ? String(title.prefix(43)) + "…" : title)
         }
-        header.configure(crumbs: crumbs, code: "MOD-10", title: HUDModuleTitle("E-Reader", "阅读器"),
+        header.configure(crumbs: crumbs, code: "MOD-10", title: HUDModuleTitle("E-Reader", "E-Reader"),
                          counter: counter, showsBack: false)
     }
 
@@ -242,8 +242,8 @@ final class ReaderCanvas: HUDDesignCanvas {
     private func buildOpen(_ page: HUDDesignPage) {
         let size = CGSize(width: HUDMetric.box.width, height: 300)
         let panel = HUDEmptyState.make(title: "OPEN A BOOK", subtitle: "PDF / EPUB / TXT", size: size, reserving: 16 + 32, env: env)
-        let choose = HUDButton(id: "chooseFile", title: L10n.text("Choose file", "选择文件"), icon: .open, kind: .primary, env: env)
-        let shelf = HUDButton(id: "fromShelf", title: L10n.text("From shelf", "从暂存架"), icon: .folder, kind: .secondary, env: env)
+        let choose = HUDButton(id: "chooseFile", title: L10n.text("Choose file"), icon: .open, kind: .primary, env: env)
+        let shelf = HUDButton(id: "fromShelf", title: L10n.text("From shelf"), icon: .folder, kind: .secondary, env: env)
         let total = choose.preferredWidth + 8 + shelf.preferredWidth
         let top = HUDEmptyState.textBottom(size: size, subtitle: true, reserving: 16 + 32) + 16
         choose.place(at: CGPoint(x: ((size.width - total) / 2).rounded(), y: top.rounded()))
@@ -326,14 +326,14 @@ final class ReaderCanvas: HUDDesignCanvas {
 
         // ◀ slider ▶  37 / 100  bookmark  settings, one 30 px row under the paper.
         let row = HUDLayer.plain("reader.controls")
-        let previous = HUDIconButton(id: "previous", label: L10n.text("Previous page", "上一页"), icon: .left, env: env)
-        let next = HUDIconButton(id: "next", label: L10n.text("Next page", "下一页"), icon: .right, env: env)
-        let bookmark = HUDIconButton(id: "bookmark", label: L10n.text("Bookmark", "书签"), icon: .bookmark, env: env)
-        let gear = HUDIconButton(id: "settings", label: L10n.text("Reading settings", "阅读设置"), icon: .gear, env: env)
+        let previous = HUDIconButton(id: "previous", label: L10n.text("Previous page"), icon: .left, env: env)
+        let next = HUDIconButton(id: "next", label: L10n.text("Next page"), icon: .right, env: env)
+        let bookmark = HUDIconButton(id: "bookmark", label: L10n.text("Bookmark"), icon: .bookmark, env: env)
+        let gear = HUDIconButton(id: "settings", label: L10n.text("Reading settings"), icon: .gear, env: env)
         let number = HUDTextLayer(style: HUDTextStyle(size: 10, weight: .bold, color: HUDColor.tone(0x9A9A9A), tabular: true), alignment: .right)
         let numberWidth: CGFloat = 64, gap: CGFloat = 8
         let total = pageNumber?.total ?? 100
-        let slider = HUDSlider(id: "page", label: L10n.text("Page", "页码"), value: Double(pageNumber?.current ?? 1),
+        let slider = HUDSlider(id: "page", label: L10n.text("Page"), value: Double(pageNumber?.current ?? 1),
                                range: HUDSlider.Range(minimum: 1, maximum: Double(max(2, total)), step: 1), format: .page,
                                width: HUDMetric.box.width - 4 * 30 - 5 * gap - numberWidth, dark: true, showsReadout: false, showsTicks: false, env: env)
         hostBubble(slider)
@@ -620,9 +620,9 @@ final class ReaderCanvas: HUDDesignCanvas {
         let width = scroll.contentWidth
         for (index, mark) in marks.enumerated() {
             let number = Self.page(of: mark, in: book)
-            let row = HUDRowPlate(id: "mark:\(mark.id.uuidString)", title: L10n.text("Bookmark \(HUDFormat.pad2(index + 1))", "书签 \(HUDFormat.pad2(index + 1))"),
+            let row = HUDRowPlate(id: "mark:\(mark.id.uuidString)", title: L10n.text("Bookmark \(HUDFormat.pad2(index + 1))"),
                                   sublabel: "P. \(number)", width: width, env: env)
-            let go = HUDButton(id: "mark:\(mark.id.uuidString):go", title: L10n.text("Go", "前往"), kind: .secondary, size: .small, env: env)
+            let go = HUDButton(id: "mark:\(mark.id.uuidString):go", title: L10n.text("Go"), kind: .secondary, size: .small, env: env)
             go.place(at: .zero)
             go.onActivate = { [weak self] in
                 guard let self else { return }
@@ -630,7 +630,7 @@ final class ReaderCanvas: HUDDesignCanvas {
                 self.tab = .reading
                 self.navigate(dx: -1)
             }
-            let remove = HUDIconButton(id: "mark:\(mark.id.uuidString):remove", label: L10n.text("Remove bookmark", "移除书签") + " P. \(number)", icon: .x, env: env)
+            let remove = HUDIconButton(id: "mark:\(mark.id.uuidString):remove", label: L10n.text("Remove bookmark") + " P. \(number)", icon: .x, env: env)
             remove.onActivate = { [weak self] in self?.controller.removeBookmark(mark.id) }
             row.setCluster([go.layer, remove.layer])
             HUDMotion.perform {
@@ -670,9 +670,9 @@ final class ReaderCanvas: HUDDesignCanvas {
 
     /// A Library book's menu, from its ⋯ (`anchor`) or a right-click at a point.
     private func openBookMenu(_ book: ReaderBook, anchorRect: CGRect, anchor: HUDControl?) {
-        let items = [HUDMenu.Item(id: "open", title: L10n.text("Open", "打开")),
-                     HUDMenu.Item(id: "relink", title: L10n.text("Relink…", "重新链接…")),
-                     HUDMenu.Item(id: "remove", title: L10n.text("Remove from library", "从书库移除"), danger: true, separatorBefore: true)]
+        let items = [HUDMenu.Item(id: "open", title: L10n.text("Open")),
+                     HUDMenu.Item(id: "relink", title: L10n.text("Relink…")),
+                     HUDMenu.Item(id: "remove", title: L10n.text("Remove from library"), danger: true, separatorBefore: true)]
         openMenu(id: "bookMenu", items: items, anchorRect: anchorRect, anchor: anchor, minimumWidth: 170) { [weak self] item in
             guard let self else { return }
             switch item.id {
@@ -684,21 +684,21 @@ final class ReaderCanvas: HUDDesignCanvas {
     }
 
     private func confirmRemove(_ book: ReaderBook) {
-        confirm(HUDConfirmRequest(id: "readerRemove", title: L10n.text("Remove \(book.title) from the library?", "从书库移除 \(book.title)？"),
-                                  message: L10n.text("The file itself stays on disk", "文件本身仍保留在磁盘上"),
-                                  confirmTitle: L10n.text("Remove", "移除"), danger: true, icon: .trash)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "readerRemove", title: L10n.text("Remove \(book.title) from the library?"),
+                                  message: L10n.text("The file itself stays on disk"),
+                                  confirmTitle: L10n.text("Remove"), danger: true, icon: .trash)) { [weak self] in
             self?.pendingRemoval = true
             self?.controller.removeBook(book.id)
         }
     }
 
     private func relink(_ book: ReaderBook) {
-        presentPanel(title: L10n.text("Locate \(book.title)", "查找 \(book.title)")) { [weak self] url in
+        presentPanel(title: L10n.text("Locate \(book.title)")) { [weak self] url in
             guard let self else { return }
             self.controller.relink(book.id, url: url) { [weak self] success in
                 guard let self, success else { return }
                 self.missing.remove(book.id)
-                self.toast(icon: .link2, "Book relinked", "已重新链接", detail: book.title)
+                self.toast(icon: .link2, "Book relinked", "Book relinked", detail: book.title)
                 self.refreshMissing()
                 self.controllerChanged()
             }
@@ -735,7 +735,7 @@ final class ReaderCanvas: HUDDesignCanvas {
                 guard let access = try self.shelfAccess?(id) else { return }
                 self.pendingImport = (choice.title, true)
                 self.controller.open(url: access.url, retainedAccess: access)
-            } catch { self.toast(icon: .warn, "Notice", "提示", detail: error.localizedDescription) }
+            } catch { self.toast(icon: .warn, "Notice", "Notice", detail: error.localizedDescription) }
         }
     }
 
@@ -744,7 +744,7 @@ final class ReaderCanvas: HUDDesignCanvas {
         let panel = NSOpenPanel()
         if let title { panel.message = title }
         panel.allowsMultipleSelection = false; panel.canChooseDirectories = false
-        panel.allowedFileTypes = ReaderDocument.extensions
+        HUDFileTypes.configure(panel, extensions: ReaderDocument.extensions)
         panel.level = NSWindow.Level(rawValue: max(panel.level.rawValue, window.level.rawValue + 1))
         panelGeneration += 1
         let token = panelGeneration
@@ -815,23 +815,23 @@ final class ReaderCanvas: HUDDesignCanvas {
     private func openSettings(anchor: HUDControl) {
         let width: CGFloat = 270, inner = width - 24, rowHeight: CGFloat = 26
         let steppers: [(id: String, title: String, key: WritableKeyPath<ReaderPreferences, Double>, range: ClosedRange<Double>)] = [
-            ("fontSize", L10n.text("Font size", "字号"), \.fontSize, 10...32),
-            ("lineSpacing", L10n.text("Line spacing", "行间距"), \.lineSpacing, 0...18),
-            ("margin", L10n.text("Page margins", "页边距"), \.margin, 6...48)]
+            ("fontSize", L10n.text("Font size"), \.fontSize, 10...32),
+            ("lineSpacing", L10n.text("Line spacing"), \.lineSpacing, 0...18),
+            ("margin", L10n.text("Page margins"), \.margin, 6...48)]
         let popover = HUDPopover(title: "", width: width, contentHeight: 30 + 10 + CGFloat(steppers.count + 1) * (rowHeight + 8) - 8,
                                  closable: false, env: env)
         var controls: [HUDControl] = []
-        let direction = HUDSegmentedControl(id: "direction", label: L10n.text("Reading direction", "阅读方向"),
-                                            options: [L10n.text("Left to right", "从左到右"), L10n.text("Top to bottom", "从上到下")],
+        let direction = HUDSegmentedControl(id: "direction", label: L10n.text("Reading direction"),
+                                            options: [L10n.text("Left to right"), L10n.text("Top to bottom")],
                                             selectedIndex: controller.preferences.vertical ? 1 : 0, width: inner, env: env)
         direction.onChange = { [weak self] index in self?.updatePreferences { $0.vertical = index == 1 } }
         // The pop-over retains the group: its segments only hold it weakly.
         controls.append(direction); controls += direction.segments
         var y: CGFloat = 40
-        let font = HUDDropdown(id: "font", label: L10n.text("Font", "字体"), value: controller.preferences.fontName, size: .small, width: 150, env: env)
+        let font = HUDDropdown(id: "font", label: L10n.text("Font"), value: controller.preferences.fontName, size: .small, width: 150, env: env)
         font.onActivate = { [weak self, weak font] in guard let self, let font else { return }; self.openFontMenu(anchor: font) }
         controls.append(font)
-        var rows: [(String, [CALayer])] = [(L10n.text("Font", "字体"), [font.layer])]
+        var rows: [(String, [CALayer])] = [(L10n.text("Font"), [font.layer])]
         var updates: [() -> Void] = []
         for stepper in steppers {
             let value = HUDTextLayer(style: HUDTextStyle(size: 12, weight: .bold, color: HUDColor.textOnDark, tabular: true), alignment: .center)

@@ -15,7 +15,7 @@ DesktopCaptionPlan sourceDesktopCaption(const DesktopCaptionRequest&r,const Desk
  if(r.module&&!isCJK(r.language)){
   if(shelf)p.text="Temporary\nFile Shelf";else if(r.target=="clipboard")p.text="Clipboard\nCache";
   else if(r.target=="activityMonitor")p.text="Activity\nMonitor";else if(r.target=="profile")p.text="Personal\nProfile";
- }else if(shelf&&r.language==Language::japanese)p.text="一時ファイル\nシェルフ";
+ }else if(shelf&&r.language==Language::japanese)p.text="Temporary\nFile Shelf";
  p.size=r.authoredSize;p.expandFileShelfCaption=shelf&&isCJK(r.language)&&!isChinese(r.language);
  if(p.expandFileShelfCaption){p.size.width=std::max(p.size.width,124.);p.size.height=std::max(p.size.height,56.);}
  p.fontSize=bottom?20:r.rightSlot?22:26;if(shelf&&isChinese(r.language))p.fontSize=std::min(p.fontSize,20.);

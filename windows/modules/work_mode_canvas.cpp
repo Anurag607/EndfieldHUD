@@ -261,7 +261,7 @@ void WorkModeCanvas::setFocusStatusMessage(std::optional<std::string> value, boo
     const bool appeared = message && message != focusMessage_;
     focusMessage_ = message;
     focusNeedsAccess_ = needsAccessibilityPermission && message;
-    if (appeared && isActive()) toast(d::Icon::warn, "Focus mode", "专注模式", *message);
+    if (appeared && isActive()) toast(d::Icon::warn, "Focus mode", "Focus mode", *message);
     refresh(false);
 }
 void WorkModeCanvas::reduceMotionChanged() {
@@ -309,7 +309,7 @@ void WorkModeCanvas::controllerChanged() {
     lastPhase_ = value.phase;
     // The countdown keeps its deadline while the module is hidden; the toast
     // appears whenever the HUD is on screen.
-    if (finished && options_.hudVisible && options_.hudVisible()) toast(d::Icon::timer, "Session complete", "专注结束");
+    if (finished && options_.hudVisible && options_.hudVisible()) toast(d::Icon::timer, "Session complete", "Session complete");
     if (!applying_) refresh(true);
 }
 // Structure changes re-render in place; anything else updates the digits, the
@@ -336,14 +336,14 @@ void WorkModeCanvas::applyBlink() {
 }
 std::string WorkModeCanvas::timeText(const WorkModeSnapshot& v) { return d::format::clock(v.displayedSeconds()); }
 std::string WorkModeCanvas::accessibilityStatus(const WorkModeSnapshot& v) const {
-    return (v.kind == WorkModeKind::countdown ? text("Countdown", "倒计时") : text("Stopwatch", "秒表")) + " " + timeText(v);
+    return (v.kind == WorkModeKind::countdown ? text("Countdown", "Countdown") : text("Stopwatch", "Stopwatch")) + " " + timeText(v);
 }
 std::string WorkModeCanvas::durationTitle(double seconds, core::Language language) {
     const auto value = std::int64_t(std::round(seconds));
     if (value % 60 == 0) {
         const auto minutes = std::to_string(value / 60);
         const std::array<std::string_view, 1> args{minutes};
-        return core::localized("{0} min", "{0} 分", language, args);
+        return core::localized("{0} min", "{0} min", language, args);
     }
     return d::format::clock(value);
 }
@@ -378,7 +378,7 @@ void WorkModeCanvas::buildPage(d::Page& page) {
 }
 void WorkModeCanvas::buildTitle(d::Page& page) {
     const auto& p = env().palette;
-    const auto lines = title("Work Mode", "工作模式").lines(env().language);
+    const auto lines = title("Work Mode", "Work Mode").lines(env().language);
     const auto titleStyle = d::type::moduleTitle(p).sized(20), subtitleStyle = d::type::titleSubtitle(p);
     d::TextBlock heading(lines.title, titleStyle), subtitle(lines.subtitle, subtitleStyle);
     heading.language = lines.titleLanguage;
@@ -400,7 +400,7 @@ void WorkModeCanvas::buildTitle(d::Page& page) {
     titleGroup_ = &group;
 }
 void WorkModeCanvas::buildTabs(d::Page& page, const WorkModeSnapshot& value) {
-    auto& tabs = page.makeTabs("workMode.kind", {{text("Countdown", "倒计时"), d::Icon::timer}, {text("Stopwatch", "秒表"), d::Icon::watch}},
+    auto& tabs = page.makeTabs("workMode.kind", {{text("Countdown", "Countdown"), d::Icon::timer}, {text("Stopwatch", "Stopwatch"), d::Icon::watch}},
         value.kind == WorkModeKind::countdown ? 0 : 1, 270, false);
     tabs.layer().setOrigin({160, 150});
     page.layer().add(tabs.layer());
@@ -420,11 +420,11 @@ void WorkModeCanvas::buildTabs(d::Page& page, const WorkModeSnapshot& value) {
 void WorkModeCanvas::buildState(d::Page& page, const WorkModeSnapshot& value) {
     const auto& p = env().palette;
     auto& group = page.makeLayer("workMode.state");
-    auto& label = d::makeText(page.builder(), "workMode.state.text", value.active() ? text("Focus on", "专注中") : text("Standby", "待机"), d::type::label(p), {});
+    auto& label = d::makeText(page.builder(), "workMode.state.text", value.active() ? text("Focus on", "Focus on") : text("Standby", "Standby"), d::type::label(p), {});
     auto& dot = page.makeLayer("workMode.state.dot");
     d::IconButton* alert = nullptr;
     if (focusMessage_) {
-        alert = &page.make<d::IconButton>("workMode.focus", focusNeedsAccess_ ? text("Open Accessibility Settings", "打开辅助功能设置") : *focusMessage_,
+        alert = &page.make<d::IconButton>("workMode.focus", focusNeedsAccess_ ? text("Open Accessibility Settings", "Open Accessibility Settings") : *focusMessage_,
             d::Icon::warn, d::IconButton::Style::dark, false, false, 22.0, 12.0);
         alert->onActivate = [this] { focusAlertPressed(); };
     }
@@ -453,10 +453,10 @@ void WorkModeCanvas::buildPresets(d::Page& page, const WorkModeSnapshot& value) 
     }
     std::vector<std::string> options;
     for (double preset : presets) options.push_back(durationTitle(preset, env().language));
-    options.push_back(text("Custom", "自定"));
+    options.push_back(text("Custom", "Custom"));
     int selected = int(presets.size());
     for (std::size_t i = 0; i < presets.size(); ++i) if (presets[i] == value.duration) { selected = int(i); break; }
-    auto& control = page.make<d::SegmentedControl>("workMode.preset", text("Duration", "时长"), std::move(options), selected, 300.0, true);
+    auto& control = page.make<d::SegmentedControl>("workMode.preset", text("Duration", "Duration"), std::move(options), selected, 300.0, true);
     control.onChange = [this](int index) { pickPreset(index); };
     control.onReselect = [this](int index) { if (index == int(presets.size())) openCustom(); };
     control.layer().setOrigin({145, 331});
@@ -480,7 +480,7 @@ void WorkModeCanvas::buildActions(d::Page& page, const WorkModeSnapshot& value, 
     const bool running = value.phase == WorkModePhase::running;
     // Resume names a partly elapsed countdown; a paused stopwatch's Start continues it.
     const bool resumes = value.kind == WorkModeKind::countdown && value.phase == WorkModePhase::paused;
-    const auto name = running ? text("Pause", "暂停") : (resumes ? text("Resume", "继续") : text("Start", "开始"));
+    const auto name = running ? text("Pause", "Pause") : (resumes ? text("Resume", "Resume") : text("Start", "Start"));
     auto& primary = page.make<d::Button>("workMode.primary", name, running ? d::Icon::pause : d::Icon::play, d::Button::Kind::primary, d::Button::Height::large);
     primary.place({0, 0}, 150.0);
     primary.label = name + ", " + accessibilityStatus(value);
@@ -488,7 +488,7 @@ void WorkModeCanvas::buildActions(d::Page& page, const WorkModeSnapshot& value, 
     // Countdown: Reset. Stopwatch: Lap while it runs (unavailable before it
     // starts), Reset once paused, so a stopwatch can always be cleared.
     const bool lap = value.kind == WorkModeKind::stopwatch && (running || value.phase == WorkModePhase::idle);
-    auto& secondary = page.make<d::Button>(lap ? "workMode.lap" : "workMode.reset", lap ? text("Lap", "计次") : text("Reset", "重置"),
+    auto& secondary = page.make<d::Button>(lap ? "workMode.lap" : "workMode.reset", lap ? text("Lap", "Lap") : text("Reset", "Reset"),
         lap ? d::Icon::plus : d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::large);
     secondary.place({0, 0});
     secondary.setEnabled(!lap || running);
@@ -522,13 +522,13 @@ d::TextField& WorkModeCanvas::customField() {
     if (!customField_) {
         d::TextFieldOptions options;
         options.maximumLength = 7; options.selectsAllOnBegin = true;
-        customField_ = &canvasBuilder().make<d::TextField>("workMode.custom", text("Custom countdown: minutes and seconds", "自定义倒计时：分和秒"),
-            "", text("Minutes", "分钟"), d::Size{300, 30}, options);
+        customField_ = &canvasBuilder().make<d::TextField>("workMode.custom", text("Custom countdown: minutes and seconds", "Custom countdown: minutes and seconds"),
+            "", text("Minutes", "Minutes"), d::Size{300, 30}, options);
         customField_->onCommit = [this](const std::string& value) { commitCustom(value); };
         customField_->onCancel = [this] { closeCustom(); };
     } else if (!customField_->editing()) {
-        customField_->label = text("Custom countdown: minutes and seconds", "自定义倒计时：分和秒");
-        customField_->setPlaceholder(text("Minutes", "分钟"));
+        customField_->label = text("Custom countdown: minutes and seconds", "Custom countdown: minutes and seconds");
+        customField_->setPlaceholder(text("Minutes", "Minutes"));
         customField_->frame().setState(customField_->frame().state());   // the current palette
     }
     return *customField_;
@@ -559,8 +559,8 @@ void WorkModeCanvas::commitCustom(const std::string& value) {
     const auto duration = durationTitle(*seconds, env().language);
     const std::array<std::string_view, 1> args{duration};
     const bool english = env().language == core::Language::english;
-    toast(d::ToastRequest{d::Icon::timer, text("Custom {0}", "自定义 {0}", args),
-        english ? std::string() : core::localized("Custom {0}", "自定义 {0}", core::Language::english, args), std::nullopt});
+    toast(d::ToastRequest{d::Icon::timer, text("Custom {0}", "Custom {0}", args),
+        english ? std::string() : core::localized("Custom {0}", "Custom {0}", core::Language::english, args), std::nullopt});
 }
 void WorkModeCanvas::closeCustom() {
     if (!editingCustom_) return;
@@ -597,7 +597,7 @@ void WorkModeCanvas::reset() {
 }
 void WorkModeCanvas::focusAlertPressed() {
     if (focusNeedsAccess_) { if (onRequestFocusAccess) onRequestFocusAccess(); }
-    else if (focusMessage_) toast(d::Icon::warn, "Focus mode", "专注模式", *focusMessage_);
+    else if (focusMessage_) toast(d::Icon::warn, "Focus mode", "Focus mode", *focusMessage_);
 }
 // Space or Return / keypad Enter without modifiers: Start, Pause or Resume (:556-560).
 bool WorkModeCanvas::handleExtraKey(const d::KeyInput& input) {

@@ -77,7 +77,7 @@ public:
             case UIA_LocalizedControlTypePropertyId:break; // the system's localized "group"
             case UIA_IsKeyboardFocusablePropertyId:*out=flag(false);break;
             case UIA_IsOffscreenPropertyId:{UiaRect r{};(void)get_BoundingRectangle(&r);*out=flag(!(r.width>0&&r.height>0));break;}
-            case UIA_FrameworkIdPropertyId:*out=text("EndfieldHUD");break;
+            case UIA_FrameworkIdPropertyId:*out=text("Aster");break;
             default:break;
             }
             return S_OK;});
@@ -145,7 +145,7 @@ public:
     // Name, control type and bounds come from the HWND host provider.
     IFACEMETHODIMP GetPropertyValue(PROPERTYID id,VARIANT*out)override{
         if(!out)return E_POINTER;VariantInit(out);if(!live())return UIA_E_ELEMENTNOTAVAILABLE;
-        return guarded([&]{if(id==UIA_FrameworkIdPropertyId)*out=text("EndfieldHUD");return S_OK;});
+        return guarded([&]{if(id==UIA_FrameworkIdPropertyId)*out=text("Aster");return S_OK;});
     }
     IFACEMETHODIMP get_HostRawElementProvider(IRawElementProviderSimple**out)override{
         if(!out)return E_POINTER;*out=nullptr;const auto s=live();if(!s||!IsWindow(s->window))return UIA_E_ELEMENTNOTAVAILABLE;

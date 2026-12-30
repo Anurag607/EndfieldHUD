@@ -1,6 +1,6 @@
 #pragma once
 // Power area (app/module_owner.hpp, "Adding a module area"; registered from
-// cmake/modules/power.cmake). One ModuleOwner joins EndfieldHUD.exe and the
+// cmake/modules/power.cmake). One ModuleOwner joins Aster.exe and the
 // hidden coverage harness with:
 //   - the HUD charge badge (Sources/HUDChargeBadge.swift on SystemHUDView's
 //     charge plane: the core-plane pose plus the source shell's 38-point
@@ -84,7 +84,7 @@ protected:
 inline constexpr std::string_view powerPageSinkKey = "power.batteryPage";
 using PowerPageSink = std::function<bool(const modules::BatteryReading&)>;
 
-// Area factory: the production owner in EndfieldHUD.exe (shared SystemServices
+// Area factory: the production owner in Aster.exe (shared SystemServices
 // provider, verified package shader for the alert window), synthetic battery
 // readings with a hidden WARP alert in hidden coverage, and the shared
 // provider (else a synthetic reading) in development previews.

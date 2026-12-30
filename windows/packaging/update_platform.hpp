@@ -1,3 +1,5 @@
+// Local-only fork: network implementations are removed. Legacy declarations
+// below retain caller compatibility; transport requests report unavailable.
 #pragma once
 // Windows services of the updater (packaging/updater.hpp): the asynchronous
 // WinHTTP transport, the installed-copy check (developer-build protection),
@@ -34,12 +36,12 @@ public:
     struct Options {
         std::function<void()> notify;   // thread-safe: posts one owner message
         std::function<double()> now;    // host clock (seconds)
-        std::wstring userAgent{L"EndfieldHUD-release-check"};
+        std::wstring userAgent{L"Aster-release-check"};
         double operationTimeout{12};    // WinHTTP resolve/connect/send/receive timeouts (Mac timeoutIntervalForRequest)
         // Tests only: plain http://127.0.0.1:<port>/ URLs and no proxy, so a
         // test never resolves or contacts anything beyond the loopback.
         bool loopbackOnly{};
-        // Opens the session off the owner thread (EndfieldHUD: the shared
+        // Opens the session off the owner thread (Aster: the shared
         // utility queue; `done` runs on the owner thread). False when the
         // queue cannot take it: the session then opens on the owner thread,
         // as it does without `background`. Requests wait for the session.
@@ -65,10 +67,10 @@ private:
 
 // The running executable (GetModuleFileNameW).
 std::filesystem::path runningExecutable();
-// HKCU uninstall entry written by EndfieldHUD Setup (packaging/installer.hpp).
-inline constexpr std::wstring_view productionUninstallKey = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EndfieldHUD";
+// HKCU uninstall entry written by Aster Setup (packaging/installer.hpp).
+inline constexpr std::wstring_view productionUninstallKey = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Aster";
 // True when `executable` is the registered installed copy of `current`: its
-// folder holds EndfieldHUD.install.json naming exactly this version, and the
+// folder holds Aster.install.json naming exactly this version, and the
 // HKCU uninstall entry (`uninstallKey`, read only) has that folder as
 // InstallLocation. Development builds, portable copies and moved installs
 // only discover releases.
@@ -90,7 +92,7 @@ std::shared_ptr<void> holdSetup(const std::filesystem::path& setup, const std::s
 // `window` when it exits. The returned process reports its exit code. Setup
 // starts suspended until this run has passed it the right to take the
 // foreground it holds from the Install click, which Setup passes on to the
-// EndfieldHUD it reopens (packaging/foreground_launch.hpp; `grant` only in
+// Aster it reopens (packaging/foreground_launch.hpp; `grant` only in
 // tests).
 std::unique_ptr<SetupProcess> launchSetup(const std::filesystem::path& setup, const std::vector<std::string>& arguments,
                                           void* window, std::uint32_t message, std::uintptr_t wParam, const ForegroundGrant& grant = {});

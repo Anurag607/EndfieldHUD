@@ -11,26 +11,26 @@ using Fi=MediaAssemblyFilter;using St=MediaAssemblyStickerKind;
 template<class Kind>struct Row {Kind kind;Item item;};
 // Source enum cases with their raw values and titles, in allCases order.
 constexpr std::array filterRows{
-    Row<Fi>{Fi::none,{"none","None","无"}},Row<Fi>{Fi::special1,{"sp_filter_1","Black Gold","黑金"}},Row<Fi>{Fi::special2,{"sp_filter_2","Warm","温暖"}},
-    Row<Fi>{Fi::special3,{"sp_filter_3","Pale","苍白"}},Row<Fi>{Fi::special4,{"sp_filter_4","Film","胶片"}},Row<Fi>{Fi::special5,{"sp_filter_5","Hope","希望色彩"}},
-    Row<Fi>{Fi::special6,{"sp_filter_6","Blood Memory","血忆"}},Row<Fi>{Fi::special7,{"sp_filter_7","Wuling Impression","武陵印象"}},
-    Row<Fi>{Fi::filter1,{"filter_1","Bright","明亮"}},Row<Fi>{Fi::filter2,{"filter_2","Cool","冷调"}},Row<Fi>{Fi::filter3,{"filter_3","Fresh","清新"}},
-    Row<Fi>{Fi::filter4,{"filter_4","Dim","暗色"}},Row<Fi>{Fi::filter5,{"filter_5","Monochrome","黑白"}},Row<Fi>{Fi::filter6,{"filter_6","Spring","春"}},
-    Row<Fi>{Fi::filter7,{"filter_7","Renaissance","文艺"}},Row<Fi>{Fi::filter8,{"filter_8","Blue Orange","蓝橙"}}};
+    Row<Fi>{Fi::none,{"none","None","None"}},Row<Fi>{Fi::special1,{"sp_filter_1","Black Gold","Black Gold"}},Row<Fi>{Fi::special2,{"sp_filter_2","Warm","Warm"}},
+    Row<Fi>{Fi::special3,{"sp_filter_3","Pale","Pale"}},Row<Fi>{Fi::special4,{"sp_filter_4","Film","Film"}},Row<Fi>{Fi::special5,{"sp_filter_5","Hope","Hope"}},
+    Row<Fi>{Fi::special6,{"sp_filter_6","Blood Memory","Blood Memory"}},Row<Fi>{Fi::special7,{"sp_filter_7","Wuling Impression","Wuling Impression"}},
+    Row<Fi>{Fi::filter1,{"filter_1","Bright","Bright"}},Row<Fi>{Fi::filter2,{"filter_2","Cool","Cool"}},Row<Fi>{Fi::filter3,{"filter_3","Fresh","Fresh"}},
+    Row<Fi>{Fi::filter4,{"filter_4","Dim","Dim"}},Row<Fi>{Fi::filter5,{"filter_5","Monochrome","Monochrome"}},Row<Fi>{Fi::filter6,{"filter_6","Spring","Spring"}},
+    Row<Fi>{Fi::filter7,{"filter_7","Renaissance","Renaissance"}},Row<Fi>{Fi::filter8,{"filter_8","Blue Orange","Blue Orange"}}};
 constexpr std::array stickerRows{
-    Row<St>{St::sticker1,{"sticker_bp_1","Memory","记忆"}},Row<St>{St::sticker2,{"sticker_bp_2","Fortune","如意方圆"}},Row<St>{St::sticker3,{"sticker_bp_3","Behemoth Heart","巨兽心脏"}},
-    Row<St>{St::sticker4,{"sticker_bp_4","Sword Anchor","剑桩"}},Row<St>{St::sticker5,{"sticker_bp_5","Sea Sentinel","永镇蚀海"}},Row<St>{St::sticker6,{"sticker_bp_6","Dreamcatcher","捕梦"}},
-    Row<St>{St::sticker29,{"sticker_bp_7","Line Aggelos","线形墨魉"}},
-    Row<St>{St::sticker7,{"sticker_1","Endfield","终末地"}},Row<St>{St::sticker8,{"sticker_2","Union","联盟工团"}},Row<St>{St::sticker9,{"sticker_3","High Voltage","高压"}},
-    Row<St>{St::sticker10,{"sticker_4","Explosion","爆炸"}},Row<St>{St::sticker11,{"sticker_5","Hongshan Academy","宏科院"}},Row<St>{St::sticker12,{"sticker_6","Engineering Center","工程中心"}},
-    Row<St>{St::sticker13,{"sticker_7","Ellipsis","省略"}},Row<St>{St::sticker14,{"sticker_8","To Be Continued","待续"}},Row<St>{St::sticker15,{"sticker_9","Knockout","击倒"}},
-    Row<St>{St::sticker16,{"sticker_10","Round One","第一回合"}},Row<St>{St::sticker17,{"sticker_11","The End","剧终"}},Row<St>{St::sticker18,{"sticker_activity_1","Frontier Festival","开拓节美食"}},
-    Row<St>{St::sticker19,{"sticker_activity_2","Wuling Chef","武陵特厨"}},Row<St>{St::sticker20,{"sticker_activity_3","Contingency Contract","危机合约"}},Row<St>{St::sticker21,{"sticker_activity_4","Dawn","启明"}},
-    Row<St>{St::sticker22,{"sticker_channel_v1d3d6_1","Safety Helmet","工业安全帽"}},Row<St>{St::sticker30,{"sticker_activity_5","Hazard Cleared","除危记号"}},
-    Row<St>{St::sticker31,{"sticker_channel_v1d6_1","Great Wall","长城"}},
-    Row<St>{St::sticker27,{"sticker_birthday_2026","First Birthday","第一年的生日"}},Row<St>{St::sticker28,{"sticker_giftpack_1","Suppressor","抑制器"}},
-    Row<St>{St::sticker32,{"sticker_giftpack_3","Look Around","左右看看"}},Row<St>{St::sticker33,{"sticker_giftpack_4","Serious Stare","严肃凝视"}},
-    Row<St>{St::sticker34,{"sticker_giftpack_5","Uh-Oh…","哦吼……"}}};
+    Row<St>{St::sticker1,{"sticker_bp_1","Memory","Memory"}},Row<St>{St::sticker2,{"sticker_bp_2","Fortune","Fortune"}},Row<St>{St::sticker3,{"sticker_bp_3","Behemoth Heart","Behemoth Heart"}},
+    Row<St>{St::sticker4,{"sticker_bp_4","Sword Anchor","Sword Anchor"}},Row<St>{St::sticker5,{"sticker_bp_5","Sea Sentinel","Sea Sentinel"}},Row<St>{St::sticker6,{"sticker_bp_6","Dreamcatcher","Dreamcatcher"}},
+    Row<St>{St::sticker29,{"sticker_bp_7","Line Aggelos","Line Aggelos"}},
+    Row<St>{St::sticker7,{"sticker_1","Endfield","Endfield"}},Row<St>{St::sticker8,{"sticker_2","Union","Union"}},Row<St>{St::sticker9,{"sticker_3","High Voltage","High Voltage"}},
+    Row<St>{St::sticker10,{"sticker_4","Explosion","Explosion"}},Row<St>{St::sticker11,{"sticker_5","Hongshan Academy","Hongshan Academy"}},Row<St>{St::sticker12,{"sticker_6","Engineering Center","Engineering Center"}},
+    Row<St>{St::sticker13,{"sticker_7","Ellipsis","Ellipsis"}},Row<St>{St::sticker14,{"sticker_8","To Be Continued","To Be Continued"}},Row<St>{St::sticker15,{"sticker_9","Knockout","Knockout"}},
+    Row<St>{St::sticker16,{"sticker_10","Round One","Round One"}},Row<St>{St::sticker17,{"sticker_11","The End","The End"}},Row<St>{St::sticker18,{"sticker_activity_1","Frontier Festival","Frontier Festival"}},
+    Row<St>{St::sticker19,{"sticker_activity_2","Wuling Chef","Wuling Chef"}},Row<St>{St::sticker20,{"sticker_activity_3","Contingency Contract","Contingency Contract"}},Row<St>{St::sticker21,{"sticker_activity_4","Dawn","Dawn"}},
+    Row<St>{St::sticker22,{"sticker_channel_v1d3d6_1","Safety Helmet","Safety Helmet"}},Row<St>{St::sticker30,{"sticker_activity_5","Hazard Cleared","Hazard Cleared"}},
+    Row<St>{St::sticker31,{"sticker_channel_v1d6_1","Great Wall","Great Wall"}},
+    Row<St>{St::sticker27,{"sticker_birthday_2026","First Birthday","First Birthday"}},Row<St>{St::sticker28,{"sticker_giftpack_1","Suppressor","Suppressor"}},
+    Row<St>{St::sticker32,{"sticker_giftpack_3","Look Around","Look Around"}},Row<St>{St::sticker33,{"sticker_giftpack_4","Serious Stare","Serious Stare"}},
+    Row<St>{St::sticker34,{"sticker_giftpack_5","Uh-Oh…","Uh-Oh…"}}};
 template<class Kind,std::size_t N>constexpr bool declarationOrder(const std::array<Row<Kind>,N>&rows){
     for(std::size_t n=0;n<N;++n){if(rows[n].kind!=Kind(n))return false;for(std::size_t m=0;m<n;++m)if(rows[m].item.id==rows[n].item.id)return false;}return true;}
 // The enum is declared in allCases order, so code that still indexes a grid by
@@ -53,25 +53,25 @@ template<class F>R mapRect(R r,F&&transform)noexcept{
 std::span<const Item>mediaAssemblyFilters()noexcept{return filters;}
 std::string mediaAssemblyErrorMessage(MediaAssemblyError e,core::Language l){
     switch(e){
-    case MediaAssemblyError::unsupported:return core::localized("This media format is not supported for editing","此媒体格式不支持编辑",l);
-    case MediaAssemblyError::invalidAdjustment:return core::localized("Choose a valid crop, adjustment or trim range","请选择有效的裁剪、调整或剪辑范围",l);
-    case MediaAssemblyError::unavailable:return core::localized("The original media is unavailable","原始媒体不可用",l);
-    case MediaAssemblyError::changedOnDisk:return core::localized("The original changed. Open it again before exporting","原文件已更改，请重新打开后再导出",l);
+    case MediaAssemblyError::unsupported:return core::localized("This media format is not supported for editing","This media format is not supported for editing",l);
+    case MediaAssemblyError::invalidAdjustment:return core::localized("Choose a valid crop, adjustment or trim range","Choose a valid crop, adjustment or trim range",l);
+    case MediaAssemblyError::unavailable:return core::localized("The original media is unavailable","The original media is unavailable",l);
+    case MediaAssemblyError::changedOnDisk:return core::localized("The original changed. Open it again before exporting","The original changed. Open it again before exporting",l);
     case MediaAssemblyError::unsupportedExport:{
         // Source sentence with this platform's name and Windows' writable
         // formats; MOV is absent because Media Foundation has no MOV sink.
         switch(l){
-        case core::Language::simplifiedChinese:return "此电脑无法导出所选格式，请选择 PNG、JPEG、TIFF、HEIC 或 MP4";
-        case core::Language::traditionalChinese:return "此電腦無法匯出所選格式，請選擇 PNG、JPEG、TIFF、HEIC 或 MP4";
-        case core::Language::japanese:return "このPCでは選択した形式で書き出せません。PNG、JPEG、TIFF、HEIC、MP4のいずれかを選んでください";
-        case core::Language::korean:return "이 PC에서는 선택한 형식으로 내보낼 수 없습니다. PNG, JPEG, TIFF, HEIC 또는 MP4를 선택하세요";
+        case core::Language::simplifiedChinese:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
+        case core::Language::traditionalChinese:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
+        case core::Language::japanese:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
+        case core::Language::korean:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
         default:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
         }
     }
-    case MediaAssemblyError::exportFailed:return core::localized("Export failed. The original file was preserved","导出失败，原文件已保留",l);
-    case MediaAssemblyError::cancelled:return core::localized("Export cancelled","导出已取消",l);
-    case MediaAssemblyError::exists:return core::localized("The destination already exists. Confirm overwrite or choose another name","目标文件已存在，请确认覆盖或选择其他名称",l);
-    case MediaAssemblyError::sourceUnavailable:return core::localized("The original media file is unavailable. Choose it again to restore access","原始媒体文件不可用，请重新选择以恢复访问",l);
+    case MediaAssemblyError::exportFailed:return core::localized("Export failed. The original file was preserved","Export failed. The original file was preserved",l);
+    case MediaAssemblyError::cancelled:return core::localized("Export cancelled","Export cancelled",l);
+    case MediaAssemblyError::exists:return core::localized("The destination already exists. Confirm overwrite or choose another name","The destination already exists. Confirm overwrite or choose another name",l);
+    case MediaAssemblyError::sourceUnavailable:return core::localized("The original media file is unavailable. Choose it again to restore access","The original media file is unavailable. Choose it again to restore access",l);
     }
     throw std::invalid_argument("Unknown Media Assembly error");
 }

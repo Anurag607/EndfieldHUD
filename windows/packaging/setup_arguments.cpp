@@ -34,7 +34,7 @@ std::optional<InstallStep> installStepFromName(std::string_view name) noexcept {
 }
 
 bool validTestRegistryRoot(std::string_view value) noexcept {
-    constexpr std::string_view prefix = "Software\\EndfieldHUD-Test-";
+    constexpr std::string_view prefix = "Software\\Aster-Test-";
     if (!value.starts_with(prefix)) return false;
     const auto id = value.substr(prefix.size());
     return !id.empty() && id.size() <= 64 && std::all_of(id.begin(), id.end(), [](char c) {
@@ -56,7 +56,7 @@ bool absoluteWindowsPath(std::string_view p) noexcept {
 
 std::string_view setupUsage(SetupRole role) noexcept {
     return role == SetupRole::install
-        ? "usage: EndfieldHUD-Setup.exe [--quiet] [--launch-at-login on|off] [--open] [--allow-downgrade] [--verify-payload] [--result <file>]"
+        ? "usage: Aster-Setup.exe [--quiet] [--launch-at-login on|off] [--open] [--allow-downgrade] [--verify-payload] [--result <file>]"
         : "usage: uninstall.exe [--quiet] [--remove-user-data] [--result <file>]";
 }
 
@@ -132,7 +132,7 @@ SetupArguments parseSetupArguments(SetupRole role, std::span<const std::string_v
     for (const auto* path : {&a.installRoot, &a.programsFolder, &a.dataBase, &a.workFolder, &a.resultFile})
         if (!path->empty() && !absoluteWindowsPath(*path)) invalid("Paths must be absolute Windows paths");
     if (a.isolated()) {
-        if (!validTestRegistryRoot(a.testRegistry)) invalid("--test-registry must be Software\\EndfieldHUD-Test-<id>");
+        if (!validTestRegistryRoot(a.testRegistry)) invalid("--test-registry must be Software\\Aster-Test-<id>");
         if (a.installRoot.empty() || a.programsFolder.empty() || a.dataBase.empty())
             invalid("--test-registry requires --install-root, --programs-folder and --data-base");
     } else {

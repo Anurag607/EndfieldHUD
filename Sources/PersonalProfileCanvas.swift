@@ -9,27 +9,27 @@ enum PersonalProfileField: String, CaseIterable {
     case avatarZoom, avatarOffsetX, avatarOffsetY
     var title: String {
         switch self {
-        case .name: return L10n.text("Name", "名称")
-        case .playerID: return L10n.text("Player ID", "玩家 ID")
+        case .name: return L10n.text("Name")
+        case .playerID: return L10n.text("Player ID")
         case .tag: return "#"
-        case .introduction: return L10n.text("Introduction", "个人介绍")
-        case .awakeningDate: return L10n.text("Awakening day", "苏醒日")
-        case .birthday: return L10n.text("Birthday", "生日")
-        case .permissionLevel: return L10n.text("Authority level", "权限等级")
-        case .explorationLevel: return L10n.text("Exploration level", "探索等级")
-        case .operatorsCount: return L10n.text("Operators", "干员")
-        case .weaponsCount: return L10n.text("Weapons", "武器")
-        case .archivesCount: return L10n.text("Archives", "档案")
-        case .backgroundWidth: return L10n.text("Background width", "背景宽度")
-        case .backgroundZoom: return L10n.text("Background zoom", "背景缩放")
-        case .backgroundOffsetX: return L10n.text("Background X", "背景 X")
-        case .backgroundOffsetY: return L10n.text("Background Y", "背景 Y")
-        case .thumbnailZoom: return L10n.text("Thumbnail zoom", "缩略图缩放")
-        case .thumbnailOffsetX: return L10n.text("Thumbnail X", "缩略图 X")
-        case .thumbnailOffsetY: return L10n.text("Thumbnail Y", "缩略图 Y")
-        case .avatarZoom: return L10n.text("Zoom", "缩放")
-        case .avatarOffsetX: return L10n.text("Portrait X", "头像 X")
-        case .avatarOffsetY: return L10n.text("Portrait Y", "头像 Y")
+        case .introduction: return L10n.text("Introduction")
+        case .awakeningDate: return L10n.text("Awakening day", "Awakening")
+        case .birthday: return L10n.text("Birthday")
+        case .permissionLevel: return L10n.text("Authority level", "Authority")
+        case .explorationLevel: return L10n.text("Exploration level")
+        case .operatorsCount: return L10n.text("Operators")
+        case .weaponsCount: return L10n.text("Weapons")
+        case .archivesCount: return L10n.text("Archives")
+        case .backgroundWidth: return L10n.text("Background width")
+        case .backgroundZoom: return L10n.text("Background zoom")
+        case .backgroundOffsetX: return L10n.text("Background X")
+        case .backgroundOffsetY: return L10n.text("Background Y")
+        case .thumbnailZoom: return L10n.text("Thumbnail zoom")
+        case .thumbnailOffsetX: return L10n.text("Thumbnail X")
+        case .thumbnailOffsetY: return L10n.text("Thumbnail Y")
+        case .avatarZoom: return L10n.text("Zoom")
+        case .avatarOffsetX: return L10n.text("Portrait X")
+        case .avatarOffsetY: return L10n.text("Portrait Y")
         }
     }
     var isNumeric: Bool { [.permissionLevel, .explorationLevel, .operatorsCount, .weaponsCount, .archivesCount].contains(self) }
@@ -66,7 +66,7 @@ enum PersonalProfileField: String, CaseIterable {
     static let shown: [Self] = [.name, .tag, .playerID, .introduction, .awakeningDate, .birthday, .permissionLevel, .explorationLevel] + counters
 }
 
-/// Personal ID (spec §3.20): the in-game 个人名片 card. The chosen background
+/// Personal ID (spec §3.20): the in-game personal profile card. The chosen background
 /// art spans the whole disc behind the semi-transparent card under a radial
 /// mask; the card carries the tinted avatar frame, name and #, registration
 /// mark, date chip, UID, level bars, counters, Work Mode hours, the minigame
@@ -165,7 +165,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         hoursTimer = timer
         refreshWorkDuration()
         refreshMinigameBest()
-        if store == nil, let errorMessage { toast(icon: .warn, "Notice", "提示", detail: errorMessage) }
+        if store == nil, let errorMessage { toast(icon: .warn, "Notice", "Notice", detail: errorMessage) }
     }
 
     override func didDeactivate() {
@@ -229,7 +229,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
 
     private func showError(_ message: String) {
         errorMessage = message
-        if isActive { toast(icon: .warn, "Notice", "提示", detail: message) }
+        if isActive { toast(icon: .warn, "Notice", "Notice", detail: message) }
     }
 
     func canEdit(_ field: PersonalProfileField) -> Bool {
@@ -283,7 +283,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
     override func buildPage(_ page: HUDDesignPage) {
         refs = Refs(); accentBinders = []
         let p = displayed
-        header.configure(crumbs: ["PERSONAL ID"], code: "MOD-15", title: HUDModuleTitle("Personal ID", "个人名片"),
+        header.configure(crumbs: ["PERSONAL ID"], code: "MOD-15", title: HUDModuleTitle("Personal ID", "PERSONAL PROFILE"),
                          counter: "#" + p.tag, showsBack: false)
         let wrapper = HUDLayer.plain("profile.wrapper")
         let card = HUDLayer.plain("profile.card"), main = HUDLayer.plain("profile.main")
@@ -359,8 +359,8 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
 
     private func buildIdentity(in main: CALayer, controls: inout [HUDControl]) {
         let p = displayed
-        // Title: PERSONAL PROFILE + 个人名片 (flipped for CJK UIs).
-        let lines = HUDModuleTitle("PERSONAL PROFILE", "个人名片").lines()
+        // Title: PERSONAL PROFILE + personal profile (flipped for CJK UIs).
+        let lines = HUDModuleTitle("PERSONAL PROFILE", "PERSONAL PROFILE").lines()
         let title = HUDTextLayer(lines.title, style: Style.title), subtitle = HUDTextLayer(lines.subtitle, style: Style.titleSmall)
         title.language = lines.titleLanguage; subtitle.language = lines.subtitleLanguage
         let titleWidth = ceil(title.preferredWidth)
@@ -402,7 +402,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
             tagText.lineFrame = CGRect(x: 4 + nameWidth + 2, y: 0, width: tagWidth + 1, height: 30)
             name.setFrame(CGRect(x: 132, y: 50, width: 4 + nameWidth + 2 + tagWidth + 4, height: 30), content: [nameText, tagText])
         }
-        name.label = L10n.text("Edit name", "修改名称") + ", " + p.displayedName + " #" + p.tag
+        name.label = L10n.text("Edit name") + ", " + p.displayedName + " #" + p.tag
         refs.values[.tag] = name.layer
         // Registration mark.
         let mark = HUDLayer.shape("profile.registration"), bar = HUDLayer.plain("profile.registration.bar")
@@ -420,7 +420,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         buildDateChip(in: main, controls: &controls)
         buildUID(in: main, controls: &controls)
         // ⋯ menu.
-        let more = ProfileCircleButton(id: "profile:menu", label: L10n.text("Edit personal profile", "编辑个人名片"), style: .more, env: env)
+        let more = ProfileCircleButton(id: "profile:menu", label: L10n.text("Edit personal profile"), style: .more, env: env)
         HUDMotion.perform { more.layer.frame = Self.moreFrame; main.addSublayer(more.layer) }
         more.onActivate = { [weak self, weak more] in if let more { self?.openMoreMenu(more) } }
         accentBinders.append { [weak more] color in more?.accent = color }
@@ -430,9 +430,9 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
 
     private func buildDateChip(in main: CALayer, controls: inout [HUDControl]) {
         let p = displayed
-        let kind = HUDControl(id: "profile:toggleDateLabel", label: p.showsBirthday ? L10n.text("Show awakening day", "切换为苏醒日")
-                                                                                  : L10n.text("Show birthday", "切换为生日"), env: env)
-        let kindText = HUDTextLayer(p.showsBirthday ? L10n.text("Birthday", "生日") : L10n.text("Awakening", "苏醒日"), style: Style.dateKind)
+        let kind = HUDControl(id: "profile:toggleDateLabel", label: p.showsBirthday ? L10n.text("Show awakening day")
+                                                                                  : L10n.text("Show birthday"), env: env)
+        let kindText = HUDTextLayer(p.showsBirthday ? L10n.text("Birthday") : L10n.text("Awakening"), style: Style.dateKind)
         let chevrons = HUDLayer.shape("profile.date.chevrons")
         let kindWidth = 6 + 12 + 6 + ceil(kindText.preferredWidth) + 8
         HUDMotion.perform {
@@ -533,12 +533,12 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
                 value?.color = color; label?.color = color.copy(alpha: 0.9) ?? color; bullet?.backgroundColor = color.copy(alpha: 0.9)
             }
         }
-        let region = HUDTextLayer(L10n.text("REGION CONSTRUCTION", "地区建设概况"), style: Style.region)
+        let region = HUDTextLayer(L10n.text("REGION CONSTRUCTION"), style: Style.region)
         region.lineFrame = CGRect(x: 22, y: Self.regionY, width: 300, height: 11.5)
         accentBinders.append { [weak region] color in region?.color = color }
-        let hours = PlateReadout(id: "profile.work", label: L10n.text("Work Mode", "工作模式"), unit: L10n.text("h", "小时"),
+        let hours = PlateReadout(id: "profile.work", label: L10n.text("Work Mode"), unit: L10n.text("h"),
                                  frame: Self.readoutFrames[0])
-        let best = PlateReadout(id: "profile.minigameBest", label: L10n.text("OrbiPom! MERGE! best", "融合！山团团！最高分"), unit: nil,
+        let best = PlateReadout(id: "profile.minigameBest", label: L10n.text("OrbiPom! MERGE! best"), unit: nil,
                                 frame: Self.readoutFrames[1])
         HUDMotion.perform { [region, hours.layer, best.layer].forEach(main.addSublayer) }
         hours.set(formattedHours); best.set(formattedBest)
@@ -574,7 +574,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
             text.lineFrame = CGRect(x: 6, y: 4, width: Self.introFrame.width - 12, height: CGFloat(text.maximumLines) * 13 * 1.5)
             intro.setFrame(Self.introFrame, content: [text])
         }
-        intro.label = L10n.text("Edit introduction", "编辑个人介绍")
+        intro.label = L10n.text("Edit introduction")
     }
 
     private func accentBars(_ layer: CAShapeLayer) { accentBinders.append { [weak layer] color in layer?.fillColor = color } }
@@ -605,7 +605,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         let eye = ProfileCircleButton(id: "profile:visibility", label: "", style: .eye, env: env)
         let eyeFrame = CGRect(x: Self.cardSize.width - 20 - 32, y: Self.cardSize.height - 16 - 32, width: 32, height: 32)
         let divider = HUDLayer.plain("profile.toolbar.divider")
-        let theme = ProfileThemeButton(id: "profile:backgroundMenu", title: L10n.text("Card theme", "更换名片主题"), env: env)
+        let theme = ProfileThemeButton(id: "profile:backgroundMenu", title: L10n.text("Card theme"), env: env)
         let themeWidth = theme.layer.bounds.width
         HUDMotion.perform {
             eye.layer.frame = eyeFrame
@@ -721,7 +721,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
             HUDMotion.animate(layer, "opacity", to: Float(hidden ? 0 : 1), duration: animated ? 0.24 : 0, timing: HUDEasing.ease, env: env)
         }
         refs.eye?.slashed = !hidden
-        refs.eye?.label = hidden ? L10n.text("Show text", "显示文字") : L10n.text("Show background", "显示背景")
+        refs.eye?.label = hidden ? L10n.text("Show text") : L10n.text("Show background")
         for (field, control) in refs.editables { control.isEnabled = !hidden && canEdit(field) }
         refs.more?.isEnabled = !hidden
     }
@@ -815,7 +815,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
 
     private func commit(_ field: PersonalProfileField, _ text: String) {
         guard canEdit(field) else { return }
-        guard let store else { showError(L10n.text("Profile storage is unavailable", "个人名片存储不可用")); return }
+        guard let store else { showError(L10n.text("Profile storage is unavailable")); return }
         let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
         errorMessage = nil
         do {
@@ -890,12 +890,12 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
 
     private func openMoreMenu(_ anchor: HUDControl) {
         let items = [
-            HUDMenu.Item(id: "name", title: L10n.text("Edit name", "修改名称"), enabled: canEdit(.name)),
-            HUDMenu.Item(id: "tag", title: L10n.text("Edit #", "修改 #"), enabled: canEdit(.tag)),
-            HUDMenu.Item(id: "picture", title: L10n.text("Change profile picture", "更换头像"), enabled: store != nil),
-            HUDMenu.Item(id: "portrait", title: L10n.text("Adjust portrait", "调整头像")),
-            HUDMenu.Item(id: "restore", title: L10n.text("Restore default picture", "恢复默认头像"), enabled: store != nil),
-            HUDMenu.Item(id: "system", title: L10n.text("Use Mac account info", "使用 Mac 账户信息"), separatorBefore: true,
+            HUDMenu.Item(id: "name", title: L10n.text("Edit name"), enabled: canEdit(.name)),
+            HUDMenu.Item(id: "tag", title: L10n.text("Edit #"), enabled: canEdit(.tag)),
+            HUDMenu.Item(id: "picture", title: L10n.text("Change profile picture"), enabled: store != nil),
+            HUDMenu.Item(id: "portrait", title: L10n.text("Adjust portrait", "PORTRAIT")),
+            HUDMenu.Item(id: "restore", title: L10n.text("Restore default picture"), enabled: store != nil),
+            HUDMenu.Item(id: "system", title: L10n.text("Use Mac account info"), separatorBefore: true,
                          enabled: canUseSystemAccount)
         ]
         openMenu(id: "profile.more", items: items, anchor: anchor) { [weak self, weak anchor] item in
@@ -925,7 +925,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         guard let store else { return }
         do {
             try store.useSystemAccount(name: canEdit(.name), playerID: canEdit(.playerID))
-            toast(icon: .reset, "Mac account info", "已使用 Mac 账户信息")
+            toast(icon: .reset, "Mac account info", "Mac account info")
         } catch { showError(error.localizedDescription) }
     }
 
@@ -933,14 +933,14 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         guard let store else { return }
         do {
             try store.removeImage(kind: .avatar)
-            toast(icon: .reset, "Default picture", "已恢复默认头像")
+            toast(icon: .reset, "Default picture", "Default picture")
         } catch { showError(error.localizedDescription) }
     }
 
     /// Card theme + colour (350 wide, above the button): presets, custom
     /// colour, Follow HUD, Background / Default, then the art and thumbnail sliders.
     private func openThemePopover(_ anchor: HUDControl) {
-        let lines = HUDModuleTitle("CARD THEME", "名片主题").lines()
+        let lines = HUDModuleTitle("CARD THEME", "CARD THEME").lines()
         let width: CGFloat = 350, inner = width - 24
         let rows: [PersonalProfileField] = PersonalProfileField.geometryFields
         let height: CGFloat = 36 + 32 + CGFloat(rows.count) * 34 + 17
@@ -949,7 +949,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         popoverBinders = []
         HUDMotion.perform {
             for (index, hex) in Self.presetHexes.enumerated() {
-                let swatch = HUDSwatch(id: "theme:" + hex, label: L10n.text("Card color ", "名片颜色 ") + "#" + hex,
+                let swatch = HUDSwatch(id: "theme:" + hex, label: L10n.text("Card color ") + "#" + hex,
                                        color: Self.color(hex), env: env)
                 swatch.layer.frame.origin = CGPoint(x: CGFloat(index) * 32, y: 2)
                 swatch.onActivate = { [weak self] in self?.setThemeColor(hex) }
@@ -957,7 +957,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
                 popoverBinders.append { [weak self, weak swatch] in swatch?.isSelected = self?.displayed.themeColorHex == hex }
                 controls.append(swatch)
             }
-            let custom = HUDSwatch(id: "theme:custom", label: L10n.text("Custom card color", "自定名片颜色"), color: nil, env: env)
+            let custom = HUDSwatch(id: "theme:custom", label: L10n.text("Custom card color"), color: nil, env: env)
             custom.layer.frame.origin = CGPoint(x: CGFloat(Self.presetHexes.count) * 32, y: 2)
             custom.onActivate = { [weak self] in guard let self else { return }; self.chooseColor(self.resolvedAccent) }
             popover.content.addSublayer(custom.layer)
@@ -966,7 +966,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
             }
             controls.append(custom)
             for kind in [HUDButton.Kind.primary, .secondary] {
-                let follow = HUDButton(id: "theme:follow", title: L10n.text("Follow HUD", "跟随浮层"), kind: kind, size: .small, env: env)
+                let follow = HUDButton(id: "theme:follow", title: L10n.text("Follow HUD"), kind: kind, size: .small, env: env)
                 follow.place(at: .zero)
                 follow.layer.frame.origin = CGPoint(x: inner - follow.layer.bounds.width, y: 1)
                 follow.onActivate = { [weak self] in self?.toggleFollow() }
@@ -977,11 +977,11 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
                 controls.append(follow)
             }
             let half = (inner - 6) / 2
-            let background = HUDButton(id: "theme:background", title: L10n.text("Background", "背景"), icon: .image, kind: .secondary,
+            let background = HUDButton(id: "theme:background", title: L10n.text("Background"), icon: .image, kind: .secondary,
                                        size: .small, env: env)
             background.place(at: CGPoint(x: 0, y: 36), width: half)
             background.onActivate = { [weak self] in self?.chooseImage(.background) }
-            let reset = HUDButton(id: "theme:default", title: L10n.text("Default", "默认"), icon: .reset, kind: .secondary, size: .small, env: env)
+            let reset = HUDButton(id: "theme:default", title: L10n.text("Default"), icon: .reset, kind: .secondary, size: .small, env: env)
             reset.place(at: CGPoint(x: half + 6, y: 36), width: half)
             reset.onActivate = { [weak self] in self?.resetBackground() }
             popover.content.addSublayer(background.layer); popover.content.addSublayer(reset.layer)
@@ -1006,7 +1006,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
 
     /// The portrait pop-up (330 wide). It opens below ⋯ so the portrait stays visible.
     private func openPortraitPopover(_ anchor: HUDControl) {
-        let lines = HUDModuleTitle("PORTRAIT", "调整头像").lines()
+        let lines = HUDModuleTitle("PORTRAIT", "PORTRAIT").lines()
         let width: CGFloat = 330
         let popover = HUDPopover(title: lines.title, subtitle: lines.subtitle, width: width, contentHeight: 3 * 34, env: env)
         popoverBinders = []
@@ -1123,10 +1123,10 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
     }
 
     private func importImage(from url: URL, kind: UserProfileImageKind) {
-        guard let store else { showError(L10n.text("Profile storage is unavailable", "个人名片存储不可用")); return }
+        guard let store else { showError(L10n.text("Profile storage is unavailable")); return }
         do {
             try store.importImage(from: url, kind: kind)
-            if kind == .avatar { toast(icon: .user, "Picture changed", "已更换头像") }
+            if kind == .avatar { toast(icon: .user, "Picture changed", "Picture changed") }
         } catch { showError(error.localizedDescription) }
     }
 
@@ -1137,8 +1137,8 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         endEditing(commit: true)
         context.onLockParallax?()
         let panel = NSOpenPanel()
-        panel.title = kind == .avatar ? L10n.text("Choose profile picture", "选择头像") : L10n.text("Choose profile background", "选择名片背景")
-        panel.prompt = L10n.text("Choose", "选择")
+        panel.title = kind == .avatar ? L10n.text("Choose profile picture") : L10n.text("Choose profile background")
+        panel.prompt = L10n.text("Choose")
         panel.canChooseFiles = true; panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
         panel.allowsOtherFileTypes = false; panel.resolvesAliases = true
         if #available(macOS 11.0, *) { panel.allowedContentTypes = [.image] } else { panel.allowedFileTypes = ["public.image"] }
@@ -1166,7 +1166,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         colorPanel = panel
         panel.setTarget(nil); panel.setAction(nil)
         panel.color = initial; panel.showsAlpha = false; panel.mode = .wheel; panel.isContinuous = true
-        panel.title = L10n.text("Card color", "名片颜色")
+        panel.title = L10n.text("Card color")
         panel.level = NSWindow.Level(rawValue: max(NSWindow.Level.floating.rawValue, window.level.rawValue + 1))
         panel.setTarget(self); panel.setAction(#selector(colorChanged(_:)))
         colorObserver = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: panel, queue: .main) { [weak self] _ in

@@ -40,12 +40,12 @@ enum NotesMediaError: LocalizedError {
     case invalidReference, unavailable, unsupportedFormat, imageTooLarge, tooManyFrames, decodingFailed
     var errorDescription: String? {
         switch self {
-        case .invalidReference: return L10n.text("The saved media reference is invalid", "保存的媒体引用无效")
-        case .unavailable: return L10n.text("The original media file is unavailable. Choose it again to restore access", "原始媒体文件不可用，请重新选择以恢复访问")
-        case .unsupportedFormat: return L10n.text("This file is not a supported image or playable video", "此文件不是受支持的图片或可播放的视频")
-        case .imageTooLarge: return L10n.text("Choose an image below 128 MB and 64 megapixels", "请选择小于 128 MB 和 6400 万像素的图片")
-        case .tooManyFrames: return L10n.text("Choose a GIF with no more than 2,000 frames", "请选择不超过 2000 帧的 GIF")
-        case .decodingFailed: return L10n.text("This media could not be decoded", "无法解码此媒体")
+        case .invalidReference: return L10n.text("The saved media reference is invalid")
+        case .unavailable: return L10n.text("The original media file is unavailable. Choose it again to restore access")
+        case .unsupportedFormat: return L10n.text("This file is not a supported image or playable video")
+        case .imageTooLarge: return L10n.text("Choose an image below 128 MB and 64 megapixels")
+        case .tooManyFrames: return L10n.text("Choose a GIF with no more than 2,000 frames")
+        case .decodingFailed: return L10n.text("This media could not be decoded")
         }
     }
 }
@@ -98,11 +98,10 @@ enum NotesMediaFactory {
             _ = try imageFrame(source, index: 0, maximumDimension: 64)
         } else {
             let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
-            guard asset.isPlayable, let track = asset.tracks(withMediaType: .video).first else {
-                throw NotesMediaError.unsupportedFormat
-            }
-            let size = track.naturalSize.applying(track.preferredTransform)
-            let seconds = CMTimeGetSeconds(asset.duration)
+            let metadata = try MediaAssetAccess.metadata(asset)
+            guard metadata.playable else { throw NotesMediaError.unsupportedFormat }
+            let size = metadata.size.applying(metadata.transform)
+            let seconds = CMTimeGetSeconds(metadata.duration)
             guard size.width.isFinite, size.height.isFinite, abs(size.width) >= 1, abs(size.height) >= 1,
                   abs(size.width) <= 65_536, abs(size.height) <= 65_536,
                   seconds.isFinite, seconds > 0, seconds <= 31_536_000 else { throw NotesMediaError.unsupportedFormat }
@@ -194,7 +193,7 @@ enum NotesMediaFactory {
         generator.appliesPreferredTrackTransform = true
         let size = max(1, min(1600, maximumDimension))
         generator.maximumSize = CGSize(width: size, height: size)
-        do { return try generator.copyCGImage(at: .zero, actualTime: nil) }
+        do { return try MediaAssetAccess.image(generator, at: .zero) }
         catch { throw NotesMediaError.decodingFailed }
     }
 
@@ -461,7 +460,7 @@ final class NotesMediaPresentation {
                 }
             }
         }
-        endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime,
+        endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
                                                              object: item, queue: .main) { [weak self] _ in
             guard let self, self.accepts(expected) else { return }
             self.wantsPlayback = false; self.player?.pause(); self.removeProgressObserver(); self.changeState(.paused)

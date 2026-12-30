@@ -62,7 +62,7 @@ struct NativeArchiveOwnerAuthentication::Impl : std::enable_shared_from_this<Imp
         wchar_t user[256]{};
         ULONG userLength = ARRAYSIZE(user);
         if (!GetUserNameExW(NameSamCompatible, user, &userLength)) return false;
-        CREDUI_INFOW info{sizeof(info), window, L"EndfieldHUD", reason.c_str(), nullptr};
+        CREDUI_INFOW info{sizeof(info), window, L"Aster", reason.c_str(), nullptr};
         ULONG package{};
         void* buffer{};
         ULONG size{};

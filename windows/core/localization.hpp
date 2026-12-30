@@ -45,26 +45,23 @@ struct TranslationEntry {
 };
 std::span<const TranslationEntry> translationCatalog() noexcept;
 // One row of a resolved language (System renders English, as the catalog does).
-constexpr std::string_view translated(const TranslationEntry& e,Language l) noexcept {
-    switch(l){case Language::simplifiedChinese:return e.simplifiedChinese;case Language::traditionalChinese:return e.traditionalChinese;
-    case Language::japanese:return e.japanese;case Language::korean:return e.korean;default:return e.english;}
+constexpr std::string_view translated(const TranslationEntry& entry, Language) noexcept {
+    return entry.english;
 }
 // Windows-only pairs (no Mac source: they name Windows parts). The File
 // Explorer chooser row that replaces "Choose in Finder" (Media Assembly; the
 // Reader, Archive and Notes media menus show the same five rows).
-inline constexpr TranslationEntry chooseInFileExplorer{"Choose in File Explorer","从文件资源管理器选择","從檔案總管選擇","エクスプローラーで選択","파일 탐색기에서 선택"};
+inline constexpr TranslationEntry chooseInFileExplorer{"Choose in File Explorer", "Choose in File Explorer", "Choose in File Explorer", "Choose in File Explorer", "Choose in File Explorer"};
 // The shared Windows file dialog's notices (Archive, Notes, Projection,
 // Reader, Settings center logo, App Shortcuts) and its image filter name
 // (center logo, profile pictures); the Mac's NSOpenPanel shows none of them.
-inline constexpr TranslationEntry filePickerBusy{"File picker is busy","文件选择器正忙","檔案選擇器忙碌中","ファイル選択画面は使用中です","파일 선택기가 사용 중입니다"};
-inline constexpr TranslationEntry selectedFilesUnopened{"Unable to open selected files","无法打开所选文件","無法開啟所選檔案","選択したファイルを開けません","선택한 파일을 열 수 없습니다"};
-inline constexpr TranslationEntry imageFilesFilter{"Images","图片","圖片","画像","이미지"};
+inline constexpr TranslationEntry filePickerBusy{"File picker is busy", "File picker is busy", "File picker is busy", "File picker is busy", "File picker is busy"};
+inline constexpr TranslationEntry selectedFilesUnopened{"Unable to open selected files", "Unable to open selected files", "Unable to open selected files", "Unable to open selected files", "Unable to open selected files"};
+inline constexpr TranslationEntry imageFilesFilter{"Images", "Images", "Images", "Images", "Images"};
 // GlobalShortcutController.statusDescription (.unavailable) with the
 // Windows place of the app's menu (the notification area, Setup's term)
 // for the Mac's menu bar; otherwise the Mac catalog row word for word.
-inline constexpr TranslationEntry summonShortcutUnavailable{"{0} is unavailable or in use. Open from the notification area",
-    "{0} 不可用或已被占用，请从通知区域打开浮层","{0} 不可用或已被佔用，請從通知區域開啟浮層","{0}は利用できないか使用中です。通知領域から開いてください",
-    "{0} 사용 불가 또는 이미 사용 중입니다. 알림 영역에서 여세요"};
+inline constexpr TranslationEntry summonShortcutUnavailable{"{0} is unavailable or in use. Open from the notification area", "{0} is unavailable or in use. Open from the notification area", "{0} is unavailable or in use. Open from the notification area", "{0} is unavailable or in use. Open from the notification area", "{0} is unavailable or in use. Open from the notification area"};
 const TranslationEntry* translationEntry(std::string_view english,std::string_view simplified) noexcept;
 // Each numeric placeholder is rendered once. Inserted text is never rescanned.
 std::optional<std::string> renderTranslation(std::string_view,std::span<const std::string_view> arguments);

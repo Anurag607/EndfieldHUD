@@ -66,7 +66,7 @@ final class FileShelfCanvas: HUDDesignCanvas {
     private var clearing = false
     private var properties: [UUID: ShelfFileProperties] = [:]
     private var propertiesRequest: UUID?
-    private let propertiesQueue = DispatchQueue(label: "EndfieldHUD.FileShelf.properties", qos: .userInitiated)
+    private let propertiesQueue = DispatchQueue(label: "Aster.FileShelf.properties", qos: .userInitiated)
 
     // The current page.
     private weak var grid: HUDScrollArea?
@@ -157,21 +157,21 @@ final class FileShelfCanvas: HUDDesignCanvas {
         tiles = [:]; cardBinder = nil; card = nil; grid = nil; cardSlidIn = false
         let previousCard = renderedCard
         renderedCard = nil
-        let add = HUDButton(id: "shelf.add", title: L10n.text("Add", "添加"), icon: .plus, kind: .primary, size: .small, env: env)
+        let add = HUDButton(id: "shelf.add", title: L10n.text("Add"), icon: .plus, kind: .primary, size: .small, env: env)
         add.place(at: .zero)
         add.onActivate = { [weak self] in self?.chooseFiles() }
-        let clear = HUDButton(id: "shelf.clear", title: L10n.text("Clear", "清空"), icon: .trash, kind: .secondary, size: .small, env: env)
+        let clear = HUDButton(id: "shelf.clear", title: L10n.text("Clear"), icon: .trash, kind: .secondary, size: .small, env: env)
         clear.place(at: .zero)
         clear.isEnabled = !items.isEmpty
         clear.onActivate = { [weak self] in self?.confirmClear() }
         let count = HUDFormat.pad2(items.count)
-        header.configure(crumbs: ["FILE SHELF"], code: "MOD-02", title: HUDModuleTitle("File Shelf", "文件暂存架"),
-                         counter: L10n.text("\(count) FILES", "\(count) 个文件"), showsBack: false, actions: [add, clear])
+        header.configure(crumbs: ["FILE SHELF"], code: "MOD-02", title: HUDModuleTitle("File Shelf", "File Shelf"),
+                         counter: L10n.text("\(count) FILES"), showsBack: false, actions: [add, clear])
         let top = HUDMetric.headerHeight
         let body: CGRect
         if items.isEmpty {
             layout = nil
-            let empty = HUDEmptyState.bilingual("SHELF EMPTY", "拖入文件以暂存", env: env)
+            let empty = HUDEmptyState.bilingual("SHELF EMPTY", "SHELF EMPTY", env: env)
             HUDMotion.perform { empty.frame.origin = CGPoint(x: 0, y: top); page.layer.addSublayer(empty) }
             page.stagger(empty)
             body = empty.frame
@@ -308,13 +308,13 @@ final class FileShelfCanvas: HUDDesignCanvas {
         let termStyle = HUDTextStyle(size: 9, weight: .bold, color: HUDColor.rgb(0x666666), lineHeight: 1.6, tracking: 0.08)
         let valueStyle = HUDTextStyle(size: 11, weight: .regular, color: HUDColor.nearBlack, lineHeight: 1.3)
         let rows: [(term: String, value: String, private: Bool, live: ((ShelfFileProperties?) -> String)?)] = [
-            (L10n.text("KIND", "类型"), Self.kindText(item), false, nil),
+            (L10n.text("KIND"), Self.kindText(item), false, nil),
             item.isDirectory && !Self.isPackage(item)
-                ? (L10n.text("ITEMS", "项目"), "", false, { $0?.itemCount.map { L10n.text("\($0) items", "\($0) 项") } ?? "—" })
-                : (L10n.text("SIZE", "大小"), item.sizeLabel ?? "—", false, nil),
-            (L10n.text("WHERE", "位置"), Self.location(item), true, nil),
-            (L10n.text("CREATED", "创建"), "", false, { $0?.created.map { HUDFormat.dotted($0, time: true) } ?? "—" }),
-            (L10n.text("MODIFIED", "修改"), "", false, { $0?.modified.map { HUDFormat.dotted($0, time: true) } ?? "—" })
+                ? (L10n.text("ITEMS"), "", false, { $0?.itemCount.map { L10n.text("\($0) items") } ?? "—" })
+                : (L10n.text("SIZE"), item.sizeLabel ?? "—", false, nil),
+            (L10n.text("WHERE"), Self.location(item), true, nil),
+            (L10n.text("CREATED"), "", false, { $0?.created.map { HUDFormat.dotted($0, time: true) } ?? "—" }),
+            (L10n.text("MODIFIED"), "", false, { $0?.modified.map { HUDFormat.dotted($0, time: true) } ?? "—" })
         ]
         let termWidth = ceil(rows.map { HUDText.width($0.term, termStyle) }.max() ?? 0)
         let valueX = 12 + termWidth + 8, valueWidth = inner - termWidth - 8
@@ -346,12 +346,12 @@ final class FileShelfCanvas: HUDDesignCanvas {
             }
         }
         y += 10 - 5
-        let open = HUDButton(id: "props.open", title: L10n.text("Open", "打开"), kind: .primary, size: .small, env: env)
+        let open = HUDButton(id: "props.open", title: L10n.text("Open"), kind: .primary, size: .small, env: env)
         open.place(at: CGPoint(x: 12, y: y))
         open.isEnabled = !unavailable
         open.onActivate = { [weak self] in self?.open(item.id) }
-        let reveal = HUDIconButton(id: "props.reveal", label: L10n.text("Reveal in Finder", "在访达中显示"), icon: .folder, env: env)
-        let remove = HUDIconButton(id: "props.remove", label: L10n.text("Remove from shelf", "从暂存架移除"), icon: .x, env: env)
+        let reveal = HUDIconButton(id: "props.reveal", label: L10n.text("Reveal in Finder"), icon: .folder, env: env)
+        let remove = HUDIconButton(id: "props.remove", label: L10n.text("Remove from shelf"), icon: .x, env: env)
         reveal.isEnabled = !unavailable
         reveal.onActivate = { [weak self] in self?.reveal(item.id) }
         remove.onActivate = { [weak self] in self?.remove([item.id]) }
@@ -385,7 +385,7 @@ final class FileShelfCanvas: HUDDesignCanvas {
               let access = try? store?.access(id: item.id) else { return }
         propertiesRequest = item.id
         let id = item.id, directory = item.isDirectory && !Self.isPackage(item)
-        propertiesQueue.async {
+        propertiesQueue.async { [weak self] in
             let result = ShelfFileProperties.read(access.url, directory: directory)
             access.close()
             DispatchQueue.main.async { [weak self] in
@@ -529,12 +529,12 @@ final class FileShelfCanvas: HUDDesignCanvas {
 
     func open(_ id: UUID) {
         guard let item = items.first(where: { $0.id == id }), item.availabilityError == nil, onOpen?(id) == true else { return }
-        toast(icon: .ext, "Opened", "已打开", detail: context.recordingMode ? nil : item.name)
+        toast(icon: .ext, "Opened", "Opened", detail: context.recordingMode ? nil : item.name)
     }
 
     func reveal(_ id: UUID) {
         guard let item = items.first(where: { $0.id == id }), item.availabilityError == nil, onReveal?(id) == true else { return }
-        toast(icon: .folder, "Revealed in Finder", "已在访达中显示", detail: context.recordingMode ? nil : Self.location(item))
+        toast(icon: .folder, "Revealed in Finder", "Revealed in Finder", detail: context.recordingMode ? nil : Self.location(item))
     }
 
     /// Removes references only (spec: removes at once and clears the selection).
@@ -549,7 +549,7 @@ final class FileShelfCanvas: HUDDesignCanvas {
             }
             selectedIDs = []
             reloadItems(); rerender()
-            toast(icon: .x, "Removed from shelf", "从暂存架上移除")
+            toast(icon: .x, "Removed from shelf", "Removed from shelf")
         } catch {
             reloadItems(); rerender()
             showError(error.localizedDescription)
@@ -559,9 +559,9 @@ final class FileShelfCanvas: HUDDesignCanvas {
     private func confirmClear() {
         guard !items.isEmpty, !clearing else { return }
         let count = items.count
-        confirm(HUDConfirmRequest(id: "shelf.clear", title: L10n.text("Remove \(count) files from the shelf?", "从暂存架移除 \(count) 个文件？"),
-                                  message: L10n.text("Original files stay where they are", "原文件保持不变"),
-                                  confirmTitle: L10n.text("Remove all", "全部移除"), danger: true, icon: .trash)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "shelf.clear", title: L10n.text("Remove \(count) files from the shelf?"),
+                                  message: L10n.text("Original files stay where they are"),
+                                  confirmTitle: L10n.text("Remove all"), danger: true, icon: .trash)) { [weak self] in
             self?.clearShelf()
         }
     }
@@ -586,7 +586,7 @@ final class FileShelfCanvas: HUDDesignCanvas {
             if self.renderedLanguage != nil { self.rerender() }
             guard store.items.isEmpty, count > 0 else { return }
             self.onShelfCleared?(count)
-            if self.isActive { self.toast(icon: .check, "Shelf cleared", "暂存架已清空") }
+            if self.isActive { self.toast(icon: .check, "Shelf cleared", "Shelf cleared") }
         }
         if env.reducesMotion || shown.isEmpty { finish() }
         else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.38, execute: finish) }
@@ -601,10 +601,10 @@ final class FileShelfCanvas: HUDDesignCanvas {
 
     func showError(_ message: String) {
         guard renderedLanguage != nil else { pendingError = message; return }
-        toast(icon: .warn, "Notice", "提示", detail: message)
+        toast(icon: .warn, "Notice", "Notice", detail: message)
     }
 
-    private func reportUnavailable() { showError(L10n.text("File shelf storage is unavailable", "文件暂存架存储不可用")) }
+    private func reportUnavailable() { showError(L10n.text("File shelf storage is unavailable")) }
 
     /// Accessibility and verification actions: `shelf:add`, `shelf:clear`,
     /// `shelf:<id>:select|open|reveal|remove|menu`.
@@ -690,9 +690,9 @@ final class FileShelfCanvas: HUDDesignCanvas {
     /// A file's menu, from a right-click at a point or its ⋯ (`anchor`).
     private func openItemMenu(_ item: ShelfItem, anchorRect: CGRect, anchor: HUDControl?) {
         let available = item.availabilityError == nil
-        let menu = [HUDMenu.Item(id: "open", title: L10n.text("Open", "打开"), enabled: available),
-                    HUDMenu.Item(id: "reveal", title: L10n.text("Reveal in Finder", "在访达中显示"), enabled: available),
-                    HUDMenu.Item(id: "remove", title: L10n.text("Remove from shelf", "从暂存架移除"), danger: true, separatorBefore: true)]
+        let menu = [HUDMenu.Item(id: "open", title: L10n.text("Open"), enabled: available),
+                    HUDMenu.Item(id: "reveal", title: L10n.text("Reveal in Finder"), enabled: available),
+                    HUDMenu.Item(id: "remove", title: L10n.text("Remove from shelf"), danger: true, separatorBefore: true)]
         openMenu(id: "shelf.menu", items: menu, anchorRect: anchorRect, anchor: anchor, minimumWidth: 170) { [weak self] pick in
             switch pick.id {
             case "open": self?.open(item.id)
@@ -707,8 +707,11 @@ final class FileShelfCanvas: HUDDesignCanvas {
     static func isPackage(_ item: ShelfItem) -> Bool {
         let ext = URL(fileURLWithPath: item.lastKnownPath).pathExtension
         guard item.isDirectory, !ext.isEmpty else { return false }
-        if #available(macOS 11.0, *) { return UTType(filenameExtension: ext)?.conforms(to: .package) == true }
-        return legacyConforms(ext, to: kUTTypePackage)
+        if #available(macOS 11.0, *) {
+            return UTType(filenameExtension: ext)?.conforms(to: .package) == true
+        } else {
+            return legacyConforms(ext, to: "com.apple.package" as CFString)
+        }
     }
 
     /// The doc glyph's colour: pdf, img, zip, vid or txt.
@@ -722,15 +725,17 @@ final class FileShelfCanvas: HUDDesignCanvas {
             if type.conforms(to: .audiovisualContent) { return .vid }
             if type.conforms(to: .archive) || type.conforms(to: .diskImage) { return .zip }
             return .txt
+        } else {
+            if legacyConforms(ext, to: "com.adobe.pdf" as CFString) { return .pdf }
+            if legacyConforms(ext, to: "public.image" as CFString) { return .img }
+            if legacyConforms(ext, to: "public.audiovisual-content" as CFString) { return .vid }
+            if legacyConforms(ext, to: "public.archive" as CFString) || legacyConforms(ext, to: "public.disk-image" as CFString) { return .zip }
+            return .txt
         }
-        if legacyConforms(ext, to: kUTTypePDF) { return .pdf }
-        if legacyConforms(ext, to: kUTTypeImage) { return .img }
-        if legacyConforms(ext, to: kUTTypeAudiovisualContent) { return .vid }
-        if legacyConforms(ext, to: kUTTypeArchive) || legacyConforms(ext, to: "public.disk-image" as CFString) { return .zip }
-        return .txt
     }
 
     /// UTType needs macOS 11; Intel Macs on 10.15 use the Core Services lookup.
+    @available(macOS, introduced: 10.15, deprecated: 11.0)
     private static func legacyConforms(_ ext: String, to type: CFString) -> Bool {
         guard let identifier = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, ext as CFString, kUTTypeData)?.takeRetainedValue() else { return false }
         return UTTypeConformsTo(identifier, type)
@@ -746,10 +751,10 @@ final class FileShelfCanvas: HUDDesignCanvas {
     /// KIND: `PDF file`, `Folder`, or the system's name for a package.
     static func kindText(_ item: ShelfItem) -> String {
         if isPackage(item), !item.typeDescription.isEmpty { return item.typeDescription }
-        if item.isDirectory { return L10n.text("Folder", "文件夹") }
+        if item.isDirectory { return L10n.text("Folder") }
         let ext = URL(fileURLWithPath: item.lastKnownPath).pathExtension.uppercased()
-        if ext.isEmpty { return item.typeDescription.isEmpty ? L10n.text("File", "文件") : item.typeDescription }
-        return L10n.text("\(ext) file", "\(ext) 文件")
+        if ext.isEmpty { return item.typeDescription.isEmpty ? L10n.text("File") : item.typeDescription }
+        return L10n.text("\(ext) file")
     }
 
     /// WHERE: the containing folder, `~` for the home folder.
@@ -758,7 +763,7 @@ final class FileShelfCanvas: HUDDesignCanvas {
     }
 
     static func sizeTag(_ item: ShelfItem) -> String? {
-        item.availabilityError != nil ? L10n.text("Unavailable", "不可用") : item.sizeLabel
+        item.availabilityError != nil ? L10n.text("Unavailable") : item.sizeLabel
     }
 
     // MARK: Testing
@@ -785,7 +790,7 @@ private final class ShelfTile: HUDControl {
         tile = HUDArchiveTile(id: "tile:\(number)", number: number, title: item.name, ext: FileShelfCanvas.tileKind(item),
                               extLabel: FileShelfCanvas.extensionLabel(item), size: FileShelfCanvas.sizeTag(item), date: nil,
                               width: width, redacted: redacted, env: env)
-        let name = redacted ? L10n.text("Redacted", "已隐藏") : item.name
+        let name = redacted ? L10n.text("Redacted") : item.name
         let details = [name, FileShelfCanvas.kindText(item), FileShelfCanvas.sizeTag(item)]
         let id = "file:\(number)"
         more = tile.attachMore(id: id + HUDTileMoreButton.suffix, label: HUDTileMoreButton.label(for: name))

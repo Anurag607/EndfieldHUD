@@ -557,7 +557,7 @@ enum HUDLifecycleVerification {
                 later(0.05) { [self] in
                     check(NSCursor.current === NSCursor.dragCopy,
                           "Native drag cursor selection survives subsequent event-loop work")
-                    let pasteboard = NSPasteboard(name: .init("EndfieldHUD.CursorDragProbe.\(UUID().uuidString)"))
+                    let pasteboard = NSPasteboard(name: .init("Aster.CursorDragProbe.\(UUID().uuidString)"))
                     let drag = NativeCursorDragProbe(pasteboard: pasteboard)
                     _ = host.draggingEntered(drag)
                     let beforeDragRefresh = source.sourceCursorSetCountForVerification
@@ -577,7 +577,7 @@ enum HUDLifecycleVerification {
                     sendCursorUpdate(at: point, host: host, window: window)
                     // No native child cursor area may mask an incorrect HUD
                     // reacquisition while an unsupported drag remains inside.
-                    let rejectedPasteboard = NSPasteboard(name: .init("EndfieldHUD.RejectedCursorDragProbe.\(UUID().uuidString)"))
+                    let rejectedPasteboard = NSPasteboard(name: .init("Aster.RejectedCursorDragProbe.\(UUID().uuidString)"))
                     for (index, operation) in [NSDragOperation.move, .link].enumerated() {
                         let rejected = NativeCursorDragProbe(pasteboard: rejectedPasteboard,
                             operationMask: operation, location: host.convert(point, to: nil))

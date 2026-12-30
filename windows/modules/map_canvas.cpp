@@ -55,7 +55,7 @@ void MapCanvas::didActivate() {
     if (onPrepare) onPrepare();
     apply(state_->setActive(true));
     cameraChanged();
-    if (message_ && !messageShown_) { messageShown_ = true; toast(d::Icon::warn, "Notice", "提示", *message_); }
+    if (message_ && !messageShown_) { messageShown_ = true; toast(d::Icon::warn, "Notice", "Notice", *message_); }
 }
 void MapCanvas::didDeactivate() {
     releaseGesture(false);
@@ -68,12 +68,12 @@ void MapCanvas::resetSession() {
     apply(state_->deselect());
     Canvas::resetSession();
 }
-void MapCanvas::reportError(const std::string& text) { toast(d::Icon::warn, "Notice", "提示", text); }
+void MapCanvas::reportError(const std::string& text) { toast(d::Icon::warn, "Notice", "Notice", text); }
 void MapCanvas::stateChanged() { cameraChanged(); pinsChanged(); }
 
 // MARK: Page (:131-180)
 void MapCanvas::buildPage(d::Page& page) {
-    header().configure({"MAP"}, "MOD-13", title("Map", "地图"), counterText(), false);
+    header().configure({"MAP"}, "MOD-13", title("Map", "Map"), counterText(), false);
     const auto& palette = env().palette;
     d::Layer& well = page.makeLayer("map.well");
     d::Layer& crosshair = d::emptyState::crosshair(page.builder(), "map.crosshair");
@@ -99,10 +99,10 @@ void MapCanvas::buildPage(d::Page& page) {
     constexpr double pitch = 34;
     struct Item { const char* id; std::string label; d::Icon icon; d::Point centre; };
     const std::array<Item, 4> buttons{{
-        {"map.zoomIn", text("Zoom in", "放大"), d::Icon::plus, {column.x, column.y - pitch}},
-        {"map.zoomOut", text("Zoom out", "缩小"), d::Icon::minus, column},
-        {"map.reset", text("Reset view", "重置视图"), d::Icon::reset, {column.x, column.y + pitch}},
-        {"map.addPin", text("Place pin at map center", "在地图中心放置标记"), d::Icon::rec, v1(403, 218)}}};
+        {"map.zoomIn", text("Zoom in", "Zoom in"), d::Icon::plus, {column.x, column.y - pitch}},
+        {"map.zoomOut", text("Zoom out", "Zoom out"), d::Icon::minus, column},
+        {"map.reset", text("Reset view", "Reset view"), d::Icon::reset, {column.x, column.y + pitch}},
+        {"map.addPin", text("Place pin at map center", "Place pin at map center"), d::Icon::rec, v1(403, 218)}}};
     std::array<d::IconButton*, 4> controls{};
     for (std::size_t n = 0; n < buttons.size(); ++n) {
         const auto& item = buttons[n];
@@ -123,7 +123,7 @@ void MapCanvas::buildPage(d::Page& page) {
     updateCoordinates();
     cameraChanged();
 }
-std::string MapCanvas::counterText() const { return d::format::pad2(std::int64_t(state_->pins().size())) + " " + text("PINS", "标记"); }
+std::string MapCanvas::counterText() const { return d::format::pad2(std::int64_t(state_->pins().size())) + " " + text("PINS", "PIN"); }
 bool MapCanvas::canPlacePin() const noexcept { return state_->editable() && state_->pins().size() < MapState::maximumPins; }
 
 // MARK: Live chrome, in place (:190-238)
@@ -157,7 +157,7 @@ void MapCanvas::updateCoordinates() {
     if (index == pins.size()) { coordinatePlate_->setHidden(true); return; }
     const auto& pin = pins[index];
     const double latitude = 90 - pin.y * 180, longitude = mapWrappedX(pin.x) * 360 - 180;
-    const std::array<std::string, 3> texts{text("PIN", "标记") + " " + d::format::pad2(std::int64_t(index + 1)),
+    const std::array<std::string, 3> texts{text("PIN", "PIN") + " " + d::format::pad2(std::int64_t(index + 1)),
         std::string(latitude < 0 ? "S" : "N") + formatted(" %.2f", std::abs(latitude)),
         std::string(longitude < 0 ? "W" : "E") + formatted(" %.2f", std::abs(longitude))};
     double widest = 0;
@@ -196,11 +196,11 @@ void MapCanvas::deletePin(std::string id) {
     const auto change = state_->removePin(id);
     apply(change);
     if (!change.pinsChanged) return;
-    toast(d::Icon::trash, "PIN DELETED", "标记已删除");
+    toast(d::Icon::trash, "PIN DELETED", "PIN DELETED");
 }
 void MapCanvas::addCenterPin() { if (canPlacePin()) addPin(G::center); }
 void MapCanvas::addPin(d::Point point) {
-    if (!state_->editable()) { toast(d::Icon::warn, "Notice", "提示", message_ ? *message_ : text("Map", "地图")); return; }
+    if (!state_->editable()) { toast(d::Icon::warn, "Notice", "Notice", message_ ? *message_ : text("Map", "Map")); return; }
     apply(state_->addPin(point));
 }
 
@@ -312,7 +312,7 @@ void MapCanvas::accessibilityItems(std::vector<d::AccessibilityItem>& out) const
         const auto point = G::screen(pin.x, pin.y, state_->camera());
         if (!G::contains(point)) continue;
         const char* title = pin.style == MapPinStyle::green ? "Green pin" : pin.style == MapPinStyle::player ? "Player marker" : "Yellow pin";
-        const char* zh = pin.style == MapPinStyle::green ? "绿色标记" : pin.style == MapPinStyle::player ? "玩家标记" : "黄色标记";
+        const char* zh = pin.style == MapPinStyle::green ? "Green pin" : pin.style == MapPinStyle::player ? "Player marker" : "Yellow pin";
         const double r = G::pinHitRadius(pin.style);
         d::AccessibilityItem item;
         item.id = "map.pin:" + pin.id;
@@ -323,7 +323,7 @@ void MapCanvas::accessibilityItems(std::vector<d::AccessibilityItem>& out) const
     if (state_->selection() && coordinatePlate_) {
         d::AccessibilityItem item;
         item.id = "map.removePin";
-        item.label = text("Remove selected pin", "移除选中标记");
+        item.label = text("Remove selected pin", "Remove selected pin");
         item.rect = d::convert(d::localBounds(*coordinatePlate_), *coordinatePlate_, root());
         out.push_back(std::move(item));
     }

@@ -2,7 +2,7 @@
 //   - one button per bound desktop button (main and supplemental): label the
 //     entry's title, help the module's title or "Open <app>", value
 //     "Selected" / "Not selected" (bindDesktopButtons, updateDesktopSelection);
-//   - the red power button ("Quit EndfieldHUD") and the profile card (its
+//   - the red power button ("Quit Aster") and the profile card (its
 //     hit buttons share one element; HUDModule.profile.title);
 //   - "Scroll modules up" / "Scroll modules down" over the 20-point top and
 //     bottom strips of the navigation viewport while rows are hidden.
@@ -62,7 +62,7 @@ void Application::Impl::navigationPeers(std::vector<HudButtonPeer>& out) {
         item.key = id;
         if (action == quitAction) {
             item.peer.id = "navigation:quit:" + id;
-            item.peer.name = core::localized("Quit EndfieldHUD", "退出 EndfieldHUD", language);
+            item.peer.name = core::localized("Quit Aster", "Quit Aster", language);
             item.slot = {NavigationSlot::Kind::quit, {id}, 0};
         } else if (!profileCardRoot.empty() && (id == profileCardRoot || std::find(profileCardButtons.begin(), profileCardButtons.end(), id) != profileCardButtons.end())) {
             if (profileListed) continue;
@@ -83,15 +83,15 @@ void Application::Impl::navigationPeers(std::vector<HudButtonPeer>& out) {
             if (module) title = moduleCaption(target, language, title);
             item.peer.id = "navigation:" + id;
             item.peer.name = title;
-            item.peer.help = module ? title : core::localized("Open ", "打开 ", language) + title;
+            item.peer.help = module ? title : core::localized("Open ", "Open ", language) + title;
             // Arrange on HUD (HUDModuleLayout.arrangeHelp): the module tiles are
             // dragged; saved apps and Add App do nothing until arranging ends.
             if (arrangingModules && session->rowAction(id)) {
                 const bool draggable = module && std::find(ehud::data::ModuleLayout::configurable.begin(), ehud::data::ModuleLayout::configurable.end(), target) != ehud::data::ModuleLayout::configurable.end();
-                item.peer.help = draggable ? core::localized("Drag to reorder", "拖动以调整顺序", language) : core::localized("Unavailable while arranging", "排列时不可用", language);
+                item.peer.help = draggable ? core::localized("Drag to reorder", "Drag to reorder", language) : core::localized("Unavailable while arranging", "Unavailable while arranging", language);
             }
             item.peer.hasValue = true;
-            item.peer.value = module && target == selected ? core::localized("Selected", "已选择", language) : core::localized("Not selected", "未选择", language);
+            item.peer.value = module && target == selected ? core::localized("Selected", "Selected", language) : core::localized("Not selected", "Not selected", language);
             item.slot = {NavigationSlot::Kind::entry, {id}, 0};
         } else continue; // auxiliary source actions have no accessibility element
         listed.push_back(std::move(item));
@@ -106,7 +106,7 @@ void Application::Impl::navigationPeers(std::vector<HudButtonPeer>& out) {
     if (session->scrollFrame()) for (const int direction : {-1, 1}) {
         HudButtonPeer peer;
         peer.id = direction < 0 ? "navigation:scrollUp" : "navigation:scrollDown";
-        peer.name = direction < 0 ? core::localized("Scroll modules up", "向上滚动模块", language) : core::localized("Scroll modules down", "向下滚动模块", language);
+        peer.name = direction < 0 ? core::localized("Scroll modules up", "Scroll modules up", language) : core::localized("Scroll modules down", "Scroll modules down", language);
         peer.slot = static_cast<std::uint32_t>(navigationSlots.size());
         navigationSlots.push_back({NavigationSlot::Kind::scroll, {}, direction});
         out.push_back(std::move(peer));

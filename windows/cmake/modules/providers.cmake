@@ -108,7 +108,7 @@ endif()
 
 # --- Hidden coverage of the provider pieces ----------------------------------
 # Test-only module area (app/module_owner.hpp, "|coverage" scope): never linked
-# into EndfieldHUD.exe. It runs the new Clipboard/Event Log/Activity/Storage
+# into Aster.exe. It runs the new Clipboard/Event Log/Activity/Storage
 # provider pieces on the production harness's shared executor with synthetic
 # inputs in its own coverage root (app/areas/system_activity_providers.hpp);
 # application_owner_coverage requires it by name.

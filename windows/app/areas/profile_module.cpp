@@ -204,7 +204,7 @@ public:
         o.avatarChanged = [this](const std::optional<std::string>& name) { if (account_) account_->profileAvatarChanged(name); };
 #endif
         o.cardChanged = [this] { publishCard(); };
-        // Issue #17: only EndfieldHUD.exe reads the Windows account; previews
+        // Issue #17: only Aster.exe reads the Windows account; previews
         // and hidden coverage keep Endministrator and the stored UID.
         if (mode_ == app::ApplicationAreaMode::production) {
             o.account = gpu::currentWindowsAccountCalls();
@@ -362,8 +362,8 @@ private:
         const auto language = resolved(appearance_.language);
         const bool avatar = kind == m::ProfileImageKind::avatar;
         app::ApplicationFileRequest request;
-        request.title = avatar ? core::localized("Choose profile picture", "选择头像", language) : core::localized("Choose profile background", "选择名片背景", language);
-        request.acceptLabel = core::localized("Choose", "选择", language);
+        request.title = avatar ? core::localized("Choose profile picture", "Choose profile picture", language) : core::localized("Choose profile background", "Choose profile background", language);
+        request.acceptLabel = core::localized("Choose", "Choose", language);
         request.selectionLabel = request.acceptLabel;
         request.singleFile = true;
         request.filterName = std::string(core::translated(core::imageFilesFilter, language));
@@ -481,8 +481,8 @@ void ProfileArea::coverageModule(app::ModuleCoverage& step) {
             const auto language = resolved(appearance_.language);
             const auto& r = coverageRequest_;
             const auto spec = r ? ";" + r->filterSpec + ";" : std::string{};
-            step.check(r && r->singleFile && r->title == core::localized("Choose profile picture", "选择头像", language) &&
-                       r->acceptLabel == core::localized("Choose", "选择", language) && r->filterName == std::string(core::translated(core::imageFilesFilter, language)) &&
+            step.check(r && r->singleFile && r->title == core::localized("Choose profile picture", "Choose profile picture", language) &&
+                       r->acceptLabel == core::localized("Choose", "Choose", language) && r->filterName == std::string(core::translated(core::imageFilesFilter, language)) &&
                        spec.find(";*.png;") != std::string::npos && spec.find(";*.jpg;") != std::string::npos && spec.find(";*.jpeg;") != std::string::npos &&
                        r->filterSpec.size() <= 4096,
                        "The chooser asks the shared dialog for one file through the localized Images filter of the installed decoders");
@@ -635,7 +635,7 @@ void ProfileArea::coverageAutomation(app::ModuleCoverage& step, double& t) {
     const auto menu = peer("profile:menu");
     UiaRect bounds{}, under{};
     Fragment hit;
-    step.check(menu && uiaControlType(menu.Get()) == UIA_ButtonControlTypeId && uiaText(menu.Get(), UIA_NamePropertyId) == widen(core::localized("Edit personal profile", "编辑个人名片", resolved(appearance_.language))),
+    step.check(menu && uiaControlType(menu.Get()) == UIA_ButtonControlTypeId && uiaText(menu.Get(), UIA_NamePropertyId) == widen(core::localized("Edit personal profile", "Edit personal profile", resolved(appearance_.language))),
                "⋯ is a button named Edit personal profile");
     step.check(menu && SUCCEEDED(menu->get_BoundingRectangle(&bounds)) && bounds.width > 0 && bounds.height > 0, "The button covers its projected control on screen");
     const double x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
@@ -718,9 +718,9 @@ void ProfileArea::coverageCard(app::ModuleCoverage& step) {
     const auto before = feed_.revision();
     const auto host = appearance_;
     setAppearance(other, now);
-    step.check(feed_.revision() > before && owner_->card()->captions()[3].text == core::localized("Authority", "权限等级", other.language), "A language change republishes the localized card");
+    step.check(feed_.revision() > before && owner_->card()->captions()[3].text == core::localized("Authority", "Authority", other.language), "A language change republishes the localized card");
     setAppearance(host, now);
-    step.check(owner_->card()->captions()[3].text == core::localized("Authority", "权限等级", resolved(appearance_.language)), "The host language returns");
+    step.check(owner_->card()->captions()[3].text == core::localized("Authority", "Authority", resolved(appearance_.language)), "The host language returns");
     const auto fixture = fixture_ ? fixture_("profile.idCardCaptions") : fs::path{};
     step.check(!fixture.empty(), "The exported caption fixture is declared");
     const auto bytes = ehud::data::detail::readFile(fixture, 8 * 1024 * 1024);

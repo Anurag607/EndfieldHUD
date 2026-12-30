@@ -535,7 +535,7 @@ private struct HUDPlaceholderContentFactory: HUDModuleContentFactory {
         let line = style.accent.withAlphaComponent(style.dark ? 0.72 : 0.82)
         label(module.title, frame: CGRect(x: 20, y: 20, width: 360, height: 32), size: 23,
               color: primary, parent: root, scale: style.contentsScale)
-        label(L10n.text("Not configured yet", "尚未配置"), frame: CGRect(x: 20, y: 270, width: 360, height: 25),
+        label(L10n.text("Not configured yet"), frame: CGRect(x: 20, y: 270, width: 360, height: 25),
               size: 14, color: muted, parent: root, scale: style.contentsScale)
         let art = CAShapeLayer()
         art.frame = CGRect(x: 110, y: 88, width: 180, height: 138)

@@ -43,7 +43,7 @@ if(WIN32)
 
   # Hidden-coverage area (app/module_owner.hpp, "Adding a module area"): drives
   # the production Shelf service with synthetic files in the harness. Never
-  # linked into EndfieldHUD.exe, whose Shelf is the built-in owner.
+  # linked into Aster.exe, whose Shelf is the built-in owner.
   add_library(hud_shelf_area STATIC app/areas/shelf_module.cpp)
   target_include_directories(hud_shelf_area PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_definitions(hud_shelf_area PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00 UNICODE _UNICODE NOMINMAX)

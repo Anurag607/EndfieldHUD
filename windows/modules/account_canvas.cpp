@@ -30,7 +30,7 @@ public:
         const auto& p = env.palette;
         d::Layer& sanity = statPlate(b, "account.stat.sanity", {sanityWidth, height});
         d::Layer& recovery = statPlate(b, "account.stat.recovery", {recoveryWidth, height});
-        plate_ = &b.controls.make<d::Control>(env, "sanity", core::localized("Sanity", "理智", env.language), sanity);
+        plate_ = &b.controls.make<d::Control>(env, "sanity", core::localized("Sanity", "Sanity", env.language), sanity);
         cells_ = std::make_unique<d::Cells>(b, "account.cells", 24, sanityWidth - 24, true, 8);
         layer_->setBounds({sanityWidth + 10 + recoveryWidth, height});
         sanity.setOrigin({0, 0});
@@ -75,7 +75,7 @@ public:
         d::editText(*next_, [&](d::TextBlock& block) { block.setText(state.next); });
         d::editText(*full_, [&](d::TextBlock& block) { block.setText(state.full); });
         cells_->set(state.filled, std::nullopt, false, !first);
-        plate_->label = core::localized("Sanity", "理智", env_->language) + " " + state.current + " " + state.limit;
+        plate_->label = core::localized("Sanity", "Sanity", env_->language) + " " + state.current + " " + state.limit;
     }
 private:
     d::Environment* env_;
@@ -163,8 +163,8 @@ void AccountCanvas::update(const Presentation& value) {
         navigate(value.region == Region::global ? 1 : -1);
     } else if (old.isLinked != value.isLinked) {
         navigate(value.isLinked ? 1 : -1);
-        if (value.isLinked) toast(d::Icon::link2, "Account linked", "账户已绑定", h::regionChoiceTitle(value.region, env().language));
-        else if (awaitingUnlink_) toast(d::Icon::x, "Disconnected", "已断开连接");
+        if (value.isLinked) toast(d::Icon::link2, "Account linked", "Account linked", h::regionChoiceTitle(value.region, env().language));
+        else if (awaitingUnlink_) toast(d::Icon::x, "Disconnected", "Disconnected");
         awaitingUnlink_ = false; awaitingRefresh_ = false;
     } else if (structure() != renderedStructure_) rerender();
     else for (const auto& binder : binders_) binder();
@@ -172,12 +172,12 @@ void AccountCanvas::update(const Presentation& value) {
         awaitingRefresh_ = false;
         if (value.status == Presentation::Status::connected) {
             const auto sanity = sanityPresentation();
-            toast(d::Icon::refresh, "Sanity refreshed", "理智已刷新",
+            toast(d::Icon::refresh, "Sanity refreshed", "Sanity refreshed",
                 sanity ? std::optional(std::to_string(sanity->current) + " / " + std::to_string(sanity->maximum)) : std::nullopt);
         }
     }
     if (isActive() && value.statusMessage != old.statusMessage && !value.statusMessage.empty())
-        toast(d::Icon::warn, "Notice", "提示", value.statusMessage);
+        toast(d::Icon::warn, "Notice", "Notice", value.statusMessage);
     updateClock();
 }
 void AccountCanvas::updateConcealed(const Presentation& value) {
@@ -228,22 +228,22 @@ void AccountCanvas::buildPage(d::Page& page) {
     std::vector<d::Control*> actions;
     if (p.isLinked) {
         if (p.needsReconnect) {
-            auto& reconnect = page.make<d::Button>("reconnect", text("Reconnect", "重新连接"), d::Icon::link2, d::Button::Kind::primary, d::Button::Height::compact);
+            auto& reconnect = page.make<d::Button>("reconnect", text("Reconnect", "Reconnect"), d::Icon::link2, d::Button::Kind::primary, d::Button::Height::compact);
             reconnect.place({0, 0});
             reconnect.onActivate = [this] { auto a = action(h::AccountAction::Kind::connect); a.region = presentation_.region; act(a); };
             bind([&reconnect](const Presentation& p) { reconnect.setEnabled(!p.busy()); });
             actions.push_back(&reconnect);
         }
-        auto& disconnect = page.make<d::Button>("disconnect", text("Disconnect", "解除绑定"), d::Icon::x, d::Button::Kind::secondary, d::Button::Height::compact);
+        auto& disconnect = page.make<d::Button>("disconnect", text("Disconnect", "Disconnect"), d::Icon::x, d::Button::Kind::secondary, d::Button::Height::compact);
         disconnect.place({0, 0});
         disconnect.onActivate = [this] { confirmDisconnect(); };
         bind([&disconnect](const Presentation& p) { disconnect.setEnabled(!p.busy()); });
         actions.push_back(&disconnect);
     }
-    header().configure({"ACCOUNT"}, "MOD-16", title("Account", "账户绑定"), p.isLinked ? "LINKED" : "OFFLINE", false, actions);
+    header().configure({"ACCOUNT"}, "MOD-16", title("Account", "Account"), p.isLinked ? "LINKED" : "OFFLINE", false, actions);
     std::vector<std::string> titles;
     for (const auto region : regions) titles.push_back(h::regionChoiceTitle(region, env().language));
-    auto& segmented = page.make<d::SegmentedControl>("region", text("Region", "地区"), std::move(titles), regionIndex(p.region), d::metric::boxWidth);
+    auto& segmented = page.make<d::SegmentedControl>("region", text("Region", "Region"), std::move(titles), regionIndex(p.region), d::metric::boxWidth);
     segmented.onChange = [this](int index) {
         if (index < 0 || std::size_t(index) >= regions.size() || regions[std::size_t(index)] == presentation_.region) return;
         auto a = action(h::AccountAction::Kind::selectRegion); a.region = regions[std::size_t(index)]; act(a);
@@ -263,9 +263,9 @@ void AccountCanvas::buildPage(d::Page& page) {
 void AccountCanvas::buildOffline(d::Page& page, double top) {
     const d::Size size{d::metric::boxWidth, 250};
     const double reserved = 16 + 40;
-    d::Layer& panel = d::emptyState::make(page.builder(), "account.empty", text("NOT LINKED", "未绑定"), text("Hypergryph account", "鹰角网络通行证"),
+    d::Layer& panel = d::emptyState::make(page.builder(), "account.empty", text("NOT LINKED", "NOT LINKED"), text("Hypergryph account", "Hypergryph account"),
         std::nullopt, size, reserved);
-    auto& connect = page.make<d::Button>("connect", text("Connect", "绑定账户"), d::Icon::link2, d::Button::Kind::primary, d::Button::Height::large);
+    auto& connect = page.make<d::Button>("connect", text("Connect", "Connect"), d::Icon::link2, d::Button::Kind::primary, d::Button::Height::large);
     const double y = d::emptyState::textBottom(size, true, reserved) + 16;
     connect.place({std::round((size.width - connect.preferredWidth()) / 2), y});
     connect.onActivate = [this] { auto a = action(h::AccountAction::Kind::connect); a.region = presentation_.region; act(a); };
@@ -286,27 +286,27 @@ void AccountCanvas::buildLinked(d::Page& page, double top) {
     page.add(readout.plate());
     double y = top + readout.layer().bounds().height + 8;
     // Rows: game role, header display, sync with refresh.
-    auto& role = dropdown(page, "role", text("Game role", "游戏角色"), 240., [this](const d::Dropdown& anchor) { openRoleMenu(anchor); });
+    auto& role = dropdown(page, "role", text("Game role", "Game role"), 240., [this](const d::Dropdown& anchor) { openRoleMenu(anchor); });
     bind([this, &role](const Presentation& p) {
         const auto found = std::find_if(p.roles.begin(), p.roles.end(), [&](const auto& r) { return p.selectedRoleID && r.id == *p.selectedRoleID; });
-        role.setValue(found != p.roles.end() ? found->title : text("Choose account", "选择账户"));
+        role.setValue(found != p.roles.end() ? found->title : text("Choose account", "Choose account"));
         role.setEnabled(!p.roles.empty() && !p.busy());
     });
-    auto& headerMode = dropdown(page, "header", text("Header display", "顶部显示"), std::nullopt, [this](const d::Dropdown& anchor) { openHeaderMenu(anchor); });
+    auto& headerMode = dropdown(page, "header", text("Header display", "Header display"), std::nullopt, [this](const d::Dropdown& anchor) { openHeaderMenu(anchor); });
     bind([this, &headerMode](const Presentation& p) { headerMode.setValue(h::headerModeTitle(p.headerMode, env().language)); });
-    auto& refresh = page.make<d::IconButton>("refresh", text("Refresh", "刷新"), d::Icon::refresh);
+    auto& refresh = page.make<d::IconButton>("refresh", text("Refresh", "Refresh"), d::Icon::refresh);
     refresh.onActivate = [this] {
         if (presentation_.busy()) return;
         awaitingRefresh_ = true;
         act(action(h::AccountAction::Kind::refresh));
     };
     bind([&refresh](const Presentation& p) { refresh.setEnabled(!p.busy() && !p.needsReconnect); });
-    auto& sync = page.make<d::Toggle>("syncProfile", text("Sync personal profile", "同步个人名片"), presentation_.syncProfile);
+    auto& sync = page.make<d::Toggle>("syncProfile", text("Sync personal profile", "Sync personal profile"), presentation_.syncProfile);
     sync.onChange = [this](bool on) { auto a = action(h::AccountAction::Kind::setSyncProfile); a.enabled = on; act(a); };
     bind([&sync](const Presentation& p) { sync.setOn(p.syncProfile, true); });
-    std::array<d::RowPlate*, 3> rows{&row(page, "role", text("Game role", "游戏角色"), {&role.layer()}),
-        &row(page, "header", text("Header display", "顶部显示"), {&headerMode.layer()}),
-        &row(page, "sync", text("Sync personal profile", "同步个人名片"), {&refresh.layer(), &sync.layer()},
+    std::array<d::RowPlate*, 3> rows{&row(page, "role", text("Game role", "Game role"), {&role.layer()}),
+        &row(page, "header", text("Header display", "Header display"), {&headerMode.layer()}),
+        &row(page, "sync", text("Sync personal profile", "Sync personal profile"), {&refresh.layer(), &sync.layer()},
             presentation_.lastSync.empty() ? std::nullopt : std::optional(presentation_.lastSync))};
     bind([syncRow = rows[2]](const Presentation& p) { if (!p.lastSync.empty()) syncRow->setSublabel(p.lastSync); });
     for (auto* plate : rows) {
@@ -325,7 +325,7 @@ void AccountCanvas::buildLinked(d::Page& page, double top) {
         bind([&chip, field](const Presentation& p) { chip.setOn(p.syncFields.contains(field)); });
         chipControls->push_back(&chip);
     }
-    auto& avatar = page.make<Chip>("field:avatar", text("Avatar", "头像"), presentation_.syncAvatar);
+    auto& avatar = page.make<Chip>("field:avatar", text("Avatar", "Avatar"), presentation_.syncAvatar);
     avatar.onToggle = [this](bool on) { auto a = action(h::AccountAction::Kind::setSyncAvatar); a.enabled = on; act(a); };
     bind([&avatar](const Presentation& p) { avatar.setOn(p.syncAvatar); });
     chipControls->push_back(&avatar);
@@ -349,9 +349,9 @@ void AccountCanvas::buildLinked(d::Page& page, double top) {
 
 void AccountCanvas::confirmDisconnect() {
     d::ConfirmRequest request;
-    request.id = "disconnect"; request.title = text("Disconnect this account?", "解除此账户绑定？");
+    request.id = "disconnect"; request.title = text("Disconnect this account?", "Disconnect this account?");
     request.message = h::regionChoiceTitle(presentation_.region, env().language);
-    request.confirmTitle = text("Disconnect", "解除绑定"); request.danger = true; request.icon = d::Icon::x;
+    request.confirmTitle = text("Disconnect", "Disconnect"); request.danger = true; request.icon = d::Icon::x;
     confirm(std::move(request), [this] {
         if (!presentation_.isLinked) return;
         awaitingUnlink_ = true;
@@ -366,7 +366,7 @@ void AccountCanvas::showRecovery() {
     const std::string next = h::gaugeCountdown(value ? value->nextRecoveryAt : std::nullopt, date, true);
     const std::string full = h::gaugeCountdown(value ? value->fullRecoveryAt : std::nullopt, date, true);
     const std::array<std::string_view, 1> nextArgument{next}, fullArgument{full};
-    toast(d::ToastRequest{d::Icon::bolt, text("Next {0}", "下次回复 {0}", nextArgument), text("All recovered {0}", "全部回复 {0}", fullArgument), std::nullopt});
+    toast(d::ToastRequest{d::Icon::bolt, text("Next {0}", "Next {0}", nextArgument), text("All recovered {0}", "All recovered {0}", fullArgument), std::nullopt});
 }
 
 void AccountCanvas::openRoleMenu(const d::Dropdown& anchor) {

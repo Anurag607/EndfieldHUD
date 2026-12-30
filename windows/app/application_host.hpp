@@ -27,7 +27,7 @@ namespace endfield::app {
 class UtilityExecutor;
 
 enum class ApplicationAreaMode {
-    production,         // EndfieldHUD.exe: real providers, persistent data root, verified package
+    production,         // Aster.exe: real providers, persistent data root, verified package
     developmentPreview, // explicit visible watch_session_preview launch with synthetic inputs
     hiddenCoverage      // hidden watch_session_preview verification: synthetic inputs, never shown
 };
@@ -78,7 +78,7 @@ public:
     // The HUD module whose source navigation entry is under the pointer
     // (HUDSourceWatchView hoverTarget == .module(m)); none for other buttons.
     virtual std::optional<core::Module> hoveredModule() const noexcept { return std::nullopt; }
-    // True for a run over an explicit isolated data root (EndfieldHUD.exe
+    // True for a run over an explicit isolated data root (Aster.exe
     // --data-root, the section 9 performance gate): no startup entry, no
     // shared notification identity, no restart registration.
     virtual bool isolatedDataRoot() const noexcept { return false; }

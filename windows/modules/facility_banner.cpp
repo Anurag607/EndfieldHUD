@@ -159,7 +159,7 @@ void FacilityBanner::render(const FacilityAlert& alert) {
     const auto language = env_->language;
     const bool english = language == core::Language::english;
     const auto& text = env_->text;
-    const auto labelText = core::localized("FACILITY ALERT", "设施警报", language);
+    const auto labelText = core::localized("FACILITY ALERT", "FACILITY ALERT", language);
     const auto detail = alert.detail(language), value = alert.value(language), unit = alert.unit(language);
     const auto width = [&](const std::string& s, const d::TextStyle& style, d::TextAlignment a = d::TextAlignment::left) {
         return d::preferredWidth(d::TextBlock(s, style, a), text);

@@ -4,7 +4,7 @@
 # hud_app_shortcut_service, hud_app_shortcut_tasks) and their contract suites
 # stay in CMakeLists.txt. This fragment adds the redesigned screen on the
 # design library (hud_app_shortcut_canvas, Mac 1.3.0 AppShortcutCanvas), the
-# production module owner that EndfieldHUD.exe and the hidden owner coverage
+# production module owner that Aster.exe and the hidden owner coverage
 # construct through the area factory, its packaged artwork and its fixtures.
 # (hud_design is declared by cmake/modules/hud_design.cmake, read later; link
 # names resolve when the build is generated.)
@@ -63,7 +63,7 @@ endif()
 # resource via SHDefExtractIconW (no third-party Shell icon handler), and a
 # packaged application's logo through AppInfo (DisplayInfo.GetLogo, bounded)
 # decoded by WIC's built-in PNG/JPEG decoders, on the shared executor. Tested
-# against the built EndfieldHUD.exe, temporary synthetic .ico/.lnk files and
+# against the built Aster.exe, temporary synthetic .ico/.lnk files and
 # the synthetic packaged logo fixture (tools/app_shortcut_logo_fixture.py);
 # no installed application is read.
 if(WIN32 AND TARGET hud_app_shortcut_service)
@@ -74,12 +74,12 @@ if(WIN32 AND TARGET hud_app_shortcut_service)
   if(MSVC)
     target_compile_options(hud_app_shortcut_icons PRIVATE /W4 /permissive- /EHsc)
   endif()
-  if(BUILD_TESTING AND TARGET EndfieldHUD)
+  if(BUILD_TESTING AND TARGET Aster)
     add_executable(app_shortcut_icons_tests tests/app_shortcut_icons_tests.cpp)
     target_compile_definitions(app_shortcut_icons_tests PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00 UNICODE _UNICODE NOMINMAX)
     target_link_libraries(app_shortcut_icons_tests PRIVATE hud_app_shortcut_icons ole32 shell32 uuid)
-    add_dependencies(app_shortcut_icons_tests EndfieldHUD)
-    add_test(NAME app_shortcut_icons_contracts COMMAND app_shortcut_icons_tests "$<TARGET_FILE:EndfieldHUD>"
+    add_dependencies(app_shortcut_icons_tests Aster)
+    add_test(NAME app_shortcut_icons_contracts COMMAND app_shortcut_icons_tests "$<TARGET_FILE:Aster>"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/app_shortcut_packaged_logo.png")
   endif()
 endif()

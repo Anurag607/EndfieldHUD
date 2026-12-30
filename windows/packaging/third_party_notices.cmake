@@ -1,8 +1,8 @@
-# THIRD-PARTY-NOTICES.txt of the EndfieldHUD Windows package, rendered from
+# THIRD-PARTY-NOTICES.txt of the Aster Windows package, rendered from
 # packaging/third-party-notices.json: every third-party component compiled
-# into EndfieldHUD.exe, EndfieldHUD-Setup.exe or uninstall.exe, or shipped in
-# fonts/ or resources/, with its full licence text. The EndfieldHUD install
-# component ships the file next to EndfieldHUD.exe, so it is in the portable
+# into Aster.exe, Aster-Setup.exe or uninstall.exe, or shipped in
+# fonts/ or resources/, with its full licence text. The Aster install
+# component ships the file next to Aster.exe, so it is in the portable
 # zip, the setup's payload and the install manifest (the uninstall list).
 #
 # include():  ehud_write_third_party_notices(<windows/> <output file>)
@@ -74,7 +74,7 @@ function(ehud_render_third_party_notices source out inputs)
   set(read "${list_file}")
   set(rule "==============================================================================")
   set(thin "------------------------------------------------------------------------------")
-  set(text "EndfieldHUD for Windows: third-party notices\n============================================\n\n")
+  set(text "Aster for Windows: third-party notices\n============================================\n\n")
   ehud_notices_count("${json}" paragraphs preamble)
   if(paragraphs GREATER 0)
     math(EXPR last "${paragraphs} - 1")
@@ -189,7 +189,7 @@ ehud_notices_text("${NOTICES}" notices)
 file(READ "${SOURCE}/packaging/third-party-notices.json" json)
 string(JSON format GET "${json}" format)
 string(JSON schema GET "${json}" schema)
-if(NOT format STREQUAL "EndfieldHUD.Windows.ThirdPartyNotices" OR NOT schema EQUAL 1)
+if(NOT format STREQUAL "Aster.Windows.ThirdPartyNotices" OR NOT schema EQUAL 1)
   ehud_notices_fail("third-party-notices.json has an unknown format")
 endif()
 

@@ -452,8 +452,8 @@ class HUDProjectedTextView: NSTextView {
     }
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
-        for (title, action) in [(L10n.text("Cut", "剪切"), #selector(cut(_:))), (L10n.text("Copy", "复制"), #selector(copy(_:))),
-                                (L10n.text("Paste", "粘贴"), #selector(paste(_:))), (L10n.text("Select All", "全选"), #selector(selectAll(_:)))] {
+        for (title, action) in [(L10n.text("Cut"), #selector(cut(_:))), (L10n.text("Copy"), #selector(copy(_:))),
+                                (L10n.text("Paste"), #selector(paste(_:))), (L10n.text("Select All"), #selector(selectAll(_:)))] {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: ""); item.target = self
             menu.addItem(item)
         }

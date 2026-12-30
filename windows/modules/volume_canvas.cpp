@@ -137,7 +137,7 @@ void VolumeCanvas::changed() {
     else for (const auto& bind : std::vector(binders_)) bind();
     if (!isActive()) return;
     const auto status = snapshot_.status;
-    if (status && status != lastStatus_) toast(d::Icon::warn, "Notice", "提示", *status);
+    if (status && status != lastStatus_) toast(d::Icon::warn, "Notice", "Notice", *status);
     lastStatus_ = status;
     // On Devices the listed apps change without a rebuild: the prefetch follows.
     requestIcons();
@@ -157,7 +157,7 @@ void VolumeCanvas::cancelSliderGestures() {
 void VolumeCanvas::buildPage(d::Page& page) {
     binders_.clear(); appList_ = nullptr; masterSlider_ = nullptr; selectedSlider_ = nullptr; iconSquares_.clear();
     renderedStructure_ = structure();
-    auto& tabs = page.makeTabs("volumeTab", {{text("Devices", "设备"), d::Icon::devices}, {text("App volume", "应用音量"), d::Icon::apps}},
+    auto& tabs = page.makeTabs("volumeTab", {{text("Devices", "Devices"), d::Icon::devices}, {text("App volume", "App volume"), d::Icon::apps}},
         tab_, d::metric::boxWidth);
     tabs_ = &tabs;
     // The orange dot marks App volume only while some app's volume can be adjusted.
@@ -170,7 +170,7 @@ void VolumeCanvas::buildPage(d::Page& page) {
     page.tabs = &tabs;
     page.add(tabs.controls());
     if (tab_ == 0) buildDevices(page); else buildApplications(page);
-    header().configure({"VOLUME"}, "MOD-08", title("Volume", "音量"), counterText(), false);
+    header().configure({"VOLUME"}, "MOD-08", title("Volume", "Volume"), counterText(), false);
     binders_.push_back([this] {
         const bool adjustable = hasAdjustableApplication();
         if (tabs_ && news_ != adjustable) { news_ = adjustable; tabs_->setNews(1, adjustable); }
@@ -189,14 +189,14 @@ bool VolumeCanvas::hasAdjustableApplication() const {
 }
 // Master volume as two digits, or MUTED (spec 3.13 header).
 std::string VolumeCanvas::counterText() const {
-    if (snapshot_.muted == true) return text("MUTED", "已静音");
+    if (snapshot_.muted == true) return text("MUTED", "MUTED");
     return d::format::pad2(std::int64_t(std::round(snapshot_.volume.value_or(0) * 100)));
 }
-std::string VolumeCanvas::muteLabel() const { return snapshot_.muted == true ? text("Unmute", "取消静音") : text("Mute", "静音"); }
+std::string VolumeCanvas::muteLabel() const { return snapshot_.muted == true ? text("Unmute", "Unmute") : text("Mute", "Mute"); }
 
 void VolumeCanvas::buildDevices(d::Page& page) {
-    auto& output = dropdown(page, "output", text("Output", "输出"), false);
-    auto& input = dropdown(page, "input", text("Input", "输入"), true);
+    auto& output = dropdown(page, "output", text("Output", "Output"), false);
+    auto& input = dropdown(page, "input", text("Input", "Input"), true);
     auto& mute = page.make<d::IconButton>("mute", muteLabel(), snapshot_.muted == true ? d::Icon::mute : d::Icon::vol);
     mute.onActivate = [this] {
         if (!snapshot_.canSetMute || !snapshot_.muted) return;
@@ -209,7 +209,7 @@ void VolumeCanvas::buildDevices(d::Page& page) {
         mute.setOn(muted); mute.label = muteLabel();
         mute.setEnabled(snapshot_.canSetMute && snapshot_.muted.has_value());
     });
-    const auto volume = sliderRow(page, "volume", text("Volume", "音量"), text("Output volume", "输出音量"), {0, 100, 1, std::nullopt},
+    const auto volume = sliderRow(page, "volume", text("Volume", "Volume"), text("Output volume", "Output volume"), {0, 100, 1, std::nullopt},
         d::ValueFormat::percent, &mute, d::metric::boxWidth, std::nullopt,
         [this]() -> std::optional<double> { return snapshot_.volume ? std::optional(*snapshot_.volume * 100) : std::nullopt; },
         [this] { return snapshot_.canSetVolume && snapshot_.volume.has_value(); },
@@ -218,14 +218,14 @@ void VolumeCanvas::buildDevices(d::Page& page) {
             if (actions_.setVolume) (void)actions_.setVolume(snapshot_.outputID, value / 100);
         });
     masterSlider_ = volume.slider;
-    const auto balance = sliderRow(page, "balance", text("Balance", "平衡"), text("Left/right balance", "左右声道平衡"), {-100, 100, 1, 0.0},
+    const auto balance = sliderRow(page, "balance", text("Balance", "Balance"), text("Left/right balance", "Left/right balance"), {-100, 100, 1, 0.0},
         d::ValueFormat::balance, nullptr, d::metric::boxWidth, std::nullopt,
         [this]() -> std::optional<double> { return snapshot_.balance ? std::optional(*snapshot_.balance * 100) : std::nullopt; },
         [this] { return snapshot_.canSetBalance && snapshot_.balance.has_value(); },
         [this](double value, bool) { if (actions_.setBalance) (void)actions_.setBalance(snapshot_.outputID, value / 100); });
     std::vector<d::RowPlate*> rows;
-    for (const auto& [id, title, field] : {std::tuple{std::string("output"), text("Output", "输出"), &output},
-                                            std::tuple{std::string("input"), text("Input", "输入"), &input}}) {
+    for (const auto& [id, title, field] : {std::tuple{std::string("output"), text("Output", "Output"), &output},
+                                            std::tuple{std::string("input"), text("Input", "Input"), &input}}) {
         auto& plate = page.make<d::RowPlate>("row:" + id, title, std::nullopt, d::RowPlate::Variant::compact);
         plate.setCluster({&field->layer()});
         release(plate);
@@ -259,7 +259,7 @@ std::string VolumeCanvas::deviceName(bool input) const {
         const auto it = std::find_if(snapshot_.inputs.begin(), snapshot_.inputs.end(), [&](const auto& d) { return d.id == snapshot_.inputID; });
         if (it != snapshot_.inputs.end()) device = &*it;
     } else device = currentOutput();
-    return device ? device->name : text("No device", "无设备");
+    return device ? device->name : text("No device", "No device");
 }
 // Every connected device, headphones and Bluetooth included (:230-244).
 void VolumeCanvas::openDeviceMenu(bool input, const d::Dropdown& anchor) {
@@ -318,12 +318,12 @@ void VolumeCanvas::buildApplications(d::Page& page) {
     const auto apps = listedApplications();
     const auto viewport = appViewport();
     if (!snapshot_.applicationActivitySupported || apps.empty()) {
-        const std::string heading = env().text.uppercase ? env().text.uppercase(text("No adjustable audio apps", "暂无可调节音量的应用"))
-                                                         : d::asciiUppercase(text("No adjustable audio apps", "暂无可调节音量的应用"));
+        const std::string heading = env().text.uppercase ? env().text.uppercase(text("No adjustable audio apps", "No adjustable audio apps"))
+                                                         : d::asciiUppercase(text("No adjustable audio apps", "No adjustable audio apps"));
         // Windows' own unsupported message stands for the Mac's macOS 14.2 requirement.
         const std::optional<std::string> detail = snapshot_.applicationActivitySupported ? snapshot_.applicationMessage
             : snapshot_.applicationMessage ? snapshot_.applicationMessage
-            : std::optional(text("Active audio app information is unavailable", "活跃音频应用信息不可用"));
+            : std::optional(text("Active audio app information is unavailable", "Active audio app information is unavailable"));
         auto& empty = d::emptyState::make(page.builder(), "volume.apps.empty", heading, detail, std::nullopt, {d::metric::boxWidth, viewport.height});
         empty.setOrigin({0, listTop});
         page.layer().add(empty);
@@ -377,7 +377,7 @@ void VolumeCanvas::buildStatus(d::Page& page, double top) {
 d::RowPlate& VolumeCanvas::applicationRow(d::Page& page, const native::VolumeApplication& app, double width) {
     const std::string appID = app.id;
     const std::string identity = app.name == pid(app) ? app.name : app.name + " / " + pid(app);
-    const auto row = sliderRow(page, "app:" + appID, "", identity + text(" volume", " 音量"), {0, 100, 1, std::nullopt},
+    const auto row = sliderRow(page, "app:" + appID, "", identity + text(" volume", " volume"), {0, 100, 1, std::nullopt},
         d::ValueFormat::percent, nullptr, width, appRowHeight,
         [this, appID]() -> std::optional<double> { const auto* a = application(appID); return (a && a->gain ? *a->gain : 1.0) * 100; },
         [this, appID] { const auto* a = application(appID); return a && routeAdjustable(*a); },
@@ -462,10 +462,10 @@ bool VolumeCanvas::routeAdjustable(const native::VolumeApplication& app) const {
 std::string VolumeCanvas::routeState(const native::VolumeApplication& app) const {
     switch (app.state) {
     case VolumeAppState::active: return pid(app);
-    case VolumeAppState::preparing: return text("Starting…", "正在启动…");
-    case VolumeAppState::stopping: return text("Stopping…", "正在停止…");
-    case VolumeAppState::failed: return text("Route failed", "路由失败");
-    case VolumeAppState::direct: return routeAdjustable(app) ? pid(app) : text("Unsupported route", "暂不支持此路由");
+    case VolumeAppState::preparing: return text("Starting…", "Starting…");
+    case VolumeAppState::stopping: return text("Stopping…", "Stopping…");
+    case VolumeAppState::failed: return text("Route failed", "Route failed");
+    case VolumeAppState::direct: return routeAdjustable(app) ? pid(app) : text("Unsupported route", "Unsupported route");
     }
     return {};
 }

@@ -250,7 +250,7 @@ std::optional<std::string> CalendarCanvas::errorText() const {
 void CalendarCanvas::controllerChanged() {
     std::optional<std::pair<std::optional<CalendarErrorCode>, std::string>> error;
     if (const auto& text = state_->error()) error = std::pair{state_->errorCode(), *text};
-    if (error && error != lastError_ && isActive()) toast(d::Icon::warn, "Calendar", "日历", errorText());
+    if (error && error != lastError_ && isActive()) toast(d::Icon::warn, "Calendar", "Calendar", errorText());
     lastError_ = error;
     if (editingID_) {
         const auto list = state_->events();
@@ -287,23 +287,23 @@ std::vector<CalendarCanvas::Cell> CalendarCanvas::cells() const {
 void CalendarCanvas::buildPage(d::Page& page) {
     renderedStructure_ = structure();
     binders_.clear();
-    auto& today = page.make<d::Button>("calendar.today", text("Today", "今天"), std::nullopt, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& today = page.make<d::Button>("calendar.today", text("Today", "Today"), std::nullopt, d::Button::Kind::secondary, d::Button::Height::compact);
     today.place({0, 0});
     today.onActivate = [this] { goToday(); };
-    auto& reminders = page.make<d::IconButton>("calendar.reminders", text("Refresh reminders", "刷新提醒"), d::Icon::refresh);
+    auto& reminders = page.make<d::IconButton>("calendar.reminders", text("Refresh reminders", "Refresh reminders"), d::Icon::refresh);
     reminders.onActivate = [this] { refreshReminders(); };
     binders_.push_back([this, &reminders] { reminders.setEnabled(!state_->busy()); });
     const auto count = d::format::pad2(std::int64_t(state_->events().size()));
     const std::array<std::string_view, 1> args{count};
-    header().configure({"CALENDAR"}, "MOD-12", title("Calendar", "日历"), text("{0} EVENTS", "{0} 个事项", args), false, {&today, &reminders});
+    header().configure({"CALENDAR"}, "MOD-12", title("Calendar", "Calendar"), text("{0} EVENTS", "{0} EVENTS", args), false, {&today, &reminders});
     buildMonth(page);
     buildEvents(page);
 }
 void CalendarCanvas::buildMonth(d::Page& page) {
     const auto& p = env().palette;
     auto& column = page.makeLayer("calendar.month");
-    auto& previous = page.make<d::IconButton>("calendar.previousMonth", text("Previous month", "上个月"), d::Icon::left);
-    auto& next = page.make<d::IconButton>("calendar.nextMonth", text("Next month", "下个月"), d::Icon::right);
+    auto& previous = page.make<d::IconButton>("calendar.previousMonth", text("Previous month", "Previous month"), d::Icon::left);
+    auto& next = page.make<d::IconButton>("calendar.nextMonth", text("Next month", "Next month"), d::Icon::right);
     previous.setEnabled(month_.year > 1900 || month_.month > 1);
     next.setEnabled(month_.year < 9999 || month_.month < 12);
     previous.onActivate = [this] { changeMonth(-1); };
@@ -375,7 +375,7 @@ void CalendarCanvas::buildEvents(d::Page& page) {
     const double listHeight = std::min(150.0, std::max(40.0, contentHeight));
     auto& area = page.scrollArea("calendar.events:" + selected_.string(), {0, 55, width, listHeight}, &column);
     for (auto* plate : plates) area.content().add(plate->layer());
-    if (list.empty()) area.content().add(d::makeText(page.builder(), "calendar.empty", text("NO EVENTS", "暂无事项"), d::type::label(p), {0, 10, width, 10}));
+    if (list.empty()) area.content().add(d::makeText(page.builder(), "calendar.empty", text("NO EVENTS", "NO EVENTS"), d::type::label(p), {0, 10, width, 10}));
     area.setContentHeight(contentHeight);
     page.restoreOffset(area);
     page.add(plates);
@@ -386,16 +386,16 @@ void CalendarCanvas::buildEvents(d::Page& page) {
     const double buttonTop = fieldTop + 76;
     std::vector<d::Control*> buttons;
     if (editing) {
-        auto& erase = page.make<d::Button>("calendar.delete", text("Delete", "删除"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
+        auto& erase = page.make<d::Button>("calendar.delete", text("Delete", "Delete"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
         erase.place({0, 0});
-        auto& save = page.make<d::Button>("calendar.save", text("Save", "保存"), d::Icon::check, d::Button::Kind::primary, d::Button::Height::compact);
+        auto& save = page.make<d::Button>("calendar.save", text("Save", "Save"), d::Icon::check, d::Button::Kind::primary, d::Button::Height::compact);
         save.place({0, buttonTop}, width - 6 - erase.layer().bounds().width);
         erase.layer().setOrigin({width - erase.layer().bounds().width, buttonTop});
         save.onActivate = [this] { saveEvent(); };
         erase.onActivate = [this] { confirmDelete(); };
         buttons = {&save, &erase};
     } else {
-        auto& add = page.make<d::Button>("calendar.add", text("Add event", "添加事项"), d::Icon::plus, d::Button::Kind::primary, d::Button::Height::compact);
+        auto& add = page.make<d::Button>("calendar.add", text("Add event", "Add event"), d::Icon::plus, d::Button::Kind::primary, d::Button::Height::compact);
         add.place({0, buttonTop}, width);
         add.onActivate = [this] { addEvent(); };
         buttons = {&add};
@@ -411,8 +411,8 @@ void CalendarCanvas::didInstall(d::Page& page) {
     if (fieldSlot_.page != &page || !fieldSlot_.column) return;
     auto& title = titleField();
     auto& details = detailsField();
-    title.setPlaceholder(fieldSlot_.editing ? text("Title", "标题") : text("New event", "新事项"));
-    details.setPlaceholder(text("Details", "详情"));
+    title.setPlaceholder(fieldSlot_.editing ? text("Title", "Title") : text("New event", "New event"));
+    details.setPlaceholder(text("Details", "Details"));
     for (std::size_t index = 0; index < 2; ++index) {
         auto& field = index == 0 ? title : details;
         registerField(field);
@@ -432,8 +432,8 @@ d::TextField& CalendarCanvas::field(d::TextField*& slot, std::string_view id, st
     }
     return *slot;
 }
-d::TextField& CalendarCanvas::titleField() { return field(titleField_, "calendar.title", "Title", "标题", 120); }
-d::TextField& CalendarCanvas::detailsField() { return field(detailsField_, "calendar.details", "Details", "详情", 2000); }
+d::TextField& CalendarCanvas::titleField() { return field(titleField_, "calendar.title", "Title", "Title", 120); }
+d::TextField& CalendarCanvas::detailsField() { return field(detailsField_, "calendar.details", "Details", "Details", 2000); }
 
 // --- Navigation (:299-409) -------------------------------------------------------------
 // The month changes, day 1 is selected, editing closes (subnav -/+1).
@@ -460,14 +460,14 @@ void CalendarCanvas::goToday() {
 // Today's month is the accent cell and the shown month carries the selection
 // ring, as in the day grid; stepping the year updates the cells in place.
 void CalendarCanvas::openMonthPicker(const d::Control& anchor) {
-    const auto lines = title("SELECT MONTH", "选择月份").lines(env().language);
+    const auto lines = title("SELECT MONTH", "SELECT MONTH").lines(env().language);
     const double width = 270, inner = width - 24, gap = 4, rowHeight = 32;
     auto popover = std::make_unique<d::Popover>(env(), lines.title, lines.subtitle.empty() ? std::nullopt : std::optional(lines.subtitle), width,
         30 + 10 + 3 * rowHeight + 2 * gap);
     auto& b = popover->builder();
     auto year = std::make_shared<int>(month_.year);
-    auto& previous = b.make<d::IconButton>("calendar.previousYear", text("Previous year", "上一年"), d::Icon::left);
-    auto& next = b.make<d::IconButton>("calendar.nextYear", text("Next year", "下一年"), d::Icon::right);
+    auto& previous = b.make<d::IconButton>("calendar.previousYear", text("Previous year", "Previous year"), d::Icon::left);
+    auto& next = b.make<d::IconButton>("calendar.nextYear", text("Next year", "Next year"), d::Icon::right);
     auto& yearText = d::makeText(b, "calendar.year", "", d::TextStyle{17, d::FontWeight::medium, env().palette.token(d::ThemeToken::textOnDark), 1, .04, false, true},
         {30, 15 - 8.5, inner - 60, 17}, d::TextAlignment::center);
     const auto symbols = options_.formats.shortMonths ? options_.formats.shortMonths(env().language) : std::array<std::string, 12>{};
@@ -573,7 +573,7 @@ void CalendarCanvas::addEvent() {
         if (life.expired() || !success) return;
         draft_ = {};
         if (!editingID_) { titleField().setText(""); detailsField().setText(""); }
-        toast(d::Icon::plus, "Event added", "事项已添加", title);
+        toast(d::Icon::plus, "Event added", "Event added", title);
     });
 }
 // Saves the open event; an emptied title keeps the previous one.
@@ -589,7 +589,7 @@ void CalendarCanvas::saveEvent() {
         if (life.expired() || !success) return;
         if (editingID_ == id) stopEditing();
         refresh();
-        toast(d::Icon::check, "Event saved", "事项已保存", title);
+        toast(d::Icon::check, "Event saved", "Event saved", title);
     });
 }
 void CalendarCanvas::confirmDelete() {
@@ -599,9 +599,9 @@ void CalendarCanvas::confirmDelete() {
     if (it == list.end()) return;
     d::ConfirmRequest request;
     request.id = "calendar.delete";
-    request.title = text("Delete this event?", "删除此事项？");
+    request.title = text("Delete this event?", "Delete this event?");
     request.message = it->title;
-    request.confirmTitle = text("Delete", "删除");
+    request.confirmTitle = text("Delete", "Delete");
     request.danger = true;
     request.icon = d::Icon::trash;
     std::weak_ptr<int> life = life_;
@@ -611,7 +611,7 @@ void CalendarCanvas::confirmDelete() {
             if (life.expired() || !success) return;
             if (editingID_ == id) stopEditing();
             refresh();
-            toast(d::Icon::trash, "Event deleted", "提醒已取消");
+            toast(d::Icon::trash, "Event deleted", "Event deleted");
         });
     });
 }
@@ -620,9 +620,9 @@ void CalendarCanvas::refreshReminders() {
     state_->refreshReminders();
     switch (state_->permission()) {
     case CalendarPermission::denied: case CalendarPermission::unavailable:
-        toast(d::Icon::warn, "Reminders off", "提醒已关闭", calendarReminderStatus(state_->permission(), env().language)); break;
+        toast(d::Icon::warn, "Reminders off", "Reminders off", calendarReminderStatus(state_->permission(), env().language)); break;
     case CalendarPermission::authorized: case CalendarPermission::unknown:
-        toast(d::Icon::refresh, "Reminders scheduled", "提醒已安排", std::string("09:00")); break;
+        toast(d::Icon::refresh, "Reminders scheduled", "Reminders scheduled", std::string("09:00")); break;
     }
 }
 } // namespace endfield::modules

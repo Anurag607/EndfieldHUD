@@ -1,6 +1,6 @@
 #pragma once
-// Launch at login for the unpackaged EndfieldHUD.exe (Mac LoginItemManager).
-// HKCU\Software\Microsoft\Windows\CurrentVersion\Run holds one "EndfieldHUD"
+// Launch at login for the unpackaged Aster.exe (Mac LoginItemManager).
+// HKCU\Software\Microsoft\Windows\CurrentVersion\Run holds one "Aster"
 // value: "<exe>" --login (AppDelegate: --login suppresses onboarding). When
 // the user turned the entry off in Windows Settings → Apps → Startup (or Task
 // Manager), Explorer's StartupApproved record says so: that choice is reported

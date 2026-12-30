@@ -18,17 +18,17 @@
 //   install   explicit consent on a verified download: the HUD closes first
 //             (Mac prepareForRestart), the setup is re-hashed while it is
 //             held without write sharing, a hand-off record is saved, and
-//             Setup runs quietly in place: it closes EndfieldHUD through the
+//             Setup runs quietly in place: it closes Aster through the
 //             session-end path (data saved), swaps the install folder, rolls
 //             back on any failure and restarts the app. The next run (or the
 //             Setup exit while this run lives) reports the outcome.
 //
 // Only an installed copy updates itself (developer-build protection: the
 // running executable must be the registered install with a matching
-// EndfieldHUD.install.json). Other copies, isolated data roots and
+// Aster.install.json). Other copies, isolated data roots and
 // development runs only discover releases and open the release page.
 //
-// Persistent state: <folder>/state.json (format EndfieldHUD.Windows.Updates,
+// Persistent state: <folder>/state.json (format Aster.Windows.Updates,
 // schema 1): the daily-check preference, the last check time and a pending
 // hand-off. The folder also holds at most one download. Mac updater state
 // (HUDUpdateAutomaticallyInstall, Sparkle keys) is never imported.
@@ -111,7 +111,7 @@ std::string automaticChecksTitle(core::Language);            // About toggle lab
 std::string releaseDisplay(const Release&);                  // "1.2.1 (19)", "1.3.0-beta.1"
 
 // --- Setup hand-off -----------------------------------------------------------------------
-// A launched EndfieldHUD-Setup.exe. exitCode() is empty while it runs; the
+// A launched Aster-Setup.exe. exitCode() is empty while it runs; the
 // platform posts the owner's notice when it exits (no polling).
 class SetupProcess {
 public:
@@ -122,7 +122,7 @@ public:
 std::vector<std::string> handoffArguments(const std::filesystem::path& resultFile);
 inline constexpr std::string_view stateFileName = "state.json";
 inline constexpr std::string_view handoffResultName = "handoff-result.json";
-inline constexpr std::string_view stateFormat = "EndfieldHUD.Windows.Updates";
+inline constexpr std::string_view stateFormat = "Aster.Windows.Updates";
 inline constexpr int stateSchema = 1;
 inline constexpr double dailyInterval = 86400;
 inline constexpr double handoffPatience = 600; // an unresolved hand-off older than this is reported interrupted

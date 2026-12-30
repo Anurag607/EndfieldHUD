@@ -1,7 +1,7 @@
 # Test-only module area (host area). Proves the area registration contract of
 # app/module_owner.hpp end to end: this fragment registers a factory with the
 # "|coverage" scope and a coverage fixture; app.cmake's generated translation
-# unit links it into watch_session_preview only (never EndfieldHUD.exe); the
+# unit links it into watch_session_preview only (never Aster.exe); the
 # hidden module coverage constructs it, delivers every shared event and host
 # broadcast, runs its coverage steps and releases it, and
 # application_owner_coverage requires it in the report by name.

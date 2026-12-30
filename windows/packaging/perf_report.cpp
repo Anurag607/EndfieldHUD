@@ -229,14 +229,14 @@ void renderClosedState(std::string& md, const Json& c) {
     const std::string since = text(c["since"], "") == "close" ? "closing" : "launch";
     if (state == "within-grace") {
         md += "The HUD had been closed for " + seconds(closedFor) + " (since " + since + ") when this window started, within its graphics grace of " +
-              seconds(grace) + ". EndfieldHUD keeps its graphics device for that long so that reopening stays fast, and the live device keeps the "
+              seconds(grace) + ". Aster keeps its graphics device for that long so that reopening stays fast, and the live device keeps the "
               "graphics driver's thread waking the process: the wake-up limit allows for that device. GPU busy stands for frame submission, of which "
               "a closed HUD has none.\n\n";
     } else if (state == "after-release") {
         md += "The HUD was opened once and had been closed for " + seconds(closedFor) + " (since " + since + ") when this window started, past its "
               "graphics grace of " + seconds(grace);
         if (overridden)
-            md += " (shortened for this run through `" + std::string(graceOverrideVariable) + "`, which EndfieldHUD honours only with `--data-root`; " +
+            md += " (shortened for this run through `" + std::string(graceOverrideVariable) + "`, which Aster honours only with `--data-root`; " +
                   "production keeps " + seconds(production) + ")";
         else
             md += " (the production grace: this program cannot shorten it for a gate run)";
@@ -585,7 +585,7 @@ double percentile(std::vector<double> values, double fraction) {
 
 std::vector<OpeningSummary> summarizeOpenings(const Json& trace) {
     if (!trace.isObject() || !trace["schema"].isNumber() || trace["schema"].integer() != 1 || !trace["openings"].isArray())
-        throw std::invalid_argument("Not an EndfieldHUD startup trace (schema 1)");
+        throw std::invalid_argument("Not an Aster startup trace (schema 1)");
     std::vector<OpeningSummary> out;
     for (const auto& o : trace["openings"].array()) {
         if (!o.isObject()) throw std::invalid_argument("Startup trace opening is not an object");
@@ -647,7 +647,7 @@ Json openingsScenario(const Json& trace, const OpeningLimits& cold, const Openin
     Json::Object scenario;
     scenario["name"] = "openings";
     scenario["kind"] = "openings";
-    scenario["source"] = "EndfieldHUD startup trace (ENDFIELDHUD_STARTUP_TRACE=1)";
+    scenario["source"] = "Aster startup trace (ENDFIELDHUD_STARTUP_TRACE=1)";
     for (const auto* key : {"launchToFirstFrameMilliseconds", "processToFirstFrameMilliseconds", "preparationMilliseconds"})
         scenario[key] = optionalNumber(trace[key]) ? Json(*optionalNumber(trace[key])) : Json(nullptr);
     Json::Array openings, allGates;
@@ -776,11 +776,11 @@ Json footprintScenario(std::span<const FootprintPoint> points, std::size_t cycle
 }
 
 std::string renderGateMarkdown(const Json& report) {
-    if (!report.isObject() || !report["format"].isString() || report["format"].string() != "EndfieldHUD.Windows.PerformanceGate")
-        throw std::invalid_argument("Not an EndfieldHUD performance gate report");
+    if (!report.isObject() || !report["format"].isString() || report["format"].string() != "Aster.Windows.PerformanceGate")
+        throw std::invalid_argument("Not an Aster performance gate report");
     const bool cancelled = report["cancelled"].isBool() && report["cancelled"].boolean();
     const bool passed = report["passed"].isBool() && report["passed"].boolean();
-    std::string md = "# EndfieldHUD performance gate: " + std::string(cancelled ? "CANCELLED" : passed ? "PASSED" : "FAILED") + "\n\n";
+    std::string md = "# Aster performance gate: " + std::string(cancelled ? "CANCELLED" : passed ? "PASSED" : "FAILED") + "\n\n";
     const auto& machine = report["machine"];
     const auto& target = report["target"];
     md += "- **Measured:** " + text(report["measuredAt"]) + " (UTC)\n";
@@ -805,7 +805,7 @@ std::string renderGateMarkdown(const Json& report) {
     if (machine["interactiveDesktop"].isBool()) md += machine["interactiveDesktop"].boolean() ? ", interactive desktop" : ", no visible desktop (hidden run)";
     md += "\n";
     if (const auto others = optionalNumber(machine["otherEndfieldHUDProcesses"]); others && *others > 0)
-        md += "- **Note:** " + fixed(*others, 0) + " other EndfieldHUD process(es) were running during the measurement.\n";
+        md += "- **Note:** " + fixed(*others, 0) + " other Aster process(es) were running during the measurement.\n";
     md += "- **GPU counters:** " + text(report["gpuCounters"]) + "\n\n";
 
     const auto& scenarios = report["scenarios"];
@@ -856,7 +856,7 @@ std::string renderGateMarkdown(const Json& report) {
     md += "\n## Notes\n\n";
     if (report["notes"].isArray())
         for (const auto& n : report["notes"].array()) md += "- " + cell(text(n, "")) + "\n";
-    md += "- Frame pacing comes from the presented-frame times EndfieldHUD records itself; compositor latency, GPU duration and input latency "
+    md += "- Frame pacing comes from the presented-frame times Aster records itself; compositor latency, GPU duration and input latency "
           "need an ETW recording (Windows Performance Recorder or PresentMon) and are not part of this gate.\n";
     return md;
 }

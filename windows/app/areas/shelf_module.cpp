@@ -57,7 +57,7 @@ struct PrivateShelf {
         tools::DesignOverlayOptions o; o.raster.pixelsPerPoint = 1; o.window = window;
         overlay = std::make_unique<tools::DesignOverlayOwner>(raster, o);
         service = std::make_unique<tools::ShelfService>(window, std::move(options));
-        service->setUtility(utility); // as EndfieldHUD.exe's host does
+        service->setUtility(utility); // as Aster.exe's host does
         tools::DesignOwnerOptions ownerOptions; ownerOptions.name = "fileShelfCoverage"; ownerOptions.routing = tools::ShelfService::routing(); ownerOptions.raster.pixelsPerPoint = 1;
         ownerOptions.now = [this] { return time; };
         owner = service->makeOwner(raster, overlay->context(), std::move(ownerOptions));
@@ -234,7 +234,7 @@ void ShelfCoverageArea::coverage(app::ModuleCoverage& step) {
     fs::remove(renamed);
     shelf.refresh(next()); step.drain(); pump();
     step.check(s.item("Renamed report.txt") && s.item("Renamed report.txt")->availabilityError, "A deleted original becomes unavailable");
-    step.check(s.canvas().sizeTag(*s.item("Renamed report.txt"), language_) == std::optional<std::string>(core::localized("Unavailable", "不可用", language_)), "Its tile says Unavailable");
+    step.check(s.canvas().sizeTag(*s.item("Renamed report.txt"), language_) == std::optional<std::string>(core::localized("Unavailable", "Unavailable", language_)), "Its tile says Unavailable");
 
     // A Mac-imported Shelf item (its Migration/relink.json row) is an
     // unavailable tile until a file on this PC is chosen for it.
@@ -323,7 +323,7 @@ void ShelfCoverageArea::coverage(app::ModuleCoverage& step) {
     step.check(s.owner->automationCount() == 0, "A withdrawn Shelf lists nothing");
 
     // Windows names for the platform actions, in the HUD language.
-    step.check(mod::shelfText(mod::ShelfText::revealInExplorer, language_) != core::localized("Reveal in Finder", "在访达中显示", language_), "The card's Reveal names File Explorer");
+    step.check(mod::shelfText(mod::ShelfText::revealInExplorer, language_) != core::localized("Reveal in Finder", "Reveal in Finder", language_), "The card's Reveal names File Explorer");
     fs::remove_all(cycle, error);
 }
 } // namespace

@@ -38,9 +38,9 @@ final class BatteryCanvas: HUDDesignCanvas {
         }
         var caption: (text: String, language: String?) {
             switch self {
-            case .good: return TelemetryCaption.text("Charge good", "电量充足")
-            case .moderate: return TelemetryCaption.text("Charge moderate", "电量中等")
-            case .low: return TelemetryCaption.text("Charge low", "电量不足")
+            case .good: return TelemetryCaption.text("Charge good", "Charge good")
+            case .moderate: return TelemetryCaption.text("Charge moderate", "Charge moderate")
+            case .low: return TelemetryCaption.text("Charge low", "Charge low")
             }
         }
     }
@@ -81,11 +81,11 @@ final class BatteryCanvas: HUDDesignCanvas {
     // MARK: Page
 
     override func buildPage(_ page: HUDDesignPage) {
-        header.configure(crumbs: ["BATTERY"], code: "PWR-00", title: HUDModuleTitle("Battery", "电池状态"),
+        header.configure(crumbs: ["BATTERY"], code: "PWR-00", title: HUDModuleTitle("Battery", "Battery"),
                          counter: "LIVE", showsBack: false)
         let width = HUDMetric.box.width
         let top = HUDLayer.plain("battery.top")
-        let source = HUDTextLayer("// " + L10n.text("Power source", "电源"), style: HUDType.label)
+        let source = HUDTextLayer("// " + L10n.text("Power source", "Source"), style: HUDType.label)
         let numeral = HUDBigNumeral(size: 96, env: env)
         let status = HUDLayer.plain("battery.status")
         let caption = HUDTextLayer(style: HUDType.labelCJK)
@@ -97,7 +97,7 @@ final class BatteryCanvas: HUDDesignCanvas {
         plates.forEach { $0.valueMinimumScale = 0.7 }
         let reading = BatteryReadingPlate(plate: plates[5], env: env)
         reading.onActivate = { [weak self] in self?.onOpenBatteryAlert?() }
-        let hero = HUDReadout(id: "battery.level", label: L10n.text("Battery", "电池"),
+        let hero = HUDReadout(id: "battery.level", label: L10n.text("Battery", "BATTERY"),
                                     frame: CGRect(x: 0, y: 81, width: width, height: 138), env: env)
         let readouts = frames.prefix(5).enumerated().map { index, frame in
             HUDReadout(id: "battery.plate.\(index)", label: "", frame: frame, env: env)
@@ -140,8 +140,8 @@ final class BatteryCanvas: HUDDesignCanvas {
         if let tone { chips.append(HUDChip(tone.tag, variant: .custom(fill: tone.color, text: HUDColor.nearBlack), env: env)) }
         else if !s.hasBattery { chips.append(HUDChip("NO BATTERY", variant: .outline, env: env)) }
         chips.append(charge ? HUDChip("CHARGE MODE", variant: .yellow, icon: .bolt, env: env) : HUDChip("POWER MODE", variant: .outline, env: env))
-        let mode = charge ? TelemetryCaption.text("CHARGE MODE", "超充模式") : TelemetryCaption.text("POWER MODE", "电源模式")
-        let lead = tone?.caption ?? (s.hasBattery ? nil : TelemetryCaption.text("No battery", "未检测到电池"))
+        let mode = charge ? TelemetryCaption.text("CHARGE MODE", "CHARGE MODE") : TelemetryCaption.text("POWER MODE", "POWER MODE")
+        let lead = tone?.caption ?? (s.hasBattery ? nil : TelemetryCaption.text("No battery", "No battery"))
         let x = ceil(live.numeral.layer.bounds.width) + 24
         HUDMotion.perform {
             live.status.sublayers?.forEach { $0.removeFromSuperlayer() }
@@ -155,7 +155,7 @@ final class BatteryCanvas: HUDDesignCanvas {
             live.caption.text = ([lead?.text, mode.text].compactMap { $0 }).filter { !$0.isEmpty }.joined(separator: "\u{3000}")
             live.caption.language = mode.language
             live.caption.lineFrame = CGRect(x: x, y: 79, width: HUDMetric.box.width - x - 160, height: 11.5)
-            live.timeLabel.text = charge ? L10n.text("Until full", "充满还需") : L10n.text("Remaining", "剩余时间")
+            live.timeLabel.text = charge ? L10n.text("Until full") : L10n.text("Remaining")
             live.time.text = timeText
         }
 
@@ -191,11 +191,11 @@ final class BatteryCanvas: HUDDesignCanvas {
     private func applyPlates() {
         guard let live else { return }
         let s = snapshot
-        let labels = [L10n.text("Source", "电源"), L10n.text("Capacity", "容量"), L10n.text("Cycles", "循环次数"),
-                      L10n.text("Condition", "状态"), L10n.text("Temperature", "温度"), L10n.text("Bar reading", "电池条读数")]
+        let labels = [L10n.text("Source"), L10n.text("Capacity"), L10n.text("Cycles"),
+                      L10n.text("Condition"), L10n.text("Temperature", "HEAT"), L10n.text("Bar reading")]
         var values: [(String, String?)] = []
         let external = !s.hasBattery || s.isPluggedIn
-        values.append((external ? L10n.text("External", "外接电源") : L10n.text("Battery", "电池"), s.adapterWatts.map { "\($0) W" }))
+        values.append((external ? L10n.text("External") : L10n.text("Battery", "BATTERY"), s.adapterWatts.map { "\($0) W" }))
         if let capacity = s.capacity {
             values.append(capacity.unit == .milliampHours
                 ? (HUDFormat.grouped(capacity.current), "/ " + HUDFormat.grouped(capacity.maximum) + " mAh")
@@ -215,7 +215,7 @@ final class BatteryCanvas: HUDDesignCanvas {
                 live.readouts[index].value = [values[index].0, values[index].1].compactMap { $0 }.joined(separator: " ")
             }
         }
-        live.reading.label = L10n.text("Battery alert", "电池提醒") + ", " + labels[5] + " " + configuration.alertMetric.title
+        live.reading.label = L10n.text("Battery alert") + ", " + labels[5] + " " + configuration.alertMetric.title
     }
 
     /// macOS's battery health (IOPS BatteryHealth / BatteryHealthCondition)
@@ -223,11 +223,11 @@ final class BatteryCanvas: HUDDesignCanvas {
     static func condition(_ value: String?) -> String {
         switch value {
         case nil: return TelemetryFormat.missing
-        case "Good"?: return L10n.text("Normal", "正常")
-        case "Fair"?: return L10n.text("Fair", "一般")
-        case "Poor"?: return L10n.text("Poor", "较差")
+        case "Good"?: return L10n.text("Normal")
+        case "Fair"?: return L10n.text("Fair")
+        case "Poor"?: return L10n.text("Poor")
         case "Check Battery"?, "Service Battery"?, "Service Recommended"?, "Permanent Battery Failure"?:
-            return L10n.text("Service Recommended", "建议维修")
+            return L10n.text("Service Recommended")
         case let value?: return value
         }
     }

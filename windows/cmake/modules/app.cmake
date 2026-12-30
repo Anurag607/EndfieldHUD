@@ -1,4 +1,4 @@
-# Production application owner (host area): EndfieldHUD.exe, its lifecycle
+# Production application owner (host area): Aster.exe, its lifecycle
 # policies, data root, resource locator, single-instance activation and the
 # shared module-owner registry. Included after every target in CMakeLists.txt.
 
@@ -135,7 +135,7 @@ if(WIN32)
   target_link_libraries(watch_session_preview PRIVATE hud_application_verification hud_application)
 endif()
 
-# --- Packaged resources, single instance and EndfieldHUD.exe -------------------
+# --- Packaged resources, single instance and Aster.exe -------------------
 add_library(hud_resource_locator core/resource_locator.cpp)
 target_include_directories(hud_resource_locator PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(hud_resource_locator PUBLIC hud_packet hud_data)
@@ -160,7 +160,7 @@ if(BUILD_TESTING)
     "${CMAKE_CURRENT_SOURCE_DIR}/app/application_impl.hpp" "${CMAKE_CURRENT_SOURCE_DIR}/app/application_lifetime.cpp")
 endif()
 
-# Runtime resources of EndfieldHUD.exe, staged into <exe dir>/resources with a
+# Runtime resources of Aster.exe, staged into <exe dir>/resources with a
 # SHA-256 manifest (app/stage_resources.cmake, core/resource_locator.hpp).
 # Module areas wired into the production owner declare their own runtime
 # inputs from their fragment, before or after this one:
@@ -186,7 +186,7 @@ endif()
 # Runtime inputs exported on the Mac (runtime-compiled-animation,
 # profile-outline-catalog.ehscene, source-cursor.png and
 # fixtures/watch-blur.json). Defaults to the folder that holds the map inputs.
-set(EHUD_APP_INPUT_DIR "" CACHE PATH "Mac-exported EndfieldHUD runtime inputs for EndfieldHUD.exe staging")
+set(EHUD_APP_INPUT_DIR "" CACHE PATH "Mac-exported Aster runtime inputs for Aster.exe staging")
 set(ehud_app_inputs "${EHUD_APP_INPUT_DIR}")
 if(NOT ehud_app_inputs AND EHUD_MAP_RESOURCE_DIR)
   get_filename_component(ehud_inputs_parent "${EHUD_MAP_RESOURCE_DIR}" DIRECTORY)
@@ -220,25 +220,25 @@ if(WIN32)
   set(EHUD_APP_VERSION_DOTS "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}.${CMAKE_MATCH_3}.${EHUD_APP_BUILD}")
   # Settings > About (HUDAboutInformation): "<version> (<build>)".
   target_compile_definitions(hud_application PRIVATE "EHUD_APP_VERSION_NAME=\"${CMAKE_MATCH_1}.${CMAKE_MATCH_2}.${CMAKE_MATCH_3}\"" "EHUD_APP_BUILD_NUMBER=\"${EHUD_APP_BUILD}\"")
-  set(EHUD_APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/resources/app/EndfieldHUD.ico")
+  set(EHUD_APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/resources/app/Aster.ico")
   set(EHUD_APP_OPEN_HAND_CURSOR "${CMAKE_CURRENT_SOURCE_DIR}/resources/app/cursors/open-hand.cur")
   set(EHUD_APP_CLOSED_HAND_CURSOR "${CMAKE_CURRENT_SOURCE_DIR}/resources/app/cursors/closed-hand.cur")
-  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/app/EndfieldHUD.rc.in" "${CMAKE_CURRENT_BINARY_DIR}/EndfieldHUD.rc" @ONLY)
-  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/app/EndfieldHUD.manifest.in" "${CMAKE_CURRENT_BINARY_DIR}/EndfieldHUD.manifest" @ONLY)
+  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/app/EndfieldHUD.rc.in" "${CMAKE_CURRENT_BINARY_DIR}/Aster.rc" @ONLY)
+  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/app/EndfieldHUD.manifest.in" "${CMAKE_CURRENT_BINARY_DIR}/Aster.manifest" @ONLY)
 
-  add_executable(EndfieldHUD WIN32 app/main.cpp "${CMAKE_CURRENT_BINARY_DIR}/EndfieldHUD.rc" "${CMAKE_CURRENT_BINARY_DIR}/EndfieldHUD.manifest")
-  target_compile_definitions(EndfieldHUD PRIVATE ${EHUD_APP_DEFINITIONS})
-  target_link_libraries(EndfieldHUD PRIVATE hud_application hud_single_instance hud_application_package shell32)
+  add_executable(Aster WIN32 app/main.cpp "${CMAKE_CURRENT_BINARY_DIR}/Aster.rc" "${CMAKE_CURRENT_BINARY_DIR}/Aster.manifest")
+  target_compile_definitions(Aster PRIVATE ${EHUD_APP_DEFINITIONS})
+  target_link_libraries(Aster PRIVATE hud_application hud_single_instance hud_application_package shell32)
   if(MSVC)
-    target_compile_options(EndfieldHUD PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(Aster PRIVATE /W4 /permissive- /EHsc)
     target_compile_options(hud_single_instance PRIVATE /W4 /permissive- /EHsc)
     # Separate developer symbols (stage_release.cmake archives the PDB) with
     # unchanged code generation: /DEBUG would otherwise turn REF/ICF off.
     if(EHUD_DEVELOPER_SYMBOLS)
-      target_link_options(EndfieldHUD PRIVATE $<$<CONFIG:Release>:/DEBUG:FULL /OPT:REF /OPT:ICF>)
+      target_link_options(Aster PRIVATE $<$<CONFIG:Release>:/DEBUG:FULL /OPT:REF /OPT:ICF>)
     endif()
   endif()
-  add_dependencies(EndfieldHUD hud_private_fonts)
+  add_dependencies(Aster hud_private_fonts)
   # The shared audio worker, five-language Volume captions (audio area).
   target_link_libraries(hud_application PUBLIC hud_audio_runtime hud_volume_model)
 
@@ -251,7 +251,7 @@ if(WIN32)
   #   set_property(GLOBAL APPEND PROPERTY EHUD_APP_AREA_FIXTURES "<id>|<absolute path>")
   # Once every fragment is read, ehud_app_write_areas() generates the two
   # translation units behind app/application_areas.hpp and links the listed
-  # libraries: production areas into EndfieldHUD.exe, every area (including
+  # libraries: production areas into Aster.exe, every area (including
   # "|coverage" test areas) plus the fixture table into watch_session_preview.
   set(ehud_area_dir "${CMAKE_CURRENT_BINARY_DIR}/application-areas")
   add_library(hud_application_areas STATIC "${ehud_area_dir}/production_areas.cpp")
@@ -264,7 +264,7 @@ if(WIN32)
       target_compile_options(${target} PRIVATE /W4 /permissive- /EHsc)
     endif()
   endforeach()
-  target_link_libraries(EndfieldHUD PRIVATE hud_application_areas)
+  target_link_libraries(Aster PRIVATE hud_application_areas)
   target_link_libraries(watch_session_preview PRIVATE hud_application_coverage_areas hud_resource_locator)
 
   # Runtime package next to the executable: resources/ + resources.json, one
@@ -292,18 +292,18 @@ if(WIN32)
   endif()
   # Staged after every relink and on every full build, so an edited input
   # never leaves a stale package; unchanged files are not rewritten.
-  set(ehud_stage_command "${CMAKE_COMMAND}" "-DSTAGE_DIR=$<TARGET_FILE_DIR:EndfieldHUD>/resources" "-DSOURCE_COMMIT=${EHUD_APP_COMMIT}"
+  set(ehud_stage_command "${CMAKE_COMMAND}" "-DSTAGE_DIR=$<TARGET_FILE_DIR:Aster>/resources" "-DSOURCE_COMMIT=${EHUD_APP_COMMIT}"
       "-DRESOURCE_SPECS_FILE=${CMAKE_CURRENT_BINARY_DIR}/endfieldhud-resources.txt" -P "${CMAKE_CURRENT_SOURCE_DIR}/app/stage_resources.cmake")
-  add_custom_command(TARGET EndfieldHUD POST_BUILD COMMAND ${ehud_stage_command} VERBATIM)
-  add_custom_target(endfieldhud_resources ALL COMMAND ${ehud_stage_command} COMMENT "Staging EndfieldHUD runtime resources" VERBATIM)
-  add_dependencies(endfieldhud_resources EndfieldHUD)
+  add_custom_command(TARGET Aster POST_BUILD COMMAND ${ehud_stage_command} VERBATIM)
+  add_custom_target(endfieldhud_resources ALL COMMAND ${ehud_stage_command} COMMENT "Staging Aster runtime resources" VERBATIM)
+  add_dependencies(endfieldhud_resources Aster)
 
   # Runtime-only install: executable, private fonts with their OFL texts, and
   # the verified resource package (no tests, fixtures, symbols or user data).
   # cmake/modules/packaging.cmake adds THIRD-PARTY-NOTICES.txt beside the exe.
-  install(TARGETS EndfieldHUD RUNTIME DESTINATION . COMPONENT EndfieldHUD)
-  install(DIRECTORY "$<TARGET_FILE_DIR:EndfieldHUD>/resources/" DESTINATION resources COMPONENT EndfieldHUD)
-  install(FILES ${hud_font_sources} DESTINATION fonts COMPONENT EndfieldHUD)
+  install(TARGETS Aster RUNTIME DESTINATION . COMPONENT Aster)
+  install(DIRECTORY "$<TARGET_FILE_DIR:Aster>/resources/" DESTINATION resources COMPONENT Aster)
+  install(FILES ${hud_font_sources} DESTINATION fonts COMPONENT Aster)
 
   if(BUILD_TESTING)
     add_executable(application_registry_tests tests/application_registry_tests.cpp)
@@ -376,8 +376,8 @@ if(WIN32)
     target_compile_definitions(application_executable_tests PRIVATE ${EHUD_APP_DEFINITIONS})
     target_link_libraries(application_executable_tests PRIVATE hud_resource_locator version)
     # Setup and the uninstaller (cmake/modules/packaging.cmake): their VERSIONINFO copyright only.
-    add_dependencies(application_executable_tests EndfieldHUD endfieldhud_setup_stub endfieldhud_uninstaller)
-    add_test(NAME application_executable_contracts COMMAND application_executable_tests "$<TARGET_FILE:EndfieldHUD>" "${CMAKE_CURRENT_SOURCE_DIR}"
+    add_dependencies(application_executable_tests Aster endfieldhud_setup_stub endfieldhud_uninstaller)
+    add_test(NAME application_executable_contracts COMMAND application_executable_tests "$<TARGET_FILE:Aster>" "${CMAKE_CURRENT_SOURCE_DIR}"
       "$<TARGET_FILE:endfieldhud_setup_stub>" "$<TARGET_FILE:endfieldhud_uninstaller>")
     if(ehud_app_inputs AND EXISTS "${ehud_app_inputs}/runtime-compiled-animation/runtime-input.json")
       # Production Notes/File Shelf roots: the real owners on temporary roots
@@ -394,29 +394,29 @@ if(WIN32)
     endif()
     if(ehud_app_inputs AND EXISTS "${ehud_app_inputs}/runtime-compiled-animation/runtime-input.json" AND EXISTS "${ehud_watch_blur}")
       # The production package staged from the configured inputs verifies.
-      add_test(NAME endfieldhud_package_contracts COMMAND EndfieldHUD --verify-package)
+      add_test(NAME endfieldhud_package_contracts COMMAND Aster --verify-package)
       # A --login launch without an input desktop gets past choosing its display.
-      add_test(NAME endfieldhud_login_launch_contracts COMMAND "${CMAKE_COMMAND}" "-DAPP=$<TARGET_FILE:EndfieldHUD>"
+      add_test(NAME endfieldhud_login_launch_contracts COMMAND "${CMAKE_COMMAND}" "-DAPP=$<TARGET_FILE:Aster>"
         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/login-launch-check" -P "${CMAKE_CURRENT_SOURCE_DIR}/app/run_login_launch_check.cmake")
       set_tests_properties(endfieldhud_login_launch_contracts PROPERTIES TIMEOUT 120 SKIP_REGULAR_EXPRESSION "login launch check skipped")
       # Hidden module coverage plus the production lifecycle/quit flow.
       add_test(NAME application_owner_coverage COMMAND "${CMAKE_COMMAND}" "-DPREVIEW=$<TARGET_FILE:watch_session_preview>"
         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/owner-coverage-work" "-DINPUTS=${ehud_app_inputs}" "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
-        "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" -DCHECKS=22 -DHOST_CHECKS=465 "-DPACKAGE=$<TARGET_FILE_DIR:EndfieldHUD>/resources"
+        "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" -DCHECKS=22 -DHOST_CHECKS=465 "-DPACKAGE=$<TARGET_FILE_DIR:Aster>/resources"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/app/run_owner_coverage.cmake")
       set_tests_properties(application_owner_coverage PROPERTIES TIMEOUT 600)
       # Same owner ending through WM_QUERYENDSESSION/WM_ENDSESSION instead of Quit.
       add_test(NAME application_session_end_coverage COMMAND "${CMAKE_COMMAND}" "-DPREVIEW=$<TARGET_FILE:watch_session_preview>"
         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/session-end-coverage-work" "-DINPUTS=${ehud_app_inputs}" "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
         "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" -DCHECKS=16 -DHOST_CHECKS=464 -DEXTRA=--session-end-coverage
-        "-DPACKAGE=$<TARGET_FILE_DIR:EndfieldHUD>/resources" -P "${CMAKE_CURRENT_SOURCE_DIR}/app/run_owner_coverage.cmake")
+        "-DPACKAGE=$<TARGET_FILE_DIR:Aster>/resources" -P "${CMAKE_CURRENT_SOURCE_DIR}/app/run_owner_coverage.cmake")
       set_tests_properties(application_session_end_coverage PROPERTIES TIMEOUT 600)
       # The same owner's memory and thread census (launch, every module,
       # closing, ten more cycles) with the lifecycle growth bounds.
       if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/app/run_memory_trace.cmake" AND ehud_app_memory_sources)
         add_test(NAME application_memory_trace COMMAND "${CMAKE_COMMAND}" "-DPREVIEW=$<TARGET_FILE:watch_session_preview>"
           "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/memory-trace-work" "-DINPUTS=${ehud_app_inputs}" "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
-          "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" "-DPACKAGE=$<TARGET_FILE_DIR:EndfieldHUD>/resources"
+          "-DMAP=${EHUD_MAP_RESOURCE_DIR}" "-DORBIPOM=${EHUD_ORBIPOM_RESOURCE_DIR}" "-DPACKAGE=$<TARGET_FILE_DIR:Aster>/resources"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/app/run_memory_trace.cmake")
         set_tests_properties(application_memory_trace PROPERTIES TIMEOUT 600)
       endif()
@@ -536,8 +536,12 @@ function(ehud_app_write_areas)
       set_property(TEST ${test} APPEND PROPERTY ENVIRONMENT "EHUD_EXPECTED_AREAS=${expected}")
     endif()
   endforeach()
-  message(STATUS "EndfieldHUD module areas: ${production_count} production, ${coverage_count} in hidden coverage, ${fixture_count} coverage fixtures")
+  message(STATUS "Aster module areas: ${production_count} production, ${coverage_count} in hidden coverage, ${fixture_count} coverage fixtures")
 endfunction()
 if(WIN32)
   cmake_language(DEFER CALL ehud_app_write_areas)
+endif()
+
+if(TARGET Aster)
+  set_target_properties(Aster PROPERTIES OUTPUT_NAME Aster)
 endif()

@@ -7,7 +7,7 @@
 namespace ehud::data {
 // Versioned Windows data root (WINDOWS-MIGRATION.md section 7):
 //
-//   %LOCALAPPDATA%\EndfieldHUD\          base: current-user-only ACL
+//   %LOCALAPPDATA%\Aster\          base: current-user-only ACL
 //       root.json                       {"format":..., "schema":1, "data":"v1"}
 //       v1\                             every store's explicit appRoot:
 //           settings.json, Notes\, FileShelf\, Profile\, Archive\, Reader\,
@@ -19,9 +19,9 @@ namespace ehud::data {
 // links are rejected along the whole path. The single-instance guard is the
 // writer lock for this root; every file write still uses its own CAS lock.
 inline constexpr int applicationRootSchema = 1;
-inline constexpr std::string_view applicationRootFormat = "EndfieldHUD.Windows.DataRoot";
+inline constexpr std::string_view applicationRootFormat = "Aster.Windows.DataRoot";
 inline constexpr std::string_view applicationRootDataDirectory = "v1";
-inline constexpr std::string_view applicationRootDirectoryName = "EndfieldHUD";
+inline constexpr std::string_view applicationRootDirectoryName = "Aster";
 struct ApplicationRoot {
     std::filesystem::path base, data, marker;
     bool created{}; // the marker was written by this call
@@ -48,6 +48,6 @@ bool restoreInterruptedImportRoot(const std::filesystem::path& base) noexcept;
 std::wstring currentUserSid();
 #endif
 // Read-only resolution of the production base. Never creates it.
-// Windows: SHGetKnownFolderPath(FOLDERID_LocalAppData)\EndfieldHUD.
+// Windows: SHGetKnownFolderPath(FOLDERID_LocalAppData)\Aster.
 std::filesystem::path localApplicationDataBase();
 } // namespace ehud::data

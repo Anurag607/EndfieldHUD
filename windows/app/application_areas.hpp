@@ -2,7 +2,7 @@
 // Module areas registered by the CMake fragments (app/module_owner.hpp,
 // "Adding a module area"). cmake/modules/app.cmake generates the definitions
 // once every fragment has been read:
-//   hud_application_areas           production areas (EndfieldHUD.exe)
+//   hud_application_areas           production areas (Aster.exe)
 //   hud_application_coverage_areas  every area including "|coverage" test
 //                                   areas, plus the coverage fixture table
 //                                   (watch_session_preview only)
@@ -25,7 +25,7 @@ struct ApplicationArea {
 // Registration order (sorted fragments, then property order).
 std::span<const ApplicationArea> registeredApplicationAreas() noexcept;
 // A fixture declared with EHUD_APP_AREA_FIXTURES; empty for unknown ids and
-// always empty in EndfieldHUD.exe.
+// always empty in Aster.exe.
 std::filesystem::path registeredCoverageFixture(std::string_view id);
 
 // Appends the registered areas to a host's module list. Coverage-only areas

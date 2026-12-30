@@ -1,17 +1,40 @@
 # Settings
 
-## System
+The interface is English. Previously saved language selections load safely and
+resolve to English. Set the appearance, overlay placement, clock, shortcut and
+launch-at-login behavior here.
 
-Choose the HUD language and startup behavior. Languages include English, Simplified Chinese, Traditional Chinese, Japanese and Korean. System follows your Mac's language.
+Recording mode hides private HUD content for presentations; it does not create
+a recording. Local features request OS permissions where needed. Review optional
+audio capture, music automation, Accessibility and notifications in OS settings.
 
-## Display
+About shows the version and credits. Remote update checks, automatic downloads,
+external feedback forms and release links are disabled. Build a reviewed checkout
+manually to update. See the [feature catalog](feature-catalog.md) for retained
+features and [removed features](../REMOVED_FEATURES.md) for intentional omissions.
 
-Adjust the theme, accent color, size, position, blur, brightness and pointer tilt. Choose a display for the HUD, a clock style and 12- or 24-hour time. Customize the app/menu bar icon and center logo. Ambient motion, Reduce Motion and low-power visual options control animation.
+## Desktop backdrop
 
-## Hotkeys
+While the HUD is open, its full-screen backdrop defaults to a uniform 60% black
+overlay with 20% native blur intensity. The backdrop fades out with the HUD;
+it stays dark in both light and dark themes. No extra vignette darkens the edges.
+The existing Background brightness and Blur amount controls can override these
+defaults. Previously saved custom values remain in effect; restore display defaults
+or set brightness to 40% and blur to 20% to use these values.
 
-Record a new shortcut to summon the HUD. Escape cancels capture. Choose a combination that does not conflict with your other apps.
+Blur uses the operating system's native material blend, rather than a percentage
+of a Gaussian radius. Low-power mode and OS accessibility/transparency policies
+can disable or reduce native blur. No screenshot is taken for this effect.
 
-## About
+## Monitor scaling
 
-Check the installed version, credits and updates. Automatic update controls are here; manual Check for Updates is also available in the menu bar.
+The HUD fits a 1000 x 640 logical canvas plus navigation margins into the active
+monitor. Its layout now grows with larger logical displays instead of stopping
+at the previous laptop-sized scale ceiling. Retina/high-DPI backing density is
+handled separately, so equivalent logical sizes retain the same visual proportions.
+Moving between displays triggers layout and raster-density refresh. Glyph buffers
+have an explicit 8-pixel-per-point cap to bound memory use on very large displays.
+
+The user-selected HUD scale remains available. Extreme manual zoom or offsets
+can intentionally move content outside the screen; restore display defaults to
+return to the automatic fit.

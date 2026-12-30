@@ -94,7 +94,7 @@ struct HUDModuleLayout: Equatable {
     /// (`draggable`) is dragged to reorder; saved apps and Add App do nothing
     /// until arranging ends.
     static func arrangeHelp(draggable: Bool) -> String {
-        draggable ? L10n.text("Drag to reorder", "拖动以调整顺序") : L10n.text("Unavailable while arranging", "排列时不可用")
+        draggable ? L10n.text("Drag to reorder") : L10n.text("Unavailable while arranging")
     }
     /// The help is one `arrangeHelp(draggable:)` gives.
     static func isArrangeHelp(_ help: String?) -> Bool { help == arrangeHelp(draggable: true) || help == arrangeHelp(draggable: false) }

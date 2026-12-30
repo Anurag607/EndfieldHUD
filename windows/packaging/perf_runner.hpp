@@ -1,15 +1,15 @@
 #pragma once
 // Section 9 gate runner (windows/tools/package_perf_gate.cpp and its tests).
 //
-// Target "endfieldhud" drives a real EndfieldHUD.exe from outside, ONLY when
+// Target "endfieldhud" drives a real Aster.exe from outside, ONLY when
 // that executable supports a temporary data root ("--data-root <folder>")
 // and the summon toggle ("--toggle"); otherwise nothing is started, so a run
 // can never touch the user's data root, startup entry or running copy:
 //
-//   1. temporary data root %TEMP%\EndfieldHUD-perf-<id>\EndfieldHUD (long
+//   1. temporary data root %TEMP%\Aster-perf-<id>\Aster (long
 //      path form) with launchAtLogin off, onboarding done and ambient
 //      animation on
-//   2. EndfieldHUD.exe --data-root <root> --login  (starts closed), with
+//   2. Aster.exe --data-root <root> --login  (starts closed), with
 //      ENDFIELDHUD_STARTUP_TRACE=1 so the app times its own first two
 //      openings (<root>\v1\Diagnostics\startup-trace.json, numbers only)
 //      closed within the graphics grace: <seconds> sampled after <settle>
@@ -97,7 +97,7 @@ struct GateOptions {
     void* cancelEvent{}; // optional manual-reset event: set to cancel the run
 };
 struct GateRun {
-    std::string report; // JSON (EndfieldHUD.Windows.PerformanceGate)
+    std::string report; // JSON (Aster.Windows.PerformanceGate)
     bool passed{};
     bool cancelled{};
     std::vector<std::string> failures;

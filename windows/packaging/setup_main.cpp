@@ -1,11 +1,11 @@
-// EndfieldHUD-Setup.exe (EHUD_SETUP_ROLE_INSTALL) and uninstall.exe
+// Aster-Setup.exe (EHUD_SETUP_ROLE_INSTALL) and uninstall.exe
 // (EHUD_SETUP_ROLE_UNINSTALL): one small native program, no third-party
 // installer framework. The interface is a Windows task dialog (progress,
 // launch-at-login choice, explicit data-removal consent); --quiet runs
 // without any window. See packaging/installer.hpp for what is installed.
 //
 // uninstall.exe cannot delete its own running image, so when it runs from the
-// install folder it copies itself to %TEMP%\EndfieldHUD-Uninstall-<id>\ and
+// install folder it copies itself to %TEMP%\Aster-Uninstall-<id>\ and
 // waits for that copy (--worker), which moves the waiting image out of the
 // install folder before removing it. Stale worker folders are removed by the
 // next Setup or uninstall run.
@@ -74,7 +74,7 @@ void writeResult(const p::SetupArguments& a, const p::OperationResult& r) {
     CloseHandle(h);
 }
 void report(const p::OperationResult& r) {
-    std::cout << "EndfieldHUD " << (role == p::SetupRole::install ? "Setup" : "uninstall") << ": " << p::outcomeName(r.outcome);
+    std::cout << "Aster " << (role == p::SetupRole::install ? "Setup" : "uninstall") << ": " << p::outcomeName(r.outcome);
     if (r.refusal != p::Refusal::none) std::cout << " (" << p::refusalName(r.refusal) << ")";
     if (r.current) std::cout << ' ' << r.current->display();
     std::cout << '\n';
@@ -87,7 +87,7 @@ void report(const p::OperationResult& r) {
 class SetupLock {
 public:
     explicit SetupLock(const p::InstallLayout& l) {
-        std::wstring name = L"Local\\EndfieldHUD.Setup.{3B0F9C61-7A4E-4D1B-9E25-5C8A2F14D7B3}";
+        std::wstring name = L"Local\\Aster.Setup.{3B0F9C61-7A4E-4D1B-9E25-5C8A2F14D7B3}";
         if (l.isolated()) {
             auto id = l.registryRoot;
             for (auto& c : id) if (c == L'\\') c = L'.';
@@ -289,7 +289,7 @@ protected:
         if (stage_ == Stage::finished && button == buttonOpen && result_.succeeded() && !result_.restarted) {
             // Started from the click, while this window is still the
             // foreground window: Setup may then pass the right to take the
-            // foreground on to EndfieldHUD (packaging/foreground_launch.hpp),
+            // foreground on to Aster (packaging/foreground_launch.hpp),
             // so the HUD it opens comes to the front. Started after this
             // window had closed, it opened behind the window Windows activated
             // instead (release candidate 136).
@@ -374,7 +374,7 @@ int runInstall(const p::SetupArguments& args, HINSTANCE instance) {
     std::optional<p::SetupPayload> payload;
     try { payload.emplace(p::SetupPayload::open(self)); }
     catch (const std::exception& e) {
-        std::cerr << "EndfieldHUD Setup: " << e.what() << '\n';
+        std::cerr << "Aster Setup: " << e.what() << '\n';
         if (!args.quiet && !args.verifyPayload) {
             const auto language = p::setupLanguage(p::InstallLayout::production());
             MessageBoxW(nullptr, w(SetupText::damagedPayload, language).c_str(), w(SetupText::setupTitle, language).c_str(), MB_OK | MB_ICONERROR);
@@ -383,7 +383,7 @@ int runInstall(const p::SetupArguments& args, HINSTANCE instance) {
     }
     const auto& m = payload->manifest();
     if (args.verifyPayload) {
-        std::cout << "EndfieldHUD Setup payload verified: " << m.version.display() << ", commit " << m.commit << ", " << m.files.size() << " files, "
+        std::cout << "Aster Setup payload verified: " << m.version.display() << ", commit " << m.commit << ", " << m.files.size() << " files, "
                   << m.installedBytes() << " installed bytes, " << m.storedBytes() << " stored bytes, " << (m.complete ? "complete" : "INCOMPLETE")
                   << ", " << (payload->signatureTable() ? "signed" : "unsigned") << '\n';
         return 0;
@@ -391,7 +391,7 @@ int runInstall(const p::SetupArguments& args, HINSTANCE instance) {
     const auto layout = p::InstallLayout::fromArguments(args);
     SetupLock lock(layout);
     if (!lock.owned()) {
-        std::cerr << "EndfieldHUD Setup: another Setup is running\n";
+        std::cerr << "Aster Setup: another Setup is running\n";
         if (!args.quiet) {
             const auto language = p::setupLanguage(layout);
             MessageBoxW(nullptr, w(SetupText::busy, language).c_str(), w(SetupText::setupTitle, language).c_str(), MB_OK | MB_ICONWARNING);
@@ -412,7 +412,7 @@ int runInstall(const p::SetupArguments& args, HINSTANCE instance) {
         callbacks.confirmStop = [](std::span<const p::RunningApplication>) { return true; };
         auto r = p::install(*payload, plan, options, callbacks);
         // --open (the in-app updater's hand-off): the right to take the
-        // foreground that the updater passed on to Setup goes on to EndfieldHUD.
+        // foreground that the updater passed on to Setup goes on to Aster.
         if (r.succeeded() && args.open && !r.restarted) (void)p::launchInstalledApplication(plan.layout, false);
         writeResult(args, r);
         report(r);
@@ -554,7 +554,7 @@ int runUninstallHere(const p::SetupArguments& args, const p::InstallLayout& layo
     options.removeUserData = args.removeUserData; // explicit consent (pre-checks the box in the window)
     if (!lock.owned()) {
         if (!args.quiet) MessageBoxW(nullptr, w(SetupText::busy, language).c_str(), w(SetupText::uninstallTitle, language).c_str(), MB_OK | MB_ICONWARNING);
-        std::cerr << "EndfieldHUD uninstall: another Setup is running\n";
+        std::cerr << "Aster uninstall: another Setup is running\n";
         return static_cast<int>(p::SetupExit::busy);
     }
     auto manifest = p::readInstallManifest(layout.installRoot);
@@ -593,10 +593,10 @@ int runUninstall(const p::SetupArguments& args, HINSTANCE instance) {
         if (!p::samePath(self.parent_path(), layout.installRoot)) return runUninstallHere(args, layout, {}, instance);
         // Relocate: a copy outside the install folder does the work while this
         // process waits and returns its exit code.
-        const auto folder = layout.workFolder / (L"EndfieldHUD-Uninstall-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()));
-        if (!CreateDirectoryW(folder.c_str(), nullptr)) { std::cerr << "EndfieldHUD uninstall: cannot create its work folder\n"; return static_cast<int>(p::SetupExit::failed); }
+        const auto folder = layout.workFolder / (L"Aster-Uninstall-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()));
+        if (!CreateDirectoryW(folder.c_str(), nullptr)) { std::cerr << "Aster uninstall: cannot create its work folder\n"; return static_cast<int>(p::SetupExit::failed); }
         const auto copy = folder / p::uninstallerExecutable;
-        if (!CopyFileW(self.c_str(), copy.c_str(), TRUE)) { std::cerr << "EndfieldHUD uninstall: cannot copy itself\n"; return static_cast<int>(p::SetupExit::failed); }
+        if (!CopyFileW(self.c_str(), copy.c_str(), TRUE)) { std::cerr << "Aster uninstall: cannot copy itself\n"; return static_cast<int>(p::SetupExit::failed); }
         std::wstring command = commandArgument(copy.native());
         for (const auto& a : p::uninstallWorkerArguments(args, GetCurrentProcessId(), p::narrow(layout.installRoot.native())))
             command += L" " + commandArgument(p::widen(a));
@@ -607,7 +607,7 @@ int runUninstall(const p::SetupArguments& args, HINSTANCE instance) {
         startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
         PROCESS_INFORMATION process{};
         if (!CreateProcessW(copy.c_str(), command.data(), nullptr, nullptr, TRUE, 0, nullptr, folder.c_str(), &startup, &process)) {
-            std::cerr << "EndfieldHUD uninstall: cannot start its worker\n";
+            std::cerr << "Aster uninstall: cannot start its worker\n";
             return static_cast<int>(p::SetupExit::failed);
         }
         AllowSetForegroundWindow(process.dwProcessId);
@@ -643,7 +643,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n' << p::setupUsage(role) << '\n';
         const bool quiet = std::find(views.begin(), views.end(), "--quiet") != views.end() || std::find(views.begin(), views.end(), "/S") != views.end();
-        if (!quiet) MessageBoxW(nullptr, (p::widen(e.what()) + L"\n\n" + p::widen(p::setupUsage(role))).c_str(), L"EndfieldHUD", MB_OK | MB_ICONERROR);
+        if (!quiet) MessageBoxW(nullptr, (p::widen(e.what()) + L"\n\n" + p::widen(p::setupUsage(role))).c_str(), L"Aster", MB_OK | MB_ICONERROR);
         return static_cast<int>(p::SetupExit::usage);
     }
     try {
@@ -653,8 +653,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         return runUninstall(args, instance);
 #endif
     } catch (const std::exception& e) {
-        std::cerr << "EndfieldHUD " << (role == p::SetupRole::install ? "Setup" : "uninstall") << " failed: " << e.what() << '\n';
-        if (!args.quiet) MessageBoxW(nullptr, p::widen(e.what()).c_str(), L"EndfieldHUD", MB_OK | MB_ICONERROR);
+        std::cerr << "Aster " << (role == p::SetupRole::install ? "Setup" : "uninstall") << " failed: " << e.what() << '\n';
+        if (!args.quiet) MessageBoxW(nullptr, p::widen(e.what()).c_str(), L"Aster", MB_OK | MB_ICONERROR);
         return static_cast<int>(p::SetupExit::failed);
     }
 }

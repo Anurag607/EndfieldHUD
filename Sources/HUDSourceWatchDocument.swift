@@ -138,7 +138,7 @@ final class HUDSourceWatchDocument {
     /// each task owns its decoder and publishes one immutable result. Neither
     /// AppKit nor GPU objects are constructed, and no work survives completion.
     private final class AnimationDecodeFlight {
-        private static let queue = DispatchQueue(label: "EndfieldHUD.source-clip-decoding", qos: .userInitiated)
+        private static let queue = DispatchQueue(label: "Aster.source-clip-decoding", qos: .userInitiated)
         private let condition = NSCondition()
         private var result: Result<AnimationPayload, Error>?
         init(data: Data) {

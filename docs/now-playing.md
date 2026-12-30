@@ -1,7 +1,9 @@
 # Now Playing
 
-Playback connects automatically to supported music apps. The HUD shows the title, artist, square album art and available timed lyrics. Use Previous, Play/Pause and Next, seek along the progress bar, or open the vertical volume control. The lyrics button hides or shows lyrics.
+Now Playing reads metadata and controls from supported local music applications.
+It can show embedded artwork and timed lyrics supplied by the player. It never
+queries LRCLIB, NetEase or a cover-art service. When a player supplies only a web
+artwork URL, the cover remains unavailable rather than downloading it.
 
-Lyrics show the current line with the surrounding lines faded. If no timed lyrics are supplied by the player, LRCLIB can provide them when a matching track is available. Some players expose less information or fewer controls, and macOS may request Automation permission.
-
-With no active track, the section shows No music playing. Covers and lyrics depend on the player and available metadata.
+Music controls may require Automation or Accessibility permission. The HUD's
+local-only policy does not control the music application's own network behavior.

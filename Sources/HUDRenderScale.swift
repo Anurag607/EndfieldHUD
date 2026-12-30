@@ -5,7 +5,7 @@ import QuartzCore
 /// Spend the extra resolution only on small glyph buffers, never whole planes.
 enum HUDRenderScale {
     /// The highest pixels-per-point any HUD buffer is drawn at.
-    static let maximum: CGFloat = 4
+    static let maximum: CGFloat = 8
 
     /// `magnification` is a layer transform above `layer` that enlarges it on
     /// screen (a Display > HUD elements size); every buffer grows with it.

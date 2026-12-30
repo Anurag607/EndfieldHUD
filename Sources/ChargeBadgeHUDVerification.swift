@@ -7,7 +7,7 @@ enum ChargeBadgeHUDVerification {
         func check(_ value: Bool, _ message: String) {
             assertions += 1
             if !value {
-                fputs("FAIL: charge assertion \(assertions): \(message); phase=\(overlay.systemPhase.rawValue) stage=\(overlay.systemChargeStageForVerification) rect=\(overlay.systemChargeHitRectForVerification)\n", stderr)
+                fputs("FAIL: charge assertion \(assertions): \(message); phase=\(overlay.systemPhase.rawValue) stage=\(String(describing: overlay.systemChargeStageForVerification)) rect=\(String(describing: overlay.systemChargeHitRectForVerification))\n", stderr)
                 fflush(stderr)
             }
             precondition(value, message)

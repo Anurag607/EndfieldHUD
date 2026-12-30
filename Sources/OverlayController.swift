@@ -252,7 +252,8 @@ final class OverlayController: NSObject {
     func receiveStatusItemFiles(_ urls: [URL]) -> Bool {
         guard !urls.isEmpty, urls.allSatisfy(\.isFileURL), canPresentShelfDrop else { return false }
         if systemView == nil, case .failure = shelfStore {
-            shelfStore = Result { try FileShelfStore(directory: FileShelfStore.applicationDirectory()) }
+            do { shelfStore = .success(try FileShelfStore(directory: FileShelfStore.applicationDirectory())) }
+            catch { shelfStore = .failure(error) }
         }
         let previousIDs = Set((try? shelfStore.get().items.map(\.id)) ?? [])
         if let systemView {
@@ -850,131 +851,168 @@ final class OverlayController: NSObject {
     private func performSystemAction(_ action: SystemOverlayState.Action, snapshot: BatterySnapshot? = nil) {
         switch action {
         case .none: return
-        case .open(let token):
-            var startup = HUDStartupTrace.begin()
-            cancelClosedHeapCleanup()
-            // A changed login picture or name shows without a relaunch.
-            (try? profileStore.get())?.refreshSystemAccount(ifOlderThan: 60)
-            logSystemPhase()
-            if case .failure = mapStore {
-                mapStore = Result { try WorldMapStore(directory: WorldMapStore.applicationDirectory()) }
-            }
-            if case .failure = notesStore {
-                notesStore = Result { try NotesStore(directory: NotesStore.applicationDirectory()) }
-            }
-            if case .failure = shelfStore {
-                shelfStore = Result { try FileShelfStore(directory: FileShelfStore.applicationDirectory()) }
-            }
-            if case .failure = appShortcutStore {
-                appShortcutStore = Result { try AppShortcutStore(directory: AppShortcutStore.applicationDirectory()) }
-            }
-            let requestedScreen = returningProjectionScreenID.flatMap { id in
-                NSScreen.screens.first { HUDDisplayPolicy.displayID(for: $0) == id }
-            } ?? HUDDisplayPolicy.targetScreen(configuration: configuration)
-            returningProjectionScreenID = nil
-            guard let screen = requestedScreen else {
-                systemState.forceClose(); return
-            }
-            previousApplication = NSWorkspace.shared.frontmostApplication
-            systemScreenID = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
-            HUDStartupTrace.end("open.preparation", since: &startup)
-            let opening = HUDOverlayLayout.initialModule(request: initialModuleRequest, configuration: configuration, last: lastSystemModule)
-            let view = SystemHUDView(frame: NSRect(origin: .zero, size: screen.frame.size),
-                                     notesStore: notesStore, shelfStore: shelfStore, clipboard: clipboard,
-                                     audio: audio, perAppAudio: perAppAudio, workMode: workMode, eventLog: eventLog, nowPlaying: nowPlaying,
-                                     storage: storage, activity: activity, appActivity: appActivity, appShortcuts: appShortcutStore,
-                                     settings: settingsController, profile: profileStore, mapStore: mapStore,
-                                     archive: archiveController, reader: readerController,
-                                     mediaAssembly: mediaAssemblyController, calendar: calendarController, minigame: minigameSession, account: accountController,
-                                     facility: facilityAlerts, initialConfiguration: configuration, initialSnapshot: snapshot ?? .unavailable,
-                                     initialModule: opening)
-            HUDStartupTrace.end("open.fullNativeView", since: &startup)
-            systemView = view
-            view.sourceWatchForVerification?.backdropPreparationForVerification = systemBackdropPreparationForVerification
-            if let pointerLocationProvider = systemPointerLocationProviderForVerification {
-                view.pointerLocationProvider = pointerLocationProvider
-            }
-            view.workFocusStatusMessage = workFocusStatusMessage
-            view.workFocusNeedsAccessibilityPermission = workFocusNeedsAccessibilityPermission
-            view.onRequestFocusAccess = { [weak self] in
-                guard let self else { return }
-                self.afterSystemClose = self.onRequestFocusAccess
-                self.closeSystemOverlay()
-            }
-            let dragBoard = NSPasteboard(name: .drag)
-            view.summonedDuringFileDrag = NSEvent.pressedMouseButtons & 1 != 0 && (
-                HUDFileShelfInteraction.acceptsFiles(dragBoard) ||
-                (opening == .notes && HUDNotesInteraction.acceptsImages(dragBoard)))
-            initialModuleRequest = nil
-            if let appLaunchError { view.showAppShortcutError(appLaunchError) }
-            view.onLaunchAppShortcut = { [weak self] id in self?.requestAppShortcutLaunch(id) }
-            view.onClose = { [weak self] in self?.closeSystemOverlay() }
-            view.onQuitConfirmed = { [weak self] in self?.requestQuit() }
-            view.onOpenProjection = { [weak self] in self?.openProjection() }
-            view.onOpenSystemStorage = { [weak self] in
-                guard let self, self.systemPhase == .open else { return }
-                self.openStorageAfterClose = true
-                self.closeSystemOverlay()
-            }
-            view.onToggle = { [weak self] in
-                guard let self = self, !self.quitRequested else { return }
-                self.performSystemAction(self.systemState.toggle())
-            }
-            view.onShelfDragSessionBegan = { [weak self, weak view] in
-                guard let self, let view, self.systemView === view else { return }
-                self.performShelfDragAction(self.shelfDragPresentation.begin())
-            }
-            view.onShelfDragSessionEnded = { [weak self, weak view] delivered in
-                guard let self, let view, self.systemView === view else { return }
-                let token = self.shelfDragPresentation.generation
-                // Source leases and AppKit's session are released after its end
-                // callback returns. Never tear down that source inside callback.
-                DispatchQueue.main.async { [weak self, weak view] in
-                    guard let self, let view, self.systemView === view,
-                          self.shelfDragPresentation.generation == token else { return }
-                    self.finishShelfDrag(delivered: delivered)
-                }
-            }
-            view.onShelfReveal = { [weak self] access in
-                guard let self, self.systemPhase == .open else { access.close(); return }
-                self.pendingShelfReveal?.close()
-                self.pendingShelfReveal = access
-                self.closeSystemOverlay()
-            }
-            HUDStartupTrace.end("open.callbacks", since: &startup)
-            panel.alphaValue = 1
-            panel.contentView = view
-            panel.setFrame(screen.frame, display: false)
-            panel.allowsKey = true
-            panel.ignoresMouseEvents = false
-            panel.acceptsMouseMovedEvents = true
-            NSApp.activate(ignoringOtherApps: true)
-            panel.makeKeyAndOrderFront(nil)
-            panel.makeFirstResponder(view)
-            reconcileChargeMetricTelemetry()
-            HUDStartupTrace.end("open.attachAndActivate", since: &startup)
-            // Preparation has its own bounded fallback. The finite source
-            // entrance deadline starts only when the real/fallback input is ready.
-            armTransitionDeadline(after: HUDSourceWatchView.backdropPreparationTimeout + SystemHUDView.entranceDuration + 0.2) { [weak self] in
-                self?.finishSystemOpening(token)
-            }
-            view.playsBootLogOnOpen = consumeDailyBootLog()
-            view.animateEntrance(ready: { [weak self, weak view] in
-                guard let self, let view, self.systemView === view,
-                      self.systemState.phase == .opening, self.systemState.generation == token else { return }
-                self.armTransitionDeadline(after: SystemHUDView.entranceDuration + 0.2) { [weak self] in
-                    self?.finishSystemOpening(token)
-                }
-            }) { [weak self] in self?.finishSystemOpening(token) }
-            HUDStartupTrace.end("open.beginEntrance", since: &startup)
-        case .close(let token):
-            logSystemPhase()
-            // The exit stops input first, then leaves with every element.
-            armTransitionDeadline(after: SystemHUDView.exitDuration + 0.2) { [weak self] in
-                self?.finishSystemClosing(token)
-            }
-            systemView?.animateExit { [weak self] in self?.finishSystemClosing(token) }
+        case .open(let token): openSystemPresentation(token: token, snapshot: snapshot)
+        case .close(let token): closeSystemPresentation(token: token)
         }
+    }
+
+    private func openSystemPresentation(token: Int, snapshot: BatterySnapshot?) {
+        var startup = HUDStartupTrace.begin()
+        cancelClosedHeapCleanup()
+        // A changed login picture or name shows without a relaunch.
+        (try? profileStore.get())?.refreshSystemAccount(ifOlderThan: 60)
+        logSystemPhase()
+        if case .failure = mapStore {
+            do { mapStore = .success(try WorldMapStore(directory: WorldMapStore.applicationDirectory())) }
+            catch { mapStore = .failure(error) }
+        }
+        if case .failure = notesStore {
+            do { notesStore = .success(try NotesStore(directory: NotesStore.applicationDirectory())) }
+            catch { notesStore = .failure(error) }
+        }
+        if case .failure = shelfStore {
+            shelfStore = Result { try FileShelfStore(directory: FileShelfStore.applicationDirectory()) }
+        }
+        if case .failure = appShortcutStore {
+            do { appShortcutStore = .success(try AppShortcutStore(directory: AppShortcutStore.applicationDirectory())) }
+            catch { appShortcutStore = .failure(error) }
+        }
+        let requestedScreen = returningProjectionScreenID.flatMap { id in
+            NSScreen.screens.first { HUDDisplayPolicy.displayID(for: $0) == id }
+        } ?? HUDDisplayPolicy.targetScreen(configuration: configuration)
+        returningProjectionScreenID = nil
+        guard let screen = requestedScreen else {
+            systemState.forceClose(); return
+        }
+        previousApplication = NSWorkspace.shared.frontmostApplication
+        systemScreenID = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+        HUDStartupTrace.end("open.preparation", since: &startup)
+        let opening = HUDOverlayLayout.initialModule(request: initialModuleRequest, configuration: configuration, last: lastSystemModule)
+        let view = SystemHUDView(frame: NSRect(origin: .zero, size: screen.frame.size),
+                                 notesStore: notesStore, shelfStore: shelfStore, clipboard: clipboard,
+                                 audio: audio, perAppAudio: perAppAudio, workMode: workMode, eventLog: eventLog, nowPlaying: nowPlaying,
+                                 storage: storage, activity: activity, appActivity: appActivity, appShortcuts: appShortcutStore,
+                                 settings: settingsController, profile: profileStore, mapStore: mapStore,
+                                 archive: archiveController, reader: readerController,
+                                 mediaAssembly: mediaAssemblyController, calendar: calendarController, minigame: minigameSession, account: accountController,
+                                 facility: facilityAlerts, initialConfiguration: configuration, initialSnapshot: snapshot ?? .unavailable,
+                                 initialModule: opening)
+        HUDStartupTrace.end("open.fullNativeView", since: &startup)
+        systemView = view
+        view.sourceWatchForVerification?.backdropPreparationForVerification = systemBackdropPreparationForVerification
+        if let pointerLocationProvider = systemPointerLocationProviderForVerification {
+            view.pointerLocationProvider = pointerLocationProvider
+        }
+        view.workFocusStatusMessage = workFocusStatusMessage
+        view.workFocusNeedsAccessibilityPermission = workFocusNeedsAccessibilityPermission
+        configureSystemCallbacks(for: view, opening: opening)
+        HUDStartupTrace.end("open.callbacks", since: &startup)
+        panel.alphaValue = 1
+        panel.contentView = view
+        panel.setFrame(screen.frame, display: false)
+        panel.allowsKey = true
+        panel.ignoresMouseEvents = false
+        panel.acceptsMouseMovedEvents = true
+        NSApp.activate(ignoringOtherApps: true)
+        panel.makeKeyAndOrderFront(nil)
+        panel.makeFirstResponder(view)
+        reconcileChargeMetricTelemetry()
+        HUDStartupTrace.end("open.attachAndActivate", since: &startup)
+        beginSystemEntrance(for: view, token: token)
+        HUDStartupTrace.end("open.beginEntrance", since: &startup)
+    }
+
+    // Keep callback wiring as a boundary: Swift 6.4 closure specialization can
+    // assert when this graph is inlined into the presentation dispatcher.
+    @inline(never)
+    private func configureSystemCallbacks(for view: SystemHUDView, opening: HUDModule) {
+        view.onRequestFocusAccess = { [weak self] in
+            guard let self else { return }
+            self.afterSystemClose = self.onRequestFocusAccess
+            self.closeSystemOverlay()
+        }
+        let dragBoard = NSPasteboard(name: .drag)
+        view.summonedDuringFileDrag = NSEvent.pressedMouseButtons & 1 != 0 && (
+            HUDFileShelfInteraction.acceptsFiles(dragBoard) ||
+            (opening == .notes && HUDNotesInteraction.acceptsImages(dragBoard)))
+        initialModuleRequest = nil
+        if let appLaunchError { view.showAppShortcutError(appLaunchError) }
+        view.onLaunchAppShortcut = { [weak self] id in self?.requestAppShortcutLaunch(id) }
+        view.onClose = { [weak self] in self?.closeSystemOverlay() }
+        view.onQuitConfirmed = { [weak self] in self?.requestQuit() }
+        view.onOpenProjection = { [weak self] in self?.openProjection() }
+        view.onOpenSystemStorage = { [weak self] in
+            guard let self, self.systemPhase == .open else { return }
+            self.openStorageAfterClose = true
+            self.closeSystemOverlay()
+        }
+        view.onToggle = { [weak self] in
+            guard let self = self, !self.quitRequested else { return }
+            self.performSystemAction(self.systemState.toggle())
+        }
+        view.onShelfDragSessionBegan = { [weak self, weak view] in
+            guard let self, let view, self.systemView === view else { return }
+            self.performShelfDragAction(self.shelfDragPresentation.begin())
+        }
+        view.onShelfDragSessionEnded = { [weak self, weak view] delivered in
+            guard let self, let view, self.systemView === view else { return }
+            let token = self.shelfDragPresentation.generation
+            // Source leases and AppKit's session are released after its end
+            // callback returns. Never tear down that source inside callback.
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self, let view, self.systemView === view,
+                      self.shelfDragPresentation.generation == token else { return }
+                self.finishShelfDrag(delivered: delivered)
+            }
+        }
+        view.onShelfReveal = { [weak self] access in
+            guard let self, self.systemPhase == .open else { access.close(); return }
+            self.pendingShelfReveal?.close()
+            self.pendingShelfReveal = access
+            self.closeSystemOverlay()
+        }
+    }
+
+    private func beginSystemEntrance(for view: SystemHUDView, token: Int) {
+        let completion = systemOpeningCompletion(token: token)
+        // Preparation and entrance have distinct finite deadlines; both converge
+        // on the generation-checked completion, which is safe to call twice.
+        armTransitionDeadline(after: HUDSourceWatchView.backdropPreparationTimeout
+                              + SystemHUDView.entranceDuration + 0.2, completion: completion)
+        view.playsBootLogOnOpen = consumeDailyBootLog()
+        view.animateEntrance(ready: systemOpeningReady(view, token: token), completion: completion)
+    }
+
+    // Returning callbacks across named boundaries avoids Swift 6.4's recursive
+    // closure-specialization assertion without disabling release optimization.
+    @inline(never)
+    private func systemOpeningCompletion(token: Int) -> () -> Void {
+        { [weak self] in self?.finishSystemOpening(token) }
+    }
+
+    @inline(never)
+    private func systemOpeningReady(_ view: SystemHUDView, token: Int) -> () -> Void {
+        { [weak self, weak view] in
+            guard let view else { return }
+            self?.systemEntrancePrepared(view, token: token)
+        }
+    }
+
+    private func systemEntrancePrepared(_ view: SystemHUDView, token: Int) {
+        guard systemView === view, systemState.phase == .opening,
+              systemState.generation == token else { return }
+        armTransitionDeadline(after: SystemHUDView.entranceDuration + 0.2) { [weak self] in
+            self?.finishSystemOpening(token)
+        }
+    }
+
+    private func closeSystemPresentation(token: Int) {
+        logSystemPhase()
+        // The exit stops input first, then leaves with every element.
+        armTransitionDeadline(after: SystemHUDView.exitDuration + 0.2) { [weak self] in
+            self?.finishSystemClosing(token)
+        }
+        systemView?.animateExit { [weak self] in self?.finishSystemClosing(token) }
     }
 
     private func requestAppShortcutLaunch(_ id: UUID) {
@@ -1023,10 +1061,7 @@ final class OverlayController: NSObject {
         case .retract(let token):
             // The exit stops the view's input first.
             panel.ignoresMouseEvents = true
-            let completion = { [weak self] in
-                guard let self else { return }
-                self.performShelfDragAction(self.shelfDragPresentation.didRetract(token))
-            }
+            let completion = shelfRetractionCompletion(token: token)
             armShelfDragDeadline(after: SystemHUDView.exitDuration + 0.2, completion: completion)
             view.animateExit(completion: completion)
         case .hide:
@@ -1043,24 +1078,47 @@ final class OverlayController: NSObject {
             panel.makeKeyAndOrderFront(nil)
             panel.makeFirstResponder(view)
             reconcileChargeMetricTelemetry()
-            let completion = { [weak self] in
-                guard let self, self.shelfDragPresentation.didRestore(token) else { return }
-                self.shelfDragDeadline?.cancel(); self.shelfDragDeadline = nil
-                self.systemView?.showStable(preservingChargeAnimation: true, preservingPointerMotion: true,
-                                            preservingModuleEntrance: true)
-                self.systemView?.interactionEnabled = true
-                let close = self.closeAfterShelfDrag
-                self.closeAfterShelfDrag = false
-                if close { self.closeSystemOverlay() }
-            }
-            armShelfDragDeadline(after: HUDSourceWatchView.backdropPreparationTimeout + SystemHUDView.entranceDuration + 0.2, completion: completion)
-            view.animateEntrance(ready: { [weak self, weak view] in
-                guard let self, let view, self.systemView === view,
-                      self.shelfDragPresentation.generation == token else { return }
-                self.armShelfDragDeadline(after: SystemHUDView.entranceDuration + 0.2, completion: completion)
-            }, completion: completion)
+            let completion = shelfRestorationCompletion(token: token)
+            armShelfDragDeadline(after: HUDSourceWatchView.backdropPreparationTimeout
+                                 + SystemHUDView.entranceDuration + 0.2, completion: completion)
+            view.animateEntrance(ready: shelfRestorationReady(view, token: token, completion: completion),
+                                 completion: completion)
         case .close: finishConcealedShelfClose()
         }
+    }
+
+    @inline(never)
+    private func shelfRetractionCompletion(token: Int) -> () -> Void {
+        { [weak self] in
+            guard let self else { return }
+            self.performShelfDragAction(self.shelfDragPresentation.didRetract(token))
+        }
+    }
+
+    @inline(never)
+    private func shelfRestorationCompletion(token: Int) -> () -> Void {
+        { [weak self] in self?.finishShelfRestoration(token: token) }
+    }
+
+    @inline(never)
+    private func shelfRestorationReady(_ view: SystemHUDView, token: Int,
+                                       completion: @escaping () -> Void) -> () -> Void {
+        { [weak self, weak view] in
+            guard let self, let view, self.systemView === view,
+                  self.shelfDragPresentation.generation == token else { return }
+            self.armShelfDragDeadline(after: SystemHUDView.entranceDuration + 0.2, completion: completion)
+        }
+    }
+
+    private func finishShelfRestoration(token: Int) {
+        guard shelfDragPresentation.didRestore(token) else { return }
+        shelfDragDeadline?.cancel(); shelfDragDeadline = nil
+        systemView?.showStable(preservingChargeAnimation: true, preservingPointerMotion: true,
+                              preservingModuleEntrance: true)
+        systemView?.interactionEnabled = true
+        let close = closeAfterShelfDrag
+        closeAfterShelfDrag = false
+        if close { closeSystemOverlay() }
     }
 
     private func finishShelfDrag(delivered: Bool) {
@@ -1179,7 +1237,7 @@ final class OverlayController: NSObject {
         systemScreenID = nil
         if shouldRestore, let previous = previousApplication, !previous.isTerminated,
            previous.processIdentifier != ProcessInfo.processInfo.processIdentifier {
-            previous.activate(options: [.activateIgnoringOtherApps])
+            previous.activate(options: [])
         }
         previousApplication = nil
         reposition()
@@ -1288,11 +1346,11 @@ final class OverlayController: NSObject {
     /// The strip: Size (the bar's scale, as the former Settings row) and
     /// Length (a share of this display's usable width), then Cancel and Confirm.
     private func installPositionEditor() {
-        let size = HUDPlacementEditor.Slider(id: Self.editorSizeID, title: L10n.text("Size", "大小"), value: draftScale * 100,
+        let size = HUDPlacementEditor.Slider(id: Self.editorSizeID, title: L10n.text("Size", "SIZE"), value: draftScale * 100,
                                              range: HUDSlider.Range(minimum: OverlayGeometry.scaleRange.lowerBound * 100,
                                                                     maximum: OverlayGeometry.scaleRange.upperBound * 100, step: 1),
                                              format: .percent)
-        let length = HUDPlacementEditor.Slider(id: Self.editorLengthID, title: L10n.text("Length", "长度"), value: 100,
+        let length = HUDPlacementEditor.Slider(id: Self.editorLengthID, title: L10n.text("Length"), value: 100,
                                                range: HUDSlider.Range(minimum: 0, maximum: 100, step: 1), format: .percent)
         root.env.renderScale = panel.backingScaleFactor
         let editor = HUDPlacementEditor(id: "chargeBar", sliders: [size, length], env: root.env)

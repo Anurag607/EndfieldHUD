@@ -100,13 +100,13 @@ void displayAdaptation(const ehud::data::Json& fixture) {
     (void)fixture;
     // (windef.h defines near/far as macros.)
     const auto equal = [](double a, double b) { return std::abs(a - b) <= 1e-9 * std::max(1., std::abs(b)); };
-    check(equal(desktopBaseDesignScale(desktopReferenceViewport), 1.15), "The reference Mac display (1470 x 956) has the Mac's capped design scale");
+    check(equal(desktopBaseDesignScale(desktopReferenceViewport), 956. / 740), "The reference display fits its available logical height");
     DesktopChromeSettings settings{{0, 0, 2560. / 1.5, 1600. / 1.5}, 1.1, {}, Module::clipboard, true};
     check(settings.contentScale == 1, "Chrome settings default to the exact Mac scale");
     const auto mac = DesktopChromeLayout::make(settings, Matrix4{}, Matrix4{});
     settings.contentScale = (2560. / 1.5) / 1470; // The laptop's factor (x1.161).
     const auto adapted = DesktopChromeLayout::make(settings, Matrix4{}, Matrix4{});
-    check(equal(mac.designScale, 1.15 * 1.1) && equal(adapted.designScale, 1.15 * 1.1 * settings.contentScale), "The design scale multiplies the Mac scale, HUD scale and adaptation");
+    check(equal(mac.designScale, desktopBaseDesignScale(settings.viewport) * 1.1) && equal(adapted.designScale, desktopBaseDesignScale(settings.viewport) * 1.1 * settings.contentScale), "The design scale multiplies the Mac scale, HUD scale and adaptation");
     check(equal(adapted.reportScale, mac.reportScale) && equal(adapted.reportCenterY, mac.reportCenterY), "Module placement inside the plane is unchanged");
     bool rejected{};
     try { settings.contentScale = 0; (void)DesktopChromeLayout::make(settings, Matrix4{}, Matrix4{}); } catch (const std::exception&) { rejected = true; }

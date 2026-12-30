@@ -42,7 +42,7 @@ Layer& bar(Builder& b, std::string_view id, Size size, std::optional<bool> label
     bar.setContent(std::move(node));
     if (labelled.value_or(bounds.width >= labelMinimumWidth)) {
         const auto style = labelStyle(b.env.palette);
-        TextBlock label("[ " + core::localized("REDACTED", "已隐藏", b.env.language) + " ]", style, TextAlignment::center);
+        TextBlock label("[ " + core::localized("REDACTED", "Redacted", b.env.language) + " ]", style, TextAlignment::center);
         label.truncates = false;
         label.setLineFrame({0, (bounds.height - style.size) / 2, bounds.width, style.size});
         Layer& text = b.layer(sub(id, "redaction.label"));

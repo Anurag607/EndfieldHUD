@@ -10,7 +10,7 @@ struct HUDConfirmRequest: Equatable {
     var message: String = ""
     var countdown: Int? = nil
     var confirmTitle: String
-    var cancelTitle: String = L10n.text("Cancel", "取消")
+    var cancelTitle: String = L10n.text("Cancel")
     var danger = false
     var icon: HUDIcon? = nil
     /// `.alert` is a red band with white text (Settings' facility-alert easter egg).
@@ -261,7 +261,7 @@ struct HUDToastState: Equatable {
     mutating func clear() { current = nil; generation += 1 }
 }
 
-/// The 获得奖励 result popup (spec §2.19): line extending both ways, the icon
+/// The reward result popup (spec §2.19): line extending both ways, the icon
 /// box popping in, title and caption sliding up, a short yellow underline.
 final class HUDToast {
     static let size = CGSize(width: 600, height: 150)

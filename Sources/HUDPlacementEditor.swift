@@ -54,8 +54,8 @@ final class HUDPlacementEditor {
 
     init(id: String, sliders specs: [Slider], env: HUDDesignEnvironment) {
         self.env = env
-        cancel = HUDPill(id: id + ":cancel", title: L10n.text("Cancel", "取消"), icon: .x, kind: .cancel, env: env)
-        confirm = HUDPill(id: id + ":confirm", title: L10n.text("Confirm", "确认"), icon: .check, kind: .confirm, env: env)
+        cancel = HUDPill(id: id + ":cancel", title: L10n.text("Cancel"), icon: .x, kind: .cancel, env: env)
+        confirm = HUDPill(id: id + ":confirm", title: L10n.text("Confirm"), icon: .check, kind: .confirm, env: env)
         let titleWidth = max(48, specs.map { ceil(HUDText.width($0.title, Self.titleStyle)) }.max() ?? 0)
         let sliderX = 46 + titleWidth + 14
         let pillWidth = max(cancel.layer.bounds.width, confirm.layer.bounds.width)

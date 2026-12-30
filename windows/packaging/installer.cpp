@@ -310,7 +310,7 @@ native::AppNotificationRegistration inspectIdentity(HKEY classes, const native::
     return state;
 }
 
-// --- Running EndfieldHUD (Restart Manager) -------------------------------------
+// --- Running Aster (Restart Manager) -------------------------------------
 class RestartSession {
 public:
     RestartSession() {
@@ -334,7 +334,7 @@ public:
     void processes(std::vector<RM_UNIQUE_PROCESS> list) {
         if (list.empty()) return;
         if (const auto e = RmRegisterResources(session_, 0, nullptr, static_cast<UINT>(list.size()), list.data(), 0, nullptr); e != ERROR_SUCCESS)
-            windowsFailure("Registering EndfieldHUD with the Restart Manager failed", e);
+            windowsFailure("Registering Aster with the Restart Manager failed", e);
     }
     std::vector<RM_PROCESS_INFO> list() {
         for (int attempt = 0; attempt < 8; ++attempt) {
@@ -342,14 +342,14 @@ public:
             DWORD reasons{};
             auto e = RmGetList(session_, &needed, &count, nullptr, &reasons);
             if (e == ERROR_SUCCESS) return {};
-            if (e != ERROR_MORE_DATA) windowsFailure("Listing programs that use EndfieldHUD files failed", e);
+            if (e != ERROR_MORE_DATA) windowsFailure("Listing programs that use Aster files failed", e);
             std::vector<RM_PROCESS_INFO> out(needed);
             count = needed;
             e = RmGetList(session_, &needed, &count, out.data(), &reasons);
             if (e == ERROR_SUCCESS) { out.resize(count); return out; }
-            if (e != ERROR_MORE_DATA) windowsFailure("Listing programs that use EndfieldHUD files failed", e);
+            if (e != ERROR_MORE_DATA) windowsFailure("Listing programs that use Aster files failed", e);
         }
-        fail("Programs using EndfieldHUD files kept changing");
+        fail("Programs using Aster files kept changing");
     }
     DWORD shutdown() { return RmShutdown(session_, 0, nullptr); }
     DWORD restart() { return RmRestart(session_, 0, nullptr); }
@@ -368,7 +368,7 @@ std::optional<std::wstring> processImage(DWORD pid) {
     image.resize(size);
     return image;
 }
-// EndfieldHUD.exe processes started from `root` (only these are ever closed).
+// Aster.exe processes started from `root` (only these are ever closed).
 std::vector<RunningApplication> runningFrom(const fs::path& root, const std::optional<InstallManifest>& manifest, std::uint32_t excluded) {
     std::vector<std::wstring> files;
     if (manifest) for (const auto& f : manifest->files) {
@@ -405,7 +405,7 @@ public:
         }
         session_.processes(std::move(list));
         // Graceful only: WM_QUERYENDSESSION/WM_ENDSESSION (ENDSESSION_CLOSEAPP);
-        // EndfieldHUD saves its documents before it exits.
+        // Aster saves its documents before it exits.
         if (session_.shutdown() != ERROR_SUCCESS) return false;
         for (const auto& a : apps_) {
             HANDLE p = OpenProcess(SYNCHRONIZE, FALSE, a.processId);
@@ -490,11 +490,11 @@ public:
         DWORD e{};
         if (pathExists(l_.installRoot)) {
             backup_ = parent / (L"." + l_.installRoot.filename().native() + L".backup-" + widen(token()));
-            if (!moveWithRetry(l_.installRoot, backup_, &e)) { backup_.clear(); windowsFailure("The EndfieldHUD folder is in use and could not be replaced", e); }
+            if (!moveWithRetry(l_.installRoot, backup_, &e)) { backup_.clear(); windowsFailure("The Aster folder is in use and could not be replaced", e); }
         }
         if (!moveWithRetry(staging_, l_.installRoot, &e)) {
             if (!backup_.empty() && moveWithRetry(backup_, l_.installRoot)) backup_.clear();
-            windowsFailure("The new EndfieldHUD folder could not be moved into place", e);
+            windowsFailure("The new Aster folder could not be moved into place", e);
         }
         staging_.clear();
         swapped_ = true;
@@ -520,7 +520,7 @@ public:
         setString(k.value, L"QuietUninstallString", L"\"" + uninstaller + L"\" --quiet" + isolationArguments);
         setString(k.value, L"URLInfoAbout", widen(productURL));
         setString(k.value, L"HelpLink", widen(productURL));
-        setString(k.value, L"Comments", widen("Windows build of EndfieldHUD " + m.version.display() + " (" + m.commit.substr(0, 12) + ")"));
+        setString(k.value, L"Comments", widen("Windows build of Aster " + m.version.display() + " (" + m.commit.substr(0, 12) + ")"));
         setNumber(k.value, L"EstimatedSize", static_cast<DWORD>(std::min<std::uint64_t>((m.installedBytes() + 1023) / 1024, 0xffffffffu)));
         setNumber(k.value, L"NoModify", 1);
         setNumber(k.value, L"NoRepair", 1);
@@ -543,7 +543,7 @@ public:
             }
         }
         if (state == native::AppNotificationRegistration::conflict) {
-            warnings_.push_back("The Start menu entry and Calendar reminder notifications were not registered: another EndfieldHUD registration already uses " +
+            warnings_.push_back("The Start menu entry and Calendar reminder notifications were not registered: another Aster registration already uses " +
                                 pathText(l_.shortcut()));
             return;
         }
@@ -572,7 +572,7 @@ public:
             value.set("launchAtLogin", enabled);
             (void)store.update(value);
         } catch (const std::exception& e) {
-            warnings_.push_back(std::string("The EndfieldHUD launch-at-login setting was not saved: ") + e.what());
+            warnings_.push_back(std::string("The Aster launch-at-login setting was not saved: ") + e.what());
         }
     }
     void commit(const std::optional<InstallManifest>& previous) {
@@ -608,7 +608,7 @@ public:
             if (moveWithRetry(backup_, kept)) backup_ = kept;
             warnings_.push_back("Files that Setup did not install were kept in " + pathText(backup_));
         } else if (const auto left = removeTree(backup_); !left.empty()) {
-            warnings_.push_back("The previous EndfieldHUD folder could not be removed completely: " + pathText(backup_));
+            warnings_.push_back("The previous Aster folder could not be removed completely: " + pathText(backup_));
         }
         backup_.clear();
     }
@@ -687,20 +687,20 @@ bool removeUserData(const InstallLayout& l, std::vector<std::string>& warnings) 
     const auto a = attributesOf(l.dataBase);
     if (a == INVALID_FILE_ATTRIBUTES) return true;
     if (!(a & FILE_ATTRIBUTE_DIRECTORY) || (a & FILE_ATTRIBUTE_REPARSE_POINT) || !validDataRoot(l.dataBase)) {
-        warnings.push_back("The data folder was not recognized as EndfieldHUD data and was kept: " + pathText(l.dataBase));
+        warnings.push_back("The data folder was not recognized as Aster data and was kept: " + pathText(l.dataBase));
         return false;
     }
     if (!l.isolated()) {
-        // Another EndfieldHUD (e.g. a portable copy) still owns the data root.
+        // Another Aster (e.g. a portable copy) still owns the data root.
         const auto names = app::productionSingleInstanceNames();
         if (HANDLE m = OpenMutexW(SYNCHRONIZE, FALSE, names.mutex.c_str())) {
             CloseHandle(m);
-            warnings.push_back("EndfieldHUD is still running, so its data was kept: " + pathText(l.dataBase));
+            warnings.push_back("Aster is still running, so its data was kept: " + pathText(l.dataBase));
             return false;
         }
     }
     if (const auto left = removeTree(l.dataBase); !left.empty()) {
-        warnings.push_back("Some EndfieldHUD data could not be deleted: " + pathText(left.front()));
+        warnings.push_back("Some Aster data could not be deleted: " + pathText(left.front()));
         return false;
     }
     return true;
@@ -845,7 +845,7 @@ std::optional<std::uint32_t> launchInstalledApplication(const InstallLayout& l, 
 void removeStaleUninstallWorkers(const fs::path& workFolder) {
     if (!ordinaryDirectory(workFolder)) return;
     for (const auto& child : children(workFolder))
-        if (child.filename().native().starts_with(L"EndfieldHUD-Uninstall-") && ordinaryDirectory(child)) (void)removeTree(child);
+        if (child.filename().native().starts_with(L"Aster-Uninstall-") && ordinaryDirectory(child)) (void)removeTree(child);
 }
 bool launchAtLoginPreference(const InstallLayout& l) {
     const auto settings = savedSettings(l);
@@ -888,7 +888,7 @@ void recoverInterruptedInstall(const InstallLayout& l, std::vector<std::string>&
         });
         for (auto it = backups.begin(); it != backups.end(); ++it) {
             if (readInstallManifest(*it) && moveWithRetry(*it, l.installRoot)) {
-                warnings.push_back("Restored the previous EndfieldHUD after an interrupted update");
+                warnings.push_back("Restored the previous Aster after an interrupted update");
                 backups.erase(it);
                 break;
             }

@@ -1,5 +1,5 @@
 #pragma once
-// EndfieldHUD.exe resource package -> module asset roots.
+// Aster.exe resource package -> module asset roots.
 //
 // cmake/modules/app.cmake stages one resource per module asset folder into
 // <exe dir>/resources with a SHA-256 manifest (core/resource_locator.hpp). A
@@ -46,11 +46,11 @@ struct PackagedResources {
 };
 // Resolves (and so verifies) every id in packagedResourceIDs().
 PackagedResources resolvePackagedResources(core::ResourceLocator&);
-// Every resource EndfieldHUD.exe reads. Required ids must be in every package;
+// Every resource Aster.exe reads. Required ids must be in every package;
 // the optional ones come from external build inputs (Map, Minigame).
 std::span<const std::string_view> packagedResourceIDs() noexcept;
 bool packagedResourceRequired(std::string_view id) noexcept;
-// HUD modules EndfieldHUD.exe provides today (the factory-added modules of
+// HUD modules Aster.exe provides today (the factory-added modules of
 // other areas report their own resources).
 std::span<const core::Module> packagedModules() noexcept;
 } // namespace endfield::app

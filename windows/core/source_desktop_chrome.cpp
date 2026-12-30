@@ -19,7 +19,11 @@ Json standardFaceFont(double size,bool bold){
     return Json::Object{{"familyName","HarmonyOS Sans"},{"postScriptName",bold?"HarmonyOSSans-Bold":"HarmonyOSSans-Medium"},{"pointSize",size},{"symbolicTraits",bold?2:0},
         {"ascender",F::ascender*size},{"descender",F::descender*size},{"leading",F::leading*size}};
 }
-double desktopBaseDesignScale(Rect v){return std::max(.1,std::min({v.width/1100,v.height/740,1.15}));}
+double desktopBaseDesignScale(Rect viewport) {
+    if (!std::isfinite(viewport.width) || !std::isfinite(viewport.height) ||
+        viewport.width <= 0 || viewport.height <= 0) return .1;
+    return std::max(.1, std::min(viewport.width / 1100, viewport.height / 740));
+}
 DesktopChromeLayout DesktopChromeLayout::make(const DesktopChromeSettings&s,const Matrix4&center,const Matrix4&status){
     require(std::isfinite(s.viewport.x)&&std::isfinite(s.viewport.y)&&std::isfinite(s.viewport.width)&&std::isfinite(s.viewport.height)&&s.viewport.width>0&&s.viewport.height>0&&std::isfinite(s.hudScale)&&s.hudScale>0&&std::isfinite(s.hudOffset[0])&&std::isfinite(s.hudOffset[1])&&std::isfinite(s.contentScale)&&s.contentScale>0&&center.finite()&&status.finite(),"Invalid desktop chrome placement");
     DesktopChromeLayout o;o.designScale=desktopBaseDesignScale(s.viewport)*s.hudScale*s.contentScale;

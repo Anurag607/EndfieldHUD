@@ -204,7 +204,7 @@ final class WorkModeCanvas: HUDDesignCanvas {
         let appeared = message != nil && message != focusMessage
         focusMessage = message
         focusNeedsAccess = needsAccessibilityPermission && message != nil
-        if appeared, isActive, let message { toast(icon: .warn, "Focus mode", "专注模式", detail: message) }
+        if appeared, isActive, let message { toast(icon: .warn, "Focus mode", "Focus mode", detail: message) }
         refresh(animated: false)
     }
 
@@ -258,7 +258,7 @@ final class WorkModeCanvas: HUDDesignCanvas {
         lastPhase = value.phase
         // The countdown keeps its deadline while the module is hidden; the toast
         // appears whenever the HUD is on screen.
-        if finished, context.host?.window?.isVisible == true { toast(icon: .timer, "Session complete", "专注结束") }
+        if finished, context.host?.window?.isVisible == true { toast(icon: .timer, "Session complete", "Session complete") }
         if !applying { refresh(animated: true) }
     }
 
@@ -293,13 +293,13 @@ final class WorkModeCanvas: HUDDesignCanvas {
     static func timeText(_ value: WorkModeSnapshot) -> String { HUDFormat.clock(seconds: value.displayedSeconds) }
 
     private func accessibilityStatus(_ value: WorkModeSnapshot) -> String {
-        (value.kind == .countdown ? L10n.text("Countdown", "倒计时") : L10n.text("Stopwatch", "秒表")) + " " + Self.timeText(value)
+        (value.kind == .countdown ? L10n.text("Countdown") : L10n.text("Stopwatch")) + " " + Self.timeText(value)
     }
 
     /// `5 min` for whole minutes, `1:30` otherwise.
     static func durationTitle(_ seconds: TimeInterval) -> String {
         let value = Int(seconds.rounded())
-        if value % 60 == 0 { let minutes = value / 60; return L10n.text("\(minutes) min", "\(minutes) 分") }
+        if value % 60 == 0 { let minutes = value / 60; return L10n.text("\(minutes) min") }
         return HUDFormat.clock(seconds: value)
     }
 
@@ -328,7 +328,7 @@ final class WorkModeCanvas: HUDDesignCanvas {
     }
 
     private func buildTitle(_ page: HUDDesignPage) {
-        let lines = HUDModuleTitle("Work Mode", "工作模式").lines()
+        let lines = HUDModuleTitle("Work Mode", "Work Mode").lines()
         let titleStyle = HUDType.moduleTitle.sized(20)
         let title = HUDTextLayer(lines.title, style: titleStyle), subtitle = HUDTextLayer(lines.subtitle, style: HUDType.titleSubtitle)
         title.language = lines.titleLanguage; subtitle.language = lines.subtitleLanguage
@@ -349,7 +349,7 @@ final class WorkModeCanvas: HUDDesignCanvas {
     }
 
     private func buildTabs(_ page: HUDDesignPage, _ value: WorkModeSnapshot) {
-        let tabs = HUDTabs(id: "workMode.kind", titles: [(L10n.text("Countdown", "倒计时"), .timer), (L10n.text("Stopwatch", "秒表"), .watch)],
+        let tabs = HUDTabs(id: "workMode.kind", titles: [(L10n.text("Countdown"), .timer), (L10n.text("Stopwatch"), .watch)],
                            selectedIndex: value.kind == .countdown ? 0 : 1, width: 270, keycaps: false, env: env)
         HUDMotion.perform { tabs.layer.frame.origin = CGPoint(x: 160, y: 150); page.layer.addSublayer(tabs.layer) }
         // A running or paused session keeps its mode: switching would end it.
@@ -367,11 +367,11 @@ final class WorkModeCanvas: HUDDesignCanvas {
 
     private func buildState(_ page: HUDDesignPage, _ value: WorkModeSnapshot) {
         let group = HUDLayer.plain("workMode.state")
-        let text = HUDTextLayer(value.isActive ? L10n.text("Focus on", "专注中") : L10n.text("Standby", "待机"), style: HUDType.label)
+        let text = HUDTextLayer(value.isActive ? L10n.text("Focus on") : L10n.text("Standby"), style: HUDType.label)
         let dot = HUDLayer.plain("workMode.state.dot")
         var alert: HUDIconButton?
         if let focusMessage {
-            let button = HUDIconButton(id: "workMode.focus", label: focusNeedsAccess ? L10n.text("Open Accessibility Settings", "打开辅助功能设置") : focusMessage,
+            let button = HUDIconButton(id: "workMode.focus", label: focusNeedsAccess ? L10n.text("Open Accessibility Settings") : focusMessage,
                                        icon: .warn, side: 22, iconSize: 12, env: env)
             button.onActivate = { [weak self] in self?.focusAlertPressed() }
             alert = button
@@ -400,9 +400,9 @@ final class WorkModeCanvas: HUDDesignCanvas {
             page.stagger(field.layer)
             return
         }
-        let options = Self.presets.map { Self.durationTitle($0) } + [L10n.text("Custom", "自定")]
+        let options = Self.presets.map { Self.durationTitle($0) } + [L10n.text("Custom")]
         let selected = Self.presets.firstIndex(of: value.duration) ?? Self.presets.count
-        let presets = HUDSegmentedControl(id: "workMode.preset", label: L10n.text("Duration", "时长"), options: options,
+        let presets = HUDSegmentedControl(id: "workMode.preset", label: L10n.text("Duration"), options: options,
                                           selectedIndex: selected, width: 300, yellow: true, env: env)
         presets.onChange = { [weak self] index in self?.pickPreset(index) }
         presets.onReselect = { [weak self] index in if index == Self.presets.count { self?.openCustom() } }
@@ -433,7 +433,7 @@ final class WorkModeCanvas: HUDDesignCanvas {
         let running = value.phase == .running
         // Resume names a partly elapsed countdown; a paused stopwatch's Start continues it.
         let resumes = value.kind == .countdown && value.phase == .paused
-        let title = running ? L10n.text("Pause", "暂停") : (resumes ? L10n.text("Resume", "继续") : L10n.text("Start", "开始"))
+        let title = running ? L10n.text("Pause") : (resumes ? L10n.text("Resume") : L10n.text("Start"))
         let primary = HUDButton(id: "workMode.primary", title: title, icon: running ? .pause : .play, kind: .primary, size: .large, env: env)
         primary.place(at: .zero, width: 150)
         primary.label = title + ", " + accessibilityStatus(value)
@@ -441,7 +441,7 @@ final class WorkModeCanvas: HUDDesignCanvas {
         // Countdown: Reset. Stopwatch: Lap while it runs (unavailable before
         // it starts), Reset once paused, so a stopwatch can always be cleared.
         let lap = value.kind == .stopwatch && (running || value.phase == .idle)
-        let secondary = HUDButton(id: lap ? "workMode.lap" : "workMode.reset", title: lap ? L10n.text("Lap", "计次") : L10n.text("Reset", "重置"),
+        let secondary = HUDButton(id: lap ? "workMode.lap" : "workMode.reset", title: lap ? L10n.text("Lap") : L10n.text("Reset"),
                                   icon: lap ? .plus : .reset, kind: .secondary, size: .large, env: env)
         secondary.place(at: .zero)
         secondary.isEnabled = !lap || running
@@ -498,7 +498,7 @@ final class WorkModeCanvas: HUDDesignCanvas {
         if current.kind == .countdown && current.duration == seconds { refresh(animated: false); return }
         apply { _ = controller.chooseCountdown(seconds: seconds) }
         refresh(animated: true)
-        toast(icon: .timer, "Custom \(Self.durationTitle(seconds))", "自定义 \(Self.durationTitle(seconds))")
+        toast(icon: .timer, "Custom \(Self.durationTitle(seconds))", "Custom \(Self.durationTitle(seconds))")
     }
 
     private func closeCustom() {
@@ -511,8 +511,8 @@ final class WorkModeCanvas: HUDDesignCanvas {
     private func makeCustomField() -> HUDDesignTextField {
         var options = HUDDesignTextField.Options()
         options.maximumLength = 7; options.selectsAllOnBegin = true
-        let field = HUDDesignTextField(id: "workMode.custom", label: L10n.text("Custom countdown: minutes and seconds", "自定义倒计时：分和秒"),
-                                       text: "", placeholder: L10n.text("Minutes", "分钟"), size: CGSize(width: 300, height: 30),
+        let field = HUDDesignTextField(id: "workMode.custom", label: L10n.text("Custom countdown: minutes and seconds"),
+                                       text: "", placeholder: L10n.text("Minutes"), size: CGSize(width: 300, height: 30),
                                        options: options, env: env)
         field.onCommit = { [weak self] in self?.commitCustom($0) }
         field.onCancel = { [weak self] in self?.closeCustom() }
@@ -550,7 +550,7 @@ final class WorkModeCanvas: HUDDesignCanvas {
 
     private func focusAlertPressed() {
         if focusNeedsAccess { onRequestFocusAccess?() }
-        else if let focusMessage { toast(icon: .warn, "Focus mode", "专注模式", detail: focusMessage) }
+        else if let focusMessage { toast(icon: .warn, "Focus mode", "Focus mode", detail: focusMessage) }
     }
 
     /// Space or Return: Start, Pause or Resume.

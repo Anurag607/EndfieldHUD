@@ -46,9 +46,9 @@ void ProjectionCanvas::buildPage(d::Page& page) {
     page.stagger(toolbar);
     y += toolbar.bounds().height + 10;
 
-    auto& widthRow = page.make<d::RowPlate>("row:penWidth", text("Pen width", "画笔粗细"), std::nullopt, d::RowPlate::Variant::slider, "›", width);
+    auto& widthRow = page.make<d::RowPlate>("row:penWidth", text("Pen width", "Brush thickness"), std::nullopt, d::RowPlate::Variant::slider, "›", width);
     const auto area = widthRow.controlArea();
-    auto& slider = page.make<d::Slider>("penWidth", text("Pen width", "画笔粗细"), std::min(ProjectionPenSettings::maximumWidth, settings_->values().width),
+    auto& slider = page.make<d::Slider>("penWidth", text("Pen width", "Brush thickness"), std::min(ProjectionPenSettings::maximumWidth, settings_->values().width),
         d::Slider::Range{ProjectionPenSettings::minimumWidth, ProjectionPenSettings::maximumWidth, 1, std::nullopt}, d::ValueFormat::pixels, area.width);
     slider.layer().setOrigin({area.x, area.y});
     widthRow.layer().add(slider.layer());
@@ -62,8 +62,8 @@ void ProjectionCanvas::buildPage(d::Page& page) {
     binders_.push_back([this, &slider] { if (!slider.dragging()) slider.setValue(settings_->values().width); });
     page.add(widthRow); page.add(slider);
 
-    auto& backgroundRow = page.make<d::RowPlate>("row:dotted", text("Dotted background", "点阵背景"), std::nullopt, d::RowPlate::Variant::standard, "›", width);
-    auto& toggle = page.make<d::Toggle>("dotted", text("Dotted background", "点阵背景"), settings_->values().background);
+    auto& backgroundRow = page.make<d::RowPlate>("row:dotted", text("Dotted background", "Dotted background"), std::nullopt, d::RowPlate::Variant::standard, "›", width);
+    auto& toggle = page.make<d::Toggle>("dotted", text("Dotted background", "Dotted background"), settings_->values().background);
     toggle.onChange = [this](bool on) { change([on](ProjectionPenSettings::Values& v) { v.background = on; }); };
     binders_.push_back([this, &toggle] { toggle.setOn(settings_->values().background, true); });
     backgroundRow.setCluster({&toggle.layer()});
@@ -76,16 +76,16 @@ void ProjectionCanvas::buildPage(d::Page& page) {
         y += row->layer().bounds().height + d::metric::rowGap;
     }
 
-    auto& open = page.make<d::Button>("open", text("Open projection", "打开投影"), d::Icon::ext, d::Button::Kind::primary, d::Button::Height::large);
+    auto& open = page.make<d::Button>("open", text("Open projection", "Open projection"), d::Icon::ext, d::Button::Kind::primary, d::Button::Height::large);
     open.place({std::round((width - open.preferredWidth()) / 2), y - d::metric::rowGap + 12});
     open.onActivate = [this] {
         if (onOpen_) onOpen_();
-        toast(d::Icon::ext, "Projection", "投影已打开");
+        toast(d::Icon::ext, "Projection", "Projection");
     };
     page.layer().add(open.layer());
     page.add(open); page.stagger(open.layer());
 
-    header().configure({"PROJECTION"}, "MOD-09", title("Projection", "投影"), counter(), false);
+    header().configure({"PROJECTION"}, "MOD-09", title("Projection", "Projection"), counter(), false);
 }
 
 // The workspace background (dots, or the checkerboard when it is off) with
@@ -138,7 +138,7 @@ d::Layer& ProjectionCanvas::makeToolbar(d::Page& page) {
     double x = 6;
     for (const auto hex : settings_->palette()) {
         const auto name = hexName(hex);
-        auto& swatch = page.make<d::Swatch>("color:" + name, text("Pen color", "画笔颜色") + " #" + name, d::rgb(hex), 22.0);
+        auto& swatch = page.make<d::Swatch>("color:" + name, text("Pen color", "Pen color") + " #" + name, d::rgb(hex), 22.0);
         swatch.onActivate = [this, hex] { change([hex](ProjectionPenSettings::Values& v) { v.color = hex; v.erasing = false; }); };
         binders_.push_back([this, &swatch, hex] { swatch.setSelected(settings_->values().color == hex); });
         swatch.layer().setOrigin({x, (height - 22) / 2});
@@ -147,7 +147,7 @@ d::Layer& ProjectionCanvas::makeToolbar(d::Page& page) {
         x += 22 + 6;
     }
     // Any other colour: the shared custom-colour pop-over (wheel + brightness).
-    auto& custom = page.make<d::Swatch>("color:custom", text("Custom color", "自定义颜色"), std::nullopt, 22.0);
+    auto& custom = page.make<d::Swatch>("color:custom", text("Custom color", "Custom color"), std::nullopt, 22.0);
     custom.onActivate = [this, &custom] { openColorPicker(custom); };
     binders_.push_back([this, &custom] {
         const auto palette = settings_->palette();
@@ -164,10 +164,10 @@ d::Layer& ProjectionCanvas::makeToolbar(d::Page& page) {
     x += 4 + 1 + 4 + 6;
     struct Tool { const char* id; std::string label; d::Icon icon; std::function<bool(const ProjectionPenSettings::Values&)> on; std::function<void()> action; };
     const std::array<Tool, 4> tools{{
-        {"pen", text("Pen", "画笔"), d::Icon::pen, [](const auto& v) { return !v.erasing; }, [this] { change([](auto& v) { v.erasing = false; }); }},
-        {"eraser", text("Eraser", "橡皮擦"), d::Icon::eraser, [](const auto& v) { return v.erasing; }, [this] { change([](auto& v) { v.erasing = true; }); }},
-        {"background", text("Background", "背景"), d::Icon::grid, [](const auto& v) { return v.background; }, [this] { change([](auto& v) { v.background = !v.background; }); }},
-        {"media", text("Insert media", "插入媒体"), d::Icon::image, [](const auto&) { return false; }, [this] { insertMedia(); }}}};
+        {"pen", text("Pen", "Pen"), d::Icon::pen, [](const auto& v) { return !v.erasing; }, [this] { change([](auto& v) { v.erasing = false; }); }},
+        {"eraser", text("Eraser", "Eraser"), d::Icon::eraser, [](const auto& v) { return v.erasing; }, [this] { change([](auto& v) { v.erasing = true; }); }},
+        {"background", text("Background", "Background"), d::Icon::grid, [](const auto& v) { return v.background; }, [this] { change([](auto& v) { v.background = !v.background; }); }},
+        {"media", text("Insert media", "Insert media"), d::Icon::image, [](const auto&) { return false; }, [this] { insertMedia(); }}}};
     for (const auto& tool : tools) {
         auto& button = page.make<d::IconButton>(tool.id, tool.label, tool.icon);
         button.onActivate = tool.action;
@@ -177,7 +177,7 @@ d::Layer& ProjectionCanvas::makeToolbar(d::Page& page) {
         page.add(button);
         x += 30 + 6;
     }
-    auto& clear = page.make<d::Button>("clear", text("Clear all", "全部清除"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& clear = page.make<d::Button>("clear", text("Clear all", "Clear all"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
     clear.place({d::metric::boxWidth - 6 - clear.preferredWidth(), (height - 26) / 2});
     clear.onActivate = [this] { confirmClear(); };
     binders_.push_back([this, &clear] { clear.setEnabled(settings_->hasDrawing()); });
@@ -191,7 +191,7 @@ d::Layer& ProjectionCanvas::makeToolbar(d::Page& page) {
 // committed pick sets the colour and returns to the pen.
 void ProjectionCanvas::openColorPicker(const d::Control& anchor) {
     if (popoverOpen()) { closePopover(); return; }
-    auto picker = notesColorPicker(env(), "penColor", text("PEN COLOR", "画笔颜色"), settings_->values().color, &top(), [this](std::uint32_t hex) {
+    auto picker = notesColorPicker(env(), "penColor", text("PEN COLOR", "Pen color"), settings_->values().color, &top(), [this](std::uint32_t hex) {
         change([hex](ProjectionPenSettings::Values& v) { v.color = hex; v.erasing = false; });
     });
     openPopover(std::move(picker.popover), &anchor, std::nullopt, std::move(picker.controls));
@@ -205,14 +205,14 @@ void ProjectionCanvas::insertMedia() {
 void ProjectionCanvas::confirmClear() {
     d::ConfirmRequest request;
     request.id = "projectionClear";
-    request.title = text("Clear the projection canvas?", "清空投影画布？");
-    request.message = text("Source files stay intact", "源文件保持不变");
-    request.confirmTitle = text("Clear all", "全部清除");
+    request.title = text("Clear the projection canvas?", "Clear the projection canvas?");
+    request.message = text("Source files stay intact", "Source files stay intact");
+    request.confirmTitle = text("Clear all", "Clear all");
     request.danger = true; request.icon = d::Icon::trash;
     confirm(std::move(request), [this] {
         settings_->clearDrawing();
         refresh();
-        toast(d::Icon::trash, "Canvas cleared", "画布已清空");
+        toast(d::Icon::trash, "Canvas cleared", "Canvas cleared");
     });
 }
 

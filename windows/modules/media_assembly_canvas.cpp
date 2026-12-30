@@ -128,7 +128,7 @@ void MediaAssemblyCanvas::reportError() {
     if (error && *error != MediaAssemblyError::cancelled) text = mediaAssemblyErrorMessage(*error, env().language);
     if (text == lastError_) return;
     lastError_ = text;
-    if (text && isActive()) toast(d::Icon::warn, "Notice", "提示", *text);
+    if (text && isActive()) toast(d::Icon::warn, "Notice", "Notice", *text);
 }
 std::string MediaAssemblyCanvas::counterText() const {
     const auto& session = controller_->session();
@@ -166,7 +166,7 @@ void MediaAssemblyCanvas::buildPage(d::Page& page) {
     stagePage_ = &page;
     page.stagger(stage.layer());
     if (auto* seek = stage.configurePlayback(page.builder(), document && document->video ? std::optional(document->duration) : std::nullopt,
-            text("Playback position", "播放进度"))) {
+            text("Playback position", "Playback position"))) {
         seek->onChange = [this](double value, bool final) {
             if (final) controller_->seek(value, now());
             else stage_->setPlayback(true, controller_->session().view().playing, value, duration());
@@ -195,19 +195,19 @@ void MediaAssemblyCanvas::didInstall(d::Page& page) {
 void MediaAssemblyCanvas::buildHeader(d::Page& page, const MediaAssemblyDocumentInfo* document) {
     const bool exporting = isExporting();
     const auto& session = controller_->session();
-    auto& open = page.make<d::Button>("open", text("Open", "打开"), d::Icon::open, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& open = page.make<d::Button>("open", text("Open", "Open"), d::Icon::open, d::Button::Kind::secondary, d::Button::Height::compact);
     open.place({0, 0});
     open.setEnabled(!exporting && !closing_);
     open.onActivate = [this, &open] { openSourceMenu(open); };
-    auto& close = page.make<d::IconButton>("close", text("Close source", "关闭源文件"), d::Icon::x);
+    auto& close = page.make<d::IconButton>("close", text("Close source", "Close source"), d::Icon::x);
     close.setEnabled(document && !exporting && !closing_);
     close.onActivate = [this] { confirmClose(); };
-    auto& exportButton = page.make<d::Button>("export", exporting ? text("Cancel", "取消") : text("Export", "导出"),
+    auto& exportButton = page.make<d::Button>("export", exporting ? text("Cancel", "Cancel") : text("Export", "Export"),
         exporting ? d::Icon::x : d::Icon::export_, d::Button::Kind::primary, d::Button::Height::compact);
     exportButton.place({0, 0});
     exportButton.setEnabled(session.exporting() || (!exporting && document && !session.busy() && !closing_));
     exportButton.onActivate = [this, &exportButton] { exportPressed(exportButton); };
-    header().configure({"MEDIA ASSEMBLY"}, "MOD-05", title("Media Assembly", "影像加工"), counterText(), false, {&open, &close, &exportButton});
+    header().configure({"MEDIA ASSEMBLY"}, "MOD-05", title("Media Assembly", "Media Assembly"), counterText(), false, {&open, &close, &exportButton});
 }
 void MediaAssemblyCanvas::wire(MediaAssemblyStage& stage) {
     stage.zoomOut().onActivate = [this] { zoomStep(.8); };
@@ -220,11 +220,11 @@ void MediaAssemblyCanvas::wire(MediaAssemblyStage& stage) {
 // Stage controls outlive pages; their labels follow the UI language.
 void MediaAssemblyCanvas::relabelStageControls() {
     auto& stage = this->stage();
-    stage.zoomOut().label = text("Zoom out", "缩小"); stage.zoomIn().label = text("Zoom in", "放大");
-    stage.zoomValue().label = text("Reset zoom", "重置缩放");
-    stage.play().label = text("Play", "播放"); stage.pause().label = text("Pause", "暂停");
-    for (d::Control* control : stage.controls()) if (control->id() == "seek") control->label = text("Playback position", "播放进度");
-    stage.open().setTitle(text("Open", "打开"));
+    stage.zoomOut().label = text("Zoom out", "Zoom out"); stage.zoomIn().label = text("Zoom in", "Zoom in");
+    stage.zoomValue().label = text("Reset zoom", "Reset zoom");
+    stage.play().label = text("Play", "Play"); stage.pause().label = text("Pause", "Pause");
+    for (d::Control* control : stage.controls()) if (control->id() == "seek") control->label = text("Playback position", "Playback position");
+    stage.open().setTitle(text("Open", "Open"));
     stage.open().layer().setOrigin({std::round((MediaAssemblyStage::size.width - stage.open().layer().bounds().width) / 2), stage.open().layer().frame().y});
     const auto& document = controller_->session().document();
     const bool playable = isEditable() && document && document->video && tool_ != MediaAssemblyTool::crop;
@@ -235,7 +235,7 @@ void MediaAssemblyCanvas::relabelStageControls() {
 // MARK: Panel (:254-409)
 void MediaAssemblyCanvas::buildPanel(d::Page& page, d::Layer& panel) {
     const bool enabled = isEditable();
-    auto& tabs = page.makeTabs("mediaTab", {{text("Adjust", "调整"), std::nullopt}, {text("Filters", "滤镜"), std::nullopt}, {text("Stickers", "贴纸"), std::nullopt}},
+    auto& tabs = page.makeTabs("mediaTab", {{text("Adjust", "Adjust"), std::nullopt}, {text("Filters", "Filters"), std::nullopt}, {text("Stickers", "Sticker"), std::nullopt}},
         int(tab_), panelFrame.width, false, true);
     tabs.onSelect = [this](int index, double direction) { selectTab(index == 1 ? Tab::filters : index == 2 ? Tab::stickers : Tab::adjust, direction); };
     for (d::Control* control : tabs.controls()) control->setEnabled(enabled);
@@ -258,8 +258,8 @@ void MediaAssemblyCanvas::buildTiles(d::Page& page, d::Layer& panel, bool enable
     struct Item { std::string name, title; d::Icon icon; Rect frame; };
     std::vector<Item> tiles;
     const std::array<std::tuple<const char*, std::string, d::Icon>, 6> grid{{
-        {"crop", mediaAssemblyToolTitle(MediaAssemblyTool::crop, env().language), d::Icon::grid}, {"rotate", text("Rotate", "旋转"), d::Icon::rotate},
-        {"mirror", text("Mirror", "镜像"), d::Icon::mirror}, {"adjust", mediaAssemblyToolTitle(MediaAssemblyTool::adjust, env().language), d::Icon::gear},
+        {"crop", mediaAssemblyToolTitle(MediaAssemblyTool::crop, env().language), d::Icon::grid}, {"rotate", text("Rotate", "Rotate"), d::Icon::rotate},
+        {"mirror", text("Mirror", "Mirror"), d::Icon::mirror}, {"adjust", mediaAssemblyToolTitle(MediaAssemblyTool::adjust, env().language), d::Icon::gear},
         {"curves", mediaAssemblyToolTitle(MediaAssemblyTool::curves, env().language), d::Icon::lyric},
         {"levels", mediaAssemblyToolTitle(MediaAssemblyTool::levels, env().language), d::Icon::apps}}};
     for (std::size_t index = 0; index < grid.size(); ++index) {
@@ -267,7 +267,7 @@ void MediaAssemblyCanvas::buildTiles(d::Page& page, d::Layer& panel, bool enable
         tiles.push_back({name, title, icon, {double(index % 2) * (width + 6), 42 + double(index / 2) * 68, width, 62}});
     }
     double y = 42 + 3 * 68;
-    std::vector<std::tuple<std::string, std::string, d::Icon>> wide{{"reset", text("Reset all", "全部重置"), d::Icon::reset}};
+    std::vector<std::tuple<std::string, std::string, d::Icon>> wide{{"reset", text("Reset all", "Reset all"), d::Icon::reset}};
     const auto& document = controller_->session().document();
     if (document && document->video) wide.emplace(wide.begin(), "trim", mediaAssemblyToolTitle(MediaAssemblyTool::trim, env().language), d::Icon::timer);
     for (auto& [name, title, icon] : wide) {
@@ -288,7 +288,7 @@ void MediaAssemblyCanvas::buildTiles(d::Page& page, d::Layer& panel, bool enable
 }
 // Back, the tool's name and (except Crop) an icon-only reset (spec §3.10 .thd).
 void MediaAssemblyCanvas::buildToolHeader(MediaAssemblyTool tool, d::Page& page, d::Layer& panel, bool enabled) {
-    auto& back = page.make<d::IconButton>("toolBack", text("Back", "返回"), d::Icon::back, d::IconButton::Style::back);
+    auto& back = page.make<d::IconButton>("toolBack", text("Back", "Return"), d::Icon::back, d::IconButton::Style::back);
     back.onActivate = [this] { closeTool(); };
     const bool resettable = tool != MediaAssemblyTool::crop;
     const auto& p = env().palette;
@@ -300,7 +300,7 @@ void MediaAssemblyCanvas::buildToolHeader(MediaAssemblyTool tool, d::Page& page,
     page.add(back);
     if (!resettable) return;
     auto& reset = page.make<d::Button>("toolReset", "", d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
-    reset.label = text("Reset", "重置");
+    reset.label = text("Reset", "Reset");
     reset.place({panelFrame.width - reset.preferredWidth(), 44});
     reset.setEnabled(enabled);
     reset.onActivate = [this, tool] { resetTool(tool); };
@@ -309,10 +309,10 @@ void MediaAssemblyCanvas::buildToolHeader(MediaAssemblyTool tool, d::Page& page,
 }
 void MediaAssemblyCanvas::buildCropPage(d::Page& page, d::Layer& panel, bool enabled) {
     buildToolHeader(MediaAssemblyTool::crop, page, panel, enabled);
-    auto& reset = page.make<d::Button>("cropReset", text("Reset crop", "重置裁剪"), d::Icon::reset, d::Button::Kind::secondary);
+    auto& reset = page.make<d::Button>("cropReset", text("Reset crop", "Reset crop"), d::Icon::reset, d::Button::Kind::secondary);
     reset.place({0, 78}, panelFrame.width);
     reset.onActivate = [this] { auto value = controller_->session().adjustments(); value.crop = {}; updateAdjustments(std::move(value)); };
-    auto& done = page.make<d::Button>("cropDone", text("Done", "完成"), d::Icon::check, d::Button::Kind::primary);
+    auto& done = page.make<d::Button>("cropDone", text("Done", "Done"), d::Icon::check, d::Button::Kind::primary);
     done.place({0, 116}, panelFrame.width);
     done.onActivate = [this] { closeTool(); };
     for (d::Button* button : {&reset, &done}) {
@@ -480,7 +480,7 @@ void MediaAssemblyCanvas::selectFilter(MediaAssemblyFilter filter) {
 void MediaAssemblyCanvas::addSticker(MediaAssemblyStickerKind kind) {
     const auto& document = controller_->session().document();
     if (!isEditable() || !document || document->video) return;
-    if (controller_->session().adjustments().stickers.size() >= 16) { toast(d::Icon::x, "Sticker limit", "最多 16 个贴纸"); return; }
+    if (controller_->session().adjustments().stickers.size() >= 16) { toast(d::Icon::x, "Sticker limit", "Sticker limit"); return; }
     MediaAssemblySticker item;
     item.id = services_.uuid ? services_.uuid() : std::string(); item.kind = kind; item.x = .5; item.y = .5; item.size = .25; item.rotation = 0;
     if (item.id.empty()) return;
@@ -490,14 +490,14 @@ void MediaAssemblyCanvas::addSticker(MediaAssemblyStickerKind kind) {
 }
 void MediaAssemblyCanvas::confirmReset() {
     d::ConfirmRequest request;
-    request.id = "mediaReset"; request.title = text("Reset all edits?", "重置所有编辑？");
-    request.message = text("Filters, adjustments, crop and stickers", "滤镜、调整、裁剪与贴纸");
-    request.confirmTitle = text("Reset", "重置"); request.icon = d::Icon::reset;
+    request.id = "mediaReset"; request.title = text("Reset all edits?", "Reset all edits?");
+    request.message = text("Filters, adjustments, crop and stickers", "Filters, adjustments, crop and stickers");
+    request.confirmTitle = text("Reset", "Reset"); request.icon = d::Icon::reset;
     confirm(std::move(request), [this] {
         if (!isEditable()) return;
         selectedSticker_.clear();
         controller_->reset(now());
-        toast(d::Icon::reset, "Edits reset", "已重置");
+        toast(d::Icon::reset, "Edits reset", "Edits reset");
     });
 }
 
@@ -506,7 +506,7 @@ void MediaAssemblyCanvas::openSourceMenu(const d::Control& anchor) {
     if (isExporting()) return;
     std::vector<d::Menu::Item> items(2);
     items[0].id = "finder"; items[0].title = std::string(core::translated(core::chooseInFileExplorer, env().language));
-    items[1].id = "shelf"; items[1].title = text("Choose from Shelf", "从暂存架选择");
+    items[1].id = "shelf"; items[1].title = text("Choose from Shelf", "Choose from Shelf");
     openMenu("open", std::move(items), anchor, std::nullopt, [this, anchor = anchor.id()](const d::Menu::Item& item) {
         if (item.id == "finder") { chooseFile(); return; }
         // The anchor held by id (the Mac's weak anchor): the header's Open or the stage's.
@@ -521,7 +521,7 @@ void MediaAssemblyCanvas::openShelfMenu(const d::Control* anchor) {
     std::vector<MediaAssemblyShelfChoice> choices;
     if (services_.shelfChoices) for (auto& choice : services_.shelfChoices()) if (choice.supported) choices.push_back(std::move(choice));
     std::vector<d::Menu::Item> items;
-    if (choices.empty()) { d::Menu::Item item; item.id = "empty"; item.title = text("Shelf is empty", "暂存架为空"); item.enabled = false; items.push_back(std::move(item)); }
+    if (choices.empty()) { d::Menu::Item item; item.id = "empty"; item.title = text("Shelf is empty", "Shelf is empty"); item.enabled = false; items.push_back(std::move(item)); }
     std::vector<std::string> ids;
     for (const auto& choice : choices) { d::Menu::Item item; item.id = choice.id; item.title = choice.title; item.enabled = choice.available; items.push_back(std::move(item)); ids.push_back(choice.id); }
     openMenu("shelf", std::move(items), *anchor, std::nullopt, [this, ids = std::move(ids)](const d::Menu::Item& item) {
@@ -561,9 +561,9 @@ void MediaAssemblyCanvas::confirmClose() {
     if (!document || isExporting() || closing_) return;
     const bool edited = controller_->session().adjustments() != MediaAssemblyAdjustments{};
     d::ConfirmRequest request;
-    request.id = "mediaClose"; request.title = text("Close this file?", "关闭此文件？");
-    request.message = edited ? text("Unexported edits are discarded", "未导出的编辑将被丢弃") : document->name;
-    request.confirmTitle = text("Close", "关闭"); request.danger = edited; request.icon = d::Icon::x;
+    request.id = "mediaClose"; request.title = text("Close this file?", "Close this file?");
+    request.message = edited ? text("Unexported edits are discarded", "Unexported edits are discarded") : document->name;
+    request.confirmTitle = text("Close", "Close"); request.danger = edited; request.icon = d::Icon::x;
     confirm(std::move(request), [this, id = document->id] {
         const auto& current = controller_->session().document();
         if (!current || current->id != id) return;
@@ -592,8 +592,8 @@ void MediaAssemblyCanvas::exportPressed(const d::Control& anchor) {
     const auto& document = session.document();
     if (!document || session.busy() || isExporting()) return;
     std::vector<d::Menu::Item> items(1);
-    items[0].id = "saveAs"; items[0].title = document->animated() ? text("Save first frame as…", "将首帧另存为…") : text("Save As…", "另存为…");
-    if (document->kind != MediaAssemblyKind::gif) { d::Menu::Item item; item.id = "overwrite"; item.title = text("Overwrite original", "覆盖原文件"); items.push_back(std::move(item)); }
+    items[0].id = "saveAs"; items[0].title = document->animated() ? text("Save first frame as…", "Save first frame as…") : text("Save As…", "Save As…");
+    if (document->kind != MediaAssemblyKind::gif) { d::Menu::Item item; item.id = "overwrite"; item.title = text("Overwrite original", "Overwrite original"); items.push_back(std::move(item)); }
     openMenu("export", std::move(items), anchor, std::nullopt, [this, id = document->id](const d::Menu::Item& item) {
         const auto& current = controller_->session().document();
         if (!current || current->id != id) return;
@@ -607,8 +607,8 @@ void MediaAssemblyCanvas::saveAs(const MediaAssemblyDocumentInfo& document) {
 }
 void MediaAssemblyCanvas::confirmOverwrite(const MediaAssemblyDocumentInfo& document) {
     d::ConfirmRequest request;
-    request.id = "mediaOverwrite"; request.title = text("Replace the original file?", "覆盖原文件？");
-    request.message = document.name; request.confirmTitle = text("Overwrite", "覆盖"); request.danger = true; request.icon = d::Icon::export_;
+    request.id = "mediaOverwrite"; request.title = text("Replace the original file?", "Replace the original file?");
+    request.message = document.name; request.confirmTitle = text("Overwrite", "Overwrite"); request.danger = true; request.icon = d::Icon::export_;
     confirm(std::move(request), [this, id = document.id, path = document.path] {
         const auto& current = controller_->session().document();
         if (current && current->id == id) startExport(path, true, *current, true);
@@ -665,7 +665,7 @@ void MediaAssemblyCanvas::exportTick() {
     else if (target > shown) shown = std::min(target, shown + std::max(.07, (target - shown) * .35));
     exportShown_ = shown;
     header().setCounter(counterText());
-    stage().setExport(shown, text("Exporting", "正在导出"));
+    stage().setExport(shown, text("Exporting", "Exporting"));
     if (!session.exporting() && exportOutcome_ && shown >= 1) finishExportDisplay();
 }
 void MediaAssemblyCanvas::finishExportDisplay() {
@@ -674,8 +674,8 @@ void MediaAssemblyCanvas::finishExportDisplay() {
     exportShown_.reset(); exportOutcome_.reset();
     if (renderedLanguage()) rerender();
     if (!isActive() || !outcome) return;
-    if (*outcome == ExportOutcome::saved) toast(d::Icon::export_, "Exported", "已导出", exportName_);
-    else toast(d::Icon::export_, "Exported", "已覆盖原文件");
+    if (*outcome == ExportOutcome::saved) toast(d::Icon::export_, "Exported", "Exported", exportName_);
+    else toast(d::Icon::export_, "Exported", "Exported");
 }
 
 // MARK: Stage (:695-794)
@@ -747,7 +747,7 @@ void MediaAssemblyCanvas::layoutStage() {
     auto& stage = this->stage();
     const auto& session = controller_->session();
     const auto document = session.document();
-    stage.setEmpty(!document && !closing_, text("Open an image or video", "打开图片或视频"));
+    stage.setEmpty(!document && !closing_, text("Open an image or video", "Open an image or video"));
     relabelStageControls();
     if (!document) {
         stage.setStickers({}, {}); stage.setSelection(nullptr, {}); stage.setCrop(std::nullopt, {});
@@ -771,7 +771,7 @@ void MediaAssemblyCanvas::layoutStage() {
     const bool playing = session.view().playing;
     stage.setPlayer(playing);
     stage.setPlayback(document->video && !isExporting() && tool_ != MediaAssemblyTool::trim, playing, session.currentTime(), document->duration);
-    stage.setExport(isExporting() ? std::optional(exportShown_.value_or(session.progress())) : std::nullopt, text("Exporting", "正在导出"));
+    stage.setExport(isExporting() ? std::optional(exportShown_.value_or(session.progress())) : std::nullopt, text("Exporting", "Exporting"));
 }
 Point MediaAssemblyCanvas::stagePoint(Point point) { return {point.x - stageOrigin.x, point.y - stageOrigin.y}; }
 void MediaAssemblyCanvas::zoomStep(double factor) {
@@ -997,15 +997,15 @@ void MediaAssemblyCanvas::accessibilityItems(std::vector<d::AccessibilityItem>& 
         const auto frame = offset(imageRect(), stageOrigin);
         const std::array<std::pair<const char*, double>, 4> edges{{{"X₁", crop.x}, {"Y₁", crop.y}, {"X₂", crop.x + crop.width}, {"Y₂", crop.y + crop.height}}};
         for (std::size_t index = 0; index < edges.size(); ++index)
-            out.push_back(slider("crop.edge" + std::to_string(index), text("Crop", "裁剪") + " " + edges[index].first, edges[index].second, 0, 1, .01,
+            out.push_back(slider("crop.edge" + std::to_string(index), text("Crop", "Crop") + " " + edges[index].first, edges[index].second, 0, 1, .01,
                 fixed("%.2f", edges[index].second), frame));
     } else if (const auto* item = selectedItem()) {
         const auto frame = offset(MediaAssemblyViewport::stickerRect(*item, stickerBase(imageRect())), stageOrigin);
-        const auto sticker = text("Sticker", "贴纸");
+        const auto sticker = text("Sticker", "Sticker");
         out.push_back(slider("sticker.x", sticker + " X", item->x, 0, 1, .01, fixed("%.2f", item->x), frame));
         out.push_back(slider("sticker.y", sticker + " Y", item->y, 0, 1, .01, fixed("%.2f", item->y), frame));
-        out.push_back(slider("sticker.size", text("Size", "大小"), item->size, .05, 1, .01, fixed("%.2f", item->size), frame));
-        out.push_back(slider("sticker.rotation", text("Rotate", "旋转"), item->rotation, -360, 360, 3, fixed("%.0f°", item->rotation), frame));
+        out.push_back(slider("sticker.size", text("Size", "SIZE"), item->size, .05, 1, .01, fixed("%.2f", item->size), frame));
+        out.push_back(slider("sticker.rotation", text("Rotate", "Rotate"), item->rotation, -360, 360, 3, fixed("%.0f°", item->rotation), frame));
     }
 }
 bool MediaAssemblyCanvas::adjustAccessibilitySlider(std::string_view id, double value, double now) {

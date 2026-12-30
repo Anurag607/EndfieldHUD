@@ -10,30 +10,30 @@ enum HUDModule: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .notes: return L10n.text("Notes", "便笺")
-        case .fileShelf: return L10n.text("Temporary File Shelf", "文件暂存架")
-        case .clipboard: return L10n.text("Clipboard Cache", "剪贴板")
-        case .volume: return L10n.text("Volume", "音量")
-        case .account: return L10n.text("Account Linking", "账户绑定")
-        case .nowPlaying: return L10n.text("Now Playing", "当前播放")
-        case .projection: return L10n.text("Projection", "投影")
-        case .reader: return L10n.text("E-Reader", "阅读器")
-        case .archive: return L10n.text("Archive", "档案库")
-        case .mediaAssembly: return L10n.text("Media Assembly", "影像加工")
-        case .calendar: return L10n.text("Calendar", "日历")
-        case .minigame: return L10n.text("Closure's Minigame", "可露希尔的小游戏")
-        case .workMode: return L10n.text("Work Mode", "工作模式")
-        case .eventLog: return L10n.text("Event Log", "事件日志")
-        case .map: return L10n.text("Map", "地图")
-        case .addApp: return L10n.text("+ Add App", "+ 添加应用")
-        case .system: return L10n.text("System", "系统")
-        case .display: return L10n.text("Display", "显示")
-        case .hotkeys: return L10n.text("Hotkeys", "快捷键")
-        case .about: return L10n.text("About", "关于")
-        case .storage: return L10n.text("Storage", "存储")
-        case .activityMonitor: return L10n.text("Activity Monitor", "活动监视器")
-        case .power: return L10n.text("Power", "电源")
-        case .profile: return L10n.text("Personal Profile", "个人名片")
+        case .notes: return L10n.text("Notes")
+        case .fileShelf: return L10n.text("Temporary File Shelf", "File Shelf")
+        case .clipboard: return L10n.text("Clipboard Cache")
+        case .volume: return L10n.text("Volume")
+        case .account: return L10n.text("Account Linking", "Account")
+        case .nowPlaying: return L10n.text("Now Playing")
+        case .projection: return L10n.text("Projection")
+        case .reader: return L10n.text("E-Reader")
+        case .archive: return L10n.text("Archive")
+        case .mediaAssembly: return L10n.text("Media Assembly")
+        case .calendar: return L10n.text("Calendar")
+        case .minigame: return L10n.text("Closure's Minigame")
+        case .workMode: return L10n.text("Work Mode")
+        case .eventLog: return L10n.text("Event Log")
+        case .map: return L10n.text("Map")
+        case .addApp: return L10n.text("+ Add App")
+        case .system: return L10n.text("System")
+        case .display: return L10n.text("Display")
+        case .hotkeys: return L10n.text("Hotkeys")
+        case .about: return L10n.text("About")
+        case .storage: return L10n.text("Storage")
+        case .activityMonitor: return L10n.text("Activity Monitor", "Activity")
+        case .power: return L10n.text("Power", "Source")
+        case .profile: return L10n.text("Personal Profile", "PERSONAL PROFILE")
         }
     }
 
@@ -76,7 +76,7 @@ enum HUDModule: String, CaseIterable {
             : CGRect(x: 300, y: 152, width: 400, height: 334)
     }
     var navigationTitle: String {
-        self == .power ? L10n.text("Power / Device Battery", "电源 / 设备电量") : title
+        self == .power ? L10n.text("Power / Device Battery") : title
     }
 
     var group: HUDModuleGroup {

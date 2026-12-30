@@ -1,13 +1,13 @@
 #pragma once
-// EndfieldHUD Windows package format (portable; no file system or OS calls).
+// Aster Windows package format (portable; no file system or OS calls).
 //
 // Release artifacts produced by packaging/stage_release.cmake from the
-// EndfieldHUD install tree (cmake --install ... --component EndfieldHUD):
+// Aster install tree (cmake --install ... --component EndfieldHUD):
 //
-//   EndfieldHUD-<release>-build<N>-windows-x64-portable.zip
-//       EndfieldHUD/ EndfieldHUD.exe, THIRD-PARTY-NOTICES.txt, fonts/,
+//   Aster-<release>-build<N>-windows-x64-portable.zip
+//       Aster/ Aster.exe, THIRD-PARTY-NOTICES.txt, fonts/,
 //       resources/ (the install tree)
-//   EndfieldHUD-<release>-build<N>-windows-x64-setup.exe
+//   Aster-<release>-build<N>-windows-x64-setup.exe
 //       [setup stub PE image][payload][zero padding][trailer]
 //
 // Payload (all integers little-endian):
@@ -38,11 +38,11 @@ public:
     using std::runtime_error::runtime_error;
 };
 
-inline constexpr std::string_view productName = "EndfieldHUD";
+inline constexpr std::string_view productName = "Aster";
 inline constexpr std::string_view publisherName = "DDDuoDuo";
 inline constexpr std::string_view productURL = "https://github.com/DDDuoDuo/EndfieldHUD";
-inline constexpr std::string_view payloadFormat = "EndfieldHUD.Windows.Payload";
-inline constexpr std::string_view installManifestFormat = "EndfieldHUD.Windows.Install";
+inline constexpr std::string_view payloadFormat = "Aster.Windows.Payload";
+inline constexpr std::string_view installManifestFormat = "Aster.Windows.Install";
 inline constexpr int payloadSchema = 1;
 inline constexpr int installManifestSchema = 1;
 inline constexpr std::array<std::uint8_t, 8> payloadMagic{'E', 'H', 'U', 'D', 'P', 'A', 'Y', '1'};
@@ -63,14 +63,14 @@ inline constexpr std::uint64_t maximumPayloadBytes = 4ull * 1024ull * 1024ull * 
 // shipped in a payload; the uninstaller is added to the payload only. The
 // third-party notices ship in every release package (the release packer
 // refuses a tree without them; packaging/third-party-notices.json).
-inline constexpr std::string_view applicationExecutable = "EndfieldHUD.exe";
+inline constexpr std::string_view applicationExecutable = "Aster.exe";
 inline constexpr std::string_view uninstallerExecutable = "uninstall.exe";
-inline constexpr std::string_view installManifestName = "EndfieldHUD.install.json";
+inline constexpr std::string_view installManifestName = "Aster.install.json";
 inline constexpr std::string_view thirdPartyNoticesName = "THIRD-PARTY-NOTICES.txt";
 
 // Supported Windows: Windows 11 (build 22000) or later. The HUD's blurred
 // background needs DWMWA_USE_HOSTBACKDROPBRUSH, which Windows provides from
-// build 22000; EndfieldHUD.exe cannot start without it, so Setup refuses to
+// build 22000; Aster.exe cannot start without it, so Setup refuses to
 // install below it.
 inline constexpr std::uint32_t minimumWindowsBuild = 22000;
 constexpr bool supportedWindowsBuild(std::uint32_t build) noexcept { return build >= minimumWindowsBuild; }
@@ -157,7 +157,7 @@ inline constexpr std::size_t trailerSearchBytes = trailerBytes + 14; // trailer,
 // trailer.
 Trailer locateTrailer(std::span<const std::uint8_t> tail, std::uint64_t contentEnd, std::uint64_t imageEnd);
 
-// Install manifest (EndfieldHUD.install.json in the install root): the exact
+// Install manifest (Aster.install.json in the install root): the exact
 // files the installer wrote, read by upgrade and uninstall. Foreign files in
 // the install root are never removed.
 struct InstalledFile {
@@ -179,5 +179,5 @@ InstallManifest decodeInstallManifest(std::string_view json);
 
 // Release artifact names: extra assets on the shared "v<release>" GitHub
 // release, next to the Mac files (packaging/update_check.hpp).
-std::string releaseArtifactStem(const ProductVersion&); // EndfieldHUD-1.3.0-build19-windows-x64
+std::string releaseArtifactStem(const ProductVersion&); // Aster-1.3.0-build19-windows-x64
 } // namespace endfield::packaging

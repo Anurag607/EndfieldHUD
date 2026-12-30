@@ -14,7 +14,7 @@
 // are stored, never a failure. Files are read and written only on the shared
 // utility executor; the owner thread keeps a small in-memory index (hash,
 // size, last use). The directory lives under the per-user data root
-// (%LOCALAPPDATA%\EndfieldHUD\v1, current-user ACL).
+// (%LOCALAPPDATA%\Aster\v1, current-user ACL).
 #include "app/utility_executor.hpp"
 #include "native/now_playing_web.hpp"
 #include <cstdint>

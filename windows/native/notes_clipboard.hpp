@@ -8,7 +8,7 @@
 // document's own line breaks; CF_UNICODETEXT carries CRLF for other Windows
 // applications. A copy from a rich field also writes a private registered
 // format holding the source NotesRichText v1 runs, so formatting round-trips
-// between EndfieldHUD fields as the Mac RTF pasteboard does. Foreign rich
+// between Aster fields as the Mac RTF pasteboard does. Foreign rich
 // formats (RTF/HTML) paste as plain text in the current typing style.
 #include "core/notes_rich_text.hpp"
 #include "core/notes_paste_import.hpp"

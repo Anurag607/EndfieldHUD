@@ -4,7 +4,7 @@
 //
 // The File Shelf is a BUILT-IN production owner: app/application.cpp
 // constructShelf() builds tools::ShelfService on the persistent data root and
-// registers its DesignModuleOwner as "fileShelf", so EndfieldHUD.exe runs every
+// registers its DesignModuleOwner as "fileShelf", so Aster.exe runs every
 // behaviour below through that service. The shared module cycles render that
 // owner but cannot rename, move or delete originals without touching user
 // data, so this area drives the same production classes in the hidden

@@ -498,7 +498,7 @@ final class HUDSourceWatchView: NSView {
             for id in ids {
                 let element = HUDSourceWatchAccessibilityButton()
                 element.setAccessibilityRole(.button)
-                element.setAccessibilityLabel(quitButtonIDs.contains(id) ? L10n.text("Quit EndfieldHUD", "退出 EndfieldHUD") : HUDModule.profile.title)
+                element.setAccessibilityLabel(quitButtonIDs.contains(id) ? L10n.text("Quit Aster") : HUDModule.profile.title)
                 element.setAccessibilityParent(self)
                 element.performPress = { [weak self] in
                     guard let self else { return false }
@@ -522,7 +522,7 @@ final class HUDSourceWatchView: NSView {
             for direction in [-1, 1] {
                 let element = HUDSourceWatchAccessibilityButton()
                 element.setAccessibilityRole(.button)
-                element.setAccessibilityLabel(direction < 0 ? L10n.text("Scroll modules up", "向上滚动模块") : L10n.text("Scroll modules down", "向下滚动模块"))
+                element.setAccessibilityLabel(direction < 0 ? L10n.text("Scroll modules up") : L10n.text("Scroll modules down"))
                 element.setAccessibilityParent(self)
                 element.performPress = { [weak self] in self?.scrollDesktopNavigation(direction) ?? false }
                 element.setAccessibilityHidden(true)
@@ -839,14 +839,14 @@ final class HUDSourceWatchView: NSView {
         desktopEntries = HUDDesktopWatchNavigation.entries(shortcuts: desktopEntries.compactMap(\.shortcut))
         bindDesktopButtons(desktopBindings)
         for id in quitButtonIDs {
-            accessibilityButtons[id]?.setAccessibilityLabel(L10n.text("Quit EndfieldHUD", "退出 EndfieldHUD"))
+            accessibilityButtons[id]?.setAccessibilityLabel(L10n.text("Quit Aster"))
         }
         if let card = document.desktopProfileCard {
             accessibilityButtons[card.scene.rootID]?.setAccessibilityLabel(HUDModule.profile.title)
         }
         for (direction, element) in desktopScrollButtons {
-            element.setAccessibilityLabel(direction < 0 ? L10n.text("Scroll modules up", "向上滚动模块")
-                : L10n.text("Scroll modules down", "向下滚动模块"))
+            element.setAccessibilityLabel(direction < 0 ? L10n.text("Scroll modules up")
+                : L10n.text("Scroll modules down"))
         }
         if let input = desktopProfileInput {
             setDesktopProfile(input.0, avatar: input.1, background: input.2, avatarOrientation: input.3)
@@ -1950,7 +1950,7 @@ final class HUDSourceWatchView: NSView {
         if !desktopArrangeTargets.isEmpty, entry.target.group == .right {
             return HUDModuleLayout.arrangeHelp(draggable: desktopArrangeTargets.contains(entry.target))
         }
-        return entry.target.module?.title ?? (L10n.text("Open ", "打开 ") + entry.title)
+        return entry.target.module?.title ?? (L10n.text("Open ") + entry.title)
     }
 
     /// Arranging started, ended or lifted another tile: the bound buttons'
@@ -2078,7 +2078,7 @@ final class HUDSourceWatchView: NSView {
                 default: break
                 }
             } else if L10n.resolvedLanguage == .japanese && entry.target.module == .fileShelf {
-                caption = "一時ファイル\nシェルフ"
+                caption = "Temporary File\nShelf"
             }
             layers.text.string = caption
             layers.text.isWrapped = entry.target.module != nil && !(L10n.isChinese && entry.target.module == .fileShelf)
@@ -2094,7 +2094,7 @@ final class HUDSourceWatchView: NSView {
         guard desktopMode, let card = document.desktopProfileCard else { return }
         desktopProfileInput = (profile, avatar, background, avatarOrientation)
         let accent = profile.resolvedAccent(fallback: HUDRuntimeAppearance.accent).usingColorSpace(.sRGB) ?? .white
-        let key = ProfileKey(strings: [profile.displayedName, desktopUIDRedacted ? "" : profile.displayedUID, L10n.text("Authority", "权限等级"), L10n.text("MAX", "满级")],
+        let key = ProfileKey(strings: [profile.displayedName, desktopUIDRedacted ? "" : profile.displayedUID, L10n.text("Authority"), L10n.text("MAX")],
             values: [Double(profile.permissionLevel), profile.avatarZoom, profile.avatarOffsetX, profile.avatarOffsetY,
                 profile.thumbnailOffsetX, profile.thumbnailOffsetY, profile.thumbnailZoom, Double(avatarOrientation),
                 Double(accent.redComponent), Double(accent.greenComponent), Double(accent.blueComponent)],
@@ -2103,8 +2103,8 @@ final class HUDSourceWatchView: NSView {
         desktopProfileKey = key
         let level = min(60, max(1, profile.permissionLevel))
         let captions = ["managerName": profile.displayedName, "managerNumber": desktopUIDRedacted ? "UID:" : "UID: " + profile.displayedUID,
-            "managerLevel": String(level), "managerLevelLabel": L10n.text("Authority", "权限等级"),
-            "progressTxt": level == 60 ? L10n.text("MAX", "满级") : ""]
+            "managerLevel": String(level), "managerLevelLabel": L10n.text("Authority"),
+            "progressTxt": level == 60 ? L10n.text("MAX") : ""]
         CATransaction.begin(); CATransaction.setDisableActions(true)
         for (binding, caption) in captions {
             guard let id = card.node(binding), let component = document.component("UIText", on: id),
@@ -2273,7 +2273,7 @@ final class HUDSourceWatchView: NSView {
         for (id, element) in accessibilityButtons {
             guard let target = actionsByID[id]?.target, selectionChanged(target) else { continue }
             element.setAccessibilityValue(target == .module(selectedDesktopModule)
-                ? L10n.text("Selected", "已选择") : L10n.text("Not selected", "未选择"))
+                ? L10n.text("Selected") : L10n.text("Not selected"))
         }
         for (labelID, layers) in desktopLabels {
             if desktopProfileLabelIDs.contains(labelID) { continue }
@@ -2401,7 +2401,9 @@ final class HUDSourceWatchView: NSView {
     }
 
     /// The design canvas's points per design unit before the HUD scale.
-    static func baseDesignScale(_ size: CGSize) -> CGFloat { max(0.1, min(size.width / 1100, size.height / 740, 1.15)) }
+    static func baseDesignScale(_ size: CGSize) -> CGFloat {
+        HUDDisplayScaling.scale(for: size)
+    }
 
     /// Windows' display adaptation (checklist 13), measured on the centre
     /// plane: the factor by which the design canvas grows where the capped

@@ -55,7 +55,7 @@ final class MediaAssemblyEngine {
             generator.maximumSize = CGSize(width: Self.maximumPreviewDimension, height: Self.maximumPreviewDimension)
             generator.requestedTimeToleranceBefore = CMTime(seconds: 0.08, preferredTimescale: 600)
             generator.requestedTimeToleranceAfter = CMTime(seconds: 0.08, preferredTimescale: 600)
-            image = try generator.copyCGImage(at: CMTime(seconds: max(0, min(document.duration - 0.001, time)), preferredTimescale: 600), actualTime: nil)
+            image = try MediaAssetAccess.image(generator, at: CMTime(seconds: max(0, min(document.duration - 0.001, time)), preferredTimescale: 600))
         } else {
             guard let source = CGImageSourceCreateWithURL(access.url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
                   let result = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -142,20 +142,38 @@ final class MediaAssemblyEngine {
             return (item, access)
         } catch { access.close(); throw error }
     }
-    static func composition(asset: AVAsset, adjustments: MediaAssemblyAdjustments, maximumDimension: CGFloat? = nil) throws -> AVMutableVideoComposition {
-        guard adjustments.isValid, adjustments.stickers.isEmpty, let track = asset.tracks(withMediaType: .video).first else { throw MediaAssemblyError.unsupported }
-        let oriented = track.naturalSize.applying(track.preferredTransform)
-        let size = outputSize(CGSize(width: abs(oriented.width), height: abs(oriented.height)), adjustments: adjustments, maximumDimension: maximumDimension, even: true)
+    static func composition(asset: AVAsset, adjustments: MediaAssemblyAdjustments,
+                            maximumDimension: CGFloat? = nil) throws -> AVVideoComposition {
+        guard adjustments.isValid, adjustments.stickers.isEmpty else { throw MediaAssemblyError.unsupported }
+        let metadata = try MediaAssetAccess.metadata(asset)
+        let oriented = metadata.size.applying(metadata.transform)
+        let size = outputSize(CGSize(width: abs(oriented.width), height: abs(oriented.height)),
+                              adjustments: adjustments, maximumDimension: maximumDimension, even: true)
         guard size.width <= 16384 && size.height <= 16384 else { throw MediaAssemblyError.unsupportedExport }
-        let instruction = MediaAssemblyVideoInstruction(trackID: track.trackID, transform: track.preferredTransform,
-            range: CMTimeRange(start: .zero, duration: asset.duration), adjustments: adjustments)
-        let result = AVMutableVideoComposition(); result.customVideoCompositorClass = MediaAssemblyVideoCompositor.self
-        result.renderSize = size
-        let fps = max(1, min(120, Double(track.nominalFrameRate > 0 ? track.nominalFrameRate : 30)))
-        result.frameDuration = CMTime(seconds: 1 / fps, preferredTimescale: 60_000)
-        result.instructions = [instruction]; result.sourceTrackIDForFrameTiming = track.trackID
+        let instruction = MediaAssemblyVideoInstruction(trackID: metadata.trackID, transform: metadata.transform,
+            range: CMTimeRange(start: .zero, duration: metadata.duration), adjustments: adjustments)
+        let fps = max(1, min(120, Double(metadata.frameRate > 0 ? metadata.frameRate : 30)))
+        let frameDuration = CMTime(seconds: 1 / fps, preferredTimescale: 60_000)
+        if #available(macOS 26.0, *) {
+            return AVVideoComposition(configuration: .init(
+                customVideoCompositorClass: MediaAssemblyVideoCompositor.self,
+                frameDuration: frameDuration, instructions: [instruction], renderSize: size,
+                sourceTrackIDForFrameTiming: metadata.trackID))
+        }
+        return legacyComposition(instruction: instruction, size: size, frameDuration: frameDuration,
+                                 trackID: metadata.trackID)
+    }
+
+    @available(macOS, introduced: 10.15, deprecated: 26.0)
+    private static func legacyComposition(instruction: MediaAssemblyVideoInstruction, size: CGSize,
+                                          frameDuration: CMTime, trackID: CMPersistentTrackID) -> AVVideoComposition {
+        let result = AVMutableVideoComposition()
+        result.customVideoCompositorClass = MediaAssemblyVideoCompositor.self
+        result.renderSize = size; result.frameDuration = frameDuration
+        result.instructions = [instruction]; result.sourceTrackIDForFrameTiming = trackID
         return result
     }
+
     /// Caller runs preparation on its serial utility queue; AVFoundation invokes
     /// completion asynchronously. No poller is needed for export progress.
     func export(_ document: MediaAssemblyDocument, adjustments: MediaAssemblyAdjustments, to destination: URL, overwrite: Bool,
@@ -194,16 +212,33 @@ final class MediaAssemblyEngine {
                 let fileType: AVFileType
                 switch target.pathExtension.lowercased() { case "mov": fileType = .mov; case "mp4", "m4v": fileType = .mp4; default: finish(.failure(MediaAssemblyError.unsupportedExport)); return }
                 guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality), session.supportedFileTypes.contains(fileType) else { finish(.failure(MediaAssemblyError.unsupportedExport)); return }
-                session.outputURL = temp; session.outputFileType = fileType
-                do { session.videoComposition = try Self.composition(asset: asset, adjustments: adjustments); session.timeRange = try adjustments.timeRange(duration: document.duration) }
-                catch { finish(.failure(error)); return }
+                do {
+                    session.videoComposition = try Self.composition(asset: asset, adjustments: adjustments)
+                    session.timeRange = try adjustments.timeRange(duration: document.duration)
+                } catch { finish(.failure(error)); return }
                 session.shouldOptimizeForNetworkUse = false
-                ticket.observeCancellation { [weak session] in session?.cancelExport() }
-                ticket.observeProgress { [weak session] in Double(session?.progress ?? 0) }
-                session.exportAsynchronously {
-                    if session.status == .completed { finish(.success(())) }
-                    else { finish(.failure(ticket.isCancelled ? MediaAssemblyError.cancelled : session.error ?? MediaAssemblyError.exportFailed)) }
+                let exportTask = Task {
+                    var progressTask: Task<Void, Never>?
+                    if #available(macOS 15.0, *) {
+                        progressTask = Task {
+                            for await state in session.states(updateInterval: 0.2) {
+                                if Task.isCancelled { break }
+                                if case .exporting(let progress) = state {
+                                    ticket.setProgress(progress.fractionCompleted)
+                                }
+                            }
+                        }
+                    }
+                    defer { progressTask?.cancel() }
+                    do {
+                        try await session.export(to: temp, as: fileType)
+                        ticket.setProgress(1)
+                        finish(.success(()))
+                    } catch {
+                        finish(.failure(ticket.isCancelled ? MediaAssemblyError.cancelled : error))
+                    }
                 }
+                ticket.observeCancellation { exportTask.cancel() }
             } else {
                 do {
                     let type: String
@@ -242,21 +277,20 @@ final class MediaAssemblyEngine {
 private final class MediaAssemblyVideoInstruction: NSObject, AVVideoCompositionInstructionProtocol {
     let timeRange: CMTimeRange
     let enablePostProcessing = false, containsTweening = false
-    let requiredSourceTrackIDs: [NSValue]?
+    var requiredSourceTrackIDs: [NSValue]? { [NSNumber(value: trackID)] }
     let passthroughTrackID = kCMPersistentTrackID_Invalid
     let trackID: CMPersistentTrackID, transform: CGAffineTransform, adjustments: MediaAssemblyAdjustments
     init(trackID: CMPersistentTrackID, transform: CGAffineTransform, range: CMTimeRange, adjustments: MediaAssemblyAdjustments) {
         self.trackID = trackID; self.transform = transform; timeRange = range; self.adjustments = adjustments
-        requiredSourceTrackIDs = [NSNumber(value: trackID)]
     }
 }
 /// One serial renderer per AVFoundation player/export compositor. Requests are
 /// finished on cancellation, and no frame is requested when playback is stopped.
 final class MediaAssemblyVideoCompositor: NSObject, AVVideoCompositing {
-    let sourcePixelBufferAttributes: [String: Any]? = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
-    let requiredPixelBufferAttributesForRenderContext: [String: Any] = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-        kCVPixelBufferIOSurfacePropertiesKey as String: [:]]
-    private let queue = DispatchQueue(label: "EndfieldHUD.MediaAssembly.Video", qos: .userInitiated)
+    let sourcePixelBufferAttributes: [String: any Sendable]? = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+    let requiredPixelBufferAttributesForRenderContext: [String: any Sendable] = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        kCVPixelBufferIOSurfacePropertiesKey as String: [String: Int]()]
+    private let queue = DispatchQueue(label: "Aster.MediaAssembly.Video", qos: .userInitiated)
     private let context = CIContext(options: [.cacheIntermediates: false])
     private let lock = NSLock(); private var generation = 0
     func renderContextChanged(_ newRenderContext: AVVideoCompositionRenderContext) {}
@@ -266,17 +300,52 @@ final class MediaAssemblyVideoCompositor: NSObject, AVVideoCompositing {
             lock.lock(); let cancelled = token != generation; lock.unlock()
             guard !cancelled else { request.finishCancelledRequest(); return }
             do {
-                guard let instruction = request.videoCompositionInstruction as? MediaAssemblyVideoInstruction,
-                      let source = request.sourceFrame(byTrackID: instruction.trackID), let output = request.renderContext.newPixelBuffer() else { throw MediaAssemblyError.exportFailed }
-                var image = CIImage(cvPixelBuffer: source).transformed(by: instruction.transform)
-                image = try MediaAssemblyEngine.apply(instruction.adjustments, to: image, includeStickers: false)
-                let size = request.renderContext.size
-                image = image.transformed(by: CGAffineTransform(scaleX: size.width / image.extent.width, y: size.height / image.extent.height))
-                context.render(image, to: output, bounds: CGRect(origin: .zero, size: size), colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
-                lock.lock(); let stale = token != generation; lock.unlock()
-                if stale { request.finishCancelledRequest() } else { request.finish(withComposedVideoFrame: output) }
+                guard let instruction = request.videoCompositionInstruction as? MediaAssemblyVideoInstruction else {
+                    throw MediaAssemblyError.exportFailed
+                }
+                if #available(macOS 26.0, *) {
+                    guard let source = request.sourceReadOnlyPixelBuffer(byTrackID: instruction.trackID) else {
+                        throw MediaAssemblyError.exportFailed
+                    }
+                    let output = try request.renderContext.makeMutablePixelBuffer()
+                    try source.withUnsafeBuffer { sourceBuffer in
+                        try output.withUnsafeBuffer { outputBuffer in
+                            try self.render(instruction, source: sourceBuffer, output: outputBuffer,
+                                            size: request.renderContext.size)
+                        }
+                    }
+                    if self.isStale(token) { request.finishCancelledRequest() }
+                    else { request.finish(withComposedPixelBuffer: CVReadOnlyPixelBuffer(output)) }
+                } else {
+                    try self.renderLegacy(request, instruction: instruction, token: token)
+                }
             } catch { request.finish(with: error) }
         }
     }
+    private func isStale(_ token: Int) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return token != generation
+    }
+
+    private func render(_ instruction: MediaAssemblyVideoInstruction, source: CVPixelBuffer,
+                        output: CVPixelBuffer, size: CGSize) throws {
+        var image = CIImage(cvPixelBuffer: source).transformed(by: instruction.transform)
+        image = try MediaAssemblyEngine.apply(instruction.adjustments, to: image, includeStickers: false)
+        image = image.transformed(by: CGAffineTransform(scaleX: size.width / image.extent.width,
+                                                       y: size.height / image.extent.height))
+        context.render(image, to: output, bounds: CGRect(origin: .zero, size: size),
+                       colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+    }
+
+    @available(macOS, introduced: 10.15, deprecated: 26.0)
+    private func renderLegacy(_ request: AVAsynchronousVideoCompositionRequest,
+                              instruction: MediaAssemblyVideoInstruction, token: Int) throws {
+        guard let source = request.sourceFrame(byTrackID: instruction.trackID),
+              let output = request.renderContext.newPixelBuffer() else { throw MediaAssemblyError.exportFailed }
+        try render(instruction, source: source, output: output, size: request.renderContext.size)
+        if isStale(token) { request.finishCancelledRequest() }
+        else { request.finish(withComposedVideoFrame: output) }
+    }
+
     func cancelAllPendingVideoCompositionRequests() { lock.lock(); generation += 1; lock.unlock() }
 }

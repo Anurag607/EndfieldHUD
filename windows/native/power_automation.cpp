@@ -102,7 +102,7 @@ public:
             // Projected HUD controls are not tab stops (the HUD routes its keys).
             case UIA_IsKeyboardFocusablePropertyId: *out = flag(false); break;
             case UIA_IsOffscreenPropertyId: *out = flag(!s->screen(e)); break;
-            case UIA_FrameworkIdPropertyId: *out = text("EndfieldHUD"); break;
+            case UIA_FrameworkIdPropertyId: *out = text("Aster"); break;
             default: break;
             }
             return S_OK;

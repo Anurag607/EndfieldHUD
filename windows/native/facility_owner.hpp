@@ -142,7 +142,7 @@ private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
-// Area factory: production readers in EndfieldHUD.exe; synthetic, nominal
+// Area factory: production readers in Aster.exe; synthetic, nominal
 // readings (no alert, no boot log) in hidden coverage and development
 // previews. Null without the shared design Context.
 std::unique_ptr<app::ModuleOwner> facilityModule(const app::ApplicationModuleContext&);

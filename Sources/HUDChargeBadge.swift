@@ -44,7 +44,7 @@ final class HUDChargeBadge {
                       width: rect.width * Self.rendererScale,
                       height: rect.height * Self.rendererScale)
     }
-    var accessibilityLabel: String { renderer.accessibilityLabel() ?? L10n.text("Power / Device Battery", "电量 / 设备电池") }
+    var accessibilityLabel: String { renderer.accessibilityLabel() ?? L10n.text("Power / Device Battery") }
 
     init(scheduler: @escaping Scheduler = HUDChargeBadge.dispatchSchedule) {
         self.scheduler = scheduler

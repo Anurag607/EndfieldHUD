@@ -208,7 +208,7 @@ bool ArchiveState::create(std::string id,double date,std::optional<std::string>c
 }
 std::optional<std::string>ArchiveState::createCategory(std::string id,std::string name,double date){auto&i=*impl_;i.onThread();ArchiveCategory category{std::move(id),i.rules.trimmed(name),date,{},true};validateArchiveCategory(category,i.rules);const auto key=i.rules.categoryNameKey(category.name);for(const auto&c:i.categories)if(i.rules.categoryNameKey(c.name)==key)return c.id;return i.insertDraftCategory(std::move(category));
 }
-std::string ArchiveState::nextCategoryName(core::Language language)const{const auto&i=*impl_;for(auto number=i.categories.size()+1;;++number){const auto n=std::to_string(number);const std::string_view arguments[]{n};auto name=core::localized("Category {0}","分类 {0}",language,arguments);
+std::string ArchiveState::nextCategoryName(core::Language language)const{const auto&i=*impl_;for(auto number=i.categories.size()+1;;++number){const auto n=std::to_string(number);const std::string_view arguments[]{n};auto name=core::localized("Category {0}","Category {0}",language,arguments);
     if(!archiveCategoryNameIssue(name,i.categories,i.rules)||number>2*archiveMaximumCategories)return name;}}
 std::optional<std::string>ArchiveState::addCategory(std::string id,double date,core::Language language){auto&i=*impl_;i.onThread();ArchiveCategory category{std::move(id),nextCategoryName(language),date,{},true};validateArchiveCategory(category,i.rules);return i.insertDraftCategory(std::move(category));}
 std::optional<ArchiveCategoryNameIssue>ArchiveState::categoryNameIssue(std::string_view name,const std::optional<std::string>&renaming)const{return archiveCategoryNameIssue(name,impl_->categories,impl_->rules,renaming);}

@@ -11,11 +11,11 @@ final class ClipboardCanvas: HUDDesignCanvas {
         case all, text, link, image, file
         var title: String {
             switch self {
-            case .all: return L10n.text("All", "全部")
-            case .text: return L10n.text("Text", "文字")
-            case .link: return L10n.text("Link", "链接")
-            case .image: return L10n.text("Image", "图片")
-            case .file: return L10n.text("File", "文件")
+            case .all: return L10n.text("All")
+            case .text: return L10n.text("Text")
+            case .link: return L10n.text("Link")
+            case .image: return L10n.text("Image")
+            case .file: return L10n.text("File")
             }
         }
         func matches(_ item: ClipboardItem) -> Bool {
@@ -114,7 +114,7 @@ final class ClipboardCanvas: HUDDesignCanvas {
         let status = store.statusMessage
         defer { lastStatus = status }
         guard isActive, !copying, let status, status != lastStatus else { return }
-        toast(icon: .warn, "Notice", "提示", detail: status)
+        toast(icon: .warn, "Notice", "Notice", detail: status)
     }
 
     // MARK: Page
@@ -123,11 +123,11 @@ final class ClipboardCanvas: HUDDesignCanvas {
         renderedStructure = structure
         cards = []
         let records = store.items, visible = visibleItems
-        let clear = HUDButton(id: "clipboard.clear", title: L10n.text("Clear", "清空"), icon: .trash, kind: .secondary, size: .small, env: env)
+        let clear = HUDButton(id: "clipboard.clear", title: L10n.text("Clear"), icon: .trash, kind: .secondary, size: .small, env: env)
         clear.place(at: .zero)
         clear.isEnabled = records.contains { !$0.isPinned }
         clear.onActivate = { [weak self] in self?.confirmClear() }
-        header.configure(crumbs: ["CLIPBOARD"], code: "MOD-03", title: HUDModuleTitle("Clipboard", "剪贴板缓存"),
+        header.configure(crumbs: ["CLIPBOARD"], code: "MOD-03", title: HUDModuleTitle("Clipboard", "Clipboard"),
                          counter: HUDFormat.pad2(records.count) + "/" + HUDFormat.pad2(store.capacity), showsBack: false, actions: [clear])
 
         let tabs = HUDTabs(id: "clipboard.filter", titles: Filter.allCases.map { ($0.title, nil) }, selectedIndex: filter.rawValue,
@@ -151,28 +151,28 @@ final class ClipboardCanvas: HUDDesignCanvas {
         list = scroll
         let width = HUDMetric.box.width - 6 - (contentHeight > height ? 4 : 0)
         if visible.isEmpty {
-            let empty = HUDEmptyState.bilingual("NO RECORDS", "剪贴板为空", size: CGSize(width: width, height: 250), env: env)
+            let empty = HUDEmptyState.bilingual("NO RECORDS", "NO RECORDS", size: CGSize(width: width, height: 250), env: env)
             HUDMotion.perform { empty.frame.origin = .zero; scroll.content.addSublayer(empty) }
             page.stagger(empty)
         }
         let date = now()
         for (index, item) in visible.enumerated() {
             // Recording mode keeps the title from VoiceOver too.
-            let spoken = context.recordingMode ? L10n.text("Redacted", "已隐藏") : Self.title(item)
+            let spoken = context.recordingMode ? L10n.text("Redacted") : Self.title(item)
             // Row actions (light 24 px icon buttons): pin is lit while pinned; delete is off for a pinned record.
-            let pin = HUDIconButton(id: "clip:\(index):pin", label: (item.isPinned ? L10n.text("Unpin: ", "取消固定：") : L10n.text("Pin: ", "固定："))
+            let pin = HUDIconButton(id: "clip:\(index):pin", label: (item.isPinned ? L10n.text("Unpin: ") : L10n.text("Pin: "))
                                     + spoken, icon: .pin, style: .light, side: 24, iconSize: 13, env: env)
             pin.isOn = item.isPinned
             pin.onActivate = { [weak self] in self?.togglePin(item.id) }
-            let delete = HUDIconButton(id: "clip:\(index):delete", label: L10n.text("Delete: ", "删除：") + spoken, icon: .trash,
+            let delete = HUDIconButton(id: "clip:\(index):delete", label: L10n.text("Delete: ") + spoken, icon: .trash,
                                        style: .light, side: 24, iconSize: 13, env: env)
             delete.isEnabled = !item.isPinned
             delete.onActivate = { [weak self] in self?.remove(item.id) }
             let card = HUDListCard(id: "clip:\(index)", kind: Self.cardKind(item.kind), title: Self.title(item), meta: Self.meta(item),
                                    age: Self.age(of: item.createdAt, now: date), pinned: item.isPinned, width: width,
-                                   thumbnail: context.recordingMode ? nil : item.thumbnail, copyTitle: L10n.text("COPY", "复制"),
+                                   thumbnail: context.recordingMode ? nil : item.thumbnail, copyTitle: L10n.text("COPY", "Copy"),
                                    redacted: context.recordingMode, actions: [pin, delete], env: env)
-            card.label = L10n.text("Copy: ", "复制：") + spoken
+            card.label = L10n.text("Copy: ") + spoken
             card.isFocused = item.id == focusedID
             card.onActivate = { [weak self] in self?.copy(item.id) }
             HUDMotion.perform { card.layer.frame.origin = CGPoint(x: 0, y: CGFloat(index) * pitch); scroll.content.addSublayer(card.layer) }
@@ -203,9 +203,9 @@ final class ClipboardCanvas: HUDDesignCanvas {
         lastStatus = store.statusMessage
         if success {
             cards.first { $0.id == id }?.card.flashCopied()
-            toast(icon: .copy, "Copied", "已复制到剪贴板")
+            toast(icon: .copy, "Copied", "Copied")
         } else {
-            toast(icon: .warn, "Notice", "提示", detail: store.statusMessage ?? L10n.text("Could not restore this item", "无法恢复此项目"))
+            toast(icon: .warn, "Notice", "Notice", detail: store.statusMessage ?? L10n.text("Could not restore this item"))
         }
     }
 
@@ -225,12 +225,12 @@ final class ClipboardCanvas: HUDDesignCanvas {
     private func confirmClear() {
         let removable = store.items.filter { !$0.isPinned }.count, pinned = store.items.count - removable
         guard removable > 0 else { return }
-        let message = pinned > 0 ? L10n.text("\(removable) records / \(pinned) pinned kept", "\(removable) 条记录 / 保留 \(pinned) 条固定记录")
-                                 : L10n.text("\(removable) records", "\(removable) 条记录")
-        confirm(HUDConfirmRequest(id: "clipboard.clear", title: L10n.text("Clear clipboard history?", "清空剪贴板记录？"), message: message,
-                                  confirmTitle: L10n.text("Clear", "清空"), danger: true, icon: .trash)) { [weak self] in
+        let message = pinned > 0 ? L10n.text("\(removable) records / \(pinned) pinned kept")
+                                 : L10n.text("\(removable) records")
+        confirm(HUDConfirmRequest(id: "clipboard.clear", title: L10n.text("Clear clipboard history?"), message: message,
+                                  confirmTitle: L10n.text("Clear"), danger: true, icon: .trash)) { [weak self] in
             guard let self, self.store.clearUnpinned() else { return }
-            self.toast(icon: .trash, "History cleared", "剪贴板记录已清空")
+            self.toast(icon: .trash, "History cleared", "History cleared")
         }
     }
 
@@ -288,9 +288,9 @@ final class ClipboardCanvas: HUDDesignCanvas {
                 && entry.card.layer.bounds.contains(entry.card.layer.convert(point, from: root))
         })?.id, let item = store.items.first(where: { $0.id == id }) else { return false }
         setFocus(id)
-        let items = [HUDMenu.Item(id: "copy", title: L10n.text("Copy", "复制")),
-                     HUDMenu.Item(id: "pin", title: item.isPinned ? L10n.text("Unpin", "取消固定") : L10n.text("Pin", "固定")),
-                     HUDMenu.Item(id: "delete", title: L10n.text("Delete", "删除"), danger: true, separatorBefore: true, enabled: !item.isPinned)]
+        let items = [HUDMenu.Item(id: "copy", title: L10n.text("Copy")),
+                     HUDMenu.Item(id: "pin", title: item.isPinned ? L10n.text("Unpin") : L10n.text("Pin")),
+                     HUDMenu.Item(id: "delete", title: L10n.text("Delete"), danger: true, separatorBefore: true, enabled: !item.isPinned)]
         openMenu(id: "clipboard.menu", items: items, anchorRect: CGRect(x: point.x, y: point.y, width: 1, height: 1), minimumWidth: 150) { [weak self] pick in
             switch pick.id {
             case "copy": self?.copy(id)
@@ -312,7 +312,7 @@ final class ClipboardCanvas: HUDDesignCanvas {
         }
     }
 
-    static func title(_ item: ClipboardItem) -> String { item.kind == .image ? L10n.text("Image", "图片") : item.preview }
+    static func title(_ item: ClipboardItem) -> String { item.kind == .image ? L10n.text("Image") : item.preview }
 
     /// The meta line keeps its triple spaces: `Notes   28 chars`, `Safari`,
     /// `PNG   2880 × 1872`, `Finder   48.2 MB`.
@@ -320,16 +320,16 @@ final class ClipboardCanvas: HUDDesignCanvas {
         let details = item.details
         var parts: [String?]
         switch item.kind {
-        case .text: parts = [details.source, details.characters.map { L10n.text("\($0) chars", "\($0) 字符") }]
+        case .text: parts = [details.source, details.characters.map { L10n.text("\($0) chars") }]
         case .url: parts = [details.source ?? URL(string: item.preview.trimmingCharacters(in: .whitespacesAndNewlines))?.host]
         case .image:
             let size = details.pixelWidth.flatMap { width in details.pixelHeight.map { "\(width) × \($0)" } }
             parts = [details.format, size]
         case .files:
             let extent: String?
-            if let count = details.fileCount, count > 1 { extent = L10n.text("\(count) items", "\(count) 项") }
+            if let count = details.fileCount, count > 1 { extent = L10n.text("\(count) items") }
             else if let bytes = details.byteCount { extent = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
-            else { extent = L10n.text("Folder", "文件夹") }
+            else { extent = L10n.text("Folder") }
             parts = [details.source, extent]
         }
         return parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "   ")
@@ -338,12 +338,12 @@ final class ClipboardCanvas: HUDDesignCanvas {
     /// `NOW`, `2 MIN`, `1 H`, `3 D`.
     static func age(of date: Date, now: Date) -> String {
         let seconds = max(0, Int(now.timeIntervalSince(date)))
-        if seconds < 60 { return L10n.text("NOW", "刚刚") }
+        if seconds < 60 { return L10n.text("NOW") }
         let minutes = seconds / 60
-        if minutes < 60 { return L10n.text("\(minutes) MIN", "\(minutes) 分钟") }
+        if minutes < 60 { return L10n.text("\(minutes) MIN") }
         let hours = minutes / 60
-        if hours < 24 { return L10n.text("\(hours) H", "\(hours) 小时") }
-        return L10n.text("\(hours / 24) D", "\(hours / 24) 天")
+        if hours < 24 { return L10n.text("\(hours) H") }
+        return L10n.text("\(hours / 24) D")
     }
 
     // MARK: Testing

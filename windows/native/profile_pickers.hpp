@@ -50,7 +50,7 @@ std::optional<std::array<double,3>>chooseProfileColor(HWND owner,std::array<doub
     const std::function<void(std::array<double,3>)>&live,ProfilePickerSession* =nullptr);
 // The same picker under a caller-localized UTF-8 title, for the other source
 // NSColorPanel.shared user: Settings > Theme color (HUDSettingsInteraction.
-// chooseColor, title "Theme color" / "主题颜色", continuous, no alpha). The
+// chooseColor, title "Theme color" / "Theme color", continuous, no alpha). The
 // sixteen custom swatches are shared with the card colour, like the one
 // shared panel. A title that is empty, longer than 256 bytes, not UTF-8 or
 // contains NUL throws std::invalid_argument before any dialog is created.

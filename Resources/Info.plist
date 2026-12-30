@@ -5,25 +5,21 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>EndfieldHUD</string>
+	<string>Aster</string>
 	<key>CFBundleExecutable</key>
-	<string>EndfieldHUD</string>
+	<string>Aster</string>
 	<key>CFBundleIconFile</key>
-	<string>AppIcon</string>
+	<string>Aster</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.endfieldcharge.EndfieldCharge</string>
+	<string>local.asterhud.desktop</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
-		<string>zh-Hans</string>
-		<string>zh-Hant</string>
-		<string>ja</string>
-		<string>ko</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>EndfieldHUD</string>
+	<string>Aster</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -50,32 +46,14 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>EndfieldHUD captures audio from apps you explicitly enable to adjust their volume. It does not record or save audio. EndfieldHUD 仅捕获您启用的应用音频以调整音量，不会录制或保存音频</string>
+	<string>Aster captures audio only for apps you enable to adjust their volume locally. Audio is not saved or transmitted.</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>EndfieldHUD reads track information, artwork and volume, and controls playback, in Music or Spotify</string>
+	<string>Aster reads track information, artwork and volume, and controls playback, in Music or Spotify</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 DDDuoDuo. MIT License</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
-	<key>SUAutomaticallyUpdate</key>
-	<true/>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUEnableSystemProfiling</key>
-	<false/>
-	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/DDDuoDuo/EndfieldHUD/main/updates/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>frF1/GVhJm/0NhYiDjcT8uDih2t3/7KH7ZahghWI3c4=</string>
-	<key>SURequireSignedFeed</key>
-	<true/>
-	<key>SUScheduledCheckInterval</key>
-	<integer>21600</integer>
-	<key>SUSignedFeedFailureExpirationInterval</key>
-	<integer>0</integer>
-	<key>SUVerifyUpdateBeforeExtraction</key>
-	<true/>
 </dict>
 </plist>

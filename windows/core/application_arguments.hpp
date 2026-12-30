@@ -7,7 +7,7 @@
 #include <vector>
 
 namespace endfield::core {
-// Production EndfieldHUD.exe command line. The Mac launch arguments keep their
+// Production Aster.exe command line. The Mac launch arguments keep their
 // names and meaning (AppDelegate.applicationDidFinishLaunching); development
 // preview flags are never accepted here. Unknown arguments are ignored, as the
 // Mac app ignores them, but counted so diagnostics can report them without

@@ -276,9 +276,9 @@ Settings Settings::defaults() {
         {"displayMode","whenChargingStarts"},{"displayDuration",3},{"accentHex","FAD41F"},{"theme","dark"},{"scale",1},
         {"placement","topCenter"},{"customScreenID",nullptr},{"customPositionX",.5},{"customPositionY",.9},{"language","system"},
         {"hudScale",1},{"hudOffsetX",0},{"hudOffsetY",0},{"parallaxIntensity",1},{"perspectiveIntensity",1},
-        {"backgroundDarkness",.63},{"blurAmount",.75},{"reduceMotion",false},{"ambientAnimation",true},{"closeOnFocusLost",true},
+        {"backgroundDarkness",.60},{"blurAmount",.20},{"reduceMotion",false},{"ambientAnimation",true},{"closeOnFocusLost",true},
         {"openOnActiveDisplay",true},{"hudDisplayUUID",nullptr},{"hudDisplayName",nullptr},{"launchAtLogin",true},
-        {"batteryAlertsEnabled",true},{"devicePopupEnabled",true},{"lowPowerVisualMode",false},{"applicationIcon","endfield"},
+        {"batteryAlertsEnabled",true},{"devicePopupEnabled",true},{"lowPowerVisualMode",false},{"applicationIcon","aster"},
         {"clockFormat","twentyFourHour"},{"clockStyle","digital"},{"centerLogo","endfield"},{"centerLogoRevision",nullptr},{"alertMetric","battery"},
         {"summonShortcut",Json::Object{{"keyCode",50},{"modifiers",1}}},
         {"summonHotkeyEnabled",true},{"recordingMode",false},{"dailyBootLog",true},{"facilityAlerts",true},{"showsCloseHint",true}
@@ -346,7 +346,7 @@ bool Settings::facilityAlerts() const {return flag(fields,"facilityAlerts",true)
 bool Settings::showsCloseHint() const {return flag(fields,"showsCloseHint",true);}
 std::string Settings::applicationIcon() const {
     const auto& value=fields["applicationIcon"];
-    if(!value.isString()) return "endfield";
+    if(!value.isString()) return "aster";
     return value.string()=="battery"?"watch":value.string();
 }
 std::optional<double> Settings::chargeBarLength() const {return barLength(fields["chargeBarLength"]);}

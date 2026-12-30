@@ -23,9 +23,9 @@ constexpr core::Point offStrip{-10000, -10000};
 // HUDOverlayLayout.Element.sizeTitle: the strip's Size slider of an element.
 std::string sizeTitle(G::Element element, core::Language language) {
     switch (element) {
-    case G::Element::title: return core::localized("Title size", "标题大小", language);
-    case G::Element::sanity: return core::localized("Sanity size", "理智大小", language);
-    case G::Element::alerts: return core::localized("Alerts size", "警报大小", language);
+    case G::Element::title: return core::localized("Title size", "Title size", language);
+    case G::Element::sanity: return core::localized("Sanity size", "Sanity size", language);
+    case G::Element::alerts: return core::localized("Alerts size", "Alerts size", language);
     }
     return {};
 }

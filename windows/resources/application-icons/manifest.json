@@ -1,6 +1,25 @@
 {
   "icons": [
     {
+      "id": "aster",
+      "title": "Aster",
+      "offered": true,
+      "app": {
+        "file": "aster-app.png",
+        "height": 64,
+        "width": 64,
+        "template": false,
+        "sha256": "ced66ade8a33af3ae64ad401770c76b6e35fd13d6159168031bccb9a4e524eda"
+      },
+      "tray": {
+        "file": "aster-tray.png",
+        "height": 40,
+        "width": 40,
+        "template": false,
+        "sha256": "c9c400982df2c7384bb990383d67c62a60f23e2e61549df40716f393facfd430"
+      }
+    },
+    {
       "app": {
         "file": "endfield-app.png",
         "height": 64,

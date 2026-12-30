@@ -18,7 +18,7 @@ bool validAccount(std::string_view account) {
     const auto upper=[](std::string_view id){return ehud::data::validUUID(id)&&std::none_of(id.begin(),id.end(),[](char c){return c>='a'&&c<='f';});};
     return upper(account.substr(0,36))&&upper(account.substr(37));
 }
-std::string entropy(std::string_view account) {return "EndfieldHUD.archive.classified.v1:"+std::string(account);}
+std::string entropy(std::string_view account) {return "Aster.archive.classified.v1:"+std::string(account);}
 }
 DpapiArchivePasswordVault::DpapiArchivePasswordVault(std::filesystem::path directory):directory_(std::move(directory)) {
     if(directory_.empty()||!directory_.is_absolute()||directory_.lexically_normal()!=directory_) fail("An explicit absolute Archive vault directory is required");
@@ -36,7 +36,7 @@ void DpapiArchivePasswordVault::add(std::string_view account,std::string_view da
     const auto file=path(account);
     // add never updates in place: a duplicate is an error (SecItemAdd).
     if(GetFileAttributesW(file.c_str())!=INVALID_FILE_ATTRIBUTES) fail("Duplicate Archive verifier item");
-    std::string record(magic,magic+sizeof magic);record.append(protectForCurrentUser(data,entropy(account),L"EndfieldHUD Archive classified document password verifier"));
+    std::string record(magic,magic+sizeof magic);record.append(protectForCurrentUser(data,entropy(account),L"Aster Archive classified document password verifier"));
     if(record.size()>maximumFileBytes) fail("Archive verifier record is too large");
     writeOwnerOnlyFile(file,record);
 }

@@ -148,13 +148,13 @@ public:
         l.setBounds(size);
         const auto& palette = b.env.palette;
         d::setBorder(l, palette.tone(0x1C1C1C), palette.token(d::ThemeToken::ringField));
-        remove_ = &b.make<d::IconButton>("removeMedia", t("Remove media", "移除媒体"), d::Icon::x);
+        remove_ = &b.make<d::IconButton>("removeMedia", t("Remove media", "Remove media"), d::Icon::x);
         if (count > 1) {
-            previous_ = &b.make<d::IconButton>("mediaPrevious", t("Previous", "上一个"), d::Icon::left);
-            next_ = &b.make<d::IconButton>("mediaNext", t("Next", "下一个"), d::Icon::right);
+            previous_ = &b.make<d::IconButton>("mediaPrevious", t("Previous", "Previous"), d::Icon::left);
+            next_ = &b.make<d::IconButton>("mediaNext", t("Next", "Next"), d::Icon::right);
         }
         const std::string kind = reference["kind"].isString() ? reference["kind"].string() : "image";
-        if (kind != "image") play_ = &b.make<d::IconButton>("mediaPlay", playing ? t("Pause", "暂停") : t("Play", "播放"), playing ? d::Icon::pause : d::Icon::play);
+        if (kind != "image") play_ = &b.make<d::IconButton>("mediaPlay", playing ? t("Pause", "Pause") : t("Play", "Play"), playing ? d::Icon::pause : d::Icon::play);
         // A 16:10 preview as tall as the strip allows; the details sit to its right.
         preview_ = &b.layer("archive.media.preview");
         preview_->setFrame({8, 8, std::round((size.height - 16) * 1.6), size.height - 16});
@@ -179,7 +179,7 @@ public:
             x += 36;
         }
         if (kind == "video") {
-            seek_ = &b.make<SeekBar>("mediaSeek", t("Seek", "进度"), size.width - x - 6 - 12);
+            seek_ = &b.make<SeekBar>("mediaSeek", t("Seek", "Seek"), size.width - x - 6 - 12);
             seek_->layer().setOrigin({x + 6, size.height - 8 - 22});
             l.add(seek_->layer());
         }
@@ -238,7 +238,7 @@ public:
             l.add(bar); bars_.push_back(&bar); texts_.push_back(lines[index]);
             y += height + (index == 0 ? 16 : 9);
         }
-        auto& stampText = d::makeText(b, "archive.stamp.text", t("CLASSIFIED", "机密"),
+        auto& stampText = d::makeText(b, "archive.stamp.text", t("CLASSIFIED", "CLASSIFIED"),
             d::TextStyle{15, d::FontWeight::black, d::fixed::red, 1, .24}, {}, d::TextAlignment::center);
         const double width = std::ceil(d::preferredWidth(d::textOf(stampText), env.text)) + 20 + 6;
         stamp_->setFrame({size.width - 26 - width, 22, width, 15 + 10 + 6});
@@ -548,7 +548,7 @@ void ArchiveCanvas::reportError() {
     const auto error = state_->error();
     const auto previous = std::exchange(reportedError_, error);
     if (!error || error == previous || !isActive()) return;
-    toast(d::Icon::warn, "Archive error", "档案库错误", errorText(*error));
+    toast(d::Icon::warn, "Archive error", "Archive error", errorText(*error));
 }
 ArchiveCanvas::PageState ArchiveCanvas::currentPage() const {
     const auto& entry = state_->selected();
@@ -600,7 +600,7 @@ std::vector<ArchiveSummary> ArchiveCanvas::filteredDocuments() const {
 }
 std::string ArchiveCanvas::categoryName(const std::optional<std::string>& id) const {
     if (id) for (const auto& c : state_->categories()) if (c.id == *id) return c.name;
-    return text("Uncategorized", "未分类");
+    return text("Uncategorized", "Uncategorized");
 }
 const ArchiveCanvas::CategoryPlate* ArchiveCanvas::plate(std::string_view id) const {
     for (const auto& [key, p] : plates_) if (key == id) return p;
@@ -647,18 +647,18 @@ void ArchiveCanvas::buildList(d::Page& page, const Structure& current) {
     plates_.clear(); tiles_.clear();
     const auto documents = filteredDocuments();
     shownDocuments_ = documents;
-    auto& create = page.make<d::Button>("new", text("New", "新建"), d::Icon::plus, d::Button::Kind::primary, d::Button::Height::compact);
+    auto& create = page.make<d::Button>("new", text("New", "New"), d::Icon::plus, d::Button::Kind::primary, d::Button::Height::compact);
     create.place({0, 0});
     create.onActivate = [this] { createDocument(); };
-    header().configure({"ARCHIVE"}, "MOD-04", title("Archive", "档案库"), d::format::pad2(std::int64_t(documents.size())) + " DOCS", false, {&create});
+    header().configure({"ARCHIVE"}, "MOD-04", title("Archive", "Archive"), d::format::pad2(std::int64_t(documents.size())) + " DOCS", false, {&create});
     buildCategories(page, current);
     buildGrid(page, documents);
 }
 void ArchiveCanvas::buildCategories(d::Page& page, const Structure& current) {
     const double top = d::metric::headerHeight;
     struct Row { Filter filter; std::string title; std::size_t count; bool isNew; };
-    std::vector<Row> rows{{{FilterKind::all, {}}, text("All", "全部"), current.total, false},
-        {{FilterKind::uncategorized, {}}, text("Uncategorized", "未分类"), current.uncategorized, false}};
+    std::vector<Row> rows{{{FilterKind::all, {}}, text("All", "All"), current.total, false},
+        {{FilterKind::uncategorized, {}}, text("Uncategorized", "Uncategorized"), current.uncategorized, false}};
     for (const auto& c : current.categories) rows.push_back({{FilterKind::category, c.id}, c.name, c.count, c.isNew});
     const double height = columnHeight - 30 - plateGap;
     // 4 px beyond the column so the hover shift is never clipped.
@@ -685,8 +685,8 @@ void ArchiveCanvas::buildCategories(d::Page& page, const Structure& current) {
     ops.setFrame({0, addRect.y, columnWidth, 30});
     page.layer().add(ops);
     struct Op { d::Icon icon; const char* id; std::string label; };
-    const std::array<Op, 3> buttons{{{d::Icon::plus, "addCategory", text("Add category", "添加分类")},
-        {d::Icon::pen, "renameCategory", text("Rename category", "重命名分类")}, {d::Icon::minus, "removeCategory", text("Remove category", "删除分类")}}};
+    const std::array<Op, 3> buttons{{{d::Icon::plus, "addCategory", text("Add category", "Add category")},
+        {d::Icon::pen, "renameCategory", text("Rename category", "Rename category")}, {d::Icon::minus, "removeCategory", text("Remove category", "Remove category")}}};
     for (std::size_t n = 0; n < buttons.size(); ++n) {
         const std::string id = buttons[n].id;
         auto& button = page.make<d::IconButton>(id, buttons[n].label, buttons[n].icon);
@@ -740,7 +740,7 @@ void ArchiveCanvas::layoutTiles(d::Page& page, bool stagger) {
         const auto& summary = shownDocuments_[index];
         if (tile(summary.id)) continue;
         const auto date = services_.dotted ? services_.dotted(summary.date) : std::string{};
-        const std::string title = summary.isClassified ? "[ " + text("CLASSIFIED", "机密") + " ]" : (summary.title.empty() ? text("Untitled", "未命名") : summary.title);
+        const std::string title = summary.isClassified ? "[ " + text("CLASSIFIED", "CLASSIFIED") + " ]" : (summary.title.empty() ? text("Untitled", "Untitled") : summary.title);
         const auto number = indexOf(entries, summary.id);
         auto& t = page.make<d::ArchiveTile>("doc:" + summary.id, int(number ? *number + 1 : index + 1), title, d::ArchiveTile::Extension::txt,
             std::optional<std::string>("DOC"), std::nullopt, date, tileWidth_, 96.0, false,
@@ -779,7 +779,7 @@ void ArchiveCanvas::addCategory() {
     const auto id = state_->addCategory(services_.newID(), services_.foundationNow(), env().language);
     stateChanged();
     if (!id) return;
-    for (const auto& c : state_->categories()) if (c.id == *id) { toast(d::Icon::plus, "Category added", "已添加分类", c.name); return; }
+    for (const auto& c : state_->categories()) if (c.id == *id) { toast(d::Icon::plus, "Category added", "Category added", c.name); return; }
 }
 void ArchiveCanvas::confirmRemoveCategory() {
     if (filter_.kind != FilterKind::category) return;
@@ -789,16 +789,16 @@ void ArchiveCanvas::confirmRemoveCategory() {
     const std::string_view names[]{found->name};
     d::ConfirmRequest request;
     request.id = "removeCategory";
-    request.title = text("Remove {0}?", "删除{0}？", names);
-    request.message = text("Its documents move to Uncategorized", "其中的文档将移至未分类");
-    request.confirmTitle = text("Remove", "删除");
+    request.title = text("Remove {0}?", "Remove {0}?", names);
+    request.message = text("Its documents move to Uncategorized", "Its documents move to Uncategorized");
+    request.confirmTitle = text("Remove", "Delete");
     request.danger = true; request.icon = d::Icon::trash;
     confirm(std::move(request), [this, id] {
         filter_ = {};
         state_->deleteCategory(id);
         stateChanged();
         refreshWhenPossible();
-        toast(d::Icon::trash, "Category removed", "文档已移至未分类");
+        toast(d::Icon::trash, "Category removed", "Category removed");
     });
 }
 
@@ -814,7 +814,7 @@ void ArchiveCanvas::beginRename() {
     options.maximumLength = archiveMaximumCategoryNameLength;
     options.selectsAllOnBegin = true;
     options.inset = {6, 0};
-    auto& field = page().make<d::TextField>("categoryName", text("Category name", "分类名称"), found->name, "", d::Size{118, 24}, options);
+    auto& field = page().make<d::TextField>("categoryName", text("Category name", "Category name"), found->name, "", d::Size{118, 24}, options);
     field.onChange = [this, id, &field](const std::string& value) { field.setInvalid(state_->categoryNameIssue(value, id).has_value()); };
     field.onCommit = [this, id](const std::string& value) { finishRename(id, value); };
     field.onCancel = [this, id] { finishRename(id, std::nullopt); };
@@ -831,7 +831,7 @@ void ArchiveCanvas::finishRename(const std::string& id, std::optional<std::strin
     page().remove(*field);
     if (value && state_->renameCategory(id, *value).result == ArchiveCategoryRenameResult::renamed) {
         stateChanged();
-        for (const auto& c : state_->categories()) if (c.id == id) { toast(d::Icon::pen, "Category renamed", "分类已重命名", c.name); break; }
+        for (const auto& c : state_->categories()) if (c.id == id) { toast(d::Icon::pen, "Category renamed", "Category renamed", c.name); break; }
     }
     if (transitioning() || leaving_) needsRefresh_ = true; else rerender();
 }
@@ -877,9 +877,9 @@ void ArchiveCanvas::buildEditor(d::Page& page) {
     if (!selected) return;
     const ArchiveEntry entry = *selected;
     documentParts(entry);
-    auto& category = page.make<d::Dropdown>("category", text("Category", "分类"), categoryName(entry.categoryID), std::nullopt, d::Dropdown::Height::regular, 178.0);
+    auto& category = page.make<d::Dropdown>("category", text("Category", "Category"), categoryName(entry.categoryID), std::nullopt, d::Dropdown::Height::regular, 178.0);
     category.onActivate = [this, &category] { if (menuOpen()) closeMenu(); else openCategoryMenu(category); };
-    header().configure({"ARCHIVE", categoryName(entry.categoryID)}, "MOD-04", title("Document", "文档"),
+    header().configure({"ARCHIVE", categoryName(entry.categoryID)}, "MOD-04", title("Document", "Document"),
         services_.dotted ? services_.dotted(entry.date) : std::string{}, true, {&category});
     wireBack(page, [this] { closeDocument(); });
 
@@ -888,7 +888,7 @@ void ArchiveCanvas::buildEditor(d::Page& page) {
     page.layer().add(titleField.layer());
     registerField(titleField); page.add(titleField); page.stagger(titleField.layer());
 
-    auto& media = page.make<d::Button>("media", text("Media", "媒体"), d::Icon::image, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& media = page.make<d::Button>("media", text("Media", "Media"), d::Icon::image, d::Button::Kind::secondary, d::Button::Height::compact);
     media.place({0, 0});
     media.onActivate = [this, &media] { if (menuOpen()) closeMenu(); else openMediaMenu(media); };
     auto& bar = page.own<NotesFormatBar>(*this, "format", formatState(), archive_rich_text::families(services_.fonts), 156.0, 72.0, std::vector<d::Control*>{&media});
@@ -911,9 +911,9 @@ void ArchiveCanvas::buildEditor(d::Page& page) {
 
     auto& footer = page.makeLayer("archive.footer");
     const bool classified = state_->selectedClassification() != ArchiveClassificationStatus::unclassified;
-    auto& protect = page.make<d::Button>(classified ? "declassify" : "classify", classified ? text("Declassify", "取消机密") : text("Classify", "设为机密"),
+    auto& protect = page.make<d::Button>(classified ? "declassify" : "classify", classified ? text("Declassify", "Declassify") : text("Classify", "Classify"),
         classified ? d::Icon::unlock : d::Icon::lock, d::Button::Kind::secondary, d::Button::Height::compact);
-    auto& remove = page.make<d::Button>("delete", text("Delete", "删除"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& remove = page.make<d::Button>("delete", text("Delete", "Delete"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
     remove.place({0, 0}); protect.place({0, 0});
     footer.setFrame({0, footerY, d::metric::boxWidth, 26});
     remove.layer().setOrigin({d::metric::boxWidth - remove.layer().bounds().width, 0});
@@ -942,20 +942,20 @@ void ArchiveCanvas::documentParts(const ArchiveEntry& entry) {
         options.style = d::TextStyle{18, d::FontWeight::bold, env().palette.token(d::ThemeToken::textOnDark)};
         options.maximumLength = 200;
         options.inset = {12, 0};
-        title_ = &canvasBuilder().make<d::TextField>("title", text("Title", "标题"), entry.title, text("Title", "标题"), d::Size{titleRect.width, titleRect.height}, options);
+        title_ = &canvasBuilder().make<d::TextField>("title", text("Title", "Title"), entry.title, text("Title", "Title"), d::Size{titleRect.width, titleRect.height}, options);
         title_->onChange = [this](const std::string& value) { titleChanged(value); };
         // Return commits and flushes (:614); a commit without typing (UIA
         // SetValue on Windows) carries the text in too.
         title_->onCommit = [this](const std::string& value) { titleChanged(value); state_->flush(); };
         title_->onTab = [this](bool backward) { if (!backward && body_) body_->focus(std::nullopt); };
     } else {
-        title_->label = text("Title", "标题");
-        title_->setPlaceholder(text("Title", "标题"));
+        title_->label = text("Title", "Title");
+        title_->setPlaceholder(text("Title", "Title"));
         title_->setText(entry.title);
         title_->frame().setState(title_->frame().state());
     }
     if (!body_) {
-        body_ = &canvasBuilder().make<ArchiveBodyArea>("body", text("Content", "内容"), text("Start writing", "开始书写"), std::uint32_t(2 * 1024 * 1024));
+        body_ = &canvasBuilder().make<ArchiveBodyArea>("body", text("Content", "Content"), text("Start writing", "Start writing"), std::uint32_t(2 * 1024 * 1024));
         body_->setHost(bodyHost_);
         body_->onChange = [this] { bodyChanged(); };
         body_->onSelectionChange = [this] { updateFormatBar(); };
@@ -966,7 +966,7 @@ void ArchiveCanvas::documentParts(const ArchiveEntry& entry) {
             updateFormatBar();
             if (context().onInputStateChange) context().onInputStateChange();
         };
-    } else body_->label = text("Content", "内容");
+    } else body_->label = text("Content", "Content");
     const auto text16 = utf16(entry.body);
     body_->load(text16, archive_rich_text::loaded(text16, entry.bodyRichText, entry.bodyStyle), archive_rich_text::typingStyle(entry));
     documentID_ = entry.id;
@@ -1041,7 +1041,7 @@ void ArchiveCanvas::applyFormat(const core::notes::FormatChange& change) {
 // and a gallery document's Move to…).
 std::vector<d::Menu::Item> ArchiveCanvas::categoryMenuItems(const std::optional<std::string>& current) const {
     std::vector<d::Menu::Item> items;
-    d::Menu::Item none; none.id = "uncategorized"; none.title = text("Uncategorized", "未分类"); none.selected = !current;
+    d::Menu::Item none; none.id = "uncategorized"; none.title = text("Uncategorized", "Uncategorized"); none.selected = !current;
     items.push_back(std::move(none));
     for (const auto& c : state_->categories()) { d::Menu::Item item; item.id = c.id; item.title = c.name; item.selected = c.id == current; items.push_back(std::move(item)); }
     return items;
@@ -1058,14 +1058,14 @@ void ArchiveCanvas::openCategoryMenu(const d::Control& anchor) {
         state_->moveSelected(target, services_.foundationNow(), ownerTime());
         stateChanged();
         if (!state_->selected() || state_->selected()->categoryID != target) return;
-        toast(d::Icon::folder, "Moved", "已移动", categoryName(target));
+        toast(d::Icon::folder, "Moved", "Moved", categoryName(target));
     });
 }
 
 // --- Gallery document menu: a right-click or the tile's ⋯ (:739-777) -------------------------------
 // The tile's and ⋯'s label; a classified title stays hidden.
 std::string ArchiveCanvas::documentLabel(const ArchiveSummary& summary) const {
-    const auto title = summary.isClassified ? text("Classified document", "机密文档") : (summary.title.empty() ? text("Untitled", "未命名") : summary.title);
+    const auto title = summary.isClassified ? text("Classified document", "Document") : (summary.title.empty() ? text("Untitled", "Untitled") : summary.title);
     return title + ", " + (services_.dotted ? services_.dotted(summary.date) : std::string{});
 }
 // Open / Move to… / Delete. Move to… opens the category list at the same
@@ -1075,9 +1075,9 @@ void ArchiveCanvas::openDocumentMenu(const std::string& id, Rect anchorRect, con
     if (summary == shownDocuments_.end()) return;
     const bool modifiable = state_->canModify(id);
     const std::optional<std::string> shownCategory = summary->categoryID;
-    d::Menu::Item open; open.id = "open"; open.title = text("Open", "打开");
-    d::Menu::Item move; move.id = "move"; move.title = text("Move to…", "移动到…"); move.enabled = modifiable && (!state_->categories().empty() || shownCategory);
-    d::Menu::Item remove; remove.id = "delete"; remove.title = text("Delete", "删除"); remove.danger = true; remove.separatorBefore = true; remove.enabled = modifiable;
+    d::Menu::Item open; open.id = "open"; open.title = text("Open", "Open");
+    d::Menu::Item move; move.id = "move"; move.title = text("Move to…", "Move to…"); move.enabled = modifiable && (!state_->categories().empty() || shownCategory);
+    d::Menu::Item remove; remove.id = "delete"; remove.title = text("Delete", "Delete"); remove.danger = true; remove.separatorBefore = true; remove.enabled = modifiable;
     openMenu("doc.menu", {open, move, remove}, anchorRect, anchor, 170.0, [this, id, anchorRect, shownCategory](const d::Menu::Item& item) {
         if (item.id == "open") { openDocument(id); return; }
         if (item.id != "move") { confirmDelete(id); return; }
@@ -1089,7 +1089,7 @@ void ArchiveCanvas::openDocumentMenu(const std::string& id, Rect anchorRect, con
             if (target == current) return;
             state_->moveEntry(id, target, services_.foundationNow(), ownerTime(), [this, target, alive = posters_->alive](bool moved) {
                 if (!*alive || !moved) return;
-                toast(d::Icon::folder, "Moved", "已移动", categoryName(target));
+                toast(d::Icon::folder, "Moved", "Moved", categoryName(target));
             });
             stateChanged();
         });
@@ -1107,9 +1107,9 @@ void ArchiveCanvas::confirmDelete(const std::string& id) {
     if (!title) return;
     d::ConfirmRequest request;
     request.id = "deleteDocument";
-    request.title = text("Delete this document?", "删除此文档？");
-    request.message = title->empty() ? text("Untitled", "未命名") : *title;
-    request.confirmTitle = text("Delete", "删除");
+    request.title = text("Delete this document?", "Delete this document?");
+    request.message = title->empty() ? text("Untitled", "Untitled") : *title;
+    request.confirmTitle = text("Delete", "Delete");
     request.danger = true; request.icon = d::Icon::trash;
     confirm(std::move(request), [this, id] {
         const auto listed = [&] { const auto e = state_->entries(); return std::any_of(e.begin(), e.end(), [&](const auto& s) { return s.id == id; }); };
@@ -1124,21 +1124,21 @@ void ArchiveCanvas::confirmDelete(const std::string& id) {
             holding([&] { state_->deleteSelected(); stateChanged(); });
             navigate(-1);
         }
-        toast(d::Icon::trash, "Document deleted", "文档已删除");
+        toast(d::Icon::trash, "Document deleted", "Document deleted");
     });
 }
 void ArchiveCanvas::confirmDeclassify() {
     if (!state_->selected()) return;
     d::ConfirmRequest request;
     request.id = "declassify";
-    request.title = text("Remove classification?", "取消机密？");
-    request.message = text("The password is deleted and the text stays readable", "密码将被删除，文本保持可读");
-    request.confirmTitle = text("Declassify", "取消机密");
+    request.title = text("Remove classification?", "Remove classification?");
+    request.message = text("The password is deleted and the text stays readable", "The password is deleted and the text stays readable");
+    request.confirmTitle = text("Declassify", "Declassify");
     request.icon = d::Icon::unlock;
     confirm(std::move(request), [this] {
         state_->declassifySelected([this](std::exception_ptr failure) {
-            if (!failure) toast(d::Icon::unlock, "Declassified", "已取消机密");
-            else toast(d::Icon::warn, "Declassify failed", "无法取消机密", errorText(failureMessage(failure)));
+            if (!failure) toast(d::Icon::unlock, "Declassified", "Declassified");
+            else toast(d::Icon::warn, "Declassify failed", "Declassify failed", errorText(failureMessage(failure)));
             stateChanged();
         });
         stateChanged();
@@ -1150,14 +1150,14 @@ void ArchiveCanvas::openClassify(const d::Control& anchor) {
     if (!selected) return;
     const std::string id = selected->id;
     endEditing(true);
-    auto form = passwordForm(title("Classify", "设为机密"), 300, "classifySubmit", text("Classify", "设为机密"), std::nullopt, [this, id](std::string password) {
+    auto form = passwordForm(title("Classify", "Classify"), 300, "classifySubmit", text("Classify", "Classify"), std::nullopt, [this, id](std::string password) {
         if (!state_->selected() || state_->selected()->id != id) return;
         state_->classifySelected(std::move(password), [this, id](std::exception_ptr failure) {
             if (!failure) {
                 sealing_ = id;
                 closePopover();
-                toast(d::Icon::lock, "Document classified", "已设为机密");
-            } else toast(d::Icon::warn, "Classify failed", "无法设为机密", errorText(failureMessage(failure)));
+                toast(d::Icon::lock, "Document classified", "Document classified");
+            } else toast(d::Icon::warn, "Classify failed", "Classify failed", errorText(failureMessage(failure)));
             stateChanged();
         });
         stateChanged();
@@ -1180,9 +1180,9 @@ ArchiveCanvas::PasswordForm ArchiveCanvas::passwordForm(const d::ModuleTitle& he
     d::TextFieldOptions options;
     options.secure = true; options.inset = {12, 0};
     const double inner = width - 24;
-    auto& first = b.make<d::TextField>("newPassword", text("New password", "新密码"), "", text("New password", "新密码"), d::Size{inner, 32}, options);
-    auto& second = b.make<d::TextField>("confirmPassword", text("Confirm password", "确认密码"), "", text("Confirm password", "确认密码"), d::Size{inner, 32}, options);
-    auto& cancelButton = b.make<d::Button>("passwordCancel", text("Cancel", "取消"), std::nullopt, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& first = b.make<d::TextField>("newPassword", text("New password", "New password"), "", text("New password", "New password"), d::Size{inner, 32}, options);
+    auto& second = b.make<d::TextField>("confirmPassword", text("Confirm password", "Confirm password"), "", text("Confirm password", "Confirm password"), d::Size{inner, 32}, options);
+    auto& cancelButton = b.make<d::Button>("passwordCancel", text("Cancel", "Cancel"), std::nullopt, d::Button::Kind::secondary, d::Button::Height::compact);
     auto& action = b.make<d::Button>(std::move(submitID), std::move(submitTitle), d::Icon::lock, d::Button::Kind::primary, d::Button::Height::compact);
     d::Button* extraButton = extra ? &b.make<d::Button>(extra->first, extra->second, d::Icon::unlock, d::Button::Kind::secondary, d::Button::Height::compact) : nullptr;
     for (auto* button : {&cancelButton, &action, extraButton}) if (button) button->place({0, 0});
@@ -1249,13 +1249,13 @@ void ArchiveCanvas::buildLocked(d::Page& page, const std::string& id) {
     const auto& selected = state_->selected();
     if (!selected) return;
     const ArchiveEntry entry = *selected;
-    auto& chip = page.own<d::Chip>("archive.classifiedChip", text("Classified", "机密"), d::Chip::Variant::custom, d::Icon::lock,
+    auto& chip = page.own<d::Chip>("archive.classifiedChip", text("Classified", "CLASSIFIED"), d::Chip::Variant::custom, d::Icon::lock,
         std::pair{d::fixed::red, d::white(1)});
     auto& badge = page.make<StaticControl>("classifiedChip", chip.layer());
-    header().configure({"ARCHIVE", categoryName(entry.categoryID), "CLASSIFIED"}, "MOD-04", title("Document", "机密文档"), "LOCKED", true, {&badge});
+    header().configure({"ARCHIVE", categoryName(entry.categoryID), "CLASSIFIED"}, "MOD-04", title("Document", "Document"), "LOCKED", true, {&badge});
     wireBack(page, [this] { closeDocument(); });
     const auto t = [this](std::string_view en, std::string_view zh) { return text(en, zh); };
-    auto& panel = page.own<LockedPanel>(entry.title.empty() ? text("Untitled", "未命名") : entry.title, entry.body, d::Size{lockedRect.width, lockedRect.height}, t);
+    auto& panel = page.own<LockedPanel>(entry.title.empty() ? text("Untitled", "Untitled") : entry.title, entry.body, d::Size{lockedRect.width, lockedRect.height}, t);
     panel.layer().setOrigin({lockedRect.x, lockedRect.y});
     page.layer().add(panel.layer());
     page.stagger(panel.layer());
@@ -1265,11 +1265,11 @@ void ArchiveCanvas::buildLocked(d::Page& page, const std::string& id) {
     if (status == ArchiveClassificationStatus::passwordMissing || status == ArchiveClassificationStatus::vaultUnavailable) {
         const auto message = archiveClassificationErrorText(status == ArchiveClassificationStatus::passwordMissing
             ? ArchiveClassificationErrorCode::passwordMissing : ArchiveClassificationErrorCode::vaultUnavailable, env().language);
-        auto& recoverButton = page.make<d::Button>("recover", text("Recover", "恢复访问"), d::Icon::unlock, d::Button::Kind::primary);
+        auto& recoverButton = page.make<d::Button>("recover", text("Recover", "Recover"), d::Icon::unlock, d::Button::Kind::primary);
         recoverButton.onActivate = [this, &recoverButton] { openRecovery(recoverButton); };
         std::vector<d::Button*> buttons{&recoverButton};
         if (status == ArchiveClassificationStatus::vaultUnavailable) {
-            auto& retry = page.make<d::Button>("retry", text("Retry", "重试"), d::Icon::refresh, d::Button::Kind::secondary);
+            auto& retry = page.make<d::Button>("retry", text("Retry", "Retry"), d::Icon::refresh, d::Button::Kind::secondary);
             retry.onActivate = [this] { state_->refreshSelectedClassification(); stateChanged(); };
             buttons.insert(buttons.begin(), &retry);
         }
@@ -1282,9 +1282,9 @@ void ArchiveCanvas::buildLocked(d::Page& page, const std::string& id) {
     } else {
         d::TextFieldOptions options;
         options.secure = true; options.inset = {12, 0};
-        auto& unlock = page.make<d::Button>("unlock", text("Unlock", "解锁"), d::Icon::unlock, d::Button::Kind::primary);
+        auto& unlock = page.make<d::Button>("unlock", text("Unlock", "Unlock"), d::Icon::unlock, d::Button::Kind::primary);
         unlock.place({0, 0});
-        auto& field = page.make<d::TextField>("password", text("Password", "密码"), "", text("Password", "密码"),
+        auto& field = page.make<d::TextField>("password", text("Password", "Password"), "", text("Password", "Password"),
             d::Size{panel.fieldWidth(unlock.layer().bounds().width), 32}, options);
         field.onReturn = [this] { submitUnlock(); };
         unlock.onActivate = [this] { submitUnlock(); };
@@ -1335,7 +1335,7 @@ void ArchiveCanvas::submitUnlock() {
             break;
         }
         case ArchiveUnlockResult::failed:
-            toast(d::Icon::warn, "Unlock failed", "无法解锁", errorText(message));
+            toast(d::Icon::warn, "Unlock failed", "Unlock failed", errorText(message));
             refreshWhenPossible();
             break;
         default:
@@ -1363,7 +1363,7 @@ void ArchiveCanvas::finishOpening(bool announce) {
     opening_.reset();
     if (!announce) { needsRefresh_ = true; return; }
     refreshWhenPossible();
-    toast(d::Icon::unlock, "Document unlocked", "已解除封存");
+    toast(d::Icon::unlock, "Document unlocked", "Document unlocked");
 }
 // For a missing or unreadable password: Windows owner authentication (Windows
 // Hello or the account password; the Mac's macOS owner authentication),
@@ -1373,8 +1373,8 @@ void ArchiveCanvas::openRecovery(const d::Control& anchor) {
     const auto& selected = state_->selected();
     if (!selected) return;
     const std::string id = selected->id;
-    auto form = passwordForm(title("Recover", "恢复访问"), 330, "recoverSubmit", text("Save", "保存"),
-        std::pair{std::string("recoverDeclassify"), text("Declassify", "取消机密")},
+    auto form = passwordForm(title("Recover", "Recover"), 330, "recoverSubmit", text("Save", "Save"),
+        std::pair{std::string("recoverDeclassify"), text("Declassify", "Declassify")},
         [this, id](std::string password) { recover(id, std::move(password)); }, [this, id] { recover(id, std::nullopt); });
     auto fields = form.fields;
     openPopover(std::move(form.popover), &anchor, std::nullopt, std::move(form.controls));
@@ -1386,17 +1386,17 @@ void ArchiveCanvas::recover(const std::string& id, std::optional<std::string> pa
     endEditing(true);
     recovering_ = true;
     const bool declassify = !password;
-    state_->recoverSelectedClassification(std::move(password), text("restore access to a classified document", "恢复对机密文档的访问"),
+    state_->recoverSelectedClassification(std::move(password), text("restore access to a classified document", "restore access to a classified document"),
         [this, declassify](std::exception_ptr failure) {
             recovering_ = false;
             std::optional<ArchiveClassificationErrorCode> code;
             try { if (failure) std::rethrow_exception(failure); } catch (const ArchiveClassificationError& e) { code = e.code(); } catch (...) {}
             if (!failure) {
                 closePopover();
-                if (declassify) toast(d::Icon::unlock, "Declassified", "已取消机密");
-                else toast(d::Icon::unlock, "Access restored", "已恢复访问");
+                if (declassify) toast(d::Icon::unlock, "Declassified", "Declassified");
+                else toast(d::Icon::unlock, "Access restored", "Access restored");
             } else if (code != ArchiveClassificationErrorCode::cancelled) {
-                toast(d::Icon::warn, "Recovery failed", "无法恢复访问", errorText(failureMessage(failure)));
+                toast(d::Icon::warn, "Recovery failed", "Recovery failed", errorText(failureMessage(failure)));
             }
             stateChanged();
         });
@@ -1407,7 +1407,7 @@ void ArchiveCanvas::recover(const std::string& id, std::optional<std::string> pa
 void ArchiveCanvas::openMediaMenu(const d::Control& anchor) {
     const auto& selected = state_->selected();
     if (!selected || selected->media.size() >= maximumMedia) {
-        toast(d::Icon::warn, "Media not added", "未添加媒体", text("A document holds up to 16 items", "每个文档最多 16 项"));
+        toast(d::Icon::warn, "Media not added", "Media not added", text("A document holds up to 16 items", "A document holds up to 16 items"));
         return;
     }
     const auto choices = services_.shelfChoices ? services_.shelfChoices() : std::vector<NotesShelfChoice>{};
@@ -1415,7 +1415,7 @@ void ArchiveCanvas::openMediaMenu(const d::Control& anchor) {
     // (the explicit five-language label of v1.2.0, shared with Notes and Projection).
     std::vector<d::Menu::Item> items;
     d::Menu::Item finder; finder.id = "finder"; finder.title = std::string(core::translated(core::chooseInFileExplorer, env().language)); items.push_back(std::move(finder));
-    if (!choices.empty()) { d::Menu::Item shelf; shelf.id = "shelf"; shelf.title = text("Choose from Shelf", "从暂存架选择"); items.push_back(std::move(shelf)); }
+    if (!choices.empty()) { d::Menu::Item shelf; shelf.id = "shelf"; shelf.title = text("Choose from Shelf", "Choose from Shelf"); items.push_back(std::move(shelf)); }
     const std::string anchorID = anchor.id();
     openMenu("media", std::move(items), anchor, std::nullopt, [this, choices, anchorID](const d::Menu::Item& item) {
         if (item.id == "finder") { chooseFiles(); return; }
@@ -1461,7 +1461,7 @@ bool ArchiveCanvas::receiveMedia(const ArchiveMediaRequest& request, std::vector
             || (entry.media[request.index]["kind"] == ArchiveJson("video")) != (references.front()["kind"] == ArchiveJson("video"))) {
             if (error || !references.empty()) {
                 const auto unsupported = notesMediaErrorText(NotesMediaError::unsupportedFormat);
-                toast(d::Icon::warn, "Media not added", "未添加媒体", references.empty() ? *error : core::localized(unsupported.english, unsupported.simplifiedChinese, env().language));
+                toast(d::Icon::warn, "Media not added", "Media not added", references.empty() ? *error : core::localized(unsupported.english, unsupported.simplifiedChinese, env().language));
             }
             return true;
         }
@@ -1482,10 +1482,10 @@ bool ArchiveCanvas::receiveMedia(const ArchiveMediaRequest& request, std::vector
         for (std::size_t n = 0; n < count; ++n) entry.media.push_back(std::move(references[n]));
         const auto id = entry.id;
         if (state_->update(std::move(entry), services_.foundationNow(), ownerTime())) { state_->recordAction("mediaAdded", id); edited_ = true; }
-        toast(d::Icon::image, "Media added", "已添加媒体", count == 1 ? first : first + " +" + std::to_string(count - 1));
+        toast(d::Icon::image, "Media added", "Media added", count == 1 ? first : first + " +" + std::to_string(count - 1));
         stateChanged();
         refreshWhenPossible();
-    } else if (error) toast(d::Icon::warn, "Media not added", "未添加媒体", *error);
+    } else if (error) toast(d::Icon::warn, "Media not added", "Media not added", *error);
     return true;
 }
 std::optional<ArchiveMediaRequest> ArchiveCanvas::dropRequest() {
@@ -1727,11 +1727,11 @@ std::string archiveErrorText(std::string_view message, core::Language language) 
     // unreadable archive "The archive ..." where the Mac says "This archive ...".
     struct Pair { std::string_view windows, english, chinese; };
     static constexpr std::array<Pair, 5> pairs{{
-        {"The archive could not be read. The original was preserved", "This archive could not be read. The original was preserved", "无法读取档案，原始数据已保留"},
-        {"This archive could not be read. The original was preserved", "This archive could not be read. The original was preserved", "无法读取档案，原始数据已保留"},
-        {"The archive could not be saved", "The archive could not be saved", "无法保存档案"},
-        {"This archive needs a newer app version", "This archive needs a newer app version", "此档案需要更新版本的应用"},
-        {"The archive is full", "The archive is full", "档案库已满"}}};
+        {"The archive could not be read. The original was preserved", "This archive could not be read. The original was preserved", "This archive could not be read. The original was preserved"},
+        {"This archive could not be read. The original was preserved", "This archive could not be read. The original was preserved", "This archive could not be read. The original was preserved"},
+        {"The archive could not be saved", "The archive could not be saved", "The archive could not be saved"},
+        {"This archive needs a newer app version", "This archive needs a newer app version", "This archive needs a newer app version"},
+        {"The archive is full", "The archive is full", "The archive is full"}}};
     for (const auto& p : pairs) if (message == p.windows) return core::localized(p.english, p.chinese, language);
     for (const auto code : {ArchiveClassificationErrorCode::passwordMissing, ArchiveClassificationErrorCode::vaultUnavailable})
         if (message == archiveClassificationErrorText(code, core::Language::english)) return archiveClassificationErrorText(code, language);

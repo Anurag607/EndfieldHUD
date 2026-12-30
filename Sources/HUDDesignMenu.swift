@@ -499,7 +499,7 @@ final class HUDPopover {
             layer.addSublayer(content)
         }
         if closable {
-            let button = HUDIconButton(id: "popover.close", label: L10n.text("Close", "关闭"), icon: .x, style: .back,
+            let button = HUDIconButton(id: "popover.close", label: L10n.text("Close"), icon: .x, style: .back,
                                        side: 24, iconSize: 10, env: env)
             HUDMotion.perform { button.layer.frame = CGRect(x: width - 12 - 24, y: 6, width: 24, height: 24) }
             button.onActivate = { [weak self] in self?.onClose?() }

@@ -50,11 +50,11 @@ public:
 };
 
 TaskCard::TaskCard(Builder& b, std::string id, std::string title, bool done, bool attention, bool redacted, double width)
-    : Control(b.env, id, redacted ? tr(b.env, "Redacted", "已隐藏") : title, b.layer(id)), done_(done), attention_(attention) {
+    : Control(b.env, id, redacted ? tr(b.env, "Redacted", "Redacted") : title, b.layer(id)), done_(done), attention_(attention) {
     const auto& p = palette();
     titleText_ = label;
     action_ = &b.make<Action>(this->id() + ":toggle", *this);
-    delete_ = &b.make<Delete>(this->id() + ":delete", tr(env(), "Delete", "删除") + " " + titleText_);
+    delete_ = &b.make<Delete>(this->id() + ":delete", tr(env(), "Delete", "Delete") + " " + titleText_);
     const Rect bounds{0, 0, width, height};
     const double bodyWidth = width - sideWidth;
     Layer& l = layer();
@@ -139,7 +139,7 @@ void TaskCard::setAttention(bool on) { attention_ = on; diamond_->setHidden(!att
 void TaskCard::renderAction() {
     auto& action = static_cast<Action&>(*action_);
     auto& remove = static_cast<Delete&>(*delete_);
-    const std::string state = done_ ? tr(env(), "Done", "已完成") : tr(env(), "In progress", "进行中");
+    const std::string state = done_ ? tr(env(), "Done", "Done") : tr(env(), "In progress", "Active");
     action.label = titleText_ + ", " + state;
     editText(*action.text, [&](TextBlock& block) { block.setText(state); block.setColor(done_ ? palette().yellow() : rgb(0x222222)); });
     action.glyph->setHidden(!done_);
@@ -325,7 +325,7 @@ void ListCard::flashCopied() {
 // ---------------------------------------------------------------------------
 // HUDTileMoreButton (:317-357)
 // ---------------------------------------------------------------------------
-std::string TileMoreButton::label(const Environment& env, std::string_view name) { return tr(env, "More", "更多") + ", " + std::string(name); }
+std::string TileMoreButton::label(const Environment& env, std::string_view name) { return tr(env, "More", "More") + ", " + std::string(name); }
 TileMoreButton::TileMoreButton(Builder& b, std::string id, std::string label, std::string layerID)
     : Control(b.env, id, std::move(label), b.layer(layerID.empty() ? id : layerID)) {
     const std::string base = layerID.empty() ? this->id() : layerID;
@@ -489,7 +489,7 @@ Layer& ArchiveTile::docGlyph(Builder& b, std::string_view id, Extension extensio
 Layer& ArchiveTile::classifiedStamp(Builder& b, std::string_view id, Point center) {
     Layer& stamp = b.layer(id);
     const TextStyle style{10, FontWeight::black, fixed::red, 1, .18};
-    const std::string word = tr(b.env, "CLASSIFIED", "机密");
+    const std::string word = tr(b.env, "CLASSIFIED", "CLASSIFIED");
     TextBlock block(word, style, TextAlignment::center);
     const double width = std::ceil(preferredWidth(block, b.env.text)) + 14 + 4;
     stamp.setBounds({width, 10 + 6 + 4});

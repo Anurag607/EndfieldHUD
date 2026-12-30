@@ -16,7 +16,7 @@ std::vector<modules::NowPlayingAudioRoute>nowPlayingAudioRoutes(std::span<const 
 // Playing's own activation vote while it is presented, the default output's
 // per-app rows and the route commands (source NowPlayingCanvas.audioApplication
 // over PerAppAudioController). `Runtime` is native::AudioRuntime in
-// EndfieldHUD.exe and NowPlayingAudioFixture (native/now_playing_fixture.hpp)
+// Aster.exe and NowPlayingAudioFixture (native/now_playing_fixture.hpp)
 // in development previews and hidden coverage; both expose
 //   setNowPlayingVisible(bool), applications(), applicationsRevision(),
 //   setApplicationGain(route, gain), stopApplication(route).

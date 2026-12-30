@@ -10,20 +10,20 @@ struct HUDUpdateState: Equatable {
     var updateVersion: String?
     var releaseURL: URL?
     var detail: String?
-    var automaticallyInstalls = true
+    var automaticallyInstalls = false
     var installationSupported = false
 
     var hasUpdate: Bool { [.available, .downloading, .ready, .installing].contains(phase) }
     var title: String {
         switch phase {
-        case .idle: return L10n.text("Not checked yet", "尚未检查")
-        case .checking: return L10n.text("Checking…", "正在检查…")
-        case .current: return L10n.text("Up to date", "已是最新版本")
-        case .available: return L10n.text("Update available", "发现新版本")
-        case .downloading: return L10n.text("Downloading…", "正在下载…")
-        case .ready: return L10n.text("Ready to update", "更新已就绪")
-        case .installing: return L10n.text("Restarting…", "正在重启…")
-        case .failed: return L10n.text("Check failed, retry", "检查失败，请重试")
+        case .idle: return "Local-only build"
+        case .checking: return L10n.text("Checking…")
+        case .current: return L10n.text("Up to date")
+        case .available: return L10n.text("Update available")
+        case .downloading: return L10n.text("Downloading…")
+        case .ready: return L10n.text("Ready to update")
+        case .installing: return L10n.text("Restarting…")
+        case .failed: return L10n.text("Check failed, retry")
         }
     }
 }

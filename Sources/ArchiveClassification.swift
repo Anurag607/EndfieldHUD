@@ -158,7 +158,7 @@ final class ArchiveKeychainVault: ArchivePasswordVault {
         var attributes = identity(account)
         attributes[kSecValueData as String] = data
         attributes[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        attributes[kSecAttrLabel as String] = "EndfieldHUD Archive"
+        attributes[kSecAttrLabel as String] = "Aster Archive"
         attributes[kSecAttrDescription as String] = "Classified document password verifier"
         let status = SecItemAdd(attributes as CFDictionary, nil)
         guard status == errSecSuccess else { throw ArchiveKeychainError(status: status) }

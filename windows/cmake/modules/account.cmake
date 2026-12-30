@@ -188,7 +188,7 @@ if(WIN32)
   endif()
 
   # --- Module area (app/module_owner.hpp, "Adding a module area") ----------
-  # EndfieldHUD.exe and hidden coverage construct the owner through
+  # Aster.exe and hidden coverage construct the owner through
   # endfield::areas::accountModule; hidden coverage uses the synthetic
   # providers in app/areas/account_coverage.* and the fixture below.
   add_library(hud_account_area STATIC app/areas/account_module.cpp app/areas/account_coverage.cpp)
@@ -200,7 +200,7 @@ if(WIN32)
   endif()
   set_property(GLOBAL APPEND PROPERTY EHUD_APP_AREAS
     "account|hud_account_area|app/areas/account_module.hpp|endfield::areas::accountModule")
-  # The WebView2 SDK's static loader is linked into EndfieldHUD.exe, so its
+  # The WebView2 SDK's static loader is linked into Aster.exe, so its
   # licence and third-party notices ship in the package (BSD-style licence:
   # binary redistributions reproduce the notice). Hidden coverage checks the
   # staged copies.

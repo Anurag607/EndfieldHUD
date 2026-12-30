@@ -39,28 +39,21 @@ const std::vector<std::string_view>& archiveExtensions() {
 // Japanese, Korean (Windows Explorer's names; the relink wording).
 struct TextRow { std::string_view en, zhHans, zhHant, ja, ko; };
 constexpr std::array<TextRow, 15> windowsText{{
-    {"Reveal in File Explorer", "在文件资源管理器中显示", "在檔案總管中顯示", "エクスプローラーで表示", "파일 탐색기에서 보기"},
-    {"Revealed in File Explorer", "已在文件资源管理器中显示", "已在檔案總管中顯示", "エクスプローラーで表示しました", "파일 탐색기에서 표시됨"},
-    {"Unable to show the file in File Explorer", "无法在文件资源管理器中显示文件", "無法在檔案總管中顯示檔案", "エクスプローラーでファイルを表示できません", "파일 탐색기에서 파일을 표시할 수 없습니다"},
-    {"Relink", "重新关联", "重新連結", "再リンク", "다시 연결"},
-    {"Needs relinking", "需要重新关联", "需要重新連結", "再リンクが必要", "다시 연결 필요"},
-    {"Relink “{0}”", "重新关联“{0}”", "重新連結「{0}」", "「{0}」を再リンク", "‘{0}’ 다시 연결"},
-    {"Relink", "重新关联", "重新連結", "再リンク", "다시 연결"},
-    {"Choose exactly one item to relink", "请只选择一个项目进行重新关联", "請只選擇一個項目進行重新連結", "再リンクする項目を1つだけ選択してください", "다시 연결할 항목을 하나만 선택하세요"},
-    {"The file chooser could not open", "无法打开文件选择窗口", "無法開啟檔案選擇視窗", "ファイル選択ウインドウを開けませんでした", "파일 선택 창을 열 수 없습니다"},
-    {"This item isn't a file on disk. Save it to a folder first, then add it", "此项目不是磁盘上的文件。请先将其保存到文件夹，再添加",
-     "此項目不是磁碟上的檔案。請先將其儲存到資料夾，再新增", "この項目はディスク上のファイルではありません。フォルダに保存してから追加してください",
-     "이 항목은 디스크에 있는 파일이 아닙니다. 먼저 폴더에 저장한 다음 추가하세요"},
-    {"Choose a file or folder that is available on this PC", "请选择此电脑上可访问的文件或文件夹", "請選擇此電腦上可存取的檔案或資料夾",
-     "このPCでアクセスできるファイルまたはフォルダを選択してください", "이 PC에서 사용할 수 있는 파일이나 폴더를 선택하세요"},
-    {"the original may have been deleted, or it is not accessible", "原始项目可能已被删除或无法访问", "原始項目可能已被刪除或無法存取",
-     "元の項目が削除されたか、アクセスできない可能性があります", "원본 항목이 삭제되었거나 액세스할 수 없습니다"},
-    {"The shelf has too many references to save", "暂存架引用过多，无法保存", "暫存架引用過多，無法儲存", "シェルフの参照が多すぎて保存できません", "보관함 참조가 너무 많아 저장할 수 없습니다"},
-    {"The saved shelf changed outside this window. Restart EndfieldHUD before making changes", "暂存架数据已在外部更改，请重新启动 EndfieldHUD 后再编辑",
-     "暫存架資料已在外部更改，請重新啟動 EndfieldHUD 後再編輯", "保存済みのシェルフが外部で変更されました。EndfieldHUDを再起動してから編集してください",
-     "다른 창이나 앱에서 보관함이 변경되었습니다. EndfieldHUD를 재시작한 후 변경하세요"},
-    {"This file shelf was saved by a newer version of EndfieldHUD", "此暂存架由较新版本的 EndfieldHUD 保存", "此暫存架由較新版本的 EndfieldHUD 儲存",
-     "このファイルシェルフは新しいバージョンのEndfieldHUDで保存されています", "이 파일 보관함은 더 최신 버전의 EndfieldHUD에서 저장되었습니다"},
+    {"Reveal in File Explorer", "Reveal in File Explorer", "Reveal in File Explorer", "Reveal in File Explorer", "Reveal in File Explorer"},
+    {"Revealed in File Explorer", "Revealed in File Explorer", "Revealed in File Explorer", "Revealed in File Explorer", "Revealed in File Explorer"},
+    {"Unable to show the file in File Explorer", "Unable to show the file in File Explorer", "Unable to show the file in File Explorer", "Unable to show the file in File Explorer", "Unable to show the file in File Explorer"},
+    {"Relink", "Relink", "Relink", "Relink", "Relink"},
+    {"Needs relinking", "Needs relinking", "Needs relinking", "Needs relinking", "Needs relinking"},
+    {"Relink “{0}”", "Relink “{0}”", "Relink “{0}”", "Relink “{0}”", "Relink “{0}”"},
+    {"Relink", "Relink", "Relink", "Relink", "Relink"},
+    {"Choose exactly one item to relink", "Choose exactly one item to relink", "Choose exactly one item to relink", "Choose exactly one item to relink", "Choose exactly one item to relink"},
+    {"The file chooser could not open", "The file chooser could not open", "The file chooser could not open", "The file chooser could not open", "The file chooser could not open"},
+    {"This item isn't a file on disk. Save it to a folder first, then add it", "This item isn't a file on disk. Save it to a folder first, then add it", "This item isn't a file on disk. Save it to a folder first, then add it", "This item isn't a file on disk. Save it to a folder first, then add it", "This item isn't a file on disk. Save it to a folder first, then add it"},
+    {"Choose a file or folder that is available on this PC", "Choose a file or folder that is available on this PC", "Choose a file or folder that is available on this PC", "Choose a file or folder that is available on this PC", "Choose a file or folder that is available on this PC"},
+    {"the original may have been deleted, or it is not accessible", "the original may have been deleted, or it is not accessible", "the original may have been deleted, or it is not accessible", "the original may have been deleted, or it is not accessible", "the original may have been deleted, or it is not accessible"},
+    {"The shelf has too many references to save", "The shelf has too many references to save", "The shelf has too many references to save", "The shelf has too many references to save", "The shelf has too many references to save"},
+    {"The saved shelf changed outside this window. Restart Aster before making changes", "The saved shelf changed outside this window. Restart Aster before making changes", "The saved shelf changed outside this window. Restart Aster before making changes", "The saved shelf changed outside this window. Restart Aster before making changes", "The saved shelf changed outside this window. Restart Aster before making changes"},
+    {"This file shelf was saved by a newer version of Aster", "This file shelf was saved by a newer version of Aster", "This file shelf was saved by a newer version of Aster", "This file shelf was saved by a newer version of Aster", "This file shelf was saved by a newer version of Aster"},
 }};
 static_assert(windowsText.size() == std::size_t(ShelfText::newerVersion) + 1);
 }
@@ -110,7 +103,7 @@ public:
     static std::string controlID(int index) { return "file:" + std::to_string(index); }
     // The spoken name: "Redacted" while recording, never the file's name.
     static std::string spokenName(const FileShelfItem& item, bool redacted, core::Language language) {
-        return redacted ? core::localized("Redacted", "已隐藏", language) : item.name;
+        return redacted ? core::localized("Redacted", "Redacted", language) : item.name;
     }
     // The ⋯ of the tile numbered `index` ("file:<n>:more", "More, <name>"),
     // also on a tile of the other layout built ahead (same artwork).
@@ -247,21 +240,21 @@ void FileShelfCanvas::buildPage(d::Page& page) {
     tiles_.clear(); parked_.clear(); alternates_.clear(); cardBinder_ = nullptr; card_ = nullptr; grid_ = nullptr; cardRows_.clear();
     cardSlidIn_ = false;
     const auto previousCard = std::exchange(renderedCard_, std::nullopt);
-    auto& add = page.make<d::Button>("shelf.add", text("Add", "添加"), d::Icon::plus, d::Button::Kind::primary, d::Button::Height::compact);
+    auto& add = page.make<d::Button>("shelf.add", text("Add", "Add"), d::Icon::plus, d::Button::Kind::primary, d::Button::Height::compact);
     add.place({0, 0});
     add.onActivate = [this] { chooseFiles(); };
-    auto& clear = page.make<d::Button>("shelf.clear", text("Clear", "清空"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& clear = page.make<d::Button>("shelf.clear", text("Clear", "Clear"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
     clear.place({0, 0});
     clear.setEnabled(!items_.empty());
     clear.onActivate = [this] { confirmClear(); };
     const std::string count = d::format::pad2(std::int64_t(items_.size()));
     const std::array<std::string_view, 1> counter{count};
-    header().configure({"FILE SHELF"}, "MOD-02", title("File Shelf", "文件暂存架"), text("{0} FILES", "{0} 个文件", counter), false, {&add, &clear});
+    header().configure({"FILE SHELF"}, "MOD-02", title("File Shelf", "File Shelf"), text("{0} FILES", "{0} FILES", counter), false, {&add, &clear});
     const double top = d::metric::headerHeight;
     d::Rect body;
     if (items_.empty()) {
         layout_.reset();
-        auto& empty = d::emptyState::bilingual(page.builder(), "shelf.empty", "SHELF EMPTY", "拖入文件以暂存");
+        auto& empty = d::emptyState::bilingual(page.builder(), "shelf.empty", "SHELF EMPTY", "SHELF EMPTY");
         empty.setOrigin({0, top});
         page.layer().add(empty);
         page.stagger(empty);
@@ -492,18 +485,18 @@ void FileShelfCanvas::buildCard(const FileShelfItem& value, d::Page& page, doubl
         return t ? d::format::dotted(t->year, t->month, t->day, std::pair{t->hour, t->minute}) : std::string("—");
     };
     std::vector<Row> rows;
-    rows.push_back({text("KIND", "类型"), kindText(value, language), false, {}});
+    rows.push_back({text("KIND", "KIND"), kindText(value, language), false, {}});
     if (value.isDirectory && !isPackage(value))
-        rows.push_back({text("ITEMS", "项目"), "", false, [this](const ShelfFileProperties* p) {
+        rows.push_back({text("ITEMS", "ITEMS"), "", false, [this](const ShelfFileProperties* p) {
             if (!p || !p->itemCount) return std::string("—");
             const std::string n = std::to_string(*p->itemCount);
             const std::array<std::string_view, 1> count{n};
-            return text("{0} items", "{0} 项", count);
+            return text("{0} items", "{0} items", count);
         }});
-    else rows.push_back({text("SIZE", "大小"), value.sizeLabel().value_or("—"), false, {}});
-    rows.push_back({text("WHERE", "位置"), location(value, services_.homeFolder), true, {}});
-    rows.push_back({text("CREATED", "创建"), "", false, [dotted](const ShelfFileProperties* p) { return dotted(p ? p->created : std::nullopt); }});
-    rows.push_back({text("MODIFIED", "修改"), "", false, [dotted](const ShelfFileProperties* p) { return dotted(p ? p->modified : std::nullopt); }});
+    else rows.push_back({text("SIZE", "SIZE"), value.sizeLabel().value_or("—"), false, {}});
+    rows.push_back({text("WHERE", "WHERE"), location(value, services_.homeFolder), true, {}});
+    rows.push_back({text("CREATED", "CREATED"), "", false, [dotted](const ShelfFileProperties* p) { return dotted(p ? p->created : std::nullopt); }});
+    rows.push_back({text("MODIFIED", "MODIFIED"), "", false, [dotted](const ShelfFileProperties* p) { return dotted(p ? p->modified : std::nullopt); }});
     double termWidth = 0;
     for (const auto& row : rows) termWidth = std::max(termWidth, env().text.width(row.term, termStyle));
     termWidth = std::ceil(termWidth);
@@ -516,7 +509,7 @@ void FileShelfCanvas::buildCard(const FileShelfItem& value, d::Page& page, doubl
     preview.add(doc);
     card.add(preview);
     const d::Rect nameLine{12, 106, cardInner, nameLines * 16.25};
-    const std::string spokenRedacted = core::localized("Redacted", "已隐藏", language);
+    const std::string spokenRedacted = core::localized("Redacted", "Redacted", language);
     if (redacted) { card.add(d::redaction::bar(b, "props.name.redacted", nameLine, nameStyle, 150)); cardRows_.push_back({"props.name", spokenRedacted, nullptr, {}, nameLine}); }
     else { auto& name = d::makeText(b, "props.name", value.name, nameStyle, nameLine); editText(name, [](d::TextBlock& t) { t.maximumLines = 3; }); card.add(name); cardRows_.push_back({"props.name", value.name, nullptr, {}, nameLine}); }
     const auto* known = [&]() -> const ShelfFileProperties* { const auto it = properties_.find(value.id); return it == properties_.end() ? nullptr : &it->second; }();
@@ -546,13 +539,13 @@ void FileShelfCanvas::buildCard(const FileShelfItem& value, d::Page& page, doubl
         primary = &page.make<d::Button>("props.relink", shelfText(ShelfText::relink, language), std::nullopt, d::Button::Kind::primary, d::Button::Height::compact);
         primary->onActivate = [this, id] { if (services_.relink) services_.relink(id); };
     } else {
-        primary = &page.make<d::Button>("props.open", text("Open", "打开"), std::nullopt, d::Button::Kind::primary, d::Button::Height::compact);
+        primary = &page.make<d::Button>("props.open", text("Open", "Open"), std::nullopt, d::Button::Kind::primary, d::Button::Height::compact);
         primary->setEnabled(!unavailable);
         primary->onActivate = [this, id] { open(id); };
     }
     primary->place({12, y});
     auto& revealButton = page.make<d::IconButton>("props.reveal", shelfText(ShelfText::revealInExplorer, language), d::Icon::folder);
-    auto& removeButton = page.make<d::IconButton>("props.remove", text("Remove from shelf", "从暂存架移除"), d::Icon::x);
+    auto& removeButton = page.make<d::IconButton>("props.remove", text("Remove from shelf", "Remove from shelf"), d::Icon::x);
     revealButton.setEnabled(!unavailable);
     revealButton.onActivate = [this, id] { reveal(std::string_view(id)); };
     removeButton.onActivate = [this, id] { remove({id}); };
@@ -728,7 +721,7 @@ void FileShelfCanvas::open(std::string_view id) {
 void FileShelfCanvas::opened(std::string_view id) {
     const auto* value = item(id);
     if (!value) return;
-    toast(d::Icon::ext, "Opened", "已打开", env().recordingMode ? std::nullopt : std::optional(value->name));
+    toast(d::Icon::ext, "Opened", "Opened", env().recordingMode ? std::nullopt : std::optional(value->name));
 }
 void FileShelfCanvas::reveal(std::string_view id) {
     const auto* value = item(id);
@@ -736,7 +729,7 @@ void FileShelfCanvas::reveal(std::string_view id) {
     const std::string where = location(*value, services_.homeFolder);
     if (!services_.reveal(id)) return;
     const auto language = env().language;
-    // toast(icon:, "Revealed in Finder", "已在访达中显示", detail:) with Windows' name;
+    // toast(icon:, "Revealed in Finder", "Revealed in Finder", detail:) with Windows' name;
     // the English caption stays empty in English as the library's pair toast does.
     d::ToastRequest request;
     request.icon = d::Icon::folder;
@@ -758,7 +751,7 @@ void FileShelfCanvas::remove(std::vector<std::string> ids) {
         if (services_.itemRemoved) for (const auto& name : names) services_.itemRemoved(name);
         selected_.clear();
         reloadItems(); rerender();
-        toast(d::Icon::x, "Removed from shelf", "从暂存架上移除");
+        toast(d::Icon::x, "Removed from shelf", "Removed from shelf");
     } catch (const std::exception& e) {
         reloadItems(); rerender();
         showError(services_.describe ? services_.describe(e, FileShelfServices::Failure::changing) : std::string(e.what()));
@@ -771,9 +764,9 @@ void FileShelfCanvas::confirmClear() {
     const std::array<std::string_view, 1> argument{count};
     d::ConfirmRequest request;
     request.id = "shelf.clear";
-    request.title = text("Remove {0} files from the shelf?", "从暂存架移除 {0} 个文件？", argument);
-    request.message = text("Original files stay where they are", "原文件保持不变");
-    request.confirmTitle = text("Remove all", "全部移除");
+    request.title = text("Remove {0} files from the shelf?", "Remove {0} files from the shelf?", argument);
+    request.message = text("Original files stay where they are", "Original files stay where they are");
+    request.confirmTitle = text("Remove all", "Remove all");
     request.danger = true;
     request.icon = d::Icon::trash;
     confirm(std::move(request), [this] { clearShelf(); });
@@ -809,7 +802,7 @@ void FileShelfCanvas::finishClear() {
     inputChanged();
     if (!items_.empty() || count == 0) return;
     if (services_.cleared) services_.cleared(count);
-    if (isActive()) toast(d::Icon::check, "Shelf cleared", "暂存架已清空");
+    if (isActive()) toast(d::Icon::check, "Shelf cleared", "Shelf cleared");
 }
 // Incoming file drag feedback over the grid (or the empty state) (:581-585).
 void FileShelfCanvas::setDropTarget(bool value) {
@@ -819,12 +812,12 @@ void FileShelfCanvas::setDropTarget(bool value) {
 }
 void FileShelfCanvas::showError(std::string message) {
     if (!renderedLanguage()) { pendingError_ = std::move(message); return; }
-    toast(d::Icon::warn, "Notice", "提示", std::move(message));
+    toast(d::Icon::warn, "Notice", "Notice", std::move(message));
 }
 void FileShelfCanvas::deferError(std::string message) {
     if (isActive()) showError(std::move(message)); else pendingError_ = std::move(message);
 }
-void FileShelfCanvas::reportUnavailable() { showError(text("File shelf storage is unavailable", "文件暂存架存储不可用")); }
+void FileShelfCanvas::reportUnavailable() { showError(text("File shelf storage is unavailable", "File shelf storage is unavailable")); }
 
 bool FileShelfCanvas::perform(std::string_view value) {
     if (value == "shelf:add") { chooseFiles(); return true; }
@@ -912,9 +905,9 @@ void FileShelfCanvas::openItemMenu(std::string_view itemID, d::Rect anchorRect, 
     const auto language = env().language;
     std::vector<d::Menu::Item> menu;
     if (value->awaitingRelink) menu.push_back({.id = "relink", .title = shelfText(ShelfText::relink, language)});
-    else menu.push_back({.id = "open", .title = text("Open", "打开"), .enabled = available});
+    else menu.push_back({.id = "open", .title = text("Open", "Open"), .enabled = available});
     menu.push_back({.id = "reveal", .title = shelfText(ShelfText::revealInExplorer, language), .enabled = available});
-    menu.push_back({.id = "remove", .title = text("Remove from shelf", "从暂存架移除"), .danger = true, .separatorBefore = true});
+    menu.push_back({.id = "remove", .title = text("Remove from shelf", "Remove from shelf"), .danger = true, .separatorBefore = true});
     const std::string id = value->id;
     openMenu("shelf.menu", std::move(menu), anchorRect, anchor, 170.0, [this, id](const d::Menu::Item& pick) {
         if (pick.id == "open") open(id);
@@ -982,11 +975,11 @@ std::string FileShelfCanvas::extensionLabel(const FileShelfItem& value) {
 }
 std::string FileShelfCanvas::kindText(const FileShelfItem& value, core::Language language) {
     if (isPackage(value) && !value.typeDescription.empty()) return value.typeDescription;
-    if (value.isDirectory) return core::localized("Folder", "文件夹", language);
+    if (value.isDirectory) return core::localized("Folder", "Folder", language);
     const auto ext = d::asciiUppercase(extensionOf(value.lastKnownPath));
-    if (ext.empty()) return value.typeDescription.empty() ? core::localized("File", "文件", language) : value.typeDescription;
+    if (ext.empty()) return value.typeDescription.empty() ? core::localized("File", "File", language) : value.typeDescription;
     const std::array<std::string_view, 1> argument{ext};
-    return core::localized("{0} file", "{0} 文件", language, argument);
+    return core::localized("{0} file", "{0} file", language, argument);
 }
 // WHERE: the containing folder, "~" for the user profile folder (:715-717).
 std::string FileShelfCanvas::location(const FileShelfItem& value, std::string_view home) {

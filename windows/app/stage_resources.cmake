@@ -1,4 +1,4 @@
-# Stages EndfieldHUD.exe runtime resources and writes resources/resources.json
+# Stages Aster.exe runtime resources and writes resources/resources.json
 # with an exact byte count and SHA-256 pin for every file
 # (core/resource_locator.hpp). Run as:
 #   cmake -DSTAGE_DIR=<exe dir>/resources -DSOURCE_COMMIT=<pin>
@@ -33,7 +33,7 @@ foreach(spec IN LISTS specs)
   endif()
   list(APPEND ids "${id}")
   if(NOT EXISTS "${source}")
-    message(STATUS "EndfieldHUD resource ${id} is unavailable at build time; its module stays disabled")
+    message(STATUS "Aster resource ${id} is unavailable at build time; its module stays disabled")
     continue()
   endif()
   set(target "${STAGE_DIR}/${dest}")
@@ -72,7 +72,7 @@ foreach(spec IN LISTS specs)
     message(FATAL_ERROR "Unknown resource kind ${kind} for ${id}")
   endif()
   if(NOT files_json)
-    message(STATUS "EndfieldHUD resource ${id} is empty; its module stays disabled")
+    message(STATUS "Aster resource ${id} is empty; its module stays disabled")
     continue()
   endif()
   if(entries)
@@ -98,7 +98,7 @@ foreach(relative IN LISTS folders)
     endif()
   endif()
 endforeach()
-set(manifest "{\"format\":\"EndfieldHUD.Windows.Resources\",\"schema\":1,\"sourceCommit\":\"${SOURCE_COMMIT}\",\"resources\":{${entries}\n}}\n")
+set(manifest "{\"format\":\"Aster.Windows.Resources\",\"schema\":1,\"sourceCommit\":\"${SOURCE_COMMIT}\",\"resources\":{${entries}\n}}\n")
 file(WRITE "${STAGE_DIR}/resources.json.staging" "${manifest}")
 file(RENAME "${STAGE_DIR}/resources.json.staging" "${STAGE_DIR}/resources.json")
-message(STATUS "EndfieldHUD staged ${staged} runtime resources into ${STAGE_DIR}")
+message(STATUS "Aster staged ${staged} runtime resources into ${STAGE_DIR}")

@@ -108,7 +108,7 @@ if(BUILD_TESTING)
 endif()
 
 if(WIN32)
-  # Installer step (install/remove/inspect for an absolute EndfieldHUD.exe);
+  # Installer step (install/remove/inspect for an absolute Aster.exe);
   # the registered test only proves it is inert without a command.
   add_executable(calendar_notification_setup tools/calendar_notification_setup.cpp)
   target_compile_definitions(calendar_notification_setup PRIVATE _WIN32_WINNT=0x0A00 UNICODE _UNICODE NOMINMAX)
@@ -121,7 +121,7 @@ if(WIN32)
 
   # Calendar reminders area (app/module_owner.hpp, "Adding a module area"):
   # the installed identity, the toast activator on the HUD's STA and click
-  # routing, registered for EndfieldHUD.exe and the hidden coverage harness.
+  # routing, registered for Aster.exe and the hidden coverage harness.
   add_library(hud_calendar_reminder_area STATIC app/areas/calendar_reminder_module.cpp)
   target_include_directories(hud_calendar_reminder_area PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_definitions(hud_calendar_reminder_area PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00 UNICODE _UNICODE NOMINMAX)

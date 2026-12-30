@@ -18,8 +18,8 @@ constexpr DWORD payloadLimit = static_cast<DWORD>(core::forwardedArgumentsMagic.
 }
 
 SingleInstanceNames productionSingleInstanceNames() {
-    // Stable for every EndfieldHUD.exe build; Local\ scopes it to this session.
-    return {L"Local\\EndfieldHUD.Instance.{6E8C4B52-1F0A-4C55-9E39-ED7F1A3C5B21}", L"EndfieldHUD.Activation.{6E8C4B52-1F0A-4C55-9E39-ED7F1A3C5B21}"};
+    // Stable for every Aster.exe build; Local\ scopes it to this session.
+    return {L"Local\\Aster.Instance.{6E8C4B52-1F0A-4C55-9E39-ED7F1A3C5B21}", L"Aster.Activation.{6E8C4B52-1F0A-4C55-9E39-ED7F1A3C5B21}"};
 }
 
 SingleInstanceNames isolatedSingleInstanceNames(const std::filesystem::path& dataRoot) {
@@ -61,8 +61,8 @@ struct SingleInstanceGuard::Impl {
         queued.clear();
         for (auto& arguments : pending) {
             try { handler(std::move(arguments)); }
-            catch (const std::exception& e) { std::fprintf(stderr, "EndfieldHUD activation failed: %s\n", e.what()); }
-            catch (...) { std::fputs("EndfieldHUD activation failed\n", stderr); }
+            catch (const std::exception& e) { std::fprintf(stderr, "Aster activation failed: %s\n", e.what()); }
+            catch (...) { std::fputs("Aster activation failed\n", stderr); }
         }
     }
     static LRESULT CALLBACK procedure(HWND hwnd, UINT message, WPARAM w, LPARAM l) noexcept {

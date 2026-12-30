@@ -136,7 +136,7 @@ endif()
 
 # --- Module area (app/module_owner.hpp, "Adding a module area") --------------
 # The ModuleOwner (tools::MediaAssemblyOwner plus hidden coverage) and its factory, linked into
-# EndfieldHUD.exe and the hidden coverage harness by app.cmake's generated
+# Aster.exe and the hidden coverage harness by app.cmake's generated
 # area table. Runtime input: resources/media-assembly, the shared
 # Resources/MediaAssembly folder staged verbatim (provenance.json and its 60
 # listed files, pinned again in resources.json). Hidden coverage without a

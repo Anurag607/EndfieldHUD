@@ -16,9 +16,9 @@ enum NowPlayingSource: String, CaseIterable {
         switch self {
         case .music: return "Music"
         case .spotify: return "Spotify"
-        case .netease: return "网易云音乐"
-        case .qqMusic: return "QQ 音乐"
-        case .kugou: return "酷狗音乐"
+        case .netease: return "NetEase Music"
+        case .qqMusic: return "QQ Music"
+        case .kugou: return "Kugou Music"
         case .system: return "Now Playing"
         }
     }
@@ -92,12 +92,12 @@ enum NowPlayingFailure: Error, Equatable {
     var isAutomationGrant: Bool { self == .permissionRequired || self == .permissionDenied }
     var message: String {
         switch self {
-        case .permissionRequired: return L10n.text("Allow EndfieldHUD to control this player when macOS asks", "请在 macOS 询问时允许 EndfieldHUD 控制此播放器")
-        case .permissionDenied: return L10n.text("Allow this player in System Settings > Privacy & Security > Automation, then reopen the HUD", "请在系统设置 > 隐私与安全性 > 自动化中允许此播放器，然后重新打开界面")
-        case .accessibilityRequired: return L10n.text("Allow Accessibility access to read this player's controls", "请允许辅助功能访问以读取此播放器的控制")
-        case .unsupported: return L10n.text("This version of the player does not expose the required playback controls", "此版本的播放器未提供所需的播放控制")
-        case .timedOut: return L10n.text("The player did not respond. Try refreshing", "播放器未响应，请尝试刷新")
-        case .unavailable, .cancelled: return L10n.text("Play music in a supported player to connect automatically", "在支持的播放器中播放音乐即可自动连接")
+        case .permissionRequired: return L10n.text("Allow Aster to control this player when macOS asks")
+        case .permissionDenied: return L10n.text("Allow this player in System Settings > Privacy & Security > Automation, then reopen the HUD")
+        case .accessibilityRequired: return L10n.text("Allow Accessibility access to read this player's controls")
+        case .unsupported: return L10n.text("This version of the player does not expose the required playback controls")
+        case .timedOut: return L10n.text("The player did not respond. Try refreshing")
+        case .unavailable, .cancelled: return L10n.text("Play music in a supported player to connect automatically")
         }
     }
 }
@@ -256,7 +256,7 @@ final class NowPlayingController {
         self.lyricsClock = online ? lyricsClock ?? { ProcessInfo.processInfo.systemUptime } : nil
         self.applications = applications ?? Self.runningApplications
         self.subscribe = subscribe ?? Self.subscribeToChanges
-        let queue = DispatchQueue(label: "EndfieldHUD.NowPlaying", qos: .userInitiated)
+        let queue = DispatchQueue(label: "Aster.NowPlaying", qos: .userInitiated)
         self.work = work ?? { queue.async(execute: $0) }
         self.deliver = deliver ?? { DispatchQueue.main.async(execute: $0) }
         // Injected fixture backends never make a live network request.
@@ -683,7 +683,7 @@ private final class NowPlayingFixtureBackend: NowPlayingBackend {
     private var sampledAt = ProcessInfo.processInfo.systemUptime
     func read(_ app: NowPlayingApplication, cancelled: () -> Bool) throws -> NowPlayingTrack? {
         guard !cancelled() else { throw NowPlayingFailure.cancelled }
-        return NowPlayingTrack(title: "EndfieldHUD Fixture \(trackNumber)", artist: "Local verification", album: "Now Playing",
+        return NowPlayingTrack(title: "Aster Fixture \(trackNumber)", artist: "Local verification", album: "Now Playing",
                                duration: 210, position: currentPosition, isPlaying: playing, sampledAt: ProcessInfo.processInfo.systemUptime,
                                timedLyrics: "[00:00]Previous\n[00:30]Current\n[01:00]Next")
     }

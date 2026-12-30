@@ -1,5 +1,5 @@
 #pragma once
-// EndfieldHUD module-owner interface and registry.
+// Aster module-owner interface and registry.
 //
 // Every HUD module (Notes, File Shelf, Clipboard, Volume, Event Log, Work Mode,
 // Power, Settings, Storage, Activity Monitor, Reader, Calendar, Map, Minigame,
@@ -112,9 +112,9 @@
 //            "<name>|<library target>|<header relative to windows/>|<qualified factory>")
 //        endif()
 //      A fifth field "|coverage" registers a test-only area (hidden coverage
-//      only; never linked into EndfieldHUD.exe). app.cmake generates, once all
+//      only; never linked into Aster.exe). app.cmake generates, once all
 //      fragments are read, the translation units behind
-//      app/application_areas.hpp: EndfieldHUD.exe (app/main.cpp) and the
+//      app/application_areas.hpp: Aster.exe (app/main.cpp) and the
 //      development harness (tools/watch_session_preview.cpp) append every
 //      registered factory to ApplicationOptions::modules and link the listed
 //      libraries. Nothing in app/ or tools/ is edited per area.
@@ -190,7 +190,7 @@ enum class ModuleCursor : std::uint8_t {
     source, // the original Endfield cursor (SourceCursor)
     text,   // the system I-beam over an open projected text editor
     // The redesign's grab cursors (Settings module grip, Map): original drawn
-    // cursors embedded in EndfieldHUD.exe (LIBRARY-DESIGN.md Q6/R9,
+    // cursors embedded in Aster.exe (LIBRARY-DESIGN.md Q6/R9,
     // app/overlay_host.hpp OverlayCursor); the source cursor where the
     // process has none (the development harness).
     openHand, closedHand
@@ -436,10 +436,10 @@ public:
     virtual long automationFromPoint(double, double, IRawElementProviderFragment** out) const { if (out) *out = nullptr; return 0; }
     virtual void automationDisconnect() noexcept {}
     // UI Automation group caption for an owner that presents no HUD module
-    // (none: "EndfieldHUD"), e.g. the Power navigation entry of powerCharge.
+    // (none: "Aster"), e.g. the Power navigation entry of powerCharge.
     virtual std::optional<core::Module> automationModule() const noexcept { return std::nullopt; }
 
-    // Memory trace (watch_session_preview --memory-trace, EndfieldHUD.exe
+    // Memory trace (watch_session_preview --memory-trace, Aster.exe
     // with ENDFIELDHUD_MEMORY_TRACE=1): resident bytes and live threads this
     // owner holds beyond the shared raster cache (attributed per owner by the
     // host) and the shared renderer. Called only at diagnostic stages, never

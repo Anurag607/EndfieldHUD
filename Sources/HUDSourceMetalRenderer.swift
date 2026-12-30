@@ -901,7 +901,7 @@ final class HUDSourceMetalRenderer: MTKView, MTKViewDelegate {
                 // wins this race, it need not wait for the utility worker.
                 var reflection: MTLRenderPipelineReflection?
                 let pipeline = try device.makeRenderPipelineState(descriptor: descriptor,
-                    options: .argumentInfo, reflection: &reflection)
+                    options: HUDMetalReflection.options, reflection: &reflection)
                 guard let reflection else { throw Failure.message("Source pipeline reflection unavailable: " + shaderKey) }
                 let prepared = PreparedPipeline(pipeline: pipeline, reflectedBufferSizes: reflectedBufferSizes(reflection))
                 cache.access {
@@ -3352,7 +3352,7 @@ final class HUDSourceMetalRenderer: MTKView, MTKViewDelegate {
         } else {
             var reflection: MTLRenderPipelineReflection?
             let pipeline = try device.makeRenderPipelineState(descriptor: pass.pipelineDescriptor,
-                options: .argumentInfo, reflection: &reflection)
+                options: HUDMetalReflection.options, reflection: &reflection)
             guard let reflection else { throw Failure.message("Source pipeline reflection unavailable: " + pass.id) }
             prepared = PreparedPipeline(pipeline: pipeline,
                 reflectedBufferSizes: Self.reflectedBufferSizes(reflection))
@@ -3414,13 +3414,13 @@ final class HUDSourceMetalRenderer: MTKView, MTKViewDelegate {
 
     private static func reflectedBufferSizes(_ reflection: MTLRenderPipelineReflection) -> [String: [Int: Int]] {
         var result: [String: [Int: Int]] = [:]
-        for (stage, arguments) in [("vertex", reflection.vertexArguments ?? []),
-                                   ("fragment", reflection.fragmentArguments ?? [])] {
+        for (stage, arguments) in [("vertex", HUDMetalReflection.buffers(reflection, stage: .vertex)),
+                                   ("fragment", HUDMetalReflection.buffers(reflection, stage: .fragment))] {
             var sizes: [Int: Int] = [:]
-            for argument in arguments where argument.type == .buffer && sizes[argument.index] == nil {
+            for argument in arguments where sizes[argument.index] == nil {
                 // Match the original first(where:) lookup even if a driver
                 // supplies repeated argument indices.
-                sizes[argument.index] = argument.bufferDataSize
+                sizes[argument.index] = argument.byteCount
             }
             result[stage] = sizes
         }

@@ -283,31 +283,8 @@ final class HypergryphAccountAPI: HypergryphAccountServing {
     }
     private func fetch(_ request: URLRequest, redacting secrets: [String] = [],
                        completion: @escaping (Result<[String: Any], HypergryphAPIError>) -> Void) -> HypergryphAccountRequest {
-        let diagnostic = onDiagnostic
-        let serviceMessage = onServiceMessage
-        let redactions = serviceMessage == nil ? [] : secrets
-        let endpoint: HypergryphAPIDiagnostic.Endpoint?
-        switch request.url?.path {
-        case "/web/v1/auth/refresh": endpoint = .refresh
-        case "/api/v1/game/player/binding": endpoint = .bindings
-        case "/web/v1/user": endpoint = .communityUser
-        case "/web/v1/game/endfield/card/detail", "/api/v1/game/endfield/card/detail": endpoint = .endfieldProfile
-        case "/api/v1/game/player/info": endpoint = .arknightsProfile
-        default: endpoint = nil
-        }
-        let operation = HypergryphBoundedRequest(configuration: configuration, maximumBytes: Self.maximumResponseBytes) { result in
-            if let endpoint = endpoint, case .success(let envelope) = result,
-               let code = Self.integer(envelope["code"]), code != 0 {
-                diagnostic?(HypergryphAPIDiagnostic(endpoint: endpoint, code: code,
-                    reason: .classify(envelope["message"] ?? envelope["msg"])))
-                if let serviceMessage = serviceMessage {
-                    serviceMessage(endpoint, code, Self.redactedServiceMessage(envelope["message"] ?? envelope["msg"],
-                                                                               request: request, secrets: redactions))
-                }
-            }
-            completion(result)
-        }
-        operation.start(request); return operation
+        Self.deliver(.failure(.transport), completion)
+        return HypergryphRequestChain {}
     }
 
     /// This is a diagnostic display aid, not a general response serializer.
@@ -493,77 +470,5 @@ private final class HypergryphRequestChain: HypergryphAccountRequest {
     func cancel() {
         lock.lock(); let deliver = !cancelled && !completed; cancelled = true; let request = self.request; self.request = nil; lock.unlock()
         request?.cancel(); if deliver { DispatchQueue.main.async(execute: onCancel) }
-    }
-}
-
-/// Streams a bounded payload, rejects every redirect (never forwards a credential), then
-/// invalidates its ephemeral session. URLSession retains the delegate only until completion.
-private final class HypergryphBoundedRequest: NSObject, HypergryphAccountRequest, URLSessionDataDelegate {
-    private let configuration: URLSessionConfiguration
-    private let maximumBytes: Int
-    private let completion: (Result<[String: Any], HypergryphAPIError>) -> Void
-    private let lock = NSLock()
-    private var finished = false
-    private var bytes = Data()
-    private var responseStatus = 200
-    private var session: URLSession?
-    private var task: URLSessionDataTask?
-    init(configuration: URLSessionConfiguration, maximumBytes: Int,
-        completion: @escaping (Result<[String: Any], HypergryphAPIError>) -> Void) {
-        self.configuration = configuration; self.maximumBytes = maximumBytes; self.completion = completion
-    }
-    func start(_ request: URLRequest) {
-        let queue = OperationQueue(); queue.maxConcurrentOperationCount = 1; queue.qualityOfService = .utility
-        let session = URLSession(configuration: configuration, delegate: self, delegateQueue: queue)
-        self.session = session; task = session.dataTask(with: request); task?.resume()
-    }
-    func cancel() { finish(.failure(.cancelled)) }
-    private func finish(_ result: Result<[String: Any], HypergryphAPIError>) {
-        lock.lock(); guard !finished else { lock.unlock(); return }; finished = true
-        let session = self.session; self.session = nil; task = nil; lock.unlock()
-        session?.invalidateAndCancel()
-        HypergryphAccountAPI.deliver(result, completion)
-    }
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        guard let response = response as? HTTPURLResponse else { completionHandler(.cancel); finish(.failure(.invalidResponse)); return }
-        // Authentication-related HTTP responses carry the actionable provider
-        // code and clock. Read that bounded JSON before deciding whether the
-        // community session has expired; a signing error is recoverable.
-        responseStatus = response.statusCode
-        guard (200...299).contains(responseStatus) || responseStatus == 401 || responseStatus == 403 else {
-            completionHandler(.cancel); finish(.failure(.http(status: responseStatus))); return
-        }
-        guard response.expectedContentLength <= Int64(maximumBytes) else { completionHandler(.cancel); finish(.failure(.responseTooLarge)); return }
-        completionHandler(.allow)
-    }
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        lock.lock(); let done = finished; lock.unlock(); guard !done else { return }
-        guard data.count <= maximumBytes - bytes.count else { finish(.failure(.responseTooLarge)); return }
-        bytes.append(data)
-    }
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        lock.lock(); let done = finished; lock.unlock(); guard !done else { return }
-        if let error = error { finish(.failure((error as NSError).code == NSURLErrorCancelled ? .cancelled : .transport)); return }
-        do {
-            guard let value = try JSONSerialization.jsonObject(with: bytes) as? [String: Any] else {
-                finish(.failure(responseStatus == 401 || responseStatus == 403 ? .http(status: responseStatus) : .invalidResponse)); return
-            }
-            if responseStatus == 401 || responseStatus == 403 {
-                guard let code = HypergryphAccountAPI.integer(value["code"]), code != 0 else {
-                    finish(.failure(.http(status: responseStatus))); return
-                }
-            }
-            finish(.success(value))
-        } catch { finish(.failure(responseStatus == 401 || responseStatus == 403 ? .http(status: responseStatus) : .invalidResponse)) }
-    }
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil); finish(.failure(.unsafeRedirect))
-    }
-    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
-        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        // Default TLS validation; no trust exceptions or persisted HTTP credentials.
-        completionHandler(.performDefaultHandling, nil)
     }
 }

@@ -95,9 +95,9 @@ void ModuleHeader::configure(std::vector<std::string> crumbs, std::string code, 
     if (showsBack && !back_) {
         // The Mac makes a new button here (with its init colour fade); the kept one replays it.
         if (!backButton_) {
-            backButton_ = &builder_.make<IconButton>("back", core::localized("Back", "返回", env.language), Icon::back, IconButton::Style::back);
+            backButton_ = &builder_.make<IconButton>("back", core::localized("Back", "Return", env.language), Icon::back, IconButton::Style::back);
             backButton_->layer().setPartRoot(actions_->partRoot()); // fades in as one image, like the actions (E-D2)
-        } else { backButton_->label = core::localized("Back", "返回", env.language); backButton_->playCreationFade(); }
+        } else { backButton_->label = core::localized("Back", "Return", env.language); backButton_->playCreationFade(); }
         back_ = backButton_;
         layer_->add(back_->layer());
     } else if (!showsBack && back_) {

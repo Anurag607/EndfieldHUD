@@ -218,7 +218,7 @@ public:
             const auto read = series([](const ActivitySnapshot& s) { return s.diskRead; }), write = series([](const ActivitySnapshot& s) { return s.diskWrite; });
             const double ceiling = peak({&read, &write});
             renderGraph({scaled(write, ceiling), scaled(read, ceiling)});
-            lines = {core::localized("R ", "读 ", language) + telemetry::rate(value.diskRead), core::localized("W ", "写 ", language) + telemetry::rate(value.diskWrite)};
+            lines = {core::localized("R ", "R ", language) + telemetry::rate(value.diskRead), core::localized("W ", "W ", language) + telemetry::rate(value.diskWrite)};
             break;
         }
         }
@@ -293,8 +293,8 @@ public:
             block.runs = {{title_ + (active ? (descending ? " \xE2\x96\xBC" : " \xE2\x96\xB2") : ""), style_.colored(active ? p.accentInk() : p.token(d::ThemeToken::steel))}};
         });
         const auto language = env().language;
-        label = core::localized("Sort by ", "排序：", language) + title_
-            + (active ? (descending ? core::localized(", descending", "，降序", language) : core::localized(", ascending", "，升序", language)) : "");
+        label = core::localized("Sort by ", "Sort by ", language) + title_
+            + (active ? (descending ? core::localized(", descending", ", descending", language) : core::localized(", ascending", ", ascending", language)) : "");
     }
 private:
     ActivitySort key_;
@@ -311,9 +311,9 @@ class ActivityCanvas::AppTable final {
 public:
     struct Column { ActivitySort key; std::string title; double x, width; };
     static std::vector<Column> columns(core::Language language) {
-        return {{ActivitySort::name, core::localized("App", "应用", language), 18, 274}, {ActivitySort::gpu, "GPU", 300, 60},
+        return {{ActivitySort::name, core::localized("App", "App", language), 18, 274}, {ActivitySort::gpu, "GPU", 300, 60},
                 {ActivitySort::cpu, "CPU", 368, 60}, {ActivitySort::memory, core::localized("RAM", "RAM", language), 436, 66},
-                {ActivitySort::threads, core::localized("Threads", "线程", language), 510, 62}};
+                {ActivitySort::threads, core::localized("Threads", "Threads", language), 510, 62}};
     }
     static constexpr double rowHeight = 40, rowWidth = 584, pitch = rowHeight + d::metric::rowGap;
     static std::size_t poolSize() { return std::size_t(std::ceil(330 / pitch)) + 1; } // 9
@@ -362,7 +362,7 @@ public:
         const bool showsEmpty = items_.empty() && !waiting;
         auto& b = page_->builder();
         if (showsEmpty && !empty_) {
-            d::Layer& state = d::emptyState::bilingual(b, "activity.apps.empty." + std::to_string(++emptyCount_), "NO APP READINGS", "暂无应用读数",
+            d::Layer& state = d::emptyState::bilingual(b, "activity.apps.empty." + std::to_string(++emptyCount_), "NO APP READINGS", "No app readings available",
                 {d::metric::boxWidth, 250});
             state.setOrigin({0, 0});
             state.setAnimatable();                       // it enters with the rows' stagger
@@ -553,7 +553,7 @@ bool ActivityCanvas::handleScroll(d::Point point, d::Point delta) {
 void ActivityCanvas::buildPage(d::Page& page) {
     rows_.clear(); table_.reset();
     const int selected = showingApps_ ? 1 : 0;
-    auto& tabs = page.makeTabs("activityTabs", {{text("Overview", "概览"), std::nullopt}, {text("Apps", "应用"), std::nullopt}},
+    auto& tabs = page.makeTabs("activityTabs", {{text("Overview", "Overview"), std::nullopt}, {text("Apps", "App"), std::nullopt}},
         leavingTab_.value_or(selected), d::metric::boxWidth);
     tabs.select(selected, false);
     leavingTab_.reset();
@@ -564,10 +564,10 @@ void ActivityCanvas::buildPage(d::Page& page) {
     if (showingApps_) buildApps(page); else buildOverview(page);
 }
 void ActivityCanvas::buildOverview(d::Page& page) {
-    header().configure({"ACTIVITY"}, "SYS-11", title("Activity", "活动监视器"), "LIVE", false);
+    header().configure({"ACTIVITY"}, "SYS-11", title("Activity", "Activity"), "LIVE", false);
     const std::array<std::pair<std::string, std::string>, 5> labels{{
-        {"GPU", text("TOTAL LOAD", "总负载")}, {"CPU", text("TOTAL LOAD", "总负载")}, {text("RAM", "RAM"), text("USED / TOTAL", "已用 / 总计")},
-        {text("Network", "网络"), text("UP / DOWN", "上传 / 下载")}, {text("Disk I/O", "磁盘 I/O"), text("READ / WRITE", "读取 / 写入")}}};
+        {"GPU", text("TOTAL LOAD", "TOTAL LOAD")}, {"CPU", text("TOTAL LOAD", "TOTAL LOAD")}, {text("RAM", "RAM"), text("USED / TOTAL", "USED / TOTAL")},
+        {text("Network", "Network"), text("UP / DOWN", "UP / DOWN")}, {text("Disk I/O", "Disk I/O"), text("READ / WRITE", "READ / WRITE")}}};
     for (int index = 0; index < 5; ++index) {
         auto& row = page.make<Row>(Row::Metric(index), labels[std::size_t(index)].first, labels[std::size_t(index)].second);
         row.layer().setOrigin({0, 125 + double(index) * (Row::size.height + d::metric::rowGap)});
@@ -585,7 +585,7 @@ void ActivityCanvas::updateOverview() {
 }
 void ActivityCanvas::buildApps(d::Page& page) {
     const auto& snapshot = state_->appSnapshot();
-    header().configure({"ACTIVITY"}, "SYS-11", title("Activity", "活动监视器"), d::format::pad2(std::int64_t(snapshot.items.size())), false);
+    header().configure({"ACTIVITY"}, "SYS-11", title("Activity", "Activity"), d::format::pad2(std::int64_t(snapshot.items.size())), false);
     std::vector<SortColumn*> columns;
     d::Layer& head = page.makeLayer("activity.columns");
     head.setFrame(d::metric::box);

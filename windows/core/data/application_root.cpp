@@ -78,8 +78,8 @@ void createOrdinaryDirectory(const std::filesystem::path& path) {
 constexpr std::size_t importNoteLimit = 4096;
 constexpr std::string_view importMarkerName = "import-work.json";
 constexpr std::string_view importJournalName = "activation.json";
-constexpr std::string_view importMarkerFormat = "EndfieldHUD.macImportWork";
-constexpr std::string_view importJournalFormat = "EndfieldHUD.macImportActivation";
+constexpr std::string_view importMarkerFormat = "Aster.macImportWork";
+constexpr std::string_view importJournalFormat = "Aster.macImportActivation";
 // The only top-level entries the importer wrote into its work folder.
 constexpr std::array<std::string_view, 4> importWorkEntries{importMarkerName, importJournalName, "source", "root"};
 std::string utf8Name(const std::filesystem::path& path) {
@@ -190,7 +190,7 @@ bool restoreInterruptedImportRoot(const std::filesystem::path& base) noexcept {
 ApplicationRoot openApplicationRoot(const std::filesystem::path& base) {
     requireRoot(!base.empty() && base.is_absolute() && base != base.root_path() && base.lexically_normal() == base &&
         base.native().find(std::filesystem::path::value_type{}) == std::filesystem::path::string_type::npos,
-        "An explicit absolute EndfieldHUD data root is required");
+        "An explicit absolute Aster data root is required");
     std::error_code error;
     const auto parentState = std::filesystem::status(base.parent_path(), error);
     if (error || !std::filesystem::is_directory(parentState)) unavailable("The data root's parent folder is unavailable");
@@ -210,7 +210,7 @@ ApplicationRoot openApplicationRoot(const std::filesystem::path& base) {
             marker["schema"].isNumber(), "The data root marker is invalid; it was preserved");
         const auto schema = marker["schema"].integer();
         if (schema > applicationRootSchema)
-            throw StoreError(StoreErrorCode::newerVersion, "This EndfieldHUD data requires a newer app version; it was preserved");
+            throw StoreError(StoreErrorCode::newerVersion, "This Aster data requires a newer app version; it was preserved");
         requireRoot(schema == applicationRootSchema && marker["data"].isString() && marker["data"].string() == applicationRootDataDirectory,
             "The data root marker is unsupported; it was preserved");
     } else {

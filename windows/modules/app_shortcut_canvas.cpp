@@ -95,7 +95,7 @@ void AppShortcutCanvas::resetSession() {
 // Each tile takes its artwork in place: the Mac has every icon at build, so
 // a late one must not rebuild the page (and drop its entrance) here.
 void AppShortcutCanvas::iconsChanged() { if (renderedLanguage()) for (const auto& bind : binders_) bind(); }
-void AppShortcutCanvas::showError(std::string message) { toast(d::Icon::warn, "Notice", "提示", std::move(message)); }
+void AppShortcutCanvas::showError(std::string message) { toast(d::Icon::warn, "Notice", "Notice", std::move(message)); }
 const ShortcutRecord* AppShortcutCanvas::item(std::string_view id) const {
     const auto found = std::find_if(items_.begin(), items_.end(), [&](const auto& v) { return v.id == id; });
     return found == items_.end() ? nullptr : &*found;
@@ -119,8 +119,8 @@ bool AppShortcutCanvas::importDrop(std::span<const std::string> paths) {
     return !urls.empty() && importPaths(urls);
 }
 bool AppShortcutCanvas::importPaths(std::span<const std::string> paths) {
-    if (!store_) { showError(text("Shortcut storage is unavailable", "快捷方式存储不可用")); return false; }
-    if (paths.size() != 1) { showError(text("Choose one application to customize", "请选择一个应用进行设置")); return false; }
+    if (!store_) { showError(text("Shortcut storage is unavailable", "Shortcut storage is unavailable")); return false; }
+    if (paths.size() != 1) { showError(text("Choose one application to customize", "Choose one application to customize")); return false; }
     AppShortcutRequest request; request.kind = AppShortcutRequest::Kind::add; request.path = paths.front();
     if (relink_) request.id = *std::exchange(relink_, std::nullopt);
     return submit(std::move(request));
@@ -159,7 +159,7 @@ void AppShortcutCanvas::requestFinished(const AppShortcutRequest& request, std::
             return request.id.empty() ? std::none_of(before.begin(), before.end(), [&](const auto& b) { return b.id == v.id; }) : v.id == request.id; });
         if (saved != items_.rend() && onSaved) onSaved(*saved);
         // Windows relink of an imported shortcut: its row updates, no toast.
-        if (request.id.empty()) toast(d::Icon::plus, "App added", "已添加到右侧列表", text("Click the icon to change it", "点击图标即可更换"));
+        if (request.id.empty()) toast(d::Icon::plus, "App added", "App added", text("Click the icon to change it", "Click the icon to change it"));
         revealsEnd_ = false;
         break;
     }
@@ -170,7 +170,7 @@ void AppShortcutCanvas::requestFinished(const AppShortcutRequest& request, std::
     case K::remove:
         reload(*committed);
         if (onRemoved) onRemoved(request.name);
-        toast(d::Icon::trash, "Shortcut removed", "应用未被卸载");
+        toast(d::Icon::trash, "Shortcut removed", "Shortcut removed");
         break;
     case K::move: {
         const auto before = itemIDs();
@@ -208,11 +208,11 @@ std::vector<std::string> AppShortcutCanvas::itemIDs() const {
 void AppShortcutCanvas::buildPage(d::Page& page) {
     built_ = true;
     binders_.clear(); rows_.clear(); tiles_.clear(); grips_.clear(); list_ = nullptr; reorder_.reset();
-    auto& add = page.make<d::Button>("apps:add", text("Add App", "添加应用"), d::Icon::plus, d::Button::Kind::primary, d::Button::Height::compact);
+    auto& add = page.make<d::Button>("apps:add", text("Add App", "Add App"), d::Icon::plus, d::Button::Kind::primary, d::Button::Height::compact);
     add.place({0, 0});
     add.setEnabled(store_.has_value());
     add.onActivate = [this] { chooseApplication(); };
-    header().configure({"SHORTCUTS"}, "MOD-18", title("Shortcuts", "应用快捷方式"), d::format::pad2(std::int64_t(items_.size())), false, {&add});
+    header().configure({"SHORTCUTS"}, "MOD-18", title("Shortcuts", "Shortcuts"), d::format::pad2(std::int64_t(items_.size())), false, {&add});
     const double top = d::metric::headerHeight;
     const double height = std::min(420., d::metric::boxHeight - top);
     if (items_.empty()) {
@@ -254,28 +254,28 @@ d::RowPlate& AppShortcutCanvas::makeRow(const ShortcutRecord& record, double wid
     const std::string id = record.id;
     // The row's left edge: drag to reorder; a press opens the item menu (Change icon, move,
     // Remove), which is also how the keyboard and screen readers reach those actions.
-    auto& grip = page.make<d::DragGrip>("apps:" + record.id + ":grip", text("App options", "应用选项") + ", " + record.name,
+    auto& grip = page.make<d::DragGrip>("apps:" + record.id + ":grip", text("App options", "App options") + ", " + record.name,
         d::Size{14, rowHeight}, d::Point{5, centre - 5});
     auto* gripPointer = &grip;
     grip.onActivate = [this, id, gripPointer] { openItemMenu(id, gripPointer); };
     grip.onDrag = [this, id, gripPointer](d::DragGrip::Phase phase, d::Point point) {
         if (const auto rootPoint = d::convert(point, gripPointer->layer(), root())) dragRow(id, phase, *rootPoint);
     };
-    auto& tile = page.make<AppShortcutTile>("apps:" + record.id + ":icon", text("Change icon", "更换图标") + ", " + record.name,
+    auto& tile = page.make<AppShortcutTile>("apps:" + record.id + ":icon", text("Change icon", "Change icon") + ", " + record.name,
         artwork(record.iconPreset, record));
     binders_.push_back([this, &tile, id] { if (const auto* current = item(id)) tile.setArtwork(artwork(current->iconPreset, *current)); });
     tile.onActivate = [this, &tile, id] {
         if (menuOpen()) { closeMenu(); return; }
         if (const auto* current = item(id)) openIconMenu(*current, tile);
     };
-    auto& removeButton = page.make<d::IconButton>("apps:" + record.id + ":remove", text("Remove", "移除") + " " + record.name, d::Icon::x);
+    auto& removeButton = page.make<d::IconButton>("apps:" + record.id + ":remove", text("Remove", "Remove") + " " + record.name, d::Icon::x);
     removeButton.onActivate = [this, id] { if (const auto* current = item(id)) confirmRemove(*current); };
-    auto& openButton = page.make<d::IconButton>("apps:" + record.id + ":open", text("Open", "打开") + " " + record.name, d::Icon::ext, d::IconButton::Style::light);
+    auto& openButton = page.make<d::IconButton>("apps:" + record.id + ":open", text("Open", "Open") + " " + record.name, d::Icon::ext, d::IconButton::Style::light);
     openButton.onActivate = [this, id] { if (const auto* current = item(id)) open(*current); };
     const double fieldX = 16 + 40 + 14;
     const double removeX = width - 10 - 30, openX = removeX - 8 - 30;
     d::TextFieldOptions options; options.light = true; options.maximumLength = nameLimit;
-    auto& field = page.make<d::TextField>("apps:" + record.id + ":name", text("Shortcut name", "快捷方式名称"), record.name, "",
+    auto& field = page.make<d::TextField>("apps:" + record.id + ":name", text("Shortcut name", "Shortcut name"), record.name, "",
         d::Size{openX - 8 - fieldX, 30}, options);
     field.onCommit = [this, id, &field](const std::string& value) { rename(id, value, field); };
     registerField(field);
@@ -303,10 +303,10 @@ void AppShortcutCanvas::openItemMenu(const std::string& id, const d::Control* an
     // write is synchronous): Move up and Move down wait for the answer.
     const bool settled = !moving();
     std::vector<d::Menu::Item> entries(4);
-    entries[0].id = "icon"; entries[0].title = text("Change icon", "更换图标");
-    entries[1].id = "up"; entries[1].title = text("Move up", "上移"); entries[1].separatorBefore = true; entries[1].enabled = settled && index > 0;
-    entries[2].id = "down"; entries[2].title = text("Move down", "下移"); entries[2].enabled = settled && index + 1 < count;
-    entries[3].id = "remove"; entries[3].title = text("Remove", "移除"); entries[3].danger = true; entries[3].separatorBefore = true;
+    entries[0].id = "icon"; entries[0].title = text("Change icon", "Change icon");
+    entries[1].id = "up"; entries[1].title = text("Move up", "Move up"); entries[1].separatorBefore = true; entries[1].enabled = settled && index > 0;
+    entries[2].id = "down"; entries[2].title = text("Move down", "Move down"); entries[2].enabled = settled && index + 1 < count;
+    entries[3].id = "remove"; entries[3].title = text("Remove", "Remove"); entries[3].danger = true; entries[3].separatorBefore = true;
     const d::Rect anchorRect = anchor ? anchor->rect(root()) : row->second->rect(root());
     openMenu("apps:item", std::move(entries), anchorRect, anchor, 168, [this, id, index](const d::Menu::Item& picked) {
         const auto* current = item(id);
@@ -436,9 +436,9 @@ void AppShortcutCanvas::confirmRemove(const ShortcutRecord& record) {
     d::ConfirmRequest request;
     request.id = "apps:remove";
     const std::array<std::string_view, 1> argument{record.name};
-    request.title = text("Remove {0}?", "移除 {0}？", argument);
-    request.message = text("The app itself stays installed", "应用本身不会被卸载");
-    request.confirmTitle = text("Remove", "移除");
+    request.title = text("Remove {0}?", "Remove {0}?", argument);
+    request.message = text("The app itself stays installed", "The app itself stays installed");
+    request.confirmTitle = text("Remove", "Remove");
     request.danger = true; request.icon = d::Icon::trash;
     const std::string id = record.id, name = record.name;
     confirm(std::move(request), [this, id, name] {
@@ -453,7 +453,7 @@ void AppShortcutCanvas::confirmRemove(const ShortcutRecord& record) {
 void AppShortcutCanvas::open(const ShortcutRecord& record) {
     if (!record.native()) { chooseApplication(record.id); return; }
     if (services_.launch) services_.launch(record.id);
-    toast(d::Icon::ext, "Opening", "正在打开", record.name);
+    toast(d::Icon::ext, "Opening", "Opening", record.name);
 }
 
 // MARK: Application chooser (:241-274)

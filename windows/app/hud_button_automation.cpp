@@ -125,7 +125,7 @@ public:
             case UIA_IsValuePatternAvailablePropertyId: *out = flag(p->hasValue); break;
             case UIA_ValueValuePropertyId: if (p->hasValue) *out = text(p->value); break;
             case UIA_ValueIsReadOnlyPropertyId: if (p->hasValue) *out = flag(true); break;
-            case UIA_FrameworkIdPropertyId: *out = text("EndfieldHUD"); break;
+            case UIA_FrameworkIdPropertyId: *out = text("Aster"); break;
             default: break;
             }
             return S_OK;

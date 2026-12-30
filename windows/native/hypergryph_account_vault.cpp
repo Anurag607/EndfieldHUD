@@ -64,7 +64,7 @@ void ensureDirectory(const std::filesystem::path& directory,bool ownerOnlyLeaf=t
 std::wstring randomSuffix() {
     std::random_device random;wchar_t buffer[32];swprintf_s(buffer,L"%08x%08x",random(),random());return buffer;
 }
-std::string entropy(h::Region region) {return "EndfieldHUD.hypergryph.account.v1:"+std::string(h::regionName(region));}
+std::string entropy(h::Region region) {return "Aster.hypergryph.account.v1:"+std::string(h::regionName(region));}
 constexpr char magic[8]{'E','H','U','D','A','C','C','1'};
 }
 
@@ -163,7 +163,7 @@ void DpapiAccountVault::save(const h::Credentials& credentials,h::Region region)
     if(credentials.deviceID) object["deviceID"]=*credentials.deviceID;
     auto plain=Json(std::move(object)).encode(maximumBlobBytes);
     std::string blob;bool ok=true;
-    try {blob=protectForCurrentUser(plain,entropy(region),L"EndfieldHUD community session");} catch(const std::exception&) {ok=false;}
+    try {blob=protectForCurrentUser(plain,entropy(region),L"Aster community session");} catch(const std::exception&) {ok=false;}
     h::wipe(plain);
     if(!ok) fail("Account credential could not be protected");
     std::string record(magic,magic+sizeof magic);record.append(blob);

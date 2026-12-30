@@ -22,8 +22,8 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
     }
     private var renderedStructure: Structure?
     private var binders: [() -> Void] = []
-    private lazy var titleField = makeField(id: "calendar.title", label: L10n.text("Title", "标题"), limit: 120)
-    private lazy var detailsField = makeField(id: "calendar.details", label: L10n.text("Details", "详情"), limit: 2000)
+    private lazy var titleField = makeField(id: "calendar.title", label: L10n.text("Title"), limit: 120)
+    private lazy var detailsField = makeField(id: "calendar.details", label: L10n.text("Details"), limit: 2000)
 
     var eventsForSelectedDay: [HUDCalendarEvent] { events(on: selectedDay) }
 
@@ -85,7 +85,7 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
     }
 
     private func controllerChanged() {
-        if let error = controller.error, error != lastError, isActive { toast(icon: .warn, "Calendar", "日历", detail: error) }
+        if let error = controller.error, error != lastError, isActive { toast(icon: .warn, "Calendar", "Calendar", detail: error) }
         lastError = controller.error
         if let id = editingID, !controller.events.contains(where: { $0.id == id }) { stopEditing() }
         refresh()
@@ -141,23 +141,23 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
     override func buildPage(_ page: HUDDesignPage) {
         renderedStructure = structure
         binders = []
-        let today = HUDButton(id: "calendar.today", title: L10n.text("Today", "今天"), kind: .secondary, size: .small, env: env)
+        let today = HUDButton(id: "calendar.today", title: L10n.text("Today"), kind: .secondary, size: .small, env: env)
         today.place(at: .zero)
         today.onActivate = { [weak self] in self?.goToday() }
-        let reminders = HUDIconButton(id: "calendar.reminders", label: L10n.text("Refresh reminders", "刷新提醒"), icon: .refresh, env: env)
+        let reminders = HUDIconButton(id: "calendar.reminders", label: L10n.text("Refresh reminders"), icon: .refresh, env: env)
         reminders.onActivate = { [weak self] in self?.refreshReminders() }
         binders.append { [weak self, weak reminders] in reminders?.isEnabled = self?.controller.busy == false }
         let count = HUDFormat.pad2(controller.events.count)
-        header.configure(crumbs: ["CALENDAR"], code: "MOD-12", title: HUDModuleTitle("Calendar", "日历"),
-                         counter: L10n.text("\(count) EVENTS", "\(count) 个事项"), showsBack: false, actions: [today, reminders])
+        header.configure(crumbs: ["CALENDAR"], code: "MOD-12", title: HUDModuleTitle("Calendar", "Calendar"),
+                         counter: L10n.text("\(count) EVENTS"), showsBack: false, actions: [today, reminders])
         buildMonth(page)
         buildEvents(page)
     }
 
     private func buildMonth(_ page: HUDDesignPage) {
         let column = HUDLayer.plain("calendar.month")
-        let previous = HUDIconButton(id: "calendar.previousMonth", label: L10n.text("Previous month", "上个月"), icon: .left, env: env)
-        let next = HUDIconButton(id: "calendar.nextMonth", label: L10n.text("Next month", "下个月"), icon: .right, env: env)
+        let previous = HUDIconButton(id: "calendar.previousMonth", label: L10n.text("Previous month"), icon: .left, env: env)
+        let next = HUDIconButton(id: "calendar.nextMonth", label: L10n.text("Next month"), icon: .right, env: env)
         previous.isEnabled = month.year > 1900 || month.month > 1
         next.isEnabled = month.year < 9999 || month.month < 12
         previous.onActivate = { [weak self] in self?.changeMonth(-1) }
@@ -244,7 +244,7 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
         HUDMotion.perform {
             plates.forEach { area.content.addSublayer($0.layer) }
             if list.isEmpty {
-                let empty = HUDTextLayer(L10n.text("NO EVENTS", "暂无事项"), style: HUDType.label)
+                let empty = HUDTextLayer(L10n.text("NO EVENTS"), style: HUDType.label)
                 empty.lineFrame = CGRect(x: 0, y: 10, width: width, height: 10)
                 area.content.addSublayer(empty)
             }
@@ -255,8 +255,8 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
         // Title, details and the buttons follow the list.
         let editing = editingID.flatMap { id in controller.events.first { $0.id == id } }
         let fieldTop = 55 + listHeight + 6
-        titleField.placeholder = editing == nil ? L10n.text("New event", "新事项") : L10n.text("Title", "标题")
-        detailsField.placeholder = L10n.text("Details", "详情")
+        titleField.placeholder = editing == nil ? L10n.text("New event") : L10n.text("Title")
+        detailsField.placeholder = L10n.text("Details")
         for (index, field) in [titleField, detailsField].enumerated() {
             register(field)
             HUDMotion.perform { field.layer.frame.origin = CGPoint(x: 0, y: fieldTop + CGFloat(index) * 38); column.addSublayer(field.layer) }
@@ -264,16 +264,16 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
         let buttonTop = fieldTop + 76
         var buttons: [HUDButton] = []
         if editing != nil {
-            let delete = HUDButton(id: "calendar.delete", title: L10n.text("Delete", "删除"), icon: .trash, kind: .secondary, size: .small, env: env)
+            let delete = HUDButton(id: "calendar.delete", title: L10n.text("Delete"), icon: .trash, kind: .secondary, size: .small, env: env)
             delete.place(at: .zero)
-            let save = HUDButton(id: "calendar.save", title: L10n.text("Save", "保存"), icon: .check, kind: .primary, size: .small, env: env)
+            let save = HUDButton(id: "calendar.save", title: L10n.text("Save"), icon: .check, kind: .primary, size: .small, env: env)
             save.place(at: CGPoint(x: 0, y: buttonTop), width: width - 6 - delete.layer.bounds.width)
             HUDMotion.perform { delete.layer.frame.origin = CGPoint(x: width - delete.layer.bounds.width, y: buttonTop) }
             save.onActivate = { [weak self] in self?.saveEvent() }
             delete.onActivate = { [weak self] in self?.confirmDelete() }
             buttons = [save, delete]
         } else {
-            let add = HUDButton(id: "calendar.add", title: L10n.text("Add event", "添加事项"), icon: .plus, kind: .primary, size: .small, env: env)
+            let add = HUDButton(id: "calendar.add", title: L10n.text("Add event"), icon: .plus, kind: .primary, size: .small, env: env)
             add.place(at: CGPoint(x: 0, y: buttonTop), width: width)
             add.onActivate = { [weak self] in self?.addEvent() }
             buttons = [add]
@@ -323,13 +323,13 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
     /// month is the accent cell and the shown month carries the selection
     /// ring, as in the day grid; stepping the year updates the cells in place.
     private func openMonthPicker(_ anchor: HUDControl) {
-        let lines = HUDModuleTitle("SELECT MONTH", "选择月份").lines()
+        let lines = HUDModuleTitle("SELECT MONTH", "SELECT MONTH").lines()
         let width: CGFloat = 270, inner = width - 24, gap: CGFloat = 4, rowHeight: CGFloat = 32
         let popover = HUDPopover(title: lines.title, subtitle: lines.subtitle.isEmpty ? nil : lines.subtitle, width: width,
                                  contentHeight: 30 + 10 + 3 * rowHeight + 2 * gap, env: env)
         var year = month.year
-        let previous = HUDIconButton(id: "calendar.previousYear", label: L10n.text("Previous year", "上一年"), icon: .left, env: env)
-        let next = HUDIconButton(id: "calendar.nextYear", label: L10n.text("Next year", "下一年"), icon: .right, env: env)
+        let previous = HUDIconButton(id: "calendar.previousYear", label: L10n.text("Previous year"), icon: .left, env: env)
+        let next = HUDIconButton(id: "calendar.nextYear", label: L10n.text("Next year"), icon: .right, env: env)
         let yearText = HUDTextLayer(style: HUDTextStyle(size: 17, weight: .medium, color: HUDColor.textOnDark, tracking: 0.04, tabular: true),
                                     alignment: .center)
         let symbols = formatter("MMM").shortStandaloneMonthSymbols ?? []
@@ -436,7 +436,7 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
             guard let self, success else { return }
             self.draft = ("", "")
             if self.editingID == nil { self.titleField.setText(""); self.detailsField.setText("") }
-            self.toast(icon: .plus, "Event added", "事项已添加", detail: title)
+            self.toast(icon: .plus, "Event added", "Event added", detail: title)
         }
     }
 
@@ -449,19 +449,19 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
             guard let self, success else { return }
             if self.editingID == id { self.stopEditing() }
             self.refresh()
-            self.toast(icon: .check, "Event saved", "事项已保存", detail: title)
+            self.toast(icon: .check, "Event saved", "Event saved", detail: title)
         }
     }
 
     private func confirmDelete() {
         guard let id = editingID, let event = controller.events.first(where: { $0.id == id }) else { return }
-        confirm(HUDConfirmRequest(id: "calendar.delete", title: L10n.text("Delete this event?", "删除此事项？"), message: event.title,
-                                  confirmTitle: L10n.text("Delete", "删除"), danger: true, icon: .trash)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "calendar.delete", title: L10n.text("Delete this event?"), message: event.title,
+                                  confirmTitle: L10n.text("Delete"), danger: true, icon: .trash)) { [weak self] in
             self?.controller.delete(id) { [weak self] success in
                 guard let self, success else { return }
                 if self.editingID == id { self.stopEditing() }
                 self.refresh()
-                self.toast(icon: .trash, "Event deleted", "提醒已取消")
+                self.toast(icon: .trash, "Event deleted", "Event deleted")
             }
         }
     }
@@ -470,8 +470,8 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
     private func refreshReminders() {
         controller.refreshReminders()
         switch controller.permission {
-        case .denied, .unavailable: toast(icon: .warn, "Reminders off", "提醒已关闭", detail: controller.reminderStatus)
-        case .authorized, .unknown: toast(icon: .refresh, "Reminders scheduled", "提醒已安排", detail: "09:00")
+        case .denied, .unavailable: toast(icon: .warn, "Reminders off", "Reminders off", detail: controller.reminderStatus)
+        case .authorized, .unknown: toast(icon: .refresh, "Reminders scheduled", "Reminders scheduled", detail: "09:00")
         }
     }
 

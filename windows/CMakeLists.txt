@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(EndfieldHUDWindows VERSION 0.0.0 LANGUAGES C CXX)
+project(AsterWindows VERSION 0.0.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -9,7 +9,7 @@ if(MSVC)
   # locale. Keep this directory-wide so new targets cannot inherit a code page.
   add_compile_options(/utf-8)
   # Release objects carry debug information (no code generation change) so
-  # EndfieldHUD.exe links its separate developer PDB (stage_release.cmake).
+  # Aster.exe links its separate developer PDB (stage_release.cmake).
   # Scratch verification builds may turn it off to save several GB per tree.
   option(EHUD_DEVELOPER_SYMBOLS "Embed debug information in Release objects for the developer PDB" ON)
   if(EHUD_DEVELOPER_SYMBOLS)

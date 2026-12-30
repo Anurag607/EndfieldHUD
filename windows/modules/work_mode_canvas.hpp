@@ -79,7 +79,7 @@ public:
     void reset();
 
     static std::string timeText(const WorkModeSnapshot&);   // HUDFormat.clock: MM:SS, minutes unbounded
-    // `5 min` for whole minutes, `1:30` otherwise (L10n "{0} min" / "{0} 分").
+    // `5 min` for whole minutes, `1:30` otherwise (L10n "{0} min" / "{0} min").
     static std::string durationTitle(double seconds, core::Language);
 
     // --- Testing (the Mac's ...ForTesting) ------------------------------------------

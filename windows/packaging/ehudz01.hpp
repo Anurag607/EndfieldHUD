@@ -11,7 +11,7 @@
 // the Mac packager's own decoded(). Anything else is rejected before more
 // than the declared length (plus one detection byte) is allocated.
 //
-// Decision (WINDOWS-MIGRATION.md section 4): EndfieldHUD.exe ships only the
+// Decision (WINDOWS-MIGRATION.md section 4): Aster.exe ships only the
 // compiled runtime catalog (resources/shell: catalog.ehscene and
 // runtime-input), compiled from the unchanged Mac resources; no EHUDZ01
 // payload is packaged or decoded at runtime. This decoder and the staged

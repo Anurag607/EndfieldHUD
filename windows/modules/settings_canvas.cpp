@@ -11,7 +11,7 @@ namespace d = design;
 using ehud::data::Json;
 using ehud::data::Settings;
 namespace {
-constexpr std::array<std::string_view, 6> languages{"system", "english", "simplifiedChinese", "traditionalChinese", "japanese", "korean"};
+constexpr std::array<std::string_view, 1> languages{"english"};
 constexpr std::array<std::string_view, 3> themes{"dark", "light", "system"};
 constexpr std::array<std::string_view, 2> clockFormats{"twentyFourHour", "twelveHour"};
 // The record's own choice lists, so a value the reader shows and the Restore
@@ -94,38 +94,38 @@ std::optional<Json> glyphNode(const std::string& id, const Json& tree, double si
 // game-menu icons and Endfield, D.D.D., S.W.E.E.P., Project Red stay English).
 struct IconName { std::string_view id, english, simplifiedChinese; };
 constexpr std::array<IconName, 32> localizedIcons{{
-    {"watch", "Watch", "腕表"},
-    {"originium", "Originium", "源石"},
-    {"orundum", "Orundum", "合成玉"},
-    {"perlica", "Perlica", "佩丽卡"},
-    {"rhodesIsland", "Rhodes Island", "罗德岛"},
-    {"babel", "Babel", "巴别塔"},
-    {"rhineLab", "Rhine Lab", "莱茵生命"},
-    {"blacksteel", "Blacksteel", "黑钢国际"},
-    {"penguinLogistics", "Penguin Logistics", "企鹅物流"},
-    {"eliteOps", "Elite Operators", "精英干员"},
-    {"alphaFour", "Reserve Team A4", "预备行动组 A4"},
-    {"alphaSix", "Reserve Team A6", "预备行动组 A6"},
-    {"humanResources", "Human Resources", "人力资源部"},
-    {"rimBilliton", "Rim Billiton", "雷姆必拓"},
-    {"kjerag", "Kjerag", "谢拉格"},
-    {"ursusStudents", "Ursus Student Group", "乌萨斯学生自治团"},
-    {"obsidianFestival", "Obsidian Festival", "黑曜石音乐节"},
-    {"dossoles", "Dossoles", "多索雷斯"},
-    {"contingencyContract", "Contingency Contract", "危机合约"},
-    {"ambienceSynesthesia", "Ambience Synesthesia", "音律联觉"},
-    {"coralCoast", "Coral Coast", "珊瑚海岸"},
-    {"vitafield", "Vitafield", "生命之地"},
-    {"ccBarrenland", "Contingency Contract: Barrenland", "危机合约：荒芜行动"},
-    {"ccPyrite", "Contingency Contract: Pyrite", "危机合约：黄铁行动"},
-    {"ccCinder", "Contingency Contract: Cinder", "危机合约：燃灰行动"},
-    {"ccLeadSeal", "Contingency Contract: Lead Seal", "危机合约：铅封行动"},
-    {"ccSpectrum", "Contingency Contract: Spectrum", "危机合约：光谱行动"},
-    {"ccPineSoot", "Contingency Contract: Pine Soot", "危机合约：松烟行动"},
-    {"rhodesKitchen", "Rhodes Kitchen", "罗德厨房"},
-    {"cambrian", "Cambrian", "寒武纪"},
-    {"marthe", "Marthe", "玛尔特"},
-    {"icefieldMessenger", "Icefield Messenger", "冰原信使"}}};
+    {"watch", "Watch", "Watch"},
+    {"originium", "Originium", "Originium"},
+    {"orundum", "Orundum", "Orundum"},
+    {"perlica", "Perlica", "Perlica"},
+    {"rhodesIsland", "Rhodes Island", "Rhodes Island"},
+    {"babel", "Babel", "Babel"},
+    {"rhineLab", "Rhine Lab", "Rhine Lab"},
+    {"blacksteel", "Blacksteel", "Blacksteel"},
+    {"penguinLogistics", "Penguin Logistics", "Penguin Logistics"},
+    {"eliteOps", "Elite Operators", "Elite Operators"},
+    {"alphaFour", "Reserve Team A4", "Reserve Team A4"},
+    {"alphaSix", "Reserve Team A6", "Reserve Team A6"},
+    {"humanResources", "Human Resources", "Human Resources"},
+    {"rimBilliton", "Rim Billiton", "Rim Billiton"},
+    {"kjerag", "Kjerag", "Kjerag"},
+    {"ursusStudents", "Ursus Student Group", "Ursus Student Group"},
+    {"obsidianFestival", "Obsidian Festival", "Obsidian Festival"},
+    {"dossoles", "Dossoles", "Dossoles"},
+    {"contingencyContract", "Contingency Contract", "Contingency Contract"},
+    {"ambienceSynesthesia", "Ambience Synesthesia", "Ambience Synesthesia"},
+    {"coralCoast", "Coral Coast", "Coral Coast"},
+    {"vitafield", "Vitafield", "Vitafield"},
+    {"ccBarrenland", "Contingency Contract: Barrenland", "Contingency Contract: Barrenland"},
+    {"ccPyrite", "Contingency Contract: Pyrite", "Contingency Contract: Pyrite"},
+    {"ccCinder", "Contingency Contract: Cinder", "Contingency Contract: Cinder"},
+    {"ccLeadSeal", "Contingency Contract: Lead Seal", "Contingency Contract: Lead Seal"},
+    {"ccSpectrum", "Contingency Contract: Spectrum", "Contingency Contract: Spectrum"},
+    {"ccPineSoot", "Contingency Contract: Pine Soot", "Contingency Contract: Pine Soot"},
+    {"rhodesKitchen", "Rhodes Kitchen", "Rhodes Kitchen"},
+    {"cambrian", "Cambrian", "Cambrian"},
+    {"marthe", "Marthe", "Marthe"},
+    {"icefieldMessenger", "Icefield Messenger", "Icefield Messenger"}}};
 d::Menu::Item menuItem(std::string id, std::string title) {
     d::Menu::Item item;
     item.id = std::move(id); item.title = std::move(title);
@@ -253,7 +253,7 @@ void SettingsCanvas::controllerChanged() {
     // A language change re-localizes the same status: only a new one toasts.
     const auto status = currentStatus();
     const auto language = env().language;
-    if (status && status != lastStatus_ && language == lastStatusLanguage_) toast(d::Icon::warn, "Notice", "提示", *status);
+    if (status && status != lastStatus_ && language == lastStatusLanguage_) toast(d::Icon::warn, "Notice", "Notice", *status);
     lastStatus_ = status; lastStatusLanguage_ = language;
 }
 // currentStatus (:114-121): an empty Windows status reads as none.
@@ -297,7 +297,7 @@ void SettingsCanvas::setCustomColor(std::array<double, 3> color) {
 void SettingsCanvas::setCustomLogo(std::string revision) {
     update([&](Settings& s) { s.set("centerLogo", "custom"); s.set("centerLogoRevision", std::move(revision)); });
 }
-void SettingsCanvas::showImportError(std::string error) { toast(d::Icon::warn, "Import failed", "导入失败", std::move(error)); }
+void SettingsCanvas::showImportError(std::string error) { toast(d::Icon::warn, "Import failed", "Import failed", std::move(error)); }
 std::string_view SettingsCanvas::section() const noexcept {
     switch (section_) {
     case Section::overlay: return "overlay";
@@ -343,7 +343,7 @@ void SettingsCanvas::buildSystem(d::Page& page) {
     const auto& c = config();
     std::vector<d::RowPlate*> rows;
     const auto languageSetting = stringOr(c, "language");
-    auto& language = dropdown(page, "language", text("Language", "语言"), languageTitle(languageSetting),
+    auto& language = dropdown(page, "language", text("Language", "Language"), languageTitle(languageSetting),
         core::regionNaming(core::languageFromSetting(languageSetting).value_or(core::Language::system)), [this](const d::Dropdown& anchor) {
             std::vector<d::Menu::Item> items;
             const auto current = stringOr(config(), "language");
@@ -357,16 +357,16 @@ void SettingsCanvas::buildSystem(d::Page& page) {
                 update([&](Settings& s) { s.set("language", item.id); });
             });
         });
-    rows.push_back(&row("language", text("Language", "语言"), language, page));
-    rows.push_back(&toggleRow("login", text("Launch at login", "登录时启动"), "launchAtLogin", page));
-    rows.push_back(&toggleRow("focus", text("Close when focus lost", "失去焦点时关闭"), "closeOnFocusLost", page));
-    auto& screen = dropdown(page, "screen", text("Display", "显示器"), displaySelectionTitle(), std::nullopt, [this](const d::Dropdown& anchor) { openDisplayMenu(anchor); });
+    rows.push_back(&row("language", text("Language", "Language"), language, page));
+    rows.push_back(&toggleRow("login", text("Launch at login", "Launch at login"), "launchAtLogin", page));
+    rows.push_back(&toggleRow("focus", text("Close when focus lost", "Close when focus lost"), "closeOnFocusLost", page));
+    auto& screen = dropdown(page, "screen", text("Display", "Display"), displaySelectionTitle(), std::nullopt, [this](const d::Dropdown& anchor) { openDisplayMenu(anchor); });
     binders_.push_back([this, &screen] { screen.setValue(displaySelectionTitle()); });
-    rows.push_back(&row("screen", text("Display", "显示器"), screen, page));
+    rows.push_back(&row("screen", text("Display", "Display"), screen, page));
     // Battery alerts live on Display > Battery alert, and Modules on Display > Modules.
     rows.push_back(&restoreRow(Settings::Scope::system, page));
     stack(rows, page.layer(), page, d::metric::headerHeight);
-    header().configure({"SYSTEM"}, "SYS-01", title("System", "系统设置"), d::format::pad2(std::int64_t(rows.size())), false);
+    header().configure({"SYSTEM"}, "SYS-01", title("System", "Storage settings"), d::format::pad2(std::int64_t(rows.size())), false);
 }
 
 // openDisplayMenu (:210-236): Windows monitors by persistent id.
@@ -376,8 +376,8 @@ void SettingsCanvas::openDisplayMenu(const d::Control& anchor) {
     const auto saved = stringOr(c, "windowsDisplayID");
     const bool pointer = c.fields["openOnActiveDisplay"].isBool() && c.fields["openOnActiveDisplay"].boolean();
     std::vector<d::Menu::Item> items;
-    auto first = menuItem("pointer", text("Pointer display", "鼠标所在显示器")); first.selected = saved.empty() && pointer; items.push_back(std::move(first));
-    auto main = menuItem("main", text("Main display", "主显示器")); main.selected = saved.empty() && !pointer; items.push_back(std::move(main));
+    auto first = menuItem("pointer", text("Pointer display", "Pointer display")); first.selected = saved.empty() && pointer; items.push_back(std::move(first));
+    auto main = menuItem("main", text("Main display", "Main display")); main.selected = saved.empty() && !pointer; items.push_back(std::move(main));
     for (std::size_t index = 0; index < displays_.size(); ++index) {
         const auto& display = displays_[index];
         const bool duplicate = std::count_if(displays_.begin(), displays_.end(), [&](const auto& other) { return other.name == display.name; }) > 1;
@@ -405,26 +405,26 @@ void SettingsCanvas::openDisplayMenu(const d::Control& anchor) {
 std::string SettingsCanvas::displaySelectionTitle() const {
     const auto& c = config();
     const auto saved = stringOr(c, "windowsDisplayID");
-    if (saved.empty()) return c.fields["openOnActiveDisplay"].isBool() && c.fields["openOnActiveDisplay"].boolean() ? text("Pointer display", "鼠标所在显示器") : text("Main display", "主显示器");
+    if (saved.empty()) return c.fields["openOnActiveDisplay"].isBool() && c.fields["openOnActiveDisplay"].boolean() ? text("Pointer display", "Pointer display") : text("Main display", "Main display");
     const auto found = std::find_if(displays_.begin(), displays_.end(), [&](const auto& d) { return d.id == saved; });
     if (found != displays_.end()) return found->name;
     const auto name = stringOr(c, "windowsDisplayName");
-    return (name.empty() ? text("Saved display", "已选显示器") : name) + text(" (disconnected)", "（未连接）");
+    return (name.empty() ? text("Saved display", "Saved display") : name) + text(" (disconnected)", " (disconnected)");
 }
 // MARK: Restore defaults (System, Display, Display > HUD elements, :243-291)
 SettingsCanvas::RestoreCopy SettingsCanvas::restoreCopy(Settings::Scope scope) const {
     switch (scope) {
     case Settings::Scope::system:
-        return {"restore", text("Restore default settings", "恢复默认设置"), text("Restore default settings?", "恢复默认设置？"),
-            text("Only System is reset. Display, the hotkey, notes, files and shortcuts are kept", "仅恢复系统设置。保留显示设置、快捷键、便笺、文件与应用快捷方式"),
-            "Settings restored", "已恢复默认设置"};
+        return {"restore", text("Restore default settings", "Restore default settings"), text("Restore default settings?", "Restore default settings?"),
+            text("Only System is reset. Display, the hotkey, notes, files and shortcuts are kept", "Only System is reset. Display, the hotkey, notes, files and shortcuts are kept"),
+            "Settings restored", "Settings restored"};
     case Settings::Scope::display:
-        return {"displayRestore", text("Restore default settings", "恢复默认设置"), text("Restore default settings?", "恢复默认设置？"),
-            text("Only Display and its pages are reset. System, the hotkey, notes, files and shortcuts are kept", "仅恢复显示设置及其子页面。保留系统设置、快捷键、便笺、文件与应用快捷方式"),
-            "Settings restored", "已恢复默认设置"};
+        return {"displayRestore", text("Restore default settings", "Restore default settings"), text("Restore default settings?", "Restore default settings?"),
+            text("Only Display and its pages are reset. System, the hotkey, notes, files and shortcuts are kept", "Only Display and its pages are reset. System, the hotkey, notes, files and shortcuts are kept"),
+            "Settings restored", "Settings restored"};
     case Settings::Scope::hudElements:
-        return {"overlayRestore", text("Restore defaults", "恢复默认"), text("Restore HUD elements?", "恢复界面元素默认设置？"),
-            text("Only this page's settings change", "仅恢复本页设置"), "HUD elements restored", "已恢复界面元素"};
+        return {"overlayRestore", text("Restore defaults", "Restore defaults"), text("Restore HUD elements?", "Restore HUD elements?"),
+            text("Only this page's settings change", "Only this page's settings change"), "HUD elements restored", "HUD elements restored"};
     }
     return restoreCopy(Settings::Scope::system);
 }
@@ -432,7 +432,7 @@ SettingsCanvas::RestoreCopy SettingsCanvas::restoreCopy(Settings::Scope scope) c
 // from its default, and it asks before resetting.
 d::RowPlate& SettingsCanvas::restoreRow(Settings::Scope scope, d::Page& page) {
     const auto copy = restoreCopy(scope);
-    auto& restore = page.make<d::Button>(copy.id, text("Restore", "恢复"), d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& restore = page.make<d::Button>(copy.id, text("Restore", "Restore"), d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
     restore.place({0, 0});
     restore.onActivate = [this, scope] { confirmRestore(scope); };
     restore.setEnabled(!controller_->isDefault(scope));
@@ -443,7 +443,7 @@ void SettingsCanvas::confirmRestore(Settings::Scope scope) {
     const auto copy = restoreCopy(scope);
     d::ConfirmRequest request;
     request.id = copy.id; request.title = copy.question; request.message = copy.message;
-    request.confirmTitle = text("Restore", "恢复"); request.icon = d::Icon::reset;
+    request.confirmTitle = text("Restore", "Restore"); request.icon = d::Icon::reset;
     confirm(std::move(request), [this, scope, toastEnglish = copy.toastEnglish, toastChinese = copy.toastChinese] {
         // A slider mid-drag must not show its old value.
         if (scope == Settings::Scope::display) { stagedScale_.reset(); stagedX_.reset(); stagedY_.reset(); }
@@ -460,7 +460,7 @@ std::string SettingsCanvas::modulesCount() const {
 // modulesRow (:310-322): the Display row that opens Modules, with the shown / total count.
 d::RowPlate& SettingsCanvas::modulesRow(d::Page& page) {
     auto& shown = page.own<d::Chip>("modules.count", modulesCount(), d::Chip::Variant::dark);
-    const auto modulesTitle = text("Modules", "模块");
+    const auto modulesTitle = text("Modules", "Modules");
     auto& modules = navRow("modules", modulesTitle, page, [this] { go(Section::modules, true); }, "›", {&shown.layer()});
     modules.label = modulesTitle + ", " + modulesCount();
     binders_.push_back([this, &shown, &modules, modulesTitle] { shown.setTitle(modulesCount()); modules.label = modulesTitle + ", " + modulesCount(); });
@@ -490,7 +490,7 @@ void SettingsCanvas::previewModuleOrder(std::optional<std::vector<std::string>> 
 void SettingsCanvas::buildModules(d::Page& page) {
     const auto layout = config().moduleLayout();
     const double width = rowWidth();
-    const auto arrangeTitle = text("Arrange on HUD", "在界面上排列"), hint = text("Drag the module buttons on the right", "拖动右侧的模块按钮");
+    const auto arrangeTitle = text("Arrange on HUD", "Arrange on HUD"), hint = text("Drag the module buttons on the right", "Drag the module buttons on the right");
     // A screen reader hears the hint with the switch: the row itself is not spoken.
     auto& arrange = page.make<d::Toggle>("modulesArrange", arrangeTitle + ", " + hint, arranging_);
     arrange.onChange = [this](bool on) { setArrangingModules(on); };
@@ -503,8 +503,8 @@ void SettingsCanvas::buildModules(d::Page& page) {
         const auto title = moduleTitle(module, env().language).value_or(module);
         auto& grip = page.make<d::DragGrip>("grip:" + module, "", d::Size{20, 30}, d::Point{7, 10});
         grip.onDrag = [this, module](d::DragGrip::Phase phase, d::Point point) { dragModule(module, phase, point); };
-        auto& up = page.make<d::IconButton>("up:" + module, title + ", " + text("Move up", "上移"), d::Icon::left, d::IconButton::Style::light, false, false, 26., 13.);
-        auto& down = page.make<d::IconButton>("down:" + module, title + ", " + text("Move down", "下移"), d::Icon::right, d::IconButton::Style::light, false, false, 26., 13.);
+        auto& up = page.make<d::IconButton>("up:" + module, title + ", " + text("Move up", "Move up"), d::Icon::left, d::IconButton::Style::light, false, false, 26., 13.);
+        auto& down = page.make<d::IconButton>("down:" + module, title + ", " + text("Move down", "Move down"), d::Icon::right, d::IconButton::Style::light, false, false, 26., 13.);
         // The back/forward chevrons, turned to point up and down.
         up.layer().setBaseTransform(d::Affine::rotation(std::numbers::pi / 2));
         down.layer().setBaseTransform(d::Affine::rotation(std::numbers::pi / 2));
@@ -525,10 +525,10 @@ void SettingsCanvas::buildModules(d::Page& page) {
         moduleRows_[module] = {&plate, &grip, &glyph, &toggle, &up, &down, 0};
         plates.push_back(&plate);
     }
-    auto& restore = page.make<d::Button>("modulesReset", text("Restore", "恢复"), d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& restore = page.make<d::Button>("modulesReset", text("Restore", "Restore"), d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
     restore.place({0, 0});
     restore.onActivate = [this] { confirmModulesReset(); };
-    plates.push_back(&row("modulesReset", text("Restore default layout", "恢复默认布局"), {&restore.layer()}, page, {}, {&restore}));
+    plates.push_back(&row("modulesReset", text("Restore default layout", "Restore default layout"), {&restore.layer()}, page, {}, {&restore}));
     scroll.setContentHeight(stack(plates, scroll.content(), page, 0, width));
     page.restoreOffset(scroll);
     for (auto& [module, entry] : moduleRows_) entry.top = entry.plate->layer().frame().y;
@@ -540,7 +540,7 @@ void SettingsCanvas::buildModules(d::Page& page) {
         if (!moduleDrag_) layoutModuleRows(previewedModuleOrder_ ? *previewedModuleOrder_ : config().moduleLayout().order, true);
     });
     restore.setEnabled(!layout.isDefault());
-    header().configure({"DISPLAY", "MODULES"}, "SYS-02", title("Modules", "模块"), d::format::pad2(std::int64_t(layout.order.size())), true);
+    header().configure({"DISPLAY", "MODULES"}, "SYS-02", title("Modules", "Modules"), d::format::pad2(std::int64_t(layout.order.size())), true);
     wireBack(page, [this] { go(Section::main, false); });
 }
 // renderModuleStates (:312-325): switches, move buttons and the hidden rows' dimmed glyph.
@@ -640,12 +640,12 @@ void SettingsCanvas::dragModule(const std::string& module, d::DragGrip::Phase ph
 // confirmModulesReset (:382-389).
 void SettingsCanvas::confirmModulesReset() {
     d::ConfirmRequest request;
-    request.id = "modulesReset"; request.title = text("Restore default layout?", "恢复默认布局？");
-    request.message = text("All modules are shown in their original order", "所有模块按原顺序显示");
-    request.confirmTitle = text("Restore", "恢复"); request.icon = d::Icon::reset;
+    request.id = "modulesReset"; request.title = text("Restore default layout?", "Restore default layout?");
+    request.message = text("All modules are shown in their original order", "All modules are shown in their original order");
+    request.confirmTitle = text("Restore", "Restore"); request.icon = d::Icon::reset;
     confirm(std::move(request), [this] {
         update([](Settings& s) { s.setModuleLayout({}); });
-        toast(d::Icon::reset, "Layout restored", "已恢复默认布局");
+        toast(d::Icon::reset, "Layout restored", "Layout restored");
     });
 }
 // cursor(at:) (:391-398).
@@ -662,20 +662,20 @@ void SettingsCanvas::buildDisplay(d::Page& page) {
     const auto& c = config();
     auto& scroll = page.scrollArea("display", {0, d::metric::headerHeight, d::metric::boxWidth, 416});
     std::vector<d::RowPlate*> rows;
-    rows.push_back(&sliderRow("uiScale", text("UI scale", "界面缩放"), stagedScale_.value_or(c.number("hudScale")), {.2, 2, .01, std::nullopt}, d::ValueFormat::scale, page,
+    rows.push_back(&sliderRow("uiScale", text("UI scale", "UI scale"), stagedScale_.value_or(c.number("hudScale")), {.2, 2, .01, std::nullopt}, d::ValueFormat::scale, page,
         [](const Settings& s) { return s.number("hudScale"); }, [this](double value, bool final) {
             if (final) { stagedScale_.reset(); controller_->previewScale(value, now()); } else stagedScale_ = value;
         }));
-    rows.push_back(&sliderRow("positionX", text("HUD position X", "界面位置 X"), stagedX_.value_or(c.number("hudOffsetX")) * 100, {-50, 50, 1, 0}, d::ValueFormat::signedPercent, page,
+    rows.push_back(&sliderRow("positionX", text("HUD position X", "HUD position X"), stagedX_.value_or(c.number("hudOffsetX")) * 100, {-50, 50, 1, 0}, d::ValueFormat::signedPercent, page,
         [](const Settings& s) { return s.number("hudOffsetX") * 100; }, [this](double value, bool final) { stagePosition(value / 100, std::nullopt, final); }));
-    rows.push_back(&sliderRow("positionY", text("HUD position Y", "界面位置 Y"), stagedY_.value_or(c.number("hudOffsetY")) * 100, {-50, 50, 1, 0}, d::ValueFormat::signedPercent, page,
+    rows.push_back(&sliderRow("positionY", text("HUD position Y", "HUD position Y"), stagedY_.value_or(c.number("hudOffsetY")) * 100, {-50, 50, 1, 0}, d::ValueFormat::signedPercent, page,
         [](const Settings& s) { return s.number("hudOffsetY") * 100; }, [this](double value, bool final) { stagePosition(std::nullopt, value / 100, final); }));
-    rows.push_back(&percentRow("parallax", text("Parallax intensity", "视差强度"), 200, "parallaxIntensity", page));
+    rows.push_back(&percentRow("parallax", text("Parallax intensity", "Parallax intensity"), 200, "parallaxIntensity", page));
     // Perspective drives the plane's tilt live while dragging (spec §1.3).
-    rows.push_back(&percentRow("perspective", text("Perspective intensity", "透视强度"), 200, "perspectiveIntensity", page));
-    rows.push_back(&percentRow("darkness", text("Background brightness", "背景亮度"), 100, "backgroundDarkness", page, true));
-    rows.push_back(&percentRow("blur", text("Blur amount", "模糊程度"), 100, "blurAmount", page));
-    auto& theme = dropdown(page, "theme", text("Theme", "主题"), themeTitle(stringOr(c, "theme")), std::nullopt, [this](const d::Dropdown& anchor) {
+    rows.push_back(&percentRow("perspective", text("Perspective intensity", "Perspective intensity"), 200, "perspectiveIntensity", page));
+    rows.push_back(&percentRow("darkness", text("Background brightness", "Background brightness"), 100, "backgroundDarkness", page, true));
+    rows.push_back(&percentRow("blur", text("Blur amount", "Blur amount"), 100, "blurAmount", page));
+    auto& theme = dropdown(page, "theme", text("Theme", "Theme"), themeTitle(stringOr(c, "theme")), std::nullopt, [this](const d::Dropdown& anchor) {
         std::vector<d::Menu::Item> items;
         const auto current = stringOr(config(), "theme");
         for (const auto id : themes) { auto item = menuItem(std::string(id), themeTitle(id)); item.selected = id == current; items.push_back(std::move(item)); }
@@ -685,15 +685,15 @@ void SettingsCanvas::buildDisplay(d::Page& page) {
         });
     });
     binders_.push_back([this, &theme] { theme.setValue(themeTitle(stringOr(config(), "theme"))); });
-    rows.push_back(&row("theme", text("Theme", "主题"), theme, page));
-    auto& format = page.make<d::SegmentedControl>("clockFormat", text("Time format", "时间格式"),
-        std::vector<std::string>{text("24-hour", "24 小时制"), text("12-hour", "12 小时制")}, indexOf(stringOr(c, "clockFormat"), clockFormats), 178.);
+    rows.push_back(&row("theme", text("Theme", "Theme"), theme, page));
+    auto& format = page.make<d::SegmentedControl>("clockFormat", text("Time format", "Time format"),
+        std::vector<std::string>{text("24-hour", "24-hour"), text("12-hour", "12-hour")}, indexOf(stringOr(c, "clockFormat"), clockFormats), 178.);
     format.onChange = [this](int index) { update([&](Settings& s) { s.set("clockFormat", std::string(clockFormats[std::size_t(index)])); }); };
     binders_.push_back([this, &format] { format.select(indexOf(stringOr(config(), "clockFormat"), clockFormats), false); });
     page.add(format); // the segments hold their group
-    rows.push_back(&row("clockFormat", text("Time format", "时间格式"), {&format.layer()}, page, {}, std::vector<d::Control*>(format.segments().begin(), format.segments().end())));
+    rows.push_back(&row("clockFormat", text("Time format", "Time format"), {&format.layer()}, page, {}, std::vector<d::Control*>(format.segments().begin(), format.segments().end())));
     // The style's number and name in full; the menu lists all five.
-    auto& style = dropdown(page, "clockStyle", text("Clock style", "时钟样式"), clockStyleTitle(stringOr(c, "clockStyle")), std::nullopt, [this](const d::Dropdown& anchor) {
+    auto& style = dropdown(page, "clockStyle", text("Clock style", "Clock style"), clockStyleTitle(stringOr(c, "clockStyle")), std::nullopt, [this](const d::Dropdown& anchor) {
         std::vector<d::Menu::Item> items;
         const auto current = knownOr(stringOr(config(), "clockStyle"), clockStyles);
         for (const auto id : clockStyles) { auto item = menuItem(std::string(id), clockStyleTitle(id)); item.selected = id == current; items.push_back(std::move(item)); }
@@ -703,16 +703,16 @@ void SettingsCanvas::buildDisplay(d::Page& page) {
         });
     });
     binders_.push_back([this, &style] { style.setValue(clockStyleTitle(stringOr(config(), "clockStyle"))); });
-    rows.push_back(&row("clockStyle", text("Clock style", "时钟样式"), style, page));
+    rows.push_back(&row("clockStyle", text("Clock style", "Clock style"), style, page));
     rows.push_back(&logoRow(page));
     rows.push_back(&openModuleRow(page));
     rows.push_back(&modulesRow(page));
-    rows.push_back(&navRow("overlay", text("HUD elements", "界面元素"), page, [this] { go(Section::overlay, true); }));
-    rows.push_back(&navRow("appIcon", text("App / menu bar icon", "应用 / 菜单栏图标"), page, [this] { go(Section::icons, true); }));
+    rows.push_back(&navRow("overlay", text("HUD elements", "HUD elements"), page, [this] { go(Section::overlay, true); }));
+    rows.push_back(&navRow("appIcon", text("App / menu bar icon", "App / menu bar icon"), page, [this] { go(Section::icons, true); }));
     rows.push_back(&paletteRow(page));
     const auto metric = std::string(knownOr(stringOr(c, "alertMetric"), metrics));
     auto& reading = page.own<d::Chip>("battery.reading", d::asciiUppercase(metricTitle(metric)), d::Chip::Variant::dark);
-    const auto batteryTitle = text("Battery alert", "电池提醒");
+    const auto batteryTitle = text("Battery alert", "Battery alert");
     auto& batteryRow = navRow("battery", batteryTitle, page, [this] { go(Section::battery, true); }, "›", {&reading.layer()});
     batteryRow.label = batteryTitle + ", " + metricTitle(metric); // the chip's reading, spoken
     binders_.push_back([this, &reading, &batteryRow, batteryTitle] {
@@ -720,19 +720,19 @@ void SettingsCanvas::buildDisplay(d::Page& page) {
         reading.setTitle(d::asciiUppercase(title)); batteryRow.label = batteryTitle + ", " + title;
     });
     rows.push_back(&batteryRow);
-    rows.push_back(&toggleRow("closeHint", text("Close hint", "关闭提示"), "showsCloseHint", page));
-    rows.push_back(&toggleRow("ambient", text("Ambient animation", "持续环境动画"), "ambientAnimation", page));
-    rows.push_back(&toggleRow("motion", text("Reduce Motion", "减少动态效果"), "reduceMotion", page));
-    rows.push_back(&toggleRow("lowPower", text("Low Power visual mode", "低功耗视觉模式"), "lowPowerVisualMode", page));
-    rows.push_back(&toggleRow("recording", text("Recording mode", "录制模式"), "recordingMode", page, {}, [this](bool on) {
-        if (on) toast(d::Icon::rec, "Recording mode on", "私密内容已隐藏");
-        else toast(d::Icon::eye, "Recording mode off", "私密内容已恢复");
+    rows.push_back(&toggleRow("closeHint", text("Close hint", "Close hint"), "showsCloseHint", page));
+    rows.push_back(&toggleRow("ambient", text("Ambient animation", "Ambient animation"), "ambientAnimation", page));
+    rows.push_back(&toggleRow("motion", text("Reduce Motion", "Reduce Motion"), "reduceMotion", page));
+    rows.push_back(&toggleRow("lowPower", text("Low Power visual mode", "Low Power visual mode"), "lowPowerVisualMode", page));
+    rows.push_back(&toggleRow("recording", text("Recording mode", "Recording mode"), "recordingMode", page, {}, [this](bool on) {
+        if (on) toast(d::Icon::rec, "Recording mode on", "Recording mode on");
+        else toast(d::Icon::eye, "Recording mode off", "Recording mode off");
     }));
-    rows.push_back(&toggleRow("bootLog", text("Daily boot log", "每日启动日志"), "dailyBootLog", page));
+    rows.push_back(&toggleRow("bootLog", text("Daily boot log", "Daily boot log"), "dailyBootLog", page));
     rows.push_back(&restoreRow(Settings::Scope::display, page));
     scroll.setContentHeight(stack(rows, scroll.content(), page, 0, d::metric::boxWidth - 10));
     page.restoreOffset(scroll);
-    header().configure({"DISPLAY"}, "SYS-02", title("Display", "显示"), d::format::pad2(std::int64_t(rows.size())), false);
+    header().configure({"DISPLAY"}, "SYS-02", title("Display", "Display"), d::format::pad2(std::int64_t(rows.size())), false);
 }
 // MARK: HUD elements (Display > HUD elements, :583-629)
 // The HUD's title, Sanity gauge and facility alert tags: whether each shows,
@@ -741,17 +741,17 @@ void SettingsCanvas::buildDisplay(d::Page& page) {
 void SettingsCanvas::buildOverlay(d::Page& page) {
     auto& scroll = page.scrollArea("overlay", {0, d::metric::headerHeight, d::metric::boxWidth, d::metric::bodyHeight});
     std::vector<d::RowPlate*> rows;
-    rows.push_back(&toggleRow("overlayTitle", text("Show title", "显示标题"), std::string(overlayShowsTitle), page));
-    rows.push_back(&overlayTextRow("overlayTitleText", text("Title text", "标题文字"), ehud::data::OverlayLayout::defaultTitle, &ehud::data::OverlayLayout::titleText, page));
-    rows.push_back(&overlayTextRow("overlaySubtitleText", text("Subtitle text", "副标题文字"), ehud::data::OverlayLayout::defaultSubtitle, &ehud::data::OverlayLayout::subtitleText, page));
-    rows.push_back(&toggleRow("overlaySanity", text("Show Sanity", "显示理智"), std::string(overlayShowsSanity), page));
+    rows.push_back(&toggleRow("overlayTitle", text("Show title", "Show title"), std::string(overlayShowsTitle), page));
+    rows.push_back(&overlayTextRow("overlayTitleText", text("Title text", "Title text"), ehud::data::OverlayLayout::defaultTitle, &ehud::data::OverlayLayout::titleText, page));
+    rows.push_back(&overlayTextRow("overlaySubtitleText", text("Subtitle text", "Subtitle text"), ehud::data::OverlayLayout::defaultSubtitle, &ehud::data::OverlayLayout::subtitleText, page));
+    rows.push_back(&toggleRow("overlaySanity", text("Show Sanity", "Show Sanity"), std::string(overlayShowsSanity), page));
     // The former Display > Facility alerts switch: off also stops the monitor.
-    rows.push_back(&toggleRow("facility", text("Show facility alerts", "显示设施警报"), "facilityAlerts", page, [this](std::function<void()> commit) { confirmFacilityOff(std::move(commit)); }));
-    rows.push_back(&navRow("overlayEdit", text("Edit position and size", "编辑位置和大小"), page, [this] { if (hooks_.editOverlay) hooks_.editOverlay(); }, "↗"));
+    rows.push_back(&toggleRow("facility", text("Show facility alerts", "Show facility alerts"), "facilityAlerts", page, [this](std::function<void()> commit) { confirmFacilityOff(std::move(commit)); }));
+    rows.push_back(&navRow("overlayEdit", text("Edit position and size", "Edit position and size"), page, [this] { if (hooks_.editOverlay) hooks_.editOverlay(); }, "↗"));
     rows.push_back(&restoreRow(Settings::Scope::hudElements, page));
     scroll.setContentHeight(stack(rows, scroll.content(), page, 0, d::metric::boxWidth - 10));
     page.restoreOffset(scroll);
-    header().configure({"DISPLAY", "HUD ELEMENTS"}, "SYS-02", title("HUD elements", "界面元素"), d::format::pad2(std::int64_t(rows.size())), true);
+    header().configure({"DISPLAY", "HUD ELEMENTS"}, "SYS-02", title("HUD elements", "HUD elements"), d::format::pad2(std::int64_t(rows.size())), true);
     wireBack(page, [this] { go(Section::main, false); });
 }
 // overlayTextRow (:609-629): one line of custom text, for every language.
@@ -780,14 +780,14 @@ d::RowPlate& SettingsCanvas::overlayTextRow(const std::string& id, const std::st
 // openModuleRow (:631-640): Display > Open on, the module a new HUD opens on
 // (hudOverlayLayout.openModule; nil is Last opened).
 d::RowPlate& SettingsCanvas::openModuleRow(d::Page& page) {
-    auto& opening = dropdown(page, "openModule", text("Open on", "打开时显示"), openModuleTitle(config().overlayLayout().openModule), std::nullopt,
+    auto& opening = dropdown(page, "openModule", text("Open on", "Open on"), openModuleTitle(config().overlayLayout().openModule), std::nullopt,
         [this](const d::Dropdown& anchor) { openModuleMenu(anchor); });
     binders_.push_back([this, &opening] { opening.setValue(openModuleTitle(config().overlayLayout().openModule)); });
-    return row("openModule", text("Open on", "打开时显示"), opening, page);
+    return row("openModule", text("Open on", "Open on"), opening, page);
 }
 std::string SettingsCanvas::openModuleTitle(const std::optional<std::string>& module) const {
     if (module) if (auto title = moduleTitle(*module, env().language)) return *title;
-    return text("Last opened", "上次打开的模块");
+    return text("Last opened", "Last opened");
 }
 // openModuleMenu (:646-657): Last opened, then every module the navigation
 // can open (not Add App); choosing the current value writes nothing.
@@ -811,9 +811,9 @@ void SettingsCanvas::openModuleMenu(const d::Control& anchor) {
 // Switching the facility alerts off asks first, in red: both answers shut
 // the "defence system" down; only Esc or a press outside keeps it (:487-494).
 void SettingsCanvas::confirmFacilityOff(std::function<void()> commit) {
-    const auto answer = text("Disable Shipwide Defense System", "关闭全舰防御系统");
+    const auto answer = text("Disable Shipwide Defense System", "Disable Shipwide Defense System");
     d::ConfirmRequest request;
-    request.id = "facilityOff"; request.title = text("Are you sure you want to disable the Shipwide Defense System?", "是否关闭全舰防御系统？");
+    request.id = "facilityOff"; request.title = text("Are you sure you want to disable the Shipwide Defense System?", "Are you sure you want to disable the Shipwide Defense System?");
     request.confirmTitle = answer; request.cancelTitle = answer; request.icon = d::Icon::power;
     request.style = d::ConfirmRequest::Style::alert; request.cancelPillConfirms = true;
     confirm(std::move(request), std::move(commit));
@@ -821,8 +821,8 @@ void SettingsCanvas::confirmFacilityOff(std::function<void()> commit) {
 std::string SettingsCanvas::clockStyleTitle(std::string_view style) const {
     // HUDClockStyle.title, the one source of the styles' names (HUDClockStyle.swift:7-16).
     const auto id = knownOr(style, clockStyles);
-    const auto name = id == "split" ? text("Split", "分栏") : id == "dial" ? text("Dial", "表盘") : id == "rail" ? text("Rail", "轨道")
-        : id == "stacked" ? text("Stacked", "堆叠") : text("Digital", "数字");
+    const auto name = id == "split" ? text("Split", "Split") : id == "dial" ? text("Dial", "Dial") : id == "rail" ? text("Rail", "Rail")
+        : id == "stacked" ? text("Stacked", "Stacked") : text("Digital", "Digital");
     return d::format::pad2(indexOf(id, clockStyles) + 1) + "  " + name;
 }
 // stagePosition (:500-507).
@@ -847,20 +847,20 @@ void SettingsCanvas::updateLayoutPrompt() {
         const auto requested = d::formatValue(d::ValueFormat::scale, config().number("hudScale"));
         d::ConfirmRequest request;
         request.id = "layout";
-        request.title = position ? text("Keep this position?", "保留此位置？") : text("Keep this UI scale?", "保留此缩放？");
-        request.countdown = *remaining; request.confirmTitle = text("Keep", "保留"); request.cancelTitle = text("Revert", "恢复"); request.icon = d::Icon::check;
+        request.title = position ? text("Keep this position?", "Keep this position?") : text("Keep this UI scale?", "Keep this UI scale?");
+        request.countdown = *remaining; request.confirmTitle = text("Keep", "Keep"); request.cancelTitle = text("Revert", "Restore"); request.icon = d::Icon::check;
         confirm(std::move(request), [this, position, requested] {
             layoutPromptOpen_ = false; controller_->confirmLayout(now());
-            if (position) toast(d::Icon::check, "Position kept", "已保留界面位置");
-            else toast(d::Icon::check, "UI scale kept", "已保留界面缩放", requested);
+            if (position) toast(d::Icon::check, "Position kept", "Position kept");
+            else toast(d::Icon::check, "UI scale kept", "UI scale kept", requested);
         }, [this] { layoutPromptOpen_ = false; controller_->revertLayout(); });
         revertedScaleText_ = position ? std::nullopt : std::optional(previous);
     } else if (layoutPromptOpen_) {
         // The preview ended without an answer: it reverted itself.
         layoutPromptOpen_ = false;
         context().overlay().dismissConfirm();
-        if (revertedScaleText_) toast(d::Icon::reset, "UI scale reverted", "已恢复界面缩放", *revertedScaleText_);
-        else toast(d::Icon::reset, "Position reverted", "已恢复界面位置");
+        if (revertedScaleText_) toast(d::Icon::reset, "UI scale reverted", "UI scale restored", *revertedScaleText_);
+        else toast(d::Icon::reset, "Position reverted", "Position reverted");
         lastStatus_ = currentStatus(); // this toast already reports the controller's restore status
     }
 }
@@ -870,23 +870,23 @@ d::RowPlate& SettingsCanvas::paletteRow(d::Page& page) {
     std::vector<d::Control*> controls;
     const auto current = stringOr(config(), "accentHex");
     for (const auto hex : settingsPresetAccents) {
-        auto& swatch = page.make<d::Swatch>("accent:" + std::string(hex), text("Theme color", "主题颜色") + " #" + std::string(hex), d::rgb(d::normalizedAccent(hex)));
+        auto& swatch = page.make<d::Swatch>("accent:" + std::string(hex), text("Theme color", "Theme color") + " #" + std::string(hex), d::rgb(d::normalizedAccent(hex)));
         swatch.setSelected(current == hex);
         swatch.onActivate = [this, value = std::string(hex)] { update([&](Settings& s) { s.set("accentHex", value); }); };
         layers.push_back(&swatch.layer()); controls.push_back(&swatch);
     }
-    auto& custom = page.make<d::Swatch>("customColor", text("Custom color wheel", "自定义色轮"), std::nullopt);
+    auto& custom = page.make<d::Swatch>("customColor", text("Custom color wheel", "Custom color wheel"), std::nullopt);
     custom.setSelected(std::find(settingsPresetAccents.begin(), settingsPresetAccents.end(), current) == settingsPresetAccents.end());
     custom.onActivate = [this] { if (hooks_.chooseColor) hooks_.chooseColor(); };
     layers.push_back(&custom.layer()); controls.push_back(&custom);
-    return row("palette", text("Theme color", "主题颜色"), std::move(layers), page, {}, std::move(controls));
+    return row("palette", text("Theme color", "Theme color"), std::move(layers), page, {}, std::move(controls));
 }
 
 // buildBattery (:731-778).
 void SettingsCanvas::buildBattery(d::Page& page) {
     const auto& c = config();
     std::vector<d::RowPlate*> rows;
-    auto& reading = dropdown(page, "metric", text("Reading", "显示数据"), metricTitle(knownOr(stringOr(c, "alertMetric"), metrics)), std::nullopt, [this](const d::Dropdown& anchor) {
+    auto& reading = dropdown(page, "metric", text("Reading", "Reading"), metricTitle(knownOr(stringOr(c, "alertMetric"), metrics)), std::nullopt, [this](const d::Dropdown& anchor) {
         std::vector<d::Menu::Item> items;
         const auto current = knownOr(stringOr(config(), "alertMetric"), metrics);
         for (const auto id : metrics) { auto item = menuItem(std::string(id), metricTitle(id)); item.selected = id == current; items.push_back(std::move(item)); }
@@ -896,8 +896,8 @@ void SettingsCanvas::buildBattery(d::Page& page) {
         });
     });
     binders_.push_back([this, &reading] { reading.setValue(metricTitle(knownOr(stringOr(config(), "alertMetric"), metrics))); });
-    rows.push_back(&row("metric", text("Reading", "显示数据"), reading, page));
-    auto& method = dropdown(page, "method", text("Display method", "显示方式"), methodTitle(shownDisplayMode()), std::nullopt, [this](const d::Dropdown& anchor) {
+    rows.push_back(&row("metric", text("Reading", "Reading"), reading, page));
+    auto& method = dropdown(page, "method", text("Display method", "Display method"), methodTitle(shownDisplayMode()), std::nullopt, [this](const d::Dropdown& anchor) {
         std::vector<d::Menu::Item> items;
         const auto shown = shownDisplayMode();
         for (const auto id : methods) { auto item = menuItem(std::string(id), methodTitle(id)); item.selected = id == shown; items.push_back(std::move(item)); }
@@ -906,14 +906,14 @@ void SettingsCanvas::buildBattery(d::Page& page) {
             // This menu is now the only alert switch: any choice also lifts
             // an "alerts off" saved by the former System toggle (or v1.2.0).
             update([&](Settings& s) { s.setBatteryAlertMethod(item.id); });
-            if (item.id == "never") toast(d::Icon::eye, "Bar hidden", "不再自动显示");
+            if (item.id == "never") toast(d::Icon::eye, "Bar hidden", "Bar hidden");
         });
     });
     binders_.push_back([this, &method] { method.setValue(methodTitle(shownDisplayMode())); });
-    rows.push_back(&row("method", text("Display method", "显示方式"), method, page));
-    rows.push_back(&sliderRow("duration", text("Display duration", "显示时长"), c.number("displayDuration"), {1, 60, 1, std::nullopt}, d::ValueFormat::seconds, page,
+    rows.push_back(&row("method", text("Display method", "Display method"), method, page));
+    rows.push_back(&sliderRow("duration", text("Display duration", "Display duration"), c.number("displayDuration"), {1, 60, 1, std::nullopt}, d::ValueFormat::seconds, page,
         [](const Settings& s) { return s.number("displayDuration"); }, [this](double value, bool) { update([&](Settings& s) { s.set("displayDuration", value); }); }));
-    auto& placement = dropdown(page, "placement", text("Display position", "显示位置"), placementTitle(stringOr(c, "placement")), std::nullopt, [this](const d::Dropdown& anchor) {
+    auto& placement = dropdown(page, "placement", text("Display position", "Display position"), placementTitle(stringOr(c, "placement")), std::nullopt, [this](const d::Dropdown& anchor) {
         std::vector<d::Menu::Item> items;
         const auto current = stringOr(config(), "placement");
         for (const auto id : placements) { auto item = menuItem(std::string(id), placementTitle(id)); item.selected = id == current; items.push_back(std::move(item)); }
@@ -923,11 +923,11 @@ void SettingsCanvas::buildBattery(d::Page& page) {
         });
     });
     binders_.push_back([this, &placement] { placement.setValue(placementTitle(stringOr(config(), "placement"))); });
-    rows.push_back(&row("placement", text("Display position", "显示位置"), placement, page));
+    rows.push_back(&row("placement", text("Display position", "Display position"), placement, page));
     // Size and Length are set with the position, in the bar's own editor.
-    rows.push_back(&navRow("editPosition", text("Edit position and size", "编辑位置和大小"), page, [this] { controller_->editBatteryPosition(); }, "↗"));
+    rows.push_back(&navRow("editPosition", text("Edit position and size", "Edit position and size"), page, [this] { controller_->editBatteryPosition(); }, "↗"));
     stack(rows, page.layer(), page, d::metric::headerHeight);
-    header().configure({"DISPLAY", "BATTERY ALERT"}, "SYS-02", title("Battery alert", "电池提醒"), d::format::pad2(std::int64_t(rows.size())), true);
+    header().configure({"DISPLAY", "BATTERY ALERT"}, "SYS-02", title("Battery alert", "Battery alert"), d::format::pad2(std::int64_t(rows.size())), true);
     wireBack(page, [this] { go(Section::main, false); });
 }
 // Alerts switched off (the former System toggle, also in v1.2.0) read as Don't display.
@@ -935,7 +935,7 @@ std::string SettingsCanvas::shownDisplayMode() const { return std::string(knownO
 
 // MARK: Center logo (an icon grid; the field shows the logo in use, :617-680)
 d::RowPlate& SettingsCanvas::logoRow(d::Page& page) {
-    const auto rowTitle = text("Center logo", "中心标志");
+    const auto rowTitle = text("Center logo", "Center logo");
     auto& field = dropdown(page, "centerLogo", rowTitle, logoTitle(stringOr(config(), "centerLogo")), std::nullopt,
         [this](const d::Dropdown& anchor) { openLogoMenu(anchor); });
     const auto show = [this, &field] {
@@ -962,7 +962,7 @@ void SettingsCanvas::openLogoMenu(const d::Dropdown& anchor) {
         item.icon = d::Menu::IconTile{art ? art->image : d::ImageSource{}, logoTile, box, std::nullopt};
         items.push_back(std::move(item));
     }
-    items.push_back(menuItem("import", text("Choose custom logo", "选择自定义图标")));
+    items.push_back(menuItem("import", text("Choose custom logo", "Choose custom logo")));
     openMenu("logo", std::move(items), anchor, std::nullopt, [this](const d::Menu::Item& item) {
         if (item.id == "import") { if (hooks_.chooseLogo) hooks_.chooseLogo(); return; }
         if (std::find(presetLogos.begin(), presetLogos.end(), item.id) == presetLogos.end()) return;
@@ -991,7 +991,7 @@ void SettingsCanvas::buildIcons(d::Page& page) {
     const auto rowCount = (icons.size() + columns - 1) / columns;
     scroll.setContentHeight(double(rowCount) * (96 + gap) - gap);
     page.restoreOffset(scroll);
-    header().configure({"DISPLAY", "APP ICON"}, "SYS-02", title("App / menu bar icon", "应用 / 菜单栏图标"), d::format::pad2(std::int64_t(icons.size())), true);
+    header().configure({"DISPLAY", "APP ICON"}, "SYS-02", title("App / menu bar icon", "App / menu bar icon"), d::format::pad2(std::int64_t(icons.size())), true);
     wireBack(page, [this] { go(Section::main, false); });
 }
 
@@ -1000,26 +1000,26 @@ void SettingsCanvas::buildHotkeys(d::Page& page) {
     const auto& c = config();
     std::vector<d::RowPlate*> rows;
     const auto shortcut = settingsShortcut(c);
-    auto& summon = page.make<d::KeycapGroup>("capture", text("Summon HUD", "呼出界面") + ", " + settingsShortcutTitle(shortcut), keycaps(shortcut), true);
+    auto& summon = page.make<d::KeycapGroup>("capture", text("Summon HUD", "Summon HUD") + ", " + settingsShortcutTitle(shortcut), keycaps(shortcut), true);
     summon.onActivate = [this] {
         if (capturingShortcut()) cancelCapture(); else controller_->beginShortcutCapture();
     };
-    if (capturingShortcut()) summon.setRecording(true, text("Press a shortcut", "请按快捷键"));
+    if (capturingShortcut()) summon.setRecording(true, text("Press a shortcut", "Press a shortcut"));
     keycaps_ = &summon;
     binders_.push_back([this, &summon] { if (!capturingShortcut()) summon.setKeys(keycaps(settingsShortcut(config()))); });
-    rows.push_back(&row("capture", text("Summon HUD", "呼出界面"), {&summon.layer()}, page, {}, {&summon}));
-    rows.push_back(&toggleRow("hotkeyEnabled", text("Open with hotkey", "使用快捷键打开"), "summonHotkeyEnabled", page));
+    rows.push_back(&row("capture", text("Summon HUD", "Summon HUD"), {&summon.layer()}, page, {}, {&summon}));
+    rows.push_back(&toggleRow("hotkeyEnabled", text("Open with hotkey", "Open with hotkey"), "summonHotkeyEnabled", page));
     auto& defaults = page.make<d::KeycapGroup>("keyDefault", settingsShortcutTitle({}), keycaps({}), false, 0.);
-    auto& restore = page.make<d::Button>("keyReset", text("Restore", "恢复"), d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& restore = page.make<d::Button>("keyReset", text("Restore", "Restore"), d::Icon::reset, d::Button::Kind::secondary, d::Button::Height::compact);
     restore.place({0, 0});
     restore.onActivate = [this] {
         cancelCapture();
-        if (const auto error = controller_->setShortcut({})) toast(d::Icon::warn, "Hotkey unavailable", "快捷键不可用", *error);
-        else toast(d::Icon::check, "Hotkey restored", "已恢复默认快捷键");
+        if (const auto error = controller_->setShortcut({})) toast(d::Icon::warn, "Hotkey unavailable", "Hotkey unavailable", *error);
+        else toast(d::Icon::check, "Hotkey restored", "Hotkey restored");
     };
-    rows.push_back(&row("keyReset", text("Restore default hotkey", "恢复默认快捷键"), {&defaults.layer(), &restore.layer()}, page, {}, {&restore}));
+    rows.push_back(&row("keyReset", text("Restore default hotkey", "Restore default hotkey"), {&defaults.layer(), &restore.layer()}, page, {}, {&restore}));
     stack(rows, page.layer(), page, d::metric::headerHeight);
-    header().configure({"HOTKEYS"}, "SYS-03", title("Hotkeys", "快捷键"), d::format::pad2(std::int64_t(rows.size())), false);
+    header().configure({"HOTKEYS"}, "SYS-03", title("Hotkeys", "Hotkeys"), d::format::pad2(std::int64_t(rows.size())), false);
 }
 // keycaps (:738-746): the Mac's CTRL, OPT, SHIFT, CMD become the Windows
 // modifiers in settingsShortcutTitle's order (CTRL, ALT, SHIFT, WIN), then the key.
@@ -1044,12 +1044,12 @@ bool SettingsCanvas::interceptKey(const d::KeyInput& input) {
     const auto vk = input.virtualKey;
     if (vk == d::key::shift || vk == d::key::control || vk == d::key::menu || vk == 0x5B || vk == 0x5C || (vk >= 0xA0 && vk <= 0xA5)) return true;
     const SettingsShortcut shortcut{vk, (input.alt ? 1u : 0u) | (input.control ? 2u : 0u) | (input.shift ? 4u : 0u) | (input.win ? 8u : 0u)};
-    if (const auto error = validateSettingsShortcut(shortcut, env().language)) { toast(d::Icon::warn, "Hotkey unavailable", "快捷键不可用", *error); return true; }
-    if (const auto error = controller_->setShortcut(shortcut)) { toast(d::Icon::warn, "Hotkey unavailable", "快捷键不可用", *error); return true; }
+    if (const auto error = validateSettingsShortcut(shortcut, env().language)) { toast(d::Icon::warn, "Hotkey unavailable", "Hotkey unavailable", *error); return true; }
+    if (const auto error = controller_->setShortcut(shortcut)) { toast(d::Icon::warn, "Hotkey unavailable", "Hotkey unavailable", *error); return true; }
     cancelCapture();
     std::string joined;
     for (const auto& key : keycaps(shortcut)) joined += (joined.empty() ? "" : " + ") + key;
-    toast(d::Icon::check, "Hotkey saved", "快捷键已保存", joined);
+    toast(d::Icon::check, "Hotkey saved", "Hotkey saved", joined);
     return true;
 }
 void SettingsCanvas::cancelCapture() {
@@ -1081,14 +1081,14 @@ void SettingsCanvas::buildAbout(d::Page& page) {
     d::Layer& stripFrame = page.makeLayer("value:updates");
     stripFrame.setFrame(d::localBounds(strip));
     strip.add(stripFrame);
-    auto& spoken = page.builder().controls.make<d::Readout>(env(), "value:updates", text("Updates", "更新"), "", stripFrame);
+    auto& spoken = page.builder().controls.make<d::Readout>(env(), "value:updates", text("Updates", "Updates"), "", stripFrame);
     page.add(spoken);
     updateCells_ = &cells; updateText_ = &status; updateSpoken_ = &spoken; updateStrip_ = &strip; aboutPage_ = &page;
     renderUpdateStrip(false);
     const double stripBottom = strip.frame().y + strip.frame().height;
     auto& scroll = page.scrollArea("about", {0, stripBottom + 10, d::metric::boxWidth, d::metric::boxHeight - stripBottom - 10});
     std::vector<d::RowPlate*> rows;
-    auto& check = page.make<d::Button>("updates", text("Check", "检查"), d::Icon::refresh, d::Button::Kind::primary, d::Button::Height::compact);
+    auto& check = page.make<d::Button>("updates", text("Check", "Check"), d::Icon::refresh, d::Button::Kind::primary, d::Button::Height::compact);
     check.place({0, 0});
     // Windows: the area also refuses a check while it installs (canCheck).
     check.setEnabled(update.phase != SettingsUpdatePhase::checking && !checkProgress_ && update.canCheck);
@@ -1098,17 +1098,17 @@ void SettingsCanvas::buildAbout(d::Page& page) {
         check.setEnabled(u.phase != SettingsUpdatePhase::checking && !checkProgress_ && u.canCheck);
         renderUpdateStrip(true);
     });
-    rows.push_back(&row("updates", text("Check for updates", "检查更新"), {&check.layer()}, page, {}, {&check}));
+    rows.push_back(&row("updates", text("Check for updates", "Check for updates"), {&check.layer()}, page, {}, {&check}));
     const auto latest = [](const std::string& version) { return version.empty() ? std::string("—") : version.starts_with("v") ? version : "v" + version; };
     auto& latestReadout = readout(page, "latestRelease", latest(update.latestVersion));
     std::vector<d::Layer*> latestCluster{&latestReadout};
     std::vector<d::Control*> latestControls;
     d::IconButton* latestLink{};
     if (!update.releaseURL.empty()) {
-        latestLink = &linkButton(page, "latestRelease", text("Latest GitHub release", "GitHub 最新版本"), update.releaseURL);
+        latestLink = &linkButton(page, "latestRelease", text("Latest GitHub release", "Latest GitHub release"), update.releaseURL);
         latestCluster.push_back(&latestLink->layer()); latestControls.push_back(latestLink);
     }
-    auto& latestRow = row("latestRelease", text("Latest GitHub release", "GitHub 最新版本"), latestCluster, page, {}, latestControls);
+    auto& latestRow = row("latestRelease", text("Latest GitHub release", "Latest GitHub release"), latestCluster, page, {}, latestControls);
     auto& latestSpoken = spokenValue("latestRelease", latestRow, update.latestVersion.empty() ? std::string("—") : update.latestVersion, page);
     // The daily check's result lands in place (the version, its link), not as a rebuild.
     binders_.push_back([this, &latestReadout, &latestRow, &latestSpoken, latestLink, latestCluster, latest, shown = std::make_shared<std::string>(update.latestVersion)] {
@@ -1123,7 +1123,7 @@ void SettingsCanvas::buildAbout(d::Page& page) {
     rows.push_back(&latestRow);
     // Windows: the windowsUpdates area names its toggle (daily checks) and
     // says whether it can change it.
-    const auto automaticTitle = update.automaticTitle.empty() ? text("Install updates automatically", "自动安装更新") : update.automaticTitle;
+    const auto automaticTitle = update.automaticTitle.empty() ? text("Install updates automatically", "Install updates automatically") : update.automaticTitle;
     auto& automatic = page.make<d::Toggle>("automaticUpdates", automaticTitle, update.automaticallyInstalls);
     automatic.setEnabled(update.canSetAutomatic);
     automatic.onChange = [this](bool) { controller_->toggleAutomaticUpdates(); };
@@ -1132,19 +1132,19 @@ void SettingsCanvas::buildAbout(d::Page& page) {
         automatic.setEnabled(controller_->updateStatus().canSetAutomatic);
     });
     rows.push_back(&row("automaticUpdates", automaticTitle, {&automatic.layer()}, page, {}, {&automatic}));
-    const auto feedbackTitle = text("BUG Report/Suggestions", "BUG报告及反馈");
+    const auto feedbackTitle = text("BUG Report/Suggestions", "BUG Report/Suggestions");
     auto& feedback = linkButton(page, "feedback", feedbackTitle, settingsFeedbackURL(env().language));
     rows.push_back(&row("feedback", feedbackTitle, {&feedback.layer()}, page, {}, {&feedback}));
-    rows.push_back(&valueRow("author", text("Author", "作者"), about.author, page));
+    rows.push_back(&valueRow("author", text("Author", "Author"), about.author, page));
     if (!about.repository.empty()) {
         auto& open = linkButton(page, "github", "GitHub", about.repository);
         rows.push_back(&row("github", "GitHub", {&open.layer()}, page, {}, {&open}));
     }
-    rows.push_back(&valueRow("license", text("License", "许可证"), about.license, page));
-    rows.push_back(&navRow("credits", text("Credits", "致谢"), page, [this] { go(Section::credits, true); }));
+    rows.push_back(&valueRow("license", text("License", "License"), about.license, page));
+    rows.push_back(&navRow("credits", text("Credits", "Credits"), page, [this] { go(Section::credits, true); }));
     scroll.setContentHeight(stack(rows, scroll.content(), page, 0, d::metric::boxWidth - 10));
     page.restoreOffset(scroll);
-    header().configure({"ABOUT"}, "SYS-04", title("About", "关于"), "v" + split(about.version, " ").front(), false);
+    header().configure({"ABOUT"}, "SYS-04", title("About", "About"), "v" + split(about.version, " ").front(), false);
 }
 // buildCredits (:839-854).
 void SettingsCanvas::buildCredits(d::Page& page) {
@@ -1161,7 +1161,7 @@ void SettingsCanvas::buildCredits(d::Page& page) {
         rows.push_back(&row("credit:" + std::to_string(index), credit.name, cluster, page, credit.role, controls));
     }
     stack(rows, page.layer(), page, d::metric::headerHeight);
-    header().configure({"ABOUT", "CREDITS"}, "SYS-04", title("Credits", "致谢"), d::format::pad2(std::int64_t(rows.size())), true);
+    header().configure({"ABOUT", "CREDITS"}, "SYS-04", title("Credits", "Credits"), d::format::pad2(std::int64_t(rows.size())), true);
     wireBack(page, [this] { go(Section::main, false); });
 }
 // The hero plate (spec §3.5, :856-886): tri-strip, ENDFIELD. INDUSTRIES bar, name, version.
@@ -1226,7 +1226,7 @@ void SettingsCanvas::scheduleCheckStep() {
 void SettingsCanvas::renderUpdateStrip(bool animated) {
     if (!updateCells_ || !updateText_) return;
     const auto& state = controller_->updateStatus();
-    const std::array steps{text("Connecting", "连接中"), text("Reading releases", "读取版本"), text("Verifying", "校验中")};
+    const std::array steps{text("Connecting", "Connecting"), text("Reading releases", "Reading releases"), text("Verifying", "Verifying")};
     int filled{};
     std::string label;
     if (checkProgress_) { filled = *checkProgress_; label = steps[std::size_t(*checkProgress_ - 1)]; }
@@ -1236,15 +1236,15 @@ void SettingsCanvas::renderUpdateStrip(bool animated) {
         case SettingsUpdatePhase::available: case SettingsUpdatePhase::downloading: case SettingsUpdatePhase::ready: case SettingsUpdatePhase::installing:
             filled = 4; label = state.title; break;
         case SettingsUpdatePhase::failed: filled = 0; label = state.title; break;
-        case SettingsUpdatePhase::idle: filled = 0; label = text("Not checked yet", "尚未检查"); break;
+        case SettingsUpdatePhase::idle: filled = 0; label = text("Not checked yet", "Not checked yet"); break;
     }
     updateCells_->set(filled, std::nullopt, false, animated);
     d::editText(*updateText_, [&](d::TextBlock& block) { block.setText(label); });
     updateText_->setHidden(label.empty());
     const bool showStamp = !checkProgress_ && state.phase == SettingsUpdatePhase::current;
-    if (updateSpoken_) updateSpoken_->value = showStamp ? text("Up to date", "已是最新") : label;
+    if (updateSpoken_) updateSpoken_->value = showStamp ? text("Up to date", "Up to date") : label;
     if (showStamp && !updateStamp_ && updateStrip_ && aboutPage_) {
-        auto& stamp = d::badge::stamp(aboutPage_->builder(), "about.updates.stamp" + std::to_string(++stampSerial_), text("Up to date", "已是最新"));
+        auto& stamp = d::badge::stamp(aboutPage_->builder(), "about.updates.stamp" + std::to_string(++stampSerial_), text("Up to date", "Up to date"));
         stamp.setPosition({d::metric::boxWidth - stamp.bounds().width / 2 - 6, 10});
         updateStrip_->add(stamp);
         updateStamp_ = &stamp;
@@ -1373,45 +1373,45 @@ void SettingsCanvas::setLink(d::IconButton& button, const std::string& url) {
     button.onActivate = [this, url] {
         controller_->openLink(url);
         const auto [host, path] = hostAndPath(url);
-        if (host == "github.com") toast(d::Icon::ext, "Opening GitHub", "正在打开 GitHub", path.empty() ? path : path.substr(1));
-        else toast(d::Icon::ext, "Opening link", "正在打开链接", host.empty() ? url : host);
+        if (host == "github.com") toast(d::Icon::ext, "Opening GitHub", "Opening GitHub", path.empty() ? path : path.substr(1));
+        else toast(d::Icon::ext, "Opening link", "Opening link", host.empty() ? url : host);
     };
 }
 
 // MARK: Titles (:1089-1116)
 std::string SettingsCanvas::languageTitle(std::string_view value) const {
     if (value == "english") return "English";
-    if (value == "simplifiedChinese") return "简体中文";
-    if (value == "traditionalChinese") return "繁體中文";
-    if (value == "japanese") return "日本語";
-    if (value == "korean") return "한국어";
-    return text("System", "跟随系统");
+    if (value == "simplifiedChinese") return "English";
+    if (value == "traditionalChinese") return "English";
+    if (value == "japanese") return "English";
+    if (value == "korean") return "English";
+    return text("System", "System");
 }
 std::string SettingsCanvas::themeTitle(std::string_view value) const {
-    if (value == "light") return text("Light", "浅色");
-    if (value == "system") return text("System", "跟随系统");
-    return text("Dark", "深色");
+    if (value == "light") return text("Light", "Light");
+    if (value == "system") return text("System", "System");
+    return text("Dark", "Dark");
 }
 std::string SettingsCanvas::methodTitle(std::string_view value) const {
-    if (value == "always") return text("Always", "始终显示");
-    if (value == "never") return text("Don't display", "不显示");
-    return text("Power changes", "充电状态变化");
+    if (value == "always") return text("Always", "Always");
+    if (value == "never") return text("Don't display", "Don't display");
+    return text("Power changes", "Power changes");
 }
 std::string SettingsCanvas::placementTitle(std::string_view value) const {
-    return value == "topCenter" ? text("Top center", "顶部居中") : text("Custom", "自定");
+    return value == "topCenter" ? text("Top center", "Top center") : text("Custom", "Custom");
 }
 // HUDChargeMetric.title (HUDChargeMetric.swift:10-18).
 std::string SettingsCanvas::metricTitle(std::string_view value) const {
     if (value == "ram") return text("RAM", "RAM");
     if (value == "cpu") return "CPU";
-    if (value == "network") return text("Network", "网络");
-    if (value == "disk") return text("Disk", "磁盘");
+    if (value == "network") return text("Network", "Network");
+    if (value == "disk") return text("Disk", "DISK");
     if (value == "gpu") return "GPU";
-    return text("Battery", "电池");
+    return text("Battery", "BATTERY");
 }
 // HUDCenterLogo.title (HUDCenterLogo.swift:9-16): the presets read their app icons' titles.
 std::string SettingsCanvas::logoTitle(std::string_view value) const {
-    if (value == "custom") return text("Custom", "自定");
+    if (value == "custom") return text("Custom", "Custom");
     for (const auto& icon : hooks_.icons) if (icon.id == value) return iconTitle(icon.id, icon.title);
     return std::string(value);
 }

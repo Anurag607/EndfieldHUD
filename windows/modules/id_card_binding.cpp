@@ -72,7 +72,7 @@ bool IdCardBinding::update(const Input&input){
     for(const auto c:input.hudAccent)need(std::isfinite(c)&&c>=0&&c<=1,"Invalid HUD accent");
     need(input.language!=core::Language::system,"Resolve the card language once in the application owner");
     const auto accent=profileAccent(p,input.hudAccent);
-    const auto authority=core::localized("Authority","权限等级",input.language),maximum=core::localized("MAX","满级",input.language);
+    const auto authority=core::localized("Authority","Authority",input.language),maximum=core::localized("MAX","MAX",input.language);
     // The profile key drops the UID while redacted (Mac 1.3.0), so the card
     // re-renders on the toggle; the bar's label takes the HUD's yellow.
     // The shown name (the Windows account's while the card follows it, issue #17).
@@ -95,7 +95,7 @@ bool IdCardBinding::update(const Input&input){
     if(input.uidRedacted){
         const auto size=captions_[1].fontSize;const auto&label=source_.captions[1];const double prefix=measure_("UID: ",size);
         Redaction r;r.height=std::round(size*1.1);r.width=std::max(24.,std::min(label.width-prefix,size*7.5));r.x=prefix;r.y=(label.height-r.height)/2;
-        r.labelled=r.width>=70;r.label="[ "+core::localized("REDACTED","已隐藏",input.language)+" ]";r.yellow=input.hudAccent;redaction_=std::move(r);
+        r.labelled=r.width>=70;r.label="[ "+core::localized("REDACTED","Redacted",input.language)+" ]";r.yellow=input.hudAccent;redaction_=std::move(r);
     }
     ++revision_;
     const std::array<double,8>avatar{136,136,p.avatarOffsetX,p.avatarOffsetY,p.avatarZoom,static_cast<double>(input.avatarOrientation),0,0};

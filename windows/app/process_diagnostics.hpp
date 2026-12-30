@@ -1,6 +1,6 @@
 #pragma once
 // Opt-in process memory and thread census for the memory trace
-// (watch_session_preview --memory-trace and EndfieldHUD.exe with
+// (watch_session_preview --memory-trace and Aster.exe with
 // ENDFIELDHUD_MEMORY_TRACE=1). Numbers and system module file names only:
 // never paths, window titles, text or document content. Each capture walks
 // the address space, the process heaps, the thread list and the DXGI

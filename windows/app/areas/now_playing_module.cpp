@@ -596,7 +596,7 @@ private:
         present(.5); // the cover cross-fade and the page entrance settle
         step.check(*starts_ == startsBefore_ + step.cycle + 1 && service_->snapshot().active && canvas_->presented(),
                    "Each presentation of Now Playing starts exactly one provider");
-        step.check(title() == "EndfieldHUD Fixture 1" && in.track->artist == "Local verification" && in.track->album == "Now Playing" && !in.failed && in.session != 0,
+        step.check(title() == "Aster Fixture 1" && in.track->artist == "Local verification" && in.track->album == "Now Playing" && !in.failed && in.session != 0,
                    "Fixture metadata reaches the canvas");
         step.check(std::abs(position() - 42) < 1e-9 && !playing() && modules::nowPlayingTime(in.track->duration) == "03:30", "The fixture starts paused at 42 of 210 seconds");
         step.check(in.coverAvailable && session_->artworkStats().decoded > 0 && canvas_->coverViews(t)[1].image, "The fixture cover decodes on the shared executor and shows");
@@ -625,7 +625,7 @@ private:
         }
         {
             const auto track = item("track");
-            step.check(track && track->role == d::AccessibilityRole::text && track->value == "EndfieldHUD Fixture 1 / Local verification / Now Playing" && itemCount() == 7
+            step.check(track && track->role == d::AccessibilityRole::text && track->value == "Aster Fixture 1 / Local verification / Now Playing" && itemCount() == 7
                 && item("seek") && item("seek")->role == d::AccessibilityRole::slider && !item("appVolume"),
                 "The track readout (title / artist / album), the seek slider and the five buttons");
         }
@@ -696,11 +696,11 @@ private:
             step.check(SUCCEEDED(nextElement.As(&invokeNext)) && SUCCEEDED(invokeNext->Invoke()), "UIA Invoke performs Next");
             settle(step);
             present(.3);
-            step.check(title() == "EndfieldHUD Fixture 2" && std::abs(position()) < 1e-9 && recorded(events + 5, "next"), "Next advances the fixture track");
+            step.check(title() == "Aster Fixture 2" && std::abs(position()) < 1e-9 && recorded(events + 5, "next"), "Next advances the fixture track");
             step.check(canvas_->perform("previous", t), "Previous is available");
             settle(step);
             present(.3);
-            step.check(title() == "EndfieldHUD Fixture 1" && recorded(events + 6, "previous"), "Previous within 3 s goes to the previous fixture track");
+            step.check(title() == "Aster Fixture 1" && recorded(events + 6, "previous"), "Previous within 3 s goes to the previous fixture track");
             // The seek slider keeps its identity across the track changes' content events.
             (void)automationRefresh(group->root());
             Microsoft::WRL::ComPtr<IRawElementProviderFragment> seekElement;
@@ -763,7 +763,7 @@ private:
             automationDisconnect();
             UiaRect gone{};
             step.check(automationCount() == 0 && nextElement->get_BoundingRectangle(&gone) == UIA_E_ELEMENTNOTAVAILABLE &&
-                       invokeNext->Invoke() == UIA_E_ELEMENTNOTAVAILABLE && title() == "EndfieldHUD Fixture 1",
+                       invokeNext->Invoke() == UIA_E_ELEMENTNOTAVAILABLE && title() == "Aster Fixture 1",
                        "Disconnected UIA fragments answer ElementNotAvailable and perform nothing");
             Microsoft::WRL::ComPtr<IRawElementProviderFragment> reconnected;
             step.check(automationRefresh(group->root()) && automationCount() == 7 && SUCCEEDED(automationChild(4, &reconnected)) &&
@@ -772,7 +772,7 @@ private:
         }
 
         // Every cycle ends in the same presented state (bounded, repeatable caches).
-        step.check(title() == "EndfieldHUD Fixture 1" && std::abs(position() - 42) < 1e-9 && !playing() && in.coverAvailable &&
+        step.check(title() == "Aster Fixture 1" && std::abs(position() - 42) < 1e-9 && !playing() && in.coverAvailable &&
                    in.volume && std::abs(*in.volume - 1) < 1e-6 && !capturesPointer() && !pointerLocked() &&
                    (step.cycle == 0 || playbackEvents_ == eventsAfterFirstCycle_), "Now Playing returns to the same paused fixture state");
         if (step.cycle == 0) eventsAfterFirstCycle_ = playbackEvents_;
@@ -791,7 +791,7 @@ private:
             const auto& session = service_->snapshot().media.session;
             return session ? session->origin : modules::NowPlayingSessionOrigin::mediaSession;
         };
-        const std::string player = "EndfieldHUD-Coverage\\cloudmusic.exe";
+        const std::string player = "Aster-Coverage\\cloudmusic.exe";
         const auto desktop = [&](std::string caption, std::uintptr_t window = 0x5150) {
             coverageWindows_->set({{window, 5150, player, "OrpheusBrowserHost", std::move(caption), true, false}});
             coverageWindows_->notify();
@@ -847,7 +847,7 @@ private:
         coverageWindows_->notify();
         settle(step);
         present(.5);
-        step.check(title() == "EndfieldHUD Fixture 1" && origin() == modules::NowPlayingSessionOrigin::mediaSession && !playing() &&
+        step.check(title() == "Aster Fixture 1" && origin() == modules::NowPlayingSessionOrigin::mediaSession && !playing() &&
                        service_->snapshot().media.sessions.size() == 1, "When the player exits the fixture media session is presented again");
         if (step.cycle == 0) closingCoverage(step, t);
     }

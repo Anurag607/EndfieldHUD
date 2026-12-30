@@ -66,12 +66,12 @@ void NotesCanvas::didActivate() {
     attachNote();
     if (reportedLoadProblem_) return;
     std::optional<std::string> error;
-    if (!options_.storageAvailable) error = options_.storageError.value_or(text("Notes storage is unavailable", "便笺存储不可用"));
+    if (!options_.storageAvailable) error = options_.storageError.value_or(text("Notes storage is unavailable", "NOTES UNAVAILABLE"));
     else if (store_->loadIssue() == ehud::data::NotesCentreStore::LoadIssue::setAside)
-        error = text("The centre notes could not be read and were set aside", "无法读取中央便笺，原文件已另存");
+        error = text("The centre notes could not be read and were set aside", "The centre notes could not be read and were set aside");
     if (!error) return;
     reportedLoadProblem_ = true;
-    toast(d::Icon::warn, "Notice", "提示", std::move(error));
+    toast(d::Icon::warn, "Notice", "Notice", std::move(error));
 }
 void NotesCanvas::didDeactivate() {
     cancelReorder();
@@ -105,7 +105,7 @@ d::Button& NotesCanvas::foldButton(d::Page& page, bool folded) {
     if (!foldButton_) foldButton_ = &page.make<d::Button>("notes.fold", std::string(), folded ? d::Icon::eye : d::Icon::eyeoff,
         d::Button::Kind::secondary, d::Button::Height::compact);
     auto& button = *foldButton_;
-    button.setTitle(folded ? text("Show", "显示") : text("Hide", "隐藏"));
+    button.setTitle(folded ? text("Show", "Display") : text("Hide", "Hide"));
     button.setIcon(folded ? d::Icon::eye : d::Icon::eyeoff);
     button.place({0, 0});
     button.onActivate = [this, folded] { setFolded(!folded); };
@@ -118,7 +118,7 @@ void NotesCanvas::buildPage(d::Page& page) {
     const bool folded = doc.isFolded && options_.storageAvailable;
     std::vector<d::Control*> actions;
     if (options_.storageAvailable) actions.push_back(&foldButton(page, folded));
-    header().configure({"NOTES"}, "MOD-01", title("Notes", "便笺"), counterText(), false, actions);
+    header().configure({"NOTES"}, "MOD-01", title("Notes", "Notes"), counterText(), false, actions);
     d::Layer& clip = page.makeLayer("notes.body");
     d::Layer& content = page.makeLayer("notes.body.content");
     clip.setMasksToBounds(true);
@@ -127,12 +127,12 @@ void NotesCanvas::buildPage(d::Page& page) {
     double contentHeight{};
     bool showsNote = false;
     if (!options_.storageAvailable) {
-        d::Layer& empty = d::emptyState::bilingual(page.builder(), "notes.unavailable", "NOTES UNAVAILABLE", "便笺存储不可用", {586, 250});
+        d::Layer& empty = d::emptyState::bilingual(page.builder(), "notes.unavailable", "NOTES UNAVAILABLE", "NOTES UNAVAILABLE", {586, 250});
         empty.setOrigin({2, 4}); content.add(empty);
         staggered.push_back(&empty);
         contentHeight = 4 + 250 + 2;
     } else {
-        auto& bar = page.makeTabs("notes.tabs", {{text("TEXT", "文字"), d::Icon::text}, {text("TODO", "待办"), d::Icon::todo}},
+        auto& bar = page.makeTabs("notes.tabs", {{text("TEXT", "Text"), d::Icon::text}, {text("TODO", "TODO"), d::Icon::todo}},
             doc.tab == Document::Tab::text ? 0 : 1, 586);
         bar.setNews(1, doc.hasDot());
         bar.onSelect = [this](int index, double direction) { selectTab(index == 0 ? Document::Tab::text : Document::Tab::todo, direction); };
@@ -179,7 +179,7 @@ double NotesCanvas::buildTasks(d::Page& page, d::Layer& content, double top, std
     double listHeight{};
     if (doc.tasks.empty()) {
         listHeight = 126;
-        d::Layer& empty = d::emptyState::bilingual(page.builder(), "notes.tasks.empty", "NO TASKS", "待办为空", {586, listHeight});
+        d::Layer& empty = d::emptyState::bilingual(page.builder(), "notes.tasks.empty", "NO TASKS", "NO TASKS", {586, listHeight});
         empty.setOrigin({2, top}); content.add(empty);
         staggered.push_back(&empty);
     } else {
@@ -197,7 +197,7 @@ double NotesCanvas::buildTasks(d::Page& page, d::Layer& content, double top, std
             // The card's left edge: drag to reorder; a press opens the item
             // menu (edit, orange dot, move, delete), which is also how the
             // keyboard and screen readers reach those actions.
-            auto& grip = page.make<d::DragGrip>("task:" + id + ":grip", text("Item options", "事项选项") + " " + (redacted ? std::string() : task.text),
+            auto& grip = page.make<d::DragGrip>("task:" + id + ":grip", text("Item options", "Item options") + " " + (redacted ? std::string() : task.text),
                 d::Size{14, d::TaskCard::height}, Point{4, 25});
             auto* gripPointer = &grip;
             grip.onActivate = [this, id, gripPointer] { openTaskMenu(id, gripPointer, std::nullopt); };
@@ -221,7 +221,7 @@ double NotesCanvas::buildTasks(d::Page& page, d::Layer& content, double top, std
     }
     const double formTop = top + listHeight + 8;
     d::Layer& form = page.makeLayer("notes.addForm");
-    auto& add = page.make<d::Button>("notes.addTask", text("Add", "添加"), d::Icon::plus, d::Button::Kind::primary);
+    auto& add = page.make<d::Button>("notes.addTask", text("Add", "Add"), d::Icon::plus, d::Button::Kind::primary);
     add.onActivate = [this] { submitTask(); };
     d::TextField& field = taskField(586 - 8 - add.preferredWidth());
     form.setFrame({2, formTop, 586, formHeight});
@@ -242,7 +242,7 @@ d::TextField& NotesCanvas::taskField(double width) {
     d::TextFieldOptions o;
     o.maximumLength = Document::maximumTaskLength;
     o.inset = {12, 0};
-    auto& field = canvasBuilder().make<d::TextField>("notes.newTask", text("Add item", "添加事项"), "", text("+ Add item", "+ 添加事项"),
+    auto& field = canvasBuilder().make<d::TextField>("notes.newTask", text("Add item", "Add event"), "", text("+ Add item", "+ Add item"),
         d::Size{width, formHeight}, o);
     field.onReturn = [this] { submitTask(); };
     addField_ = &field;
@@ -263,11 +263,11 @@ void NotesCanvas::openTaskMenu(const std::string& id, const d::Control* anchor, 
     if (menuOpen()) { closeMenu(); return; }
     const auto index = std::size_t(it - tasks.begin()), count = tasks.size();
     std::vector<d::Menu::Item> items(5);
-    items[0].id = "edit"; items[0].title = text("Edit", "编辑"); items[0].enabled = !env().recordingMode;
-    items[1].id = "dot"; items[1].title = text("Orange dot", "橙色标记"); items[1].selected = document().flagged.contains(id);
-    items[2].id = "up"; items[2].title = text("Move up", "上移"); items[2].separatorBefore = true; items[2].enabled = index > 0;
-    items[3].id = "down"; items[3].title = text("Move down", "下移"); items[3].enabled = index + 1 < count;
-    items[4].id = "delete"; items[4].title = text("Delete", "删除"); items[4].danger = true; items[4].separatorBefore = true;
+    items[0].id = "edit"; items[0].title = text("Edit", "Edit"); items[0].enabled = !env().recordingMode;
+    items[1].id = "dot"; items[1].title = text("Orange dot", "Orange dot"); items[1].selected = document().flagged.contains(id);
+    items[2].id = "up"; items[2].title = text("Move up", "Move up"); items[2].separatorBefore = true; items[2].enabled = index > 0;
+    items[3].id = "down"; items[3].title = text("Move down", "Move down"); items[3].enabled = index + 1 < count;
+    items[4].id = "delete"; items[4].title = text("Delete", "Delete"); items[4].danger = true; items[4].separatorBefore = true;
     const Rect anchorRect = at ? Rect{at->x, at->y, 0, 0} : anchor ? anchor->rect(root()) : card->rect(root());
     openMenu("notes.task", std::move(items), anchorRect, anchor, 168, [this, id](const d::Menu::Item& item) {
         if (item.id == "edit") beginTaskEdit(id);
@@ -319,7 +319,7 @@ void NotesCanvas::beginTaskEdit(const std::string& id) {
         o.selectsAllOnBegin = true;
         o.style = d::TaskCard::titleStyle();
         o.inset = {8, 0};
-        field = &canvasBuilder().make<d::TextField>(fieldID, text("Edit item", "编辑事项"), it->text, "", d::Size{580 - d::TaskCard::sideWidth - 18, 24}, o);
+        field = &canvasBuilder().make<d::TextField>(fieldID, text("Edit item", "Edit item"), it->text, "", d::Size{580 - d::TaskCard::sideWidth - 18, 24}, o);
         editFields_.emplace(fieldID, field);
     }
     field->onCommit = [this, id](const std::string& value) { finishTaskEdit(id, value); };
@@ -468,7 +468,7 @@ double NotesCanvas::buildNote(d::Page& page, d::Layer& content, double top, std:
 // when empty), the caret at the end.
 ArchiveBodyArea& NotesCanvas::noteEditor() {
     if (noteArea_) return *noteArea_;
-    auto& area = canvasBuilder().make<ArchiveBodyArea>("notes.text", text("Edit text note", "编辑文字便笺"), text("Start writing", "开始书写"),
+    auto& area = canvasBuilder().make<ArchiveBodyArea>("notes.text", text("Edit text note", "Edit text note"), text("Start writing", "Start writing"),
         std::uint32_t(2 * 1024 * 1024));
     area.setFramed(false);
     area.setHost(options_.noteEditor);
@@ -578,8 +578,8 @@ d::Layer& NotesCanvas::buildAddBar(d::Page& page) {
     d::Layer& bar = page.makeLayer("notes.addBar");
     const double width = (d::metric::boxWidth - 3 * 8) / 4;
     struct Kind { const char* id; std::string title; d::Icon icon; };
-    const std::array<Kind, 4> kinds{{{"text", text("Text", "文字"), d::Icon::text}, {"todo", text("TODO", "待办"), d::Icon::todo},
-        {"image", text("Media", "媒体"), d::Icon::image}, {"drawing", text("Drawing", "画画"), d::Icon::pen}}};
+    const std::array<Kind, 4> kinds{{{"text", text("Text", "Text"), d::Icon::text}, {"todo", text("TODO", "TODO"), d::Icon::todo},
+        {"image", text("Media", "Media"), d::Icon::image}, {"drawing", text("Drawing", "Drawing"), d::Icon::pen}}};
     bar.setFrame({0, 0, d::metric::boxWidth, 40});
     page.layer().add(bar);
     for (std::size_t index = 0; index < kinds.size(); ++index) {
@@ -601,7 +601,7 @@ bool NotesCanvas::save(const std::function<void(Document&)>& change) {
     try { return store_->update(change); }
     catch (const std::exception& error) { saveFailed(error.what()); return false; }
 }
-void NotesCanvas::saveFailed(const std::string& reason) { toast(d::Icon::warn, "Notice", "提示", text("Could not save: ", "无法保存：") + reason); }
+void NotesCanvas::saveFailed(const std::string& reason) { toast(d::Icon::warn, "Notice", "Notice", text("Could not save: ", "Could not save: ") + reason); }
 void NotesCanvas::selectTab(Document::Tab tab, double direction) {
     if (tab == document().tab) return;
     saveNote();
@@ -614,7 +614,7 @@ void NotesCanvas::setFolded(bool folded) {
     endEditing(true); closePopups();
     saveNote();
     save([&](Document& doc) { doc.isFolded = folded; });
-    header().configure({"NOTES"}, "MOD-01", title("Notes", "便笺"), counterText(), false, {&foldButton(page(), folded)});
+    header().configure({"NOTES"}, "MOD-01", title("Notes", "Notes"), counterText(), false, {&foldButton(page(), folded)});
     page().tabs = folded ? nullptr : tabs_;
     if (folded) { if (noteArea_) noteArea_->suspend(); } else attachNote();
     const auto c = clock();
@@ -659,8 +659,8 @@ void NotesCanvas::submitTask(const std::string& value) { if (addField_) { addFie
 void NotesCanvas::presentMediaSources(Point point) {
     if (!isActive() || !mediaButton_) return;
     std::vector<d::Menu::Item> items(2);
-    items[0].id = "finder"; items[0].title = options_.chooseFileTitle ? options_.chooseFileTitle(env().language) : text("Choose in Finder", "从 Finder 选择");
-    items[1].id = "shelf"; items[1].title = text("Choose from Shelf", "从暂存架选择");
+    items[0].id = "finder"; items[0].title = options_.chooseFileTitle ? options_.chooseFileTitle(env().language) : text("Choose in Finder", "Choose in Finder");
+    items[1].id = "shelf"; items[1].title = text("Choose from Shelf", "Choose from Shelf");
     openMenu("notes.media", std::move(items), *mediaButton_, std::nullopt, [this, point](const d::Menu::Item& item) {
         if (item.id == "finder") { if (options_.onChooseFiles) options_.onChooseFiles(point); }
         else if (options_.onChooseShelf) options_.onChooseShelf(point);
@@ -668,7 +668,7 @@ void NotesCanvas::presentMediaSources(Point point) {
 }
 void NotesCanvas::presentShelfMedia(std::vector<NotesShelfChoice> choices, std::function<void(const std::string&)> onSelect) {
     if (!isActive() || !mediaButton_) return;
-    if (choices.empty()) { toast(d::Icon::folder, "Shelf empty", "暂存架为空"); return; }
+    if (choices.empty()) { toast(d::Icon::folder, "Shelf empty", "Shelf is empty"); return; }
     std::vector<d::Menu::Item> items;
     for (auto& choice : choices) { d::Menu::Item item; item.id = choice.id; item.title = choice.title; item.enabled = choice.supported && choice.available; items.push_back(std::move(item)); }
     openMenu("notes.shelf", std::move(items), *mediaButton_, 260, [select = std::move(onSelect)](const d::Menu::Item& item) {
@@ -677,14 +677,14 @@ void NotesCanvas::presentShelfMedia(std::vector<NotesShelfChoice> choices, std::
 }
 void NotesCanvas::workspaceDidAct(std::string_view action) {
     if (!isActive()) return;
-    if (action == "createdText") toast(d::Icon::text, "New text note", "已在桌面创建便笺");
-    else if (action == "createdTODO") toast(d::Icon::todo, "New TODO note", "已在桌面创建便笺");
-    else if (action == "createdMedia") toast(d::Icon::image, "New media note", "已在桌面创建便笺");
-    else if (action == "createdDrawing") toast(d::Icon::pen, "New drawing note", "已在桌面创建便笺");
+    if (action == "createdText") toast(d::Icon::text, "New text note", "New drawing note");
+    else if (action == "createdTODO") toast(d::Icon::todo, "New TODO note", "New drawing note");
+    else if (action == "createdMedia") toast(d::Icon::image, "New media note", "New drawing note");
+    else if (action == "createdDrawing") toast(d::Icon::pen, "New drawing note", "New drawing note");
 }
 void NotesCanvas::reportStatus(const std::optional<std::string>& status) {
     const auto previous = std::exchange(reportedStatus_, status);
     if (!isActive() || !status || status == previous) return;
-    toast(d::Icon::warn, "Notice", "提示", *status);
+    toast(d::Icon::warn, "Notice", "Notice", *status);
 }
 } // namespace endfield::modules

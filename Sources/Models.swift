@@ -12,6 +12,7 @@ enum OverlayPlacement: String, CaseIterable {
 }
 
 enum AppLanguage: String, CaseIterable {
+    static let allCases: [AppLanguage] = [.english]
     case system
     case english
     case simplifiedChinese
@@ -59,8 +60,8 @@ struct AppConfiguration: Equatable {
     var parallaxIntensity: Double = 1
     var perspectiveIntensity: Double = 1
     /// Stored as dimming opacity for compatibility; settings expose its inverse.
-    var backgroundDarkness: Double = 0.63
-    var blurAmount: Double = 0.75
+    var backgroundDarkness: Double = 0.60
+    var blurAmount: Double = 0.20
     var backgroundBrightness: Double {
         get { 1 - backgroundDarkness }
         set { backgroundDarkness = 1 - newValue }
@@ -76,7 +77,7 @@ struct AppConfiguration: Equatable {
     var batteryAlertsEnabled = true
     var devicePopupEnabled = true
     var lowPowerVisualMode = false
-    var applicationIcon: HUDApplicationIcon = .endfield
+    var applicationIcon: HUDApplicationIcon = .aster
     var clockFormat: HUDClockFormat = .twentyFourHour
     var clockStyle: HUDClockStyle = .digital
     var centerLogo: HUDCenterLogo = .endfield
@@ -300,7 +301,7 @@ final class ConfigurationStore {
             batteryAlertsEnabled: Self.bool(defaults, "batteryAlertsEnabled", fallback: true),
             devicePopupEnabled: Self.bool(defaults, "devicePopupEnabled", fallback: true),
             lowPowerVisualMode: Self.bool(defaults, "lowPowerVisualMode", fallback: false),
-            applicationIcon: defaults.string(forKey: "applicationIcon").flatMap(HUDApplicationIcon.init(savedValue:)) ?? .endfield,
+            applicationIcon: defaults.string(forKey: "applicationIcon").flatMap(HUDApplicationIcon.init(savedValue:)) ?? .aster,
             clockFormat: defaults.string(forKey: "clockFormat").flatMap(HUDClockFormat.init(rawValue:)) ?? .twentyFourHour,
             clockStyle: defaults.string(forKey: "clockStyle").flatMap(HUDClockStyle.init(rawValue:)) ?? .digital,
             centerLogo: defaults.string(forKey: "centerLogo").flatMap(HUDCenterLogo.init(rawValue:)) ?? .endfield,

@@ -20,10 +20,10 @@ std::string_view centerLogoIdentifier(CenterLogoChoice choice) noexcept { return
 std::string centerLogoTitle(CenterLogoChoice choice, core::Language language) {
     switch (choice) {
     case CenterLogoChoice::endfield: return "Endfield";
-    case CenterLogoChoice::rhodesIsland: return core::localized("Rhodes Island", "罗德岛", language);
-    case CenterLogoChoice::babel: return core::localized("Babel", "巴别塔", language);
-    case CenterLogoChoice::rhineLab: return core::localized("Rhine Lab", "莱茵生命", language);
-    case CenterLogoChoice::custom: return core::localized("Custom", "自定", language);
+    case CenterLogoChoice::rhodesIsland: return core::localized("Rhodes Island", "Rhodes Island", language);
+    case CenterLogoChoice::babel: return core::localized("Babel", "Babel", language);
+    case CenterLogoChoice::rhineLab: return core::localized("Rhine Lab", "Rhine Lab", language);
+    case CenterLogoChoice::custom: return core::localized("Custom", "Custom", language);
     }
     return {};
 }
@@ -166,11 +166,11 @@ CenterLogoBitmap centerLogoWordmark(const CenterLogoBitmap& source) {
 }
 std::string centerLogoErrorText(CenterLogoError error, core::Language language, std::string_view detail) {
     switch (error) {
-    case CenterLogoError::invalidImage: return core::localized("Choose a readable image file", "请选择可读取的图片文件", language);
-    case CenterLogoError::imageTooLarge: return core::localized("Choose an image no larger than 32 MB", "请选择不超过 32 MB 的图片", language);
+    case CenterLogoError::invalidImage: return core::localized("Choose a readable image file", "Choose a readable image file", language);
+    case CenterLogoError::imageTooLarge: return core::localized("Choose an image no larger than 32 MB", "Choose an image no larger than 32 MB", language);
     case CenterLogoError::imageDimensionsTooLarge:
-        return core::localized("Choose an image no larger than 64 megapixels or 16,384 pixels on either side", "请选择不超过 6400 万像素、且单边不超过 16,384 像素的图片", language);
-    case CenterLogoError::persistence: return core::localized("The center logo could not be saved: ", "无法保存中心标志：", language) + std::string(detail);
+        return core::localized("Choose an image no larger than 64 megapixels or 16,384 pixels on either side", "Choose an image no larger than 64 megapixels or 16,384 pixels on either side", language);
+    case CenterLogoError::persistence: return core::localized("The center logo could not be saved: ", "The center logo could not be saved: ", language) + std::string(detail);
     }
     return {};
 }

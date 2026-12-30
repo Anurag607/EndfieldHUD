@@ -1,8 +1,8 @@
 #pragma once
-// Packaged runtime resource locator for EndfieldHUD.exe.
+// Packaged runtime resource locator for Aster.exe.
 //
 // <exe dir>/resources/resources.json (written by app/stage_resources.cmake):
-//   {"format":"EndfieldHUD.Windows.Resources","schema":1,"sourceCommit":"<pin>",
+//   {"format":"Aster.Windows.Resources","schema":1,"sourceCommit":"<pin>",
 //    "resources":{"<id>":{"path":"<relative>","kind":"file"|"directory",
 //                         "files":[{"path":"<relative to the resource>","bytes":N,"sha256":"<hex>"}]}}}
 //
@@ -22,7 +22,7 @@
 #include <vector>
 
 namespace endfield::core {
-inline constexpr std::string_view resourceManifestFormat = "EndfieldHUD.Windows.Resources";
+inline constexpr std::string_view resourceManifestFormat = "Aster.Windows.Resources";
 inline constexpr int resourceManifestSchema = 1;
 inline constexpr std::uint64_t resourceFileLimit = 256ull * 1024 * 1024;
 

@@ -55,7 +55,7 @@ std::string imageOf(const fs::path& executable) {
     std::string image((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     return image.size() > 2 && image[0] == 'M' && image[1] == 'Z' ? image : std::string();
 }
-// "10", "1.5": the grace as EndfieldHUD reads it (wcstod, C locale).
+// "10", "1.5": the grace as Aster reads it (wcstod, C locale).
 std::wstring graceText(double seconds) {
     char text[32]{};
     std::snprintf(text, sizeof(text), "%.6g", seconds);
@@ -224,11 +224,11 @@ double releaseWaitGrace(const GateOptions& o) { return supportsGraceOverride(o.e
 GateRun runPerformanceGate(const GateOptions& o) {
     const bool app = o.target == GateOptions::Target::endfieldhud;
     if (app && !supportsGateControl(o.executable))
-        throw std::runtime_error("This EndfieldHUD.exe has no --data-root/--toggle support, so the gate does not run it (it would use the real data root)");
+        throw std::runtime_error("This Aster.exe has no --data-root/--toggle support, so the gate does not run it (it would use the real data root)");
     if (o.interval <= 0 || o.seconds < 2 * o.interval) throw std::runtime_error("The sampling window needs at least two intervals");
     if (o.released && !(o.releaseGrace >= 1 && o.releaseGrace <= 3600)) throw std::runtime_error("The release grace is 1...3600 seconds");
     // The "released" launch shortens the graphics grace when the executable
-    // can (EndfieldHUD only with --data-root); otherwise it waits the
+    // can (Aster only with --data-root); otherwise it waits the
     // production ten minutes. Every other launch keeps the production grace.
     const bool graceOverride = o.released && supportsGraceOverride(o.executable);
     const double releaseGrace = graceOverride ? o.releaseGrace : productionGraphicsGraceSeconds;
@@ -240,10 +240,10 @@ GateRun runPerformanceGate(const GateOptions& o) {
         // and its instance names use the long form.
         work = longPath(fs::path(temp).lexically_normal().parent_path());
     }
-    const auto others = countProcesses(L"EndfieldHUD.exe", 0);
+    const auto others = countProcesses(L"Aster.exe", 0);
     const auto id = randomId();
-    const auto container = work / (L"EndfieldHUD-perf-" + id);
-    const auto base = container / L"EndfieldHUD";
+    const auto container = work / (L"Aster-perf-" + id);
+    const auto base = container / L"Aster";
     fs::create_directories(container);
     const auto folder = o.executable.parent_path();
     const auto fixture = L"gate-" + id;
@@ -535,7 +535,7 @@ GateRun runPerformanceGate(const GateOptions& o) {
     }
     settings["dataRoot"] = app ? "temporary (deleted after the run)" : "none";
     Json::Object report;
-    report["format"] = "EndfieldHUD.Windows.PerformanceGate";
+    report["format"] = "Aster.Windows.PerformanceGate";
     report["schema"] = 3;
     report["measuredAt"] = utcNow();
     report["machine"] = std::move(m);
@@ -549,10 +549,10 @@ GateRun runPerformanceGate(const GateOptions& o) {
         Json("Wakeups are thread context switches of the measured process (all threads), sampled with NtQuerySystemInformation."),
         Json("CPU is user+kernel time of the measured process as a percentage of one core; compositor and GPU work in other processes are not included."),
         Json("Limits are provisional engineering gates, not Mac parity figures; values are reported regardless."),
-        Json("Closed: EndfieldHUD keeps its graphics device for ten minutes after closing and after launch, so that reopening stays fast, and releases it "
+        Json("Closed: Aster keeps its graphics device for ten minutes after closing and after launch, so that reopening stays fast, and releases it "
              "afterwards (app/application.hpp closedGraphicsGraceSeconds). Within that grace the live device keeps the graphics driver's thread waking the "
              "process, so that window has a higher wake-up bound; after the release the strict bound applies. The release is measured in a separate launch, "
-             "with the grace shortened through ENDFIELDHUD_CLOSED_GRAPHICS_GRACE when the program honours it (EndfieldHUD only with --data-root)."),
+             "with the grace shortened through ENDFIELDHUD_CLOSED_GRAPHICS_GRACE when the program honours it (Aster only with --data-root)."),
         Json("Frame submission: the gate cannot count presents from outside; a closed HUD submits no GPU work, so GPU busy is its measure where Windows "
              "exposes the GPU counters."),
         Json("Opening timings come from the app's own startup trace (ENDFIELDHUD_STARTUP_TRACE=1): the wall time of each presented frame since the opening request and the CPU time of present()."),

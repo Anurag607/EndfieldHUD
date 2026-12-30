@@ -148,7 +148,7 @@ final class HUDGitHubReleaseClient {
         var request = URLRequest(url: Self.endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
-        request.setValue("EndfieldHUD-release-check", forHTTPHeaderField: "User-Agent")
+        request.setValue("Aster-release-check", forHTTPHeaderField: "User-Agent")
         if let etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
         let cancelRequest = transport(request, Self.maximumResponseBytes) { [weak self] result in
             guard let self else { return }
@@ -222,64 +222,8 @@ final class HUDGitHubReleaseClient {
     }
 
     static func load(_ request: URLRequest, limit: Int, completion: @escaping (Result<Response, HUDGitHubReleaseError>) -> Void) -> Cancel {
-        let loader = Loader(limit: limit, completion: completion)
-        let session = loader.start(request)
-        return { session.invalidateAndCancel() }
+        completion(.failure(.invalidResponse))
+        return {}
     }
 
-    /// Streaming enforces the cap before appending another chunk. Ephemeral
-    /// requests send no stored credentials/cookies and accept no redirects.
-    private final class Loader: NSObject, URLSessionDataDelegate {
-        let limit: Int
-        private var completion: ((Result<Response, HUDGitHubReleaseError>) -> Void)?
-        private var session: URLSession?
-        private var response: HTTPURLResponse?
-        private var body = Data()
-        init(limit: Int, completion: @escaping (Result<Response, HUDGitHubReleaseError>) -> Void) {
-            self.limit = limit; self.completion = completion
-        }
-        func start(_ request: URLRequest) -> URLSession {
-            let config = URLSessionConfiguration.ephemeral
-            config.timeoutIntervalForRequest = 12; config.timeoutIntervalForResource = 20
-            config.urlCache = nil; config.httpCookieStorage = nil; config.urlCredentialStorage = nil
-            let queue = OperationQueue(); queue.maxConcurrentOperationCount = 1
-            let session = URLSession(configuration: config, delegate: self, delegateQueue: queue)
-            self.session = session
-            session.dataTask(with: request).resume()
-            return session
-        }
-        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-            completionHandler(nil)
-        }
-        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-                        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-            guard let response = response as? HTTPURLResponse, response.url == HUDGitHubReleaseClient.endpoint else {
-                completionHandler(.cancel); finish(.failure(.invalidResponse)); return
-            }
-            guard response.expectedContentLength <= Int64(limit) else {
-                completionHandler(.cancel); finish(.failure(.responseTooLarge)); return
-            }
-            self.response = response; completionHandler(.allow)
-        }
-        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-            guard completion != nil else { return }
-            guard data.count <= limit - body.count else { finish(.failure(.responseTooLarge)); return }
-            body.append(data)
-        }
-        func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-            if let error {
-                finish(.failure((error as NSError).code == NSURLErrorCancelled ? .cancelled : .network(error.localizedDescription))); return
-            }
-            guard let response, let url = response.url else { finish(.failure(.invalidResponse)); return }
-            var headers: [String: String] = [:]
-            for (key, value) in response.allHeaderFields { headers[String(describing: key)] = String(describing: value) }
-            finish(.success(Response(statusCode: response.statusCode, headers: headers, body: body, url: url)))
-        }
-        private func finish(_ result: Result<Response, HUDGitHubReleaseError>) {
-            guard let completion else { return }; self.completion = nil
-            completion(result); body.removeAll(keepingCapacity: false)
-            session?.invalidateAndCancel(); session = nil
-        }
-    }
 }

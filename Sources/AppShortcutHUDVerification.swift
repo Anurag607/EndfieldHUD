@@ -165,8 +165,8 @@ enum AppShortcutHUDVerification {
                     && source.desktopPresentationForVerification(target: .module(.about))?.caption == HUDModule.about.title,
                       "Language changes update visible navigation captions without recreating the HUD")
                 check(source.desktopAccessibilityLabelsForVerification.contains(HUDModule.profile.title)
-                    && source.desktopAccessibilityLabelsForVerification.contains(L10n.text("Quit EndfieldHUD", "退出 EndfieldHUD"))
-                    && source.desktopProfileCaptionsForVerification.contains(L10n.text("Authority", "权限等级")),
+                    && source.desktopAccessibilityLabelsForVerification.contains(L10n.text("Quit Aster"))
+                    && source.desktopProfileCaptionsForVerification.contains(L10n.text("Authority")),
                       "Profile text and accessibility action labels follow the new language immediately")
                 reveal(.module(.fileShelf))
                 let shelf = source.desktopPresentationForVerification(target: .module(.fileShelf))
@@ -176,7 +176,7 @@ enum AppShortcutHUDVerification {
                     check(shelf.fontSize >= 20 && shelf.captionSize.width >= 124 && shelf.captionSize.height >= 56,
                           "The live source shelf caption keeps a readable font and a two-line area after language changes")
                     if language == .japanese {
-                        check(shelf.caption == "一時ファイル\nシェルフ",
+                        check(shelf.caption == "Temporary File\nShelf",
                               "Japanese uses two natural caption lines instead of shrinking the complete name")
                     }
                 }

@@ -92,7 +92,7 @@ final class HUDModuleHeader {
             codeText.lineFrame = CGRect(x: Self.width - 34 - 6 - codeWidth - 1, y: 1.75, width: codeWidth + 1, height: 10.5)
 
             if showsBack, back == nil {
-                let button = HUDIconButton(id: "back", label: L10n.text("Back", "返回"), icon: .back, style: .back, env: env)
+                let button = HUDIconButton(id: "back", label: L10n.text("Back", "Return"), icon: .back, style: .back, env: env)
                 back = button; layer.addSublayer(button.layer)
             } else if !showsBack, let button = back { button.layer.removeFromSuperlayer(); back = nil }
             back?.layer.frame = CGRect(x: 0, y: 20, width: 30, height: 30)

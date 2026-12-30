@@ -159,7 +159,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
         if case MediaAssemblyError.cancelled? = controller.error { text = nil }
         guard text != lastError else { return }
         lastError = text
-        if let text, isActive { toast(icon: .warn, "Notice", "提示", detail: text) }
+        if let text, isActive { toast(icon: .warn, "Notice", "Notice", detail: text) }
     }
 
     /// Runs controller calls whose change notifications must not rebuild the
@@ -212,19 +212,19 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
 
     private func buildHeader(document: MediaAssemblyDocument?) {
         let exporting = isExporting
-        let open = HUDButton(id: "open", title: L10n.text("Open", "打开"), icon: .open, kind: .secondary, size: .small, env: env)
+        let open = HUDButton(id: "open", title: L10n.text("Open"), icon: .open, kind: .secondary, size: .small, env: env)
         open.place(at: .zero)
         open.isEnabled = !exporting && !closing
         open.onActivate = { [weak self, weak open] in if let self, let open { self.openSourceMenu(anchor: open) } }
-        let close = HUDIconButton(id: "close", label: L10n.text("Close source", "关闭源文件"), icon: .x, env: env)
+        let close = HUDIconButton(id: "close", label: L10n.text("Close source"), icon: .x, env: env)
         close.isEnabled = document != nil && !exporting && !closing
         close.onActivate = { [weak self] in self?.confirmClose() }
-        let export = HUDButton(id: "export", title: exporting ? L10n.text("Cancel", "取消") : L10n.text("Export", "导出"),
+        let export = HUDButton(id: "export", title: exporting ? L10n.text("Cancel") : L10n.text("Export"),
                                icon: exporting ? .x : .export, kind: .primary, size: .small, env: env)
         export.place(at: .zero)
         export.isEnabled = controller.isExporting || (!exporting && document != nil && !controller.isBusy && !closing)
         export.onActivate = { [weak self, weak export] in if let self, let export { self.exportPressed(anchor: export) } }
-        header.configure(crumbs: ["MEDIA ASSEMBLY"], code: "MOD-05", title: HUDModuleTitle("Media Assembly", "影像加工"),
+        header.configure(crumbs: ["MEDIA ASSEMBLY"], code: "MOD-05", title: HUDModuleTitle("Media Assembly", "Media Assembly"),
                          counter: counterText, showsBack: false, actions: [open, close, export])
     }
 
@@ -239,11 +239,11 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
 
     /// Stage controls outlive pages; their labels follow the UI language.
     private func relabelStageControls() {
-        stage.zoomOut.label = L10n.text("Zoom out", "缩小"); stage.zoomIn.label = L10n.text("Zoom in", "放大")
-        stage.zoomValue.label = L10n.text("Reset zoom", "重置缩放")
-        stage.play.label = L10n.text("Play", "播放"); stage.pause.label = L10n.text("Pause", "暂停")
-        stage.seek?.label = L10n.text("Playback position", "播放进度")
-        stage.open.title = L10n.text("Open", "打开")
+        stage.zoomOut.label = L10n.text("Zoom out"); stage.zoomIn.label = L10n.text("Zoom in")
+        stage.zoomValue.label = L10n.text("Reset zoom")
+        stage.play.label = L10n.text("Play"); stage.pause.label = L10n.text("Pause")
+        stage.seek?.label = L10n.text("Playback position")
+        stage.open.title = L10n.text("Open")
         HUDMotion.perform { stage.open.layer.frame.origin.x = ((MediaAssemblyStage.size.width - stage.open.layer.bounds.width) / 2).rounded() }
         let playable = isEditable && controller.document?.isVideo == true && tool != .crop
         stage.play.isEnabled = playable; stage.pause.isEnabled = playable; stage.seek?.isEnabled = playable && tool != .trim
@@ -253,8 +253,8 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
 
     private func buildPanel(_ page: HUDDesignPage, _ panel: CALayer) {
         let enabled = isEditable
-        let tabs = HUDTabs(id: "mediaTab", titles: [(L10n.text("Adjust", "调整"), nil), (L10n.text("Filters", "滤镜"), nil),
-                                                   (L10n.text("Stickers", "贴纸"), nil)],
+        let tabs = HUDTabs(id: "mediaTab", titles: [(L10n.text("Adjust"), nil), (L10n.text("Filters"), nil),
+                                                   (L10n.text("Stickers", "Sticker"), nil)],
                            selectedIndex: tab.rawValue, width: Self.panelFrame.width, keycaps: false, compact: true, env: env)
         tabs.onSelect = { [weak self] index, direction in self?.selectTab(Tab(rawValue: index) ?? .adjust, direction: direction) }
         tabs.controls.forEach { $0.isEnabled = enabled }
@@ -274,15 +274,15 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
         let width = (Self.panelFrame.width - 6) / 2
         var tiles: [(MediaAssemblyToolTile, CGRect)] = []
         let grid: [(String, String, HUDIcon)] = [
-            ("crop", MediaAssemblyTool.crop.title, .grid), ("rotate", L10n.text("Rotate", "旋转"), .rotate),
-            ("mirror", L10n.text("Mirror", "镜像"), .mirror), ("adjust", MediaAssemblyTool.adjust.title, .gear),
+            ("crop", MediaAssemblyTool.crop.title, .grid), ("rotate", L10n.text("Rotate"), .rotate),
+            ("mirror", L10n.text("Mirror"), .mirror), ("adjust", MediaAssemblyTool.adjust.title, .gear),
             ("curves", MediaAssemblyTool.curves.title, .lyric), ("levels", MediaAssemblyTool.levels.title, .apps)]
         for (index, item) in grid.enumerated() {
             let frame = CGRect(x: CGFloat(index % 2) * (width + 6), y: 42 + CGFloat(index / 2) * 68, width: width, height: 62)
             tiles.append((MediaAssemblyToolTile(id: "tool:" + item.0, title: item.1, icon: item.2, size: frame.size, env: env), frame))
         }
         var y: CGFloat = 42 + 3 * 68
-        var wide: [(String, String, HUDIcon)] = [("reset", L10n.text("Reset all", "全部重置"), .reset)]
+        var wide: [(String, String, HUDIcon)] = [("reset", L10n.text("Reset all"), .reset)]
         if controller.document?.isVideo == true { wide.insert(("trim", MediaAssemblyTool.trim.title, .timer), at: 0) }
         for item in wide {
             let frame = CGRect(x: 0, y: y, width: Self.panelFrame.width, height: 36)
@@ -304,7 +304,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
 
     /// Back, the tool's name and (except Crop) an icon-only reset (spec §3.10 `.thd`).
     private func buildToolHeader(_ tool: MediaAssemblyTool, _ page: HUDDesignPage, _ panel: CALayer, enabled: Bool) {
-        let back = HUDIconButton(id: "toolBack", label: L10n.text("Back", "返回"), icon: .back, style: .back, env: env)
+        let back = HUDIconButton(id: "toolBack", label: L10n.text("Back", "Return"), icon: .back, style: .back, env: env)
         back.onActivate = { [weak self] in self?.closeTool() }
         let resettable = tool != .crop
         let name = HUDTextLayer(tool.title, style: HUDTextStyle(size: 13, weight: .bold, color: HUDColor.titleText, tracking: 0.06, uppercase: true))
@@ -317,7 +317,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
         page.add(back)
         guard resettable else { return }
         let reset = HUDButton(id: "toolReset", title: "", icon: .reset, kind: .secondary, size: .small, env: env)
-        reset.label = L10n.text("Reset", "重置")
+        reset.label = L10n.text("Reset")
         reset.place(at: CGPoint(x: Self.panelFrame.width - reset.preferredWidth, y: 44))
         reset.isEnabled = enabled
         reset.onActivate = { [weak self] in self?.resetTool(tool) }
@@ -327,10 +327,10 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
 
     private func buildCropPage(_ page: HUDDesignPage, _ panel: CALayer, enabled: Bool) {
         buildToolHeader(.crop, page, panel, enabled: enabled)
-        let reset = HUDButton(id: "cropReset", title: L10n.text("Reset crop", "重置裁剪"), icon: .reset, kind: .secondary, env: env)
+        let reset = HUDButton(id: "cropReset", title: L10n.text("Reset crop"), icon: .reset, kind: .secondary, env: env)
         reset.place(at: CGPoint(x: 0, y: 78), width: Self.panelFrame.width)
         reset.onActivate = { [weak self] in self?.controller.updateAdjustments { $0.crop = MediaAssemblyCrop() } }
-        let done = HUDButton(id: "cropDone", title: L10n.text("Done", "完成"), icon: .check, kind: .primary, env: env)
+        let done = HUDButton(id: "cropDone", title: L10n.text("Done"), icon: .check, kind: .primary, env: env)
         done.place(at: CGPoint(x: 0, y: 116), width: Self.panelFrame.width)
         done.onActivate = { [weak self] in self?.closeTool() }
         for button in [reset, done] {
@@ -503,20 +503,20 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
     /// A sticker joins at the centre (.25 of the image, unrotated) and is selected.
     func addSticker(_ kind: MediaAssemblyStickerKind) {
         guard isEditable, controller.document?.isVideo == false else { return }
-        guard controller.adjustments.stickers.count < 16 else { toast(icon: .x, "Sticker limit", "最多 16 个贴纸"); return }
+        guard controller.adjustments.stickers.count < 16 else { toast(icon: .x, "Sticker limit", "Sticker limit"); return }
         let item = MediaAssemblySticker(kind: kind, x: 0.5, y: 0.5, size: 0.25, rotation: 0)
         selectedStickerID = item.id
         controller.updateAdjustments { $0.stickers.append(item) }
     }
 
     private func confirmReset() {
-        confirm(HUDConfirmRequest(id: "mediaReset", title: L10n.text("Reset all edits?", "重置所有编辑？"),
-                                  message: L10n.text("Filters, adjustments, crop and stickers", "滤镜、调整、裁剪与贴纸"),
-                                  confirmTitle: L10n.text("Reset", "重置"), icon: .reset)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "mediaReset", title: L10n.text("Reset all edits?"),
+                                  message: L10n.text("Filters, adjustments, crop and stickers"),
+                                  confirmTitle: L10n.text("Reset"), icon: .reset)) { [weak self] in
             guard let self, self.isEditable else { return }
             self.selectedStickerID = nil
             self.controller.reset()
-            self.toast(icon: .reset, "Edits reset", "已重置")
+            self.toast(icon: .reset, "Edits reset", "Edits reset")
         }
     }
 
@@ -524,8 +524,8 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
 
     private func openSourceMenu(anchor: HUDControl) {
         guard !isExporting else { return }
-        let items = [HUDMenu.Item(id: "finder", title: L10n.text("Choose in Finder", "从 Finder 选择")),
-                     HUDMenu.Item(id: "shelf", title: L10n.text("Choose from Shelf", "从暂存架选择"))]
+        let items = [HUDMenu.Item(id: "finder", title: L10n.text("Choose in Finder")),
+                     HUDMenu.Item(id: "shelf", title: L10n.text("Choose from Shelf"))]
         openMenu(id: "open", items: items, anchor: anchor) { [weak self, weak anchor] item in
             guard let self else { return }
             if item.id == "finder" { self.chooseFile() } else if let anchor { self.openShelfMenu(anchor: anchor) }
@@ -535,7 +535,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
     /// The shelf's images and videos; files that went missing are listed disabled.
     private func openShelfMenu(anchor: HUDControl) {
         let choices = (shelfChoices?() ?? []).filter(\.isSupported)
-        let items = choices.isEmpty ? [HUDMenu.Item(id: "empty", title: L10n.text("Shelf is empty", "暂存架为空"), enabled: false)]
+        let items = choices.isEmpty ? [HUDMenu.Item(id: "empty", title: L10n.text("Shelf is empty"), enabled: false)]
             : choices.map { HUDMenu.Item(id: $0.id.uuidString, title: $0.title, enabled: $0.isAvailable) }
         openMenu(id: "shelf", items: items, anchor: anchor) { [weak self] item in
             guard let self, let id = UUID(uuidString: item.id), !self.isExporting else { return }
@@ -548,7 +548,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
     private func chooseFile() {
         guard let window = context.host?.window else { return }
         let picker = NSOpenPanel(); picker.canChooseDirectories = false; picker.allowsMultipleSelection = false
-        picker.allowedFileTypes = NotesMediaFactory.supportedFileExtensions
+        HUDFileTypes.configure(picker, extensions: NotesMediaFactory.supportedFileExtensions)
         panel = picker
         picker.beginSheetModal(for: window) { [weak self, weak picker] response in
             guard let self, let picker, self.panel === picker else { return }
@@ -569,9 +569,9 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
     private func confirmClose() {
         guard let document = controller.document, !isExporting, !closing else { return }
         let edited = controller.adjustments != MediaAssemblyAdjustments()
-        confirm(HUDConfirmRequest(id: "mediaClose", title: L10n.text("Close this file?", "关闭此文件？"),
-                                  message: edited ? L10n.text("Unexported edits are discarded", "未导出的编辑将被丢弃") : document.name,
-                                  confirmTitle: L10n.text("Close", "关闭"), danger: edited, icon: .x)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "mediaClose", title: L10n.text("Close this file?"),
+                                  message: edited ? L10n.text("Unexported edits are discarded") : document.name,
+                                  confirmTitle: L10n.text("Close"), danger: edited, icon: .x)) { [weak self] in
             guard let self, self.controller.document?.id == document.id else { return }
             self.closeSource()
         }
@@ -599,9 +599,9 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
     private func exportPressed(anchor: HUDControl) {
         if controller.isExporting { controller.cancelExport(); return }
         guard let document = controller.document, !controller.isBusy, !isExporting else { return }
-        var items = [HUDMenu.Item(id: "saveAs", title: document.isAnimated ? L10n.text("Save first frame as…", "将首帧另存为…")
-                                                                         : L10n.text("Save As…", "另存为…"))]
-        if document.reference.kind != .gif { items.append(HUDMenu.Item(id: "overwrite", title: L10n.text("Overwrite original", "覆盖原文件"))) }
+        var items = [HUDMenu.Item(id: "saveAs", title: document.isAnimated ? L10n.text("Save first frame as…")
+                                                                         : L10n.text("Save As…"))]
+        if document.reference.kind != .gif { items.append(HUDMenu.Item(id: "overwrite", title: L10n.text("Overwrite original"))) }
         openMenu(id: "export", items: items, anchor: anchor) { [weak self] item in
             guard let self, self.controller.document?.id == document.id else { return }
             if item.id == "saveAs" { self.saveAs(document) } else { self.confirmOverwrite(document) }
@@ -612,7 +612,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
         guard let window = context.host?.window else { return }
         let picker = NSSavePanel(); picker.directoryURL = document.sourceURL.deletingLastPathComponent()
         picker.nameFieldStringValue = document.suggestedFilename
-        picker.allowedFileTypes = controller.exportExtensions()
+        HUDFileTypes.configure(picker, extensions: controller.exportExtensions())
         picker.canCreateDirectories = true
         panel = picker
         picker.beginSheetModal(for: window) { [weak self, weak picker] response in
@@ -626,8 +626,8 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
     }
 
     private func confirmOverwrite(_ document: MediaAssemblyDocument) {
-        confirm(HUDConfirmRequest(id: "mediaOverwrite", title: L10n.text("Replace the original file?", "覆盖原文件？"),
-                                  message: document.name, confirmTitle: L10n.text("Overwrite", "覆盖"), danger: true, icon: .export)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "mediaOverwrite", title: L10n.text("Replace the original file?"),
+                                  message: document.name, confirmTitle: L10n.text("Overwrite"), danger: true, icon: .export)) { [weak self] in
             self?.startExport(to: document.sourceURL, overwrite: true, document: document, original: true)
         }
     }
@@ -674,7 +674,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
         if env.reducesMotion { shown = max(shown, target) } else if target > shown { shown = min(target, shown + max(0.07, (target - shown) * 0.35)) }
         exportShown = shown
         header.setCounter(counterText)
-        stage.setExport(shown, title: L10n.text("Exporting", "正在导出"))
+        stage.setExport(shown, title: L10n.text("Exporting"))
         if !controller.isExporting, exportOutcome != nil, shown >= 1 { finishExportDisplay() }
     }
 
@@ -685,8 +685,8 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
         if renderedLanguage != nil { rerender() }
         guard isActive, let outcome else { return }
         switch outcome {
-        case .saved(let name): toast(icon: .export, "Exported", "已导出", detail: name)
-        case .overwritten: toast(icon: .export, "Exported", "已覆盖原文件")
+        case .saved(let name): toast(icon: .export, "Exported", "Exported", detail: name)
+        case .overwritten: toast(icon: .export, "Exported", "Exported")
         }
     }
 
@@ -749,7 +749,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
     private func layoutStage() {
         guard renderedLanguage != nil else { return }
         let document = controller.document
-        stage.setEmpty(document == nil && !closing, subtitle: L10n.text("Open an image or video", "打开图片或视频"), subtitleLanguage: nil)
+        stage.setEmpty(document == nil && !closing, subtitle: L10n.text("Open an image or video"), subtitleLanguage: nil)
         relabelStageControls()
         guard let document else {
             stage.setStickers([], base: .zero); stage.setSelection(nil, base: .zero); stage.setCrop(nil, image: .zero)
@@ -773,7 +773,7 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
         stage.setPlayer(controller.player, playing: controller.isPlaying)
         stage.setPlayback(visible: document.isVideo && !isExporting && tool != .trim, playing: controller.isPlaying,
                           time: controller.currentTime, duration: document.duration)
-        stage.setExport(isExporting ? (exportShown ?? controller.progress) : nil, title: L10n.text("Exporting", "正在导出"))
+        stage.setExport(isExporting ? (exportShown ?? controller.progress) : nil, title: L10n.text("Exporting"))
     }
 
     private func stagePoint(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x - Self.stageOrigin.x, y: point.y - Self.stageOrigin.y) }
@@ -983,14 +983,14 @@ final class MediaAssemblyCanvas: HUDDesignCanvas {
             let crop = displayCropRect, frame = imageRect.offsetBy(dx: offset.x, dy: offset.y)
             let edges = [("X₁", crop.minX), ("Y₁", crop.minY), ("X₂", crop.maxX), ("Y₂", crop.maxY)]
             for (index, edge) in edges.enumerated() {
-                items.append(HUDAccessibilityItem(id: "crop.edge\(index)", label: L10n.text("Crop", "裁剪") + " " + edge.0,
+                items.append(HUDAccessibilityItem(id: "crop.edge\(index)", label: L10n.text("Crop") + " " + edge.0,
                     role: .slider(value: Double(edge.1), minimum: 0, maximum: 1, step: 0.01, description: String(format: "%.2f", edge.1)), rect: frame))
             }
         } else if let item = selectedSticker {
             let frame = MediaAssemblyViewport.stickerRect(item, in: stickerBase(imageRect)).offsetBy(dx: offset.x, dy: offset.y)
             let sliders: [(String, String, Double, Double, Double, Double)] = [
-                ("x", L10n.text("Sticker", "贴纸") + " X", item.x, 0, 1, 0.01), ("y", L10n.text("Sticker", "贴纸") + " Y", item.y, 0, 1, 0.01),
-                ("size", L10n.text("Size", "大小"), item.size, 0.05, 1, 0.01), ("rotation", L10n.text("Rotate", "旋转"), item.rotation, -360, 360, 3)]
+                ("x", L10n.text("Sticker") + " X", item.x, 0, 1, 0.01), ("y", L10n.text("Sticker") + " Y", item.y, 0, 1, 0.01),
+                ("size", L10n.text("Size", "SIZE"), item.size, 0.05, 1, 0.01), ("rotation", L10n.text("Rotate"), item.rotation, -360, 360, 3)]
             for slider in sliders {
                 items.append(HUDAccessibilityItem(id: "sticker." + slider.0, label: slider.1,
                     role: .slider(value: slider.2, minimum: slider.3, maximum: slider.4, step: slider.5,

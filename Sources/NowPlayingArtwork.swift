@@ -360,49 +360,11 @@ final class NowPlayingArtworkLoader {
 
 /// URLSession streams into this bounded buffer rather than allocating an entire
 /// untrusted response through a data-task convenience completion handler.
-final class NowPlayingArtworkDownload: NSObject, URLSessionDataDelegate {
-    private var session: URLSession?
-    private var task: URLSessionDataTask?
-    private var bytes = Data()
-    private var acceptedResponse = false
-    private var completion: ((Data?) -> Void)?
+/// Remote fetching is deliberately absent; embedded player data still works.
+final class NowPlayingArtworkDownload {
+    static let maximumBytes = 1024 * 1024
     static func fetch(_ url: URL, completion: @escaping (Data?) -> Void) -> (() -> Void) {
-        guard NowPlayingArtworkLoader.isAllowedRemoteURL(url) else { completion(nil); return {} }
-        let download = NowPlayingArtworkDownload(); download.completion = completion
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.urlCache = nil; configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        configuration.httpCookieStorage = nil; configuration.httpShouldSetCookies = false
-        configuration.urlCredentialStorage = nil; configuration.timeoutIntervalForRequest = 8
-        configuration.timeoutIntervalForResource = 10; configuration.httpMaximumConnectionsPerHost = 1
-        let queue = OperationQueue(); queue.maxConcurrentOperationCount = 1; queue.qualityOfService = .utility
-        let session = URLSession(configuration: configuration, delegate: download, delegateQueue: queue)
-        let task = session.dataTask(with: url)
-        download.session = session; download.task = task; task.resume()
-        return { task.cancel() }
-    }
-    static func acceptsResponse(_ response: URLResponse) -> Bool {
-        guard let response = response as? HTTPURLResponse, (200...299).contains(response.statusCode),
-              let url = response.url, NowPlayingArtworkLoader.isAllowedRemoteURL(url),
-              response.mimeType?.lowercased().hasPrefix("image/") == true else { return false }
-        return response.expectedContentLength < 0 || response.expectedContentLength <= NowPlayingArtworkLoader.maximumBytes
-    }
-    static func append(_ chunk: Data, to bytes: inout Data) -> Bool {
-        guard chunk.count <= NowPlayingArtworkLoader.maximumBytes - bytes.count else { return false }
-        bytes.append(chunk); return true
-    }
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        acceptedResponse = Self.acceptsResponse(response); completionHandler(acceptedResponse ? .allow : .cancel)
-    }
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        if !acceptedResponse || !Self.append(data, to: &bytes) { acceptedResponse = false; dataTask.cancel() }
-    }
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        let completion = self.completion; self.completion = nil
-        let result = error == nil && acceptedResponse && !bytes.isEmpty ? bytes : nil
-        bytes = Data(); self.task = nil; self.session = nil; session.finishTasksAndInvalidate()
-        completion?(result)
+        completion(nil)
+        return {}
     }
 }

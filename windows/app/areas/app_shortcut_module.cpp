@@ -52,17 +52,13 @@ void need(bool value, const char* why) { if (!value) throw std::runtime_error(st
 // the five source languages; every other text comes from the shared catalog.
 struct WindowsText { std::string_view english, simplified, traditional, japanese, korean; };
 constexpr std::array<WindowsText, 7> windowsTexts{{
-    {"Choose a Windows application (.exe) or its shortcut (.lnk)", "请选择 Windows 应用程序（.exe）或其快捷方式（.lnk）", "請選擇 Windows 應用程式（.exe）或其捷徑（.lnk）",
-     "Windowsアプリ（.exe）またはそのショートカット（.lnk）を選択してください", "Windows 앱(.exe) 또는 해당 바로가기(.lnk)를 선택하세요"},
-    {"Open this shortcut to choose its Windows application", "请打开此快捷方式，选择对应的 Windows 应用", "請開啟此捷徑，選擇對應的 Windows 應用程式",
-     "このショートカットを開いて、対応するWindowsアプリを選択してください", "이 바로가기를 열어 해당 Windows 앱을 선택하세요"},
-    {"These app shortcuts were saved by a newer version of EndfieldHUD", "这些快捷方式由较新版本的 EndfieldHUD 保存", "這些捷徑由較新版本的 EndfieldHUD 儲存",
-     "これらのショートカットは新しいバージョンのEndfieldHUDで保存されています", "이 앱 바로가기는 더 최신 버전의 EndfieldHUD에서 저장되었습니다"},
-    {"App shortcuts changed outside this window. Restart EndfieldHUD before editing", "应用快捷方式已在外部更改，请重启 EndfieldHUD 后再编辑", "應用程式捷徑已在外部更改，請重啟 EndfieldHUD 後再編輯",
-     "アプリのショートカットが外部で変更されました。EndfieldHUDを再起動してから編集してください", "다른 창이나 앱에서 바로가기가 변경되었습니다. EndfieldHUD를 재시작한 후 편집하세요"},
-    {"The application is unavailable", "应用不可用", "應用程式不可用", "アプリを利用できません", "앱을 사용할 수 없습니다"},
-    {"File picker is unavailable", "文件选择器不可用", "檔案選擇器無法使用", "ファイル選択画面を利用できません", "파일 선택기를 사용할 수 없습니다"},
-    {"Applications", "应用程序", "應用程式", "アプリケーション", "응용 프로그램"},
+    {"Choose a Windows application (.exe) or its shortcut (.lnk)", "Choose a Windows application (.exe) or its shortcut (.lnk)", "Choose a Windows application (.exe) or its shortcut (.lnk)", "Choose a Windows application (.exe) or its shortcut (.lnk)", "Choose a Windows application (.exe) or its shortcut (.lnk)"},
+    {"Open this shortcut to choose its Windows application", "Open this shortcut to choose its Windows application", "Open this shortcut to choose its Windows application", "Open this shortcut to choose its Windows application", "Open this shortcut to choose its Windows application"},
+    {"These app shortcuts were saved by a newer version of Aster", "These app shortcuts were saved by a newer version of Aster", "These app shortcuts were saved by a newer version of Aster", "These app shortcuts were saved by a newer version of Aster", "These app shortcuts were saved by a newer version of Aster"},
+    {"App shortcuts changed outside this window. Restart Aster before editing", "App shortcuts changed outside this window. Restart Aster before editing", "App shortcuts changed outside this window. Restart Aster before editing", "App shortcuts changed outside this window. Restart Aster before editing", "App shortcuts changed outside this window. Restart Aster before editing"},
+    {"The application is unavailable", "The application is unavailable", "The application is unavailable", "The application is unavailable", "The application is unavailable"},
+    {"File picker is unavailable", "File picker is unavailable", "File picker is unavailable", "File picker is unavailable", "File picker is unavailable"},
+    {"Applications", "Applications", "Applications", "Applications", "Applications"},
 }};
 std::string text(core::Language l, std::string_view english, std::string_view chinese) {
     for (const auto& t : windowsTexts) if (t.english == english) switch (l) {
@@ -76,7 +72,7 @@ std::string text(core::Language l, std::string_view english, std::string_view ch
 }
 // AppShortcutStoreError.invalidApplication for Windows targets.
 std::string invalidApplicationText(core::Language l) {
-    return text(l, "Choose a Windows application (.exe) or its shortcut (.lnk)", "请选择 Windows 应用程序（.exe）或其快捷方式（.lnk）");
+    return text(l, "Choose a Windows application (.exe) or its shortcut (.lnk)", "Choose a Windows application (.exe) or its shortcut (.lnk)");
 }
 std::string lower(std::string value) { for (auto& c : value) if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a'); return value; }
 std::string suffix(std::string_view path) { const auto dot = path.rfind('.'); return dot == path.npos ? std::string{} : lower(std::string(path.substr(dot))); }
@@ -98,18 +94,18 @@ std::optional<g::AppShortcutSelection> chosenApplication(std::string_view path) 
 std::string errorText(core::Language l, std::optional<m::ShortcutErrorCode> code, bool osWork, std::string_view detail) {
     using C = m::ShortcutErrorCode;
     if (code) switch (*code) {
-    case C::invalidName: return text(l, "Enter a name of 1–128 characters without line breaks", "请输入 1–128 个字符的名称，不含换行");
-    case C::duplicate: return text(l, "This application is already saved. Edit its existing shortcut instead", "此应用已添加，请编辑现有快捷方式");
-    case C::missing: return text(l, "This app shortcut is no longer available", "此应用快捷方式已不存在");
-    case C::applicationChanged: return text(l, "A different application now occupies this location. Choose the application again", "此位置的应用已更改，请重新选择应用");
-    case C::invalidRecord: return text(l, "The saved app shortcuts could not be read. The original data has been preserved", "无法读取应用快捷方式，原始数据已保留");
-    case C::newerVersion: return text(l, "These app shortcuts were saved by a newer version of EndfieldHUD", "这些快捷方式由较新版本的 EndfieldHUD 保存");
-    case C::changedOnDisk: return text(l, "App shortcuts changed outside this window. Restart EndfieldHUD before editing", "应用快捷方式已在外部更改，请重启 EndfieldHUD 后再编辑");
-    case C::unavailable: return text(l, "The application is unavailable", "应用不可用");
-    case C::capacity: return text(l, "App shortcuts could not be saved or opened: ", "无法保存或打开应用快捷方式：") + std::string(detail);
+    case C::invalidName: return text(l, "Enter a name of 1–128 characters without line breaks", "Enter a name of 1–128 characters without line breaks");
+    case C::duplicate: return text(l, "This application is already saved. Edit its existing shortcut instead", "This application is already saved. Edit its existing shortcut instead");
+    case C::missing: return text(l, "This app shortcut is no longer available", "This app shortcut is no longer available");
+    case C::applicationChanged: return text(l, "A different application now occupies this location. Choose the application again", "A different application now occupies this location. Choose the application again");
+    case C::invalidRecord: return text(l, "The saved app shortcuts could not be read. The original data has been preserved", "The saved app shortcuts could not be read. The original data has been preserved");
+    case C::newerVersion: return text(l, "These app shortcuts were saved by a newer version of Aster", "These app shortcuts were saved by a newer version of Aster");
+    case C::changedOnDisk: return text(l, "App shortcuts changed outside this window. Restart Aster before editing", "App shortcuts changed outside this window. Restart Aster before editing");
+    case C::unavailable: return text(l, "The application is unavailable", "The application is unavailable");
+    case C::capacity: return text(l, "App shortcuts could not be saved or opened: ", "App shortcuts could not be saved or opened: ") + std::string(detail);
     }
-    return osWork ? text(l, "The application is unavailable: ", "应用不可用：") + std::string(detail)
-                  : text(l, "App shortcuts could not be saved or opened: ", "无法保存或打开应用快捷方式：") + std::string(detail);
+    return osWork ? text(l, "The application is unavailable: ", "The application is unavailable: ") + std::string(detail)
+                  : text(l, "App shortcuts could not be saved or opened: ", "App shortcuts could not be saved or opened: ") + std::string(detail);
 }
 
 // Combines the source catalog's module entries with the committed saved apps
@@ -433,7 +429,7 @@ private:
         if (coverageMode()) {f();return;}
         try {f();}
         catch (const std::exception& e) {
-            const auto line = std::string("EndfieldHUD app shortcuts ") + what + " failed (" + typeid(e).name() + ")\n";
+            const auto line = std::string("Aster app shortcuts ") + what + " failed (" + typeid(e).name() + ")\n";
             OutputDebugStringA(line.c_str());
         }
     }
@@ -556,9 +552,9 @@ private:
     // "shell:AppsFolder\<AUMID>". Links are not dereferenced, so a chosen .lnk
     // is saved as the shell link itself. Hidden coverage answers it itself.
     static app::ApplicationFileRequest chooserRequest(core::Language l) {
-        app::ApplicationFileRequest request{text(l, "Choose an application", "选择应用"), text(l, "Choose", "选择"), text(l, "Choose", "选择")};
+        app::ApplicationFileRequest request{text(l, "Choose an application", "Choose an application"), text(l, "Choose", "Choose"), text(l, "Choose", "Choose")};
         request.singleFile = true;request.applications = true;
-        request.filterName = text(l, "Applications", "应用程序");request.filterSpec = "*.exe;*.lnk";
+        request.filterName = text(l, "Applications", "Applications");request.filterSpec = "*.exe;*.lnk";
         return request;
     }
     bool choose() {
@@ -582,7 +578,7 @@ private:
         if (chooser_ != generation) return;
         chooser_.reset();
         if (result.cancelled) canvas_->chooserFinished(std::nullopt);
-        else if (result.failed) {canvas_->chooserFinished(std::nullopt);canvas_->showError(text(language_, "File picker is unavailable", "文件选择器不可用"));}
+        else if (result.failed) {canvas_->chooserFinished(std::nullopt);canvas_->showError(text(language_, "File picker is unavailable", "File picker is unavailable"));}
         // An empty choice is an item the dialog could not name as an
         // application (AppsFolder entries that are not packaged apps).
         else if (result.paths.empty()) {canvas_->chooserFinished(std::nullopt);canvas_->showError(invalidApplicationText(language_));}
@@ -601,8 +597,8 @@ private:
             // An imported Mac record keeps its opaque bookmark; it launches
             // only after it is relinked to a Windows application: its Open
             // in + Add App (where the error shows) asks for one.
-            showLaunchError(text(language_, "The application is unavailable: ", "应用不可用：") +
-                text(language_, "Open this shortcut to choose its Windows application", "请打开此快捷方式，选择对应的 Windows 应用"), t);
+            showLaunchError(text(language_, "The application is unavailable: ", "The application is unavailable: ") +
+                text(language_, "Open this shortcut to choose its Windows application", "Open this shortcut to choose its Windows application"), t);
             host_.requestFrame();return;
         }
         launch_ = Launch{item, LaunchPhase::verify};
@@ -785,7 +781,7 @@ private:
         if (r.relink) {++relinkSyncs_;lastRelink_ = *r.relink;}
         if (r.relinkFailed) {
             ++relinkFailures_;
-            if (!coverageMode()) OutputDebugStringA("EndfieldHUD app shortcuts: the Mac import relink list could not be updated\n");
+            if (!coverageMode()) OutputDebugStringA("Aster app shortcuts: the Mac import relink list could not be updated\n");
         }
         if (!inflight_ || inflight_->token != r.token) {pump();return;}
         contentChanged_ = true;
@@ -974,7 +970,7 @@ struct AppShortcutArea::Driver {
         step.check(request && request->id == "apps:remove" && request->danger && context().overlay().capturesInput(), "Remove asks through the confirm bar");
         step.check(context().overlay().decide(d::ConfirmState::Decision::confirm), "The confirm bar takes the decision");
         t += .2;context().advance(t);settle();frame();
-        step.check(file().items.size() == before - 1 && toast() && toast()->title == text(a.language_, "Shortcut removed", "应用未被卸载"), "The confirmed shortcut is removed and toasted");
+        step.check(file().items.size() == before - 1 && toast() && toast()->title == text(a.language_, "Shortcut removed", "Shortcut removed"), "The confirmed shortcut is removed and toasted");
         clearToast();committed("The committed shortcuts.json is exactly the shown list");
     }
     // Navigation: the host's plan once it attached its observer, otherwise the
@@ -1079,7 +1075,7 @@ struct AppShortcutArea::Driver {
                             : imported->state == mig::RelinkState::unresolved && !imported->windowsPath,
                    relinked ? "The relinked shortcut's row names its Windows application" : "The imported shortcut's row stays listed until it is relinked");
     }
-    // A coverage restart of the store (as when EndfieldHUD starts again): the
+    // A coverage restart of the store (as when Aster starts again): the
     // seeded Mac archive and the import's ledger return on disk and a new
     // transaction owner loads and reconciles them.
     void restartStore() {
@@ -1135,7 +1131,7 @@ void AppShortcutArea::coverage(app::ModuleCoverage& step) {
         const auto& seeded = file_.items.front();
         const auto selects = coverageSelectRequests_, closes = coverageCloseRequests_;
         const bool elsewhere = overlayVisible_ && host_.selectedModule() != core::Module::addApp;
-        step.check(activate(d.action("app." + seeded.id), d.t) && !launch_ && d.toast() && d.toast()->title == text(language_, "Notice", "提示") && coverageCloseRequests_ == closes &&
+        step.check(activate(d.action("app." + seeded.id), d.t) && !launch_ && d.toast() && d.toast()->title == text(language_, "Notice", "Notice") && coverageCloseRequests_ == closes &&
                    coverageSelectRequests_ == selects + (elsewhere ? 1u : 0u), "A navigation launch of an imported app shows its error in + Add App");
         d.clearToast();
         // The original application icons within their memory bound (two
@@ -1181,7 +1177,7 @@ void AppShortcutArea::coverage(app::ModuleCoverage& step) {
     {
         const auto& alpha = d.record(alphaID);
         step.check(file_.items.size() == 2 && alpha.name == "Alpha Synthetic" && alpha.iconPreset == "original" && alpha.native() &&
-                   alpha.locator["windowsTarget"]["kind"] == J("executable") && d.toast() && d.toast()->title == text(language_, "App added", "已添加到右侧列表"),
+                   alpha.locator["windowsTarget"]["kind"] == J("executable") && d.toast() && d.toast()->title == text(language_, "App added", "App added"),
                    "An added application is saved with its inspected name and the App icon preset, and toasted");
         d.clearToast();d.committed("The committed shortcuts.json is exactly the shown list");
         d.settle();
@@ -1215,7 +1211,7 @@ void AppShortcutArea::coverage(app::ModuleCoverage& step) {
     }
     // 5. A missing target fails inspection: an error toast, nothing saved.
     d.add(Driver::utf8(applications / "Missing.exe"));
-    step.check(file_.items.size() == 2 && d.toast() && d.toast()->title == text(language_, "Notice", "提示"), "A missing application reports its error");
+    step.check(file_.items.size() == 2 && d.toast() && d.toast()->title == text(language_, "Notice", "Notice"), "A missing application reports its error");
     d.clearToast();
     // 6. A packaged application from the chooser's applications mode.
     const auto logos = synthetic_->logos.load();
@@ -1252,7 +1248,7 @@ void AppShortcutArea::coverage(app::ModuleCoverage& step) {
     // 8. A launch that fails after the close reports in + Add App and reopens it.
     synthetic_->failLaunch = true;
     d.click("apps:" + packagedID + ":open");
-    step.check(d.toast() && d.toast()->title == text(language_, "Opening", "正在打开"), "Open toasts Opening");
+    step.check(d.toast() && d.toast()->title == text(language_, "Opening", "Opening"), "Open toasts Opening");
     d.close(false);
     synthetic_->failLaunch = false;
     step.check(!launch_ && launchError_ && coverageReopenRequests_ == reopened + 1 && launchesOpened_ == opened && synthetic_->launched == launched,
@@ -1267,7 +1263,7 @@ void AppShortcutArea::coverage(app::ModuleCoverage& step) {
     step.check(d.record(betaID).locator["windowsTarget"]["kind"] == J("shellLink") && d.icon(betaID, applicationKey(d.record(betaID).locator)) && !icons_.contains(alphaID) &&
                !icons_.contains(imported.id) && d.navigationIcon(betaID) && !d.navigationIcon(alphaID), "Only App icon shortcuts with a Windows target show their application's icon");
     d.add(Driver::utf8(applications / "Alpha.exe"));
-    step.check(file_.items.size() == 4 && d.toast() && d.toast()->title == text(language_, "Notice", "提示"), "The same application cannot be saved twice");
+    step.check(file_.items.size() == 4 && d.toast() && d.toast()->title == text(language_, "Notice", "Notice"), "The same application cannot be saved twice");
     d.clearToast();d.checkNavigation();
     // 10. Drag and drop (SystemHUDView.acceptsAppShortcutDrop): exactly one application over the centre.
     {
@@ -1282,7 +1278,7 @@ void AppShortcutArea::coverage(app::ModuleCoverage& step) {
         step.check(!dropHover(gamma, std::nullopt, d.t) && !canvas_->dropTarget(), "Leaving the canvas ends the drop target");
         step.check(dropHover(gamma, inside, d.t) && drop(gamma, inside, d.t) && !canvas_->dropTarget(), "A dropped application is accepted and ends the drop target");
         d.settle();d.frame();
-        step.check(file_.items.size() == 5 && d.record(d.last()).name == "Gamma Synthetic" && d.toast() && d.toast()->title == text(language_, "App added", "已添加到右侧列表"),
+        step.check(file_.items.size() == 5 && d.record(d.last()).name == "Gamma Synthetic" && d.toast() && d.toast()->title == text(language_, "App added", "App added"),
                    "A dropped application is added");
         d.clearToast();
     }
@@ -1296,7 +1292,7 @@ void AppShortcutArea::coverage(app::ModuleCoverage& step) {
         syntheticClipboard_->files = {Driver::utf8(applications / "Readme.txt")};
         step.check(!canvas_->keyDown(paste, d.t) && syntheticClipboard_->fileReads == reads + 1 && file_.items.size() == 5 && !d.toast(), "Ctrl+V without an application is left unhandled");
         syntheticClipboard_->files = {Driver::utf8(applications / "Gamma.exe"), Driver::utf8(applications / "Delta.lnk")};
-        step.check(canvas_->keyDown(paste, d.t) && d.toast() && d.toast()->caption == text(language_, "Choose one application to customize", "请选择一个应用进行设置"),
+        step.check(canvas_->keyDown(paste, d.t) && d.toast() && d.toast()->caption == text(language_, "Choose one application to customize", "Choose one application to customize"),
                    "Pasting two applications asks for one");
         d.clearToast();
         syntheticClipboard_->files = {Driver::utf8(applications / "Delta.lnk")};

@@ -373,7 +373,7 @@ Popover::Popover(Environment& env, std::string title, std::optional<std::string>
     content_->setFrame({12, headerless ? 12.0 : 34.0, width - 24, contentHeight});
     layer_->add(*content_);
     if (closable) {
-        auto& button = builder_.make<IconButton>("popover.close", core::localized("Close", "关闭", env.language), Icon::x, IconButton::Style::back,
+        auto& button = builder_.make<IconButton>("popover.close", core::localized("Close", "Close", env.language), Icon::x, IconButton::Style::back,
             false, false, 24, 10);
         button.layer().setFrame({width - 12 - 24, 6, 24, 24});
         button.onActivate = [this] { if (onClose) onClose(); };

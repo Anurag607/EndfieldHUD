@@ -28,7 +28,7 @@ enum HUDRedaction {
             stripes.frame = bounds; stripes.path = stripePath(bounds.size); stripes.fillColor = stripe
             bar.addSublayer(stripes)
             if labelled ?? (bounds.width >= labelMinimumWidth) {
-                let label = HUDTextLayer("[ " + L10n.text("REDACTED", "已隐藏") + " ]", style: labelStyle, alignment: .center)
+                let label = HUDTextLayer("[ " + L10n.text("REDACTED", "Redacted") + " ]", style: labelStyle, alignment: .center)
                 label.truncates = false
                 label.lineFrame = CGRect(x: 0, y: (bounds.height - labelStyle.size) / 2, width: bounds.width, height: labelStyle.size)
                 bar.addSublayer(label)

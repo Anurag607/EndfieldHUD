@@ -107,7 +107,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
     private var presentationKey: String?
     private var panel: NSOpenPanel?
     private var importTicket = ArchiveImportTicket()
-    private let importQueue = DispatchQueue(label: "EndfieldHUD.ArchiveImport", qos: .utility)
+    private let importQueue = DispatchQueue(label: "Aster.ArchiveImport", qos: .utility)
 
     // Locked page and the password pop-overs
     private var lockedPanel: ArchiveLockedPanel?
@@ -246,7 +246,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         let error = controller.error
         defer { reportedError = error }
         guard let error, error != reportedError, isActive else { return }
-        toast(icon: .warn, "Archive error", "档案库错误", detail: error)
+        toast(icon: .warn, "Archive error", "Archive error", detail: error)
     }
 
     private var currentPage: Page {
@@ -296,7 +296,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
     }
 
     private func categoryName(_ id: UUID?) -> String {
-        id.flatMap { id in controller.categories.first { $0.id == id }?.name } ?? L10n.text("Uncategorized", "未分类")
+        id.flatMap { id in controller.categories.first { $0.id == id }?.name } ?? L10n.text("Uncategorized")
     }
 
     // MARK: Pages
@@ -329,10 +329,10 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         plates = [:]; tiles = [:]
         let documents = filteredDocuments
         shownDocuments = documents
-        let new = HUDButton(id: "new", title: L10n.text("New", "新建"), icon: .plus, kind: .primary, size: .small, env: env)
+        let new = HUDButton(id: "new", title: L10n.text("New"), icon: .plus, kind: .primary, size: .small, env: env)
         new.place(at: .zero)
         new.onActivate = { [weak self] in self?.createDocument() }
-        header.configure(crumbs: ["ARCHIVE"], code: "MOD-04", title: HUDModuleTitle("Archive", "档案库"),
+        header.configure(crumbs: ["ARCHIVE"], code: "MOD-04", title: HUDModuleTitle("Archive", "Archive"),
                          counter: HUDFormat.pad2(documents.count) + " DOCS", showsBack: false, actions: [new])
         buildCategories(page, current)
         buildGrid(page, documents)
@@ -340,8 +340,8 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
 
     private func buildCategories(_ page: HUDDesignPage, _ current: Structure) {
         let top = HUDMetric.headerHeight
-        let rows: [(Filter, String, Int, Bool)] = [(.all, L10n.text("All", "全部"), current.total, false),
-                                                  (.uncategorized, L10n.text("Uncategorized", "未分类"), current.uncategorized, false)]
+        let rows: [(Filter, String, Int, Bool)] = [(.all, L10n.text("All"), current.total, false),
+                                                  (.uncategorized, L10n.text("Uncategorized"), current.uncategorized, false)]
             + current.categories.map { (.category($0.id), $0.name, $0.count, $0.isNew) }
         let height = Self.columnHeight - 30 - Self.plateGap
         // 4 px beyond the column so the hover shift is never clipped.
@@ -370,9 +370,9 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         let fixed: Bool = { if case .category = filter { return false }; return true }()
         let ops = HUDLayer.plain("archive.categoryOps")
         HUDMotion.perform { ops.frame = CGRect(x: 0, y: Self.addRect.minY, width: Self.columnWidth, height: 30); page.layer.addSublayer(ops) }
-        for (icon, id, label) in [(HUDIcon.plus, "addCategory", L10n.text("Add category", "添加分类")),
-                                  (.pen, "renameCategory", L10n.text("Rename category", "重命名分类")),
-                                  (.minus, "removeCategory", L10n.text("Remove category", "删除分类"))] {
+        for (icon, id, label) in [(HUDIcon.plus, "addCategory", L10n.text("Add category")),
+                                  (.pen, "renameCategory", L10n.text("Rename category")),
+                                  (.minus, "removeCategory", L10n.text("Remove category"))] {
             let button = HUDIconButton(id: id, label: label, icon: icon, env: env)
             HUDMotion.perform {
                 button.layer.frame = CGRect(x: CGFloat(ops.sublayers?.count ?? 0) * 36, y: 0, width: 30, height: 30)
@@ -427,8 +427,8 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         for (offset, summary) in wanted.enumerated() where tiles[summary.id] == nil {
             let index = first + offset
             let date = HUDFormat.dotted(summary.date)
-            let title = summary.isClassified ? "[ " + L10n.text("CLASSIFIED", "机密") + " ]"
-                : (summary.title.isEmpty ? L10n.text("Untitled", "未命名") : summary.title)
+            let title = summary.isClassified ? "[ " + L10n.text("CLASSIFIED") + " ]"
+                : (summary.title.isEmpty ? L10n.text("Untitled") : summary.title)
             let tile = HUDArchiveTile(id: "doc:" + summary.id.uuidString, number: numbers[summary.id] ?? index + 1, title: title,
                                       ext: .txt, extLabel: "DOC", size: nil, date: date, width: tileWidth, wellHeight: 96,
                                       style: summary.isClassified ? .classified : .standard, env: env)
@@ -463,19 +463,19 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
 
     private func addCategory() {
         guard let id = controller.addCategory(), let name = controller.categories.first(where: { $0.id == id })?.name else { return }
-        toast(icon: .plus, "Category added", "已添加分类", detail: name)
+        toast(icon: .plus, "Category added", "Category added", detail: name)
     }
 
     private func confirmRemoveCategory() {
         guard case .category(let id) = filter, let category = controller.categories.first(where: { $0.id == id }) else { return }
-        confirm(HUDConfirmRequest(id: "removeCategory", title: L10n.text("Remove \(category.name)?", "删除\(category.name)？"),
-                                  message: L10n.text("Its documents move to Uncategorized", "其中的文档将移至未分类"),
-                                  confirmTitle: L10n.text("Remove", "删除"), danger: true, icon: .trash)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "removeCategory", title: L10n.text("Remove \(category.name)?"),
+                                  message: L10n.text("Its documents move to Uncategorized"),
+                                  confirmTitle: L10n.text("Remove", "Delete"), danger: true, icon: .trash)) { [weak self] in
             guard let self else { return }
             self.filter = .all
             self.controller.deleteCategory(id)
             self.refreshWhenPossible()
-            self.toast(icon: .trash, "Category removed", "文档已移至未分类")
+            self.toast(icon: .trash, "Category removed", "Category removed")
         }
     }
 
@@ -489,7 +489,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         options.maximumLength = ArchiveCategory.maximumNameLength
         options.selectsAllOnBegin = true
         options.inset = CGSize(width: 6, height: 0)
-        let field = HUDDesignTextField(id: "categoryName", label: L10n.text("Category name", "分类名称"), text: category.name,
+        let field = HUDDesignTextField(id: "categoryName", label: L10n.text("Category name"), text: category.name,
                                        size: CGSize(width: 118, height: 24), options: options, env: env)
         field.onChange = { [weak self, weak field] text in
             guard let self, let field else { return }
@@ -510,7 +510,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         page.remove(current.field)
         if let text, controller.renameCategory(id, to: text) == .renamed,
            let name = controller.categories.first(where: { $0.id == id })?.name {
-            toast(icon: .pen, "Category renamed", "分类已重命名", detail: name)
+            toast(icon: .pen, "Category renamed", "Category renamed", detail: name)
         }
         if isTransitioning || leaving { needsRefresh = true } else { rerender() }
     }
@@ -551,19 +551,19 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
     private func buildEditor(_ page: HUDDesignPage) {
         guard let entry = controller.selected else { return }
         let (title, body) = documentParts(for: entry)
-        let category = HUDDropdown(id: "category", label: L10n.text("Category", "分类"), value: categoryName(entry.categoryID), width: 178, env: env)
+        let category = HUDDropdown(id: "category", label: L10n.text("Category"), value: categoryName(entry.categoryID), width: 178, env: env)
         category.onActivate = { [weak self, weak category] in
             guard let self, let category else { return }
             if self.isMenuOpen { self.closeMenu() } else { self.openCategoryMenu(category) }
         }
-        header.configure(crumbs: ["ARCHIVE", categoryName(entry.categoryID)], code: "MOD-04", title: HUDModuleTitle("Document", "文档"),
+        header.configure(crumbs: ["ARCHIVE", categoryName(entry.categoryID)], code: "MOD-04", title: HUDModuleTitle("Document", "Document"),
                          counter: HUDFormat.dotted(entry.date), showsBack: true, actions: [category])
         wireBack(page) { [weak self] in self?.closeDocument() }
 
         HUDMotion.perform { title.layer.frame.origin = Self.titleRect.origin; page.layer.addSublayer(title.layer) }
         register(title); page.add(title); page.stagger(title.layer)
 
-        let media = HUDButton(id: "media", title: L10n.text("Media", "媒体"), icon: .image, kind: .secondary, size: .small, env: env)
+        let media = HUDButton(id: "media", title: L10n.text("Media"), icon: .image, kind: .secondary, size: .small, env: env)
         media.place(at: .zero)
         media.onActivate = { [weak self, weak media] in
             guard let self, let media else { return }
@@ -586,9 +586,9 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         let footer = HUDLayer.plain("archive.footer")
         let classified = controller.selectedClassification != .unclassified
         let protect = HUDButton(id: classified ? "declassify" : "classify",
-                                title: classified ? L10n.text("Declassify", "取消机密") : L10n.text("Classify", "设为机密"),
+                                title: classified ? L10n.text("Declassify") : L10n.text("Classify"),
                                 icon: classified ? .unlock : .lock, kind: .secondary, size: .small, env: env)
-        let delete = HUDButton(id: "delete", title: L10n.text("Delete", "删除"), icon: .trash, kind: .secondary, size: .small, env: env)
+        let delete = HUDButton(id: "delete", title: L10n.text("Delete"), icon: .trash, kind: .secondary, size: .small, env: env)
         delete.place(at: .zero); protect.place(at: .zero)
         HUDMotion.perform {
             footer.frame = CGRect(x: 0, y: Self.footerY, width: HUDMetric.box.width, height: 26)
@@ -624,12 +624,12 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         options.style = HUDTextStyle(size: 18, weight: .bold, color: HUDColor.textOnDark)
         options.maximumLength = 200
         options.inset = CGSize(width: 12, height: 0)
-        let title = HUDDesignTextField(id: "title", label: L10n.text("Title", "标题"), text: entry.title,
-                                       placeholder: L10n.text("Title", "标题"), size: Self.titleRect.size, options: options, env: env)
+        let title = HUDDesignTextField(id: "title", label: L10n.text("Title"), text: entry.title,
+                                       placeholder: L10n.text("Title"), size: Self.titleRect.size, options: options, env: env)
         title.onChange = { [weak self] text in self?.titleChanged(text) }
         title.onCommit = { [weak self] _ in self?.controller.flush() }
         title.onTab = { [weak self] backward in if !backward { self?.bodyArea?.focus(selection: nil) } }
-        let body = ArchiveBodyArea(id: "body", label: L10n.text("Content", "内容"), placeholder: L10n.text("Start writing", "开始书写"), env: env)
+        let body = ArchiveBodyArea(id: "body", label: L10n.text("Content"), placeholder: L10n.text("Start writing"), env: env)
         body.canvas = self
         body.textView.delegate = self
         body.load(entry)
@@ -726,7 +726,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
     /// Uncategorized plus the categories, `current` marked (the header
     /// dropdown and a gallery document's Move to…).
     private func categoryMenuItems(current: UUID?) -> [HUDMenu.Item] {
-        [HUDMenu.Item(id: "uncategorized", title: L10n.text("Uncategorized", "未分类"), selected: current == nil)]
+        [HUDMenu.Item(id: "uncategorized", title: L10n.text("Uncategorized"), selected: current == nil)]
             + controller.categories.map { HUDMenu.Item(id: $0.id.uuidString, title: $0.name, selected: $0.id == current) }
     }
 
@@ -739,7 +739,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
             guard target != current.categoryID else { return }
             self.controller.moveSelected(to: target)
             guard self.controller.selected?.categoryID == target else { return }
-            self.toast(icon: .folder, "Moved", "已移动", detail: self.categoryName(target))
+            self.toast(icon: .folder, "Moved", "Moved", detail: self.categoryName(target))
         }
     }
 
@@ -747,8 +747,8 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
 
     /// The VoiceOver and ⋯ label of a gallery document; classified titles stay hidden.
     private static func documentLabel(_ summary: ArchiveSummary) -> String {
-        let title = summary.isClassified ? L10n.text("Classified document", "机密文档")
-            : (summary.title.isEmpty ? L10n.text("Untitled", "未命名") : summary.title)
+        let title = summary.isClassified ? L10n.text("Classified document", "Document")
+            : (summary.title.isEmpty ? L10n.text("Untitled") : summary.title)
         return title + ", " + HUDFormat.dotted(summary.date)
     }
 
@@ -757,10 +757,10 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
     private func openDocumentMenu(_ id: UUID, anchorRect: CGRect, anchor: HUDControl?) {
         guard let summary = shownDocuments.first(where: { $0.id == id }) else { return }
         let modifiable = controller.canModify(id)
-        let items = [HUDMenu.Item(id: "open", title: L10n.text("Open", "打开")),
-                     HUDMenu.Item(id: "move", title: L10n.text("Move to…", "移动到…"),
+        let items = [HUDMenu.Item(id: "open", title: L10n.text("Open")),
+                     HUDMenu.Item(id: "move", title: L10n.text("Move to…"),
                                   enabled: modifiable && (!controller.categories.isEmpty || summary.categoryID != nil)),
-                     HUDMenu.Item(id: "delete", title: L10n.text("Delete", "删除"), danger: true, separatorBefore: true, enabled: modifiable)]
+                     HUDMenu.Item(id: "delete", title: L10n.text("Delete"), danger: true, separatorBefore: true, enabled: modifiable)]
         openMenu(id: "doc.menu", items: items, anchorRect: anchorRect, anchor: anchor, minimumWidth: 170) { [weak self] item in
             guard let self else { return }
             switch item.id {
@@ -774,7 +774,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
                     guard target != current else { return }
                     self.controller.moveEntry(id, to: target) { [weak self] moved in
                         guard let self, moved else { return }
-                        self.toast(icon: .folder, "Moved", "已移动", detail: self.categoryName(target))
+                        self.toast(icon: .folder, "Moved", "Moved", detail: self.categoryName(target))
                     }
                 }
             default: self.confirmDelete(id)
@@ -789,9 +789,9 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
     private func confirmDelete(_ id: UUID) {
         guard let title = controller.selected?.id == id ? controller.selected?.title : controller.entries.first(where: { $0.id == id })?.title
         else { return }
-        confirm(HUDConfirmRequest(id: "deleteDocument", title: L10n.text("Delete this document?", "删除此文档？"),
-                                  message: title.isEmpty ? L10n.text("Untitled", "未命名") : title,
-                                  confirmTitle: L10n.text("Delete", "删除"), danger: true, icon: .trash)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "deleteDocument", title: L10n.text("Delete this document?"),
+                                  message: title.isEmpty ? L10n.text("Untitled") : title,
+                                  confirmTitle: L10n.text("Delete"), danger: true, icon: .trash)) { [weak self] in
             guard let self else { return }
             if case .list = self.renderedStructure?.page {
                 guard self.controller.entries.contains(where: { $0.id == id }) else { return }
@@ -803,19 +803,19 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
                 self.holding { self.controller.deleteSelected() }
                 self.navigate(dx: -1)
             }
-            self.toast(icon: .trash, "Document deleted", "文档已删除")
+            self.toast(icon: .trash, "Document deleted", "Document deleted")
         }
     }
 
     private func confirmDeclassify() {
         guard controller.selected != nil else { return }
-        confirm(HUDConfirmRequest(id: "declassify", title: L10n.text("Remove classification?", "取消机密？"),
-                                  message: L10n.text("The password is deleted and the text stays readable", "密码将被删除，文本保持可读"),
-                                  confirmTitle: L10n.text("Declassify", "取消机密"), icon: .unlock)) { [weak self] in
+        confirm(HUDConfirmRequest(id: "declassify", title: L10n.text("Remove classification?"),
+                                  message: L10n.text("The password is deleted and the text stays readable"),
+                                  confirmTitle: L10n.text("Declassify"), icon: .unlock)) { [weak self] in
             self?.controller.declassifySelected { [weak self] result in
                 switch result {
-                case .success: self?.toast(icon: .unlock, "Declassified", "已取消机密")
-                case .failure(let error): self?.toast(icon: .warn, "Declassify failed", "无法取消机密", detail: error.localizedDescription)
+                case .success: self?.toast(icon: .unlock, "Declassified", "Declassified")
+                case .failure(let error): self?.toast(icon: .warn, "Declassify failed", "Declassify failed", detail: error.localizedDescription)
                 }
             }
         }
@@ -825,8 +825,8 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
     private func openClassify(anchor: HUDControl) {
         guard let entry = controller.selected else { return }
         endEditing(commit: true)
-        let form = passwordForm(title: HUDModuleTitle("Classify", "设为机密"), width: 300, submitID: "classifySubmit",
-                                submitTitle: L10n.text("Classify", "设为机密"), extra: nil) { [weak self] password in
+        let form = passwordForm(title: HUDModuleTitle("Classify", "Classify"), width: 300, submitID: "classifySubmit",
+                                submitTitle: L10n.text("Classify"), extra: nil) { [weak self] password in
             guard let self, self.controller.selected?.id == entry.id else { return }
             self.controller.classifySelected(password: password) { [weak self] result in
                 guard let self else { return }
@@ -834,9 +834,9 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
                 case .success:
                     self.sealing = entry.id
                     self.closePopover()
-                    self.toast(icon: .lock, "Document classified", "已设为机密")
+                    self.toast(icon: .lock, "Document classified", "Document classified")
                 case .failure(let error):
-                    self.toast(icon: .warn, "Classify failed", "无法设为机密", detail: error.localizedDescription)
+                    self.toast(icon: .warn, "Classify failed", "Classify failed", detail: error.localizedDescription)
                 }
             }
         }
@@ -858,11 +858,11 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         var options = HUDDesignTextField.Options()
         options.secure = true; options.inset = CGSize(width: 12, height: 0)
         let inner = width - 24
-        let first = HUDDesignTextField(id: "newPassword", label: L10n.text("New password", "新密码"), text: "",
-                                       placeholder: L10n.text("New password", "新密码"), size: CGSize(width: inner, height: 32), options: options, env: env)
-        let second = HUDDesignTextField(id: "confirmPassword", label: L10n.text("Confirm password", "确认密码"), text: "",
-                                        placeholder: L10n.text("Confirm password", "确认密码"), size: CGSize(width: inner, height: 32), options: options, env: env)
-        let cancel = HUDButton(id: "passwordCancel", title: L10n.text("Cancel", "取消"), kind: .secondary, size: .small, env: env)
+        let first = HUDDesignTextField(id: "newPassword", label: L10n.text("New password"), text: "",
+                                       placeholder: L10n.text("New password"), size: CGSize(width: inner, height: 32), options: options, env: env)
+        let second = HUDDesignTextField(id: "confirmPassword", label: L10n.text("Confirm password"), text: "",
+                                        placeholder: L10n.text("Confirm password"), size: CGSize(width: inner, height: 32), options: options, env: env)
+        let cancel = HUDButton(id: "passwordCancel", title: L10n.text("Cancel"), kind: .secondary, size: .small, env: env)
         let action = HUDButton(id: submitID, title: submitTitle, icon: .lock, kind: .primary, size: .small, env: env)
         for button in [cancel, action] + (extra.map { [$0] } ?? []) { button.place(at: .zero) }
         HUDMotion.perform {
@@ -921,13 +921,13 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
 
     private func buildLocked(_ page: HUDDesignPage, _ id: UUID) {
         guard let entry = controller.selected else { return }
-        let chip = HUDChip(L10n.text("Classified", "机密"), variant: .custom(fill: HUDColor.red, text: HUDColor.white(1)), icon: .lock, env: env)
+        let chip = HUDChip(L10n.text("Classified", "CLASSIFIED"), variant: .custom(fill: HUDColor.red, text: HUDColor.white(1)), icon: .lock, env: env)
         let badge = HUDControl(id: "classifiedChip", env: env, layer: chip.layer)
         badge.isEnabled = false
         header.configure(crumbs: ["ARCHIVE", categoryName(entry.categoryID), "CLASSIFIED"], code: "MOD-04",
-                         title: HUDModuleTitle("Document", "机密文档"), counter: "LOCKED", showsBack: true, actions: [badge])
+                         title: HUDModuleTitle("Document", "Document"), counter: "LOCKED", showsBack: true, actions: [badge])
         wireBack(page) { [weak self] in self?.closeDocument() }
-        let panel = ArchiveLockedPanel(title: entry.title.isEmpty ? L10n.text("Untitled", "未命名") : entry.title, body: entry.body,
+        let panel = ArchiveLockedPanel(title: entry.title.isEmpty ? L10n.text("Untitled") : entry.title, body: entry.body,
                                        size: Self.lockedRect.size, env: env)
         HUDMotion.perform { panel.layer.frame.origin = Self.lockedRect.origin; page.layer.addSublayer(panel.layer) }
         page.stagger(panel.layer)
@@ -937,11 +937,11 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         case .passwordMissing, .keychainUnavailable:
             let status = controller.selectedClassification
             let message = status == .passwordMissing ? ArchiveError.passwordMissing.localizedDescription : ArchiveError.keychainUnavailable.localizedDescription
-            let recover = HUDButton(id: "recover", title: L10n.text("Recover", "恢复访问"), icon: .unlock, kind: .primary, env: env)
+            let recover = HUDButton(id: "recover", title: L10n.text("Recover"), icon: .unlock, kind: .primary, env: env)
             recover.onActivate = { [weak self, weak recover] in if let recover { self?.openRecovery(anchor: recover) } }
             var buttons = [recover]
             if status == .keychainUnavailable {
-                let retry = HUDButton(id: "retry", title: L10n.text("Retry", "重试"), icon: .refresh, kind: .secondary, env: env)
+                let retry = HUDButton(id: "retry", title: L10n.text("Retry"), icon: .refresh, kind: .secondary, env: env)
                 retry.onActivate = { [weak self] in self?.controller.refreshSelectedClassification() }
                 buttons.insert(retry, at: 0)
             }
@@ -954,10 +954,10 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         default:
             var options = HUDDesignTextField.Options()
             options.secure = true; options.inset = CGSize(width: 12, height: 0)
-            let unlock = HUDButton(id: "unlock", title: L10n.text("Unlock", "解锁"), icon: .unlock, kind: .primary, env: env)
+            let unlock = HUDButton(id: "unlock", title: L10n.text("Unlock"), icon: .unlock, kind: .primary, env: env)
             unlock.place(at: .zero)
-            let field = HUDDesignTextField(id: "password", label: L10n.text("Password", "密码"), text: "",
-                                           placeholder: L10n.text("Password", "密码"),
+            let field = HUDDesignTextField(id: "password", label: L10n.text("Password"), text: "",
+                                           placeholder: L10n.text("Password"),
                                            size: CGSize(width: panel.fieldWidth(besides: unlock.layer.bounds.width), height: 32),
                                            options: options, env: env)
             field.onReturn = { [weak self] in self?.submitUnlock() }
@@ -1007,7 +1007,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
                 if field.isEditing { field.endEditing(commit: true) }
                 field.beginEditing(selection: NSRange(location: 0, length: (field.text as NSString).length))
             case .failed(let message):
-                self.toast(icon: .warn, "Unlock failed", "无法解锁", detail: message)
+                self.toast(icon: .warn, "Unlock failed", "Unlock failed", detail: message)
                 self.refreshWhenPossible()
             default:
                 self.refreshWhenPossible()
@@ -1022,7 +1022,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         passwordField?.setText("")
         binders.forEach { $0() }
         if let entry = controller.selected, entry.id == id {
-            lockedPanel?.reveal(title: entry.title.isEmpty ? L10n.text("Untitled", "未命名") : entry.title, body: entry.body)
+            lockedPanel?.reveal(title: entry.title.isEmpty ? L10n.text("Untitled") : entry.title, body: entry.body)
         }
         let duration = lockedPanel?.playOpening() ?? 0
         let work = DispatchWorkItem { [weak self] in self?.finishOpening(announce: true) }
@@ -1036,18 +1036,18 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
         opening = nil
         guard announce else { needsRefresh = true; return }
         refreshWhenPossible()
-        toast(icon: .unlock, "Document unlocked", "已解除封存")
+        toast(icon: .unlock, "Document unlocked", "Document unlocked")
     }
 
     /// For a missing or unreadable password: macOS owner authentication, then a
     /// new password (the document stays classified and opens) or Declassify.
     private func openRecovery(anchor: HUDControl) {
         guard let id = controller.selected?.id else { return }
-        let declassify = HUDButton(id: "recoverDeclassify", title: L10n.text("Declassify", "取消机密"), icon: .unlock,
+        let declassify = HUDButton(id: "recoverDeclassify", title: L10n.text("Declassify"), icon: .unlock,
                                    kind: .secondary, size: .small, env: env)
         declassify.onActivate = { [weak self] in self?.recover(id, password: nil) }
-        let form = passwordForm(title: HUDModuleTitle("Recover", "恢复访问"), width: 330, submitID: "recoverSubmit",
-                                submitTitle: L10n.text("Save", "保存"), extra: declassify) { [weak self] password in
+        let form = passwordForm(title: HUDModuleTitle("Recover", "Recover"), width: 330, submitID: "recoverSubmit",
+                                submitTitle: L10n.text("Save"), extra: declassify) { [weak self] password in
             self?.recover(id, password: password)
         }
         binders.append { [weak self, weak declassify] in declassify?.isEnabled = !(self?.controller.isClassificationBusy ?? true) }
@@ -1066,12 +1066,12 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
             switch result {
             case .success:
                 self.closePopover()
-                if password == nil { self.toast(icon: .unlock, "Declassified", "已取消机密") }
-                else { self.toast(icon: .unlock, "Access restored", "已恢复访问") }
+                if password == nil { self.toast(icon: .unlock, "Declassified", "Declassified") }
+                else { self.toast(icon: .unlock, "Access restored", "Access restored") }
             case .failure(let error as CocoaError) where error.code == .userCancelled:
                 break
             case .failure(let error):
-                self.toast(icon: .warn, "Recovery failed", "无法恢复访问", detail: error.localizedDescription)
+                self.toast(icon: .warn, "Recovery failed", "Recovery failed", detail: error.localizedDescription)
             }
         }
     }
@@ -1080,12 +1080,12 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
 
     private func openMediaMenu(_ anchor: HUDControl) {
         guard let entry = controller.selected, entry.media.count < 16 else {
-            toast(icon: .warn, "Media not added", "未添加媒体", detail: L10n.text("A document holds up to 16 items", "每个文档最多 16 项"))
+            toast(icon: .warn, "Media not added", "Media not added", detail: L10n.text("A document holds up to 16 items"))
             return
         }
         let choices = shelfChoices?() ?? []
-        var items = [HUDMenu.Item(id: "finder", title: L10n.text("Choose in Finder", "从 Finder 选择"))]
-        if !choices.isEmpty { items.append(HUDMenu.Item(id: "shelf", title: L10n.text("Choose from Shelf", "从暂存架选择"))) }
+        var items = [HUDMenu.Item(id: "finder", title: L10n.text("Choose in Finder"))]
+        if !choices.isEmpty { items.append(HUDMenu.Item(id: "shelf", title: L10n.text("Choose from Shelf"))) }
         openMenu(id: "media", items: items, anchor: anchor) { [weak self, weak anchor] item in
             guard let self else { return }
             if item.id == "finder" { self.chooseFiles(); return }
@@ -1096,7 +1096,7 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
                 do {
                     guard let access = try self.shelfAccess?(id) else { return }
                     self.importFiles([access.url], release: { access.close() })
-                } catch { self.toast(icon: .warn, "Media not added", "未添加媒体", detail: error.localizedDescription) }
+                } catch { self.toast(icon: .warn, "Media not added", "Media not added", detail: error.localizedDescription) }
             }
         }
     }
@@ -1135,10 +1135,10 @@ final class ArchiveCanvas: HUDDesignCanvas, NSTextViewDelegate {
                     self.mediaIndex = entry.media.count
                     entry.media.append(contentsOf: added)
                     self.controller.update(entry); self.controller.onEvent?("mediaAdded"); self.edited = true
-                    self.toast(icon: .image, "Media added", "已添加媒体", detail: added.count == 1 ? first.displayName : "\(first.displayName) +\(added.count - 1)")
+                    self.toast(icon: .image, "Media added", "Media added", detail: added.count == 1 ? first.displayName : "\(first.displayName) +\(added.count - 1)")
                     self.refreshWhenPossible()
                 } else if let failure {
-                    self.toast(icon: .warn, "Media not added", "未添加媒体", detail: failure)
+                    self.toast(icon: .warn, "Media not added", "Media not added", detail: failure)
                 }
             }
         }
@@ -1819,14 +1819,14 @@ final class ArchiveMediaStrip {
 
     init(reference: NotesMediaReference, index: Int, count: Int, presentation: NotesMediaPresentation?, size: CGSize,
          env: HUDDesignEnvironment) {
-        remove = HUDIconButton(id: "removeMedia", label: L10n.text("Remove media", "移除媒体"), icon: .x, env: env)
+        remove = HUDIconButton(id: "removeMedia", label: L10n.text("Remove media"), icon: .x, env: env)
         if count > 1 {
-            previous = HUDIconButton(id: "mediaPrevious", label: L10n.text("Previous", "上一个"), icon: .left, env: env)
-            next = HUDIconButton(id: "mediaNext", label: L10n.text("Next", "下一个"), icon: .right, env: env)
+            previous = HUDIconButton(id: "mediaPrevious", label: L10n.text("Previous"), icon: .left, env: env)
+            next = HUDIconButton(id: "mediaNext", label: L10n.text("Next"), icon: .right, env: env)
         }
         let playing = presentation?.isPlaying ?? false
         if reference.kind != .image {
-            play = HUDIconButton(id: "mediaPlay", label: playing ? L10n.text("Pause", "暂停") : L10n.text("Play", "播放"),
+            play = HUDIconButton(id: "mediaPlay", label: playing ? L10n.text("Pause") : L10n.text("Play"),
                                  icon: playing ? .pause : .play, env: env)
         }
         HUDMotion.perform {
@@ -1853,7 +1853,7 @@ final class ArchiveMediaStrip {
                 layer.addSublayer(button.layer); x += 36
             }
             if reference.kind == .video {
-                let bar = ArchiveSeekBar(id: "mediaSeek", label: L10n.text("Seek", "进度"), width: size.width - x - 6 - 12, env: env)
+                let bar = ArchiveSeekBar(id: "mediaSeek", label: L10n.text("Seek"), width: size.width - x - 6 - 12, env: env)
                 bar.layer.frame.origin = CGPoint(x: x + 6, y: size.height - 8 - 22)
                 layer.addSublayer(bar.layer); seek = bar
             }
@@ -1898,7 +1898,7 @@ final class ArchiveLockedPanel {
                 layer.addSublayer(bar); bars.append(bar)
                 y += height + (index == 0 ? 16 : 9)
             }
-            let text = HUDTextLayer(L10n.text("CLASSIFIED", "机密"), style: HUDTextStyle(size: 15, weight: .black, color: HUDColor.red, tracking: 0.24),
+            let text = HUDTextLayer(L10n.text("CLASSIFIED"), style: HUDTextStyle(size: 15, weight: .black, color: HUDColor.red, tracking: 0.24),
                                     alignment: .center)
             let width = ceil(text.preferredWidth) + 20 + 6
             stamp.frame = CGRect(x: size.width - 26 - width, y: 22, width: width, height: 15 + 10 + 6)
@@ -2020,7 +2020,7 @@ final class ArchiveGalleryThumbnails {
     static let cacheLimit = 18
     var onChange: ((UUID, CGImage?) -> Void)?
     private struct Cached { let reference: NotesMediaReference; let image: CGImage? }
-    private let queue = DispatchQueue(label: "EndfieldHUD.ArchivePosters", qos: .utility)
+    private let queue = DispatchQueue(label: "Aster.ArchivePosters", qos: .utility)
     private let decode: (NotesMediaReference) -> CGImage?
     private var cache: [UUID: Cached] = [:], order: [UUID] = []
     private var wanted: [UUID: NotesMediaReference] = [:], pending: [UUID: NotesMediaReference] = [:]

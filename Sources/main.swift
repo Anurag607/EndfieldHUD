@@ -1,5 +1,7 @@
 import AppKit
 
+LocalOnlyPolicy.enforce()
+
 #if HUD_CURSOR_DIAGNOSTICS
 // Included only by the opt-in native diagnostic build, never release packaging.
 if CommandLine.arguments.contains("--ui-test") && CommandLine.arguments.contains("--cursor-diagnostic") {

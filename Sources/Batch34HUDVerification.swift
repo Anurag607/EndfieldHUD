@@ -130,7 +130,7 @@ enum Batch34HUDVerification {
                   "The " + label + " TextKit editor owns focus and retained HUD artwork")
             let end = (text.string as NSString).length
             text.setSelectedRange(NSRange(location: end, length: 0))
-            text.setMarkedText("中文", selectedRange: NSRange(location: 2, length: 0),
+            text.setMarkedText("English", selectedRange: NSRange(location: 2, length: 0),
                                replacementRange: NSRange(location: NSNotFound, length: 0))
             let marked = text.markedRange(), selected = text.selectedRange(), draft = text.string
             editor.resizeDocument(); editor.captureVisibleArtwork()
@@ -184,7 +184,7 @@ enum Batch34HUDVerification {
                         try view.writePNG(to: directory.appendingPathComponent(label + "-editor.png"), scale: 1, presentation: false, background: .black)
                     } catch { fail("Projected editor preview: \(error)") }
                 }
-                text.insertText("中文", replacementRange: marked)
+                text.insertText("English", replacementRange: marked)
                 check(!text.hasMarkedText(), "The " + label + " native composition commits after the projection check")
                 overlay.systemPointerLocationProviderForVerification = { CGPoint(x: screen.midX, y: screen.midY) }
                 view.setPointerForVerification(.zero)

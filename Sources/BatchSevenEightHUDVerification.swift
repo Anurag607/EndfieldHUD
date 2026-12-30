@@ -10,7 +10,7 @@ enum BatchSevenEightHUDVerification {
     }
     private final class Session {
         let overlay: OverlayController
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("EndfieldHUD-Batch78-" + UUID().uuidString)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Aster-Batch78-" + UUID().uuidString)
         var view: SystemHUDView!
         var configuration = AppConfiguration.defaults
         var count = 0, done = false

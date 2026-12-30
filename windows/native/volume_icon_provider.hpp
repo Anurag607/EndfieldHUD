@@ -78,7 +78,7 @@ private:
 };
 
 // Volume app-row icons on the host's shared utility queue (the built-in
-// Volume owner of EndfieldHUD.exe). NativeShelfIconProvider allows one Shell
+// Volume owner of Aster.exe). NativeShelfIconProvider allows one Shell
 // icon worker per process and the Shelf owns it (started on its first
 // showing, parked while hidden), so the Volume owner does not borrow it. This
 // provider has no thread, timer, window route or polling of its own: one

@@ -51,17 +51,17 @@ template<std::size_t N>std::optional<std::array<std::int64_t,N>>dateParts(std::s
 
 std::string profileFailureMessage(ProfileFailure failure,core::Language language,std::string_view detail){
     switch(failure){
-    case ProfileFailure::name:return L("Enter a name of 1–20 characters without line breaks","请输入 1–20 个字符的名称，不含换行",language);
-    case ProfileFailure::tag:return L("Enter a tag of 1–10 characters without spaces or #","请输入 1–10 个字符的编号，不含空格或 #",language);
-    case ProfileFailure::value:return L("Enter a number within the allowed range","请输入允许范围内的数字",language);
-    case ProfileFailure::image:return L("Choose a readable image file","请选择可读取的图片文件",language);
-    case ProfileFailure::imageTooLarge:return L("Choose an image smaller than 128 MB","请选择小于 128 MB 的图片",language);
-    case ProfileFailure::imageDimensions:return L("Choose a portrait no larger than 128 megapixels or 32,768 pixels on either side","请选择不超过 1.28 亿像素、且单边不超过 32,768 像素的头像",language);
-    case ProfileFailure::record:return L("The personal card could not be read. The saved data has been preserved","无法读取个人名片，已保留原始数据",language);
-    case ProfileFailure::newerVersion:return L("This personal card was saved by a newer version of EndfieldHUD","此个人名片由较新版本的 EndfieldHUD 保存",language);
-    case ProfileFailure::changedOnDisk:return L("The personal card changed in another app instance. Restart before editing","个人名片已由另一个应用实例更改，请重启后编辑",language);
-    case ProfileFailure::persistence:return L("The personal card could not be saved: ","无法保存个人名片：",language)+std::string(detail.substr(0,1024));
-    case ProfileFailure::unavailable:return L("Profile storage is unavailable","个人名片存储不可用",language);
+    case ProfileFailure::name:return L("Enter a name of 1–20 characters without line breaks","Enter a name of 1–20 characters without line breaks",language);
+    case ProfileFailure::tag:return L("Enter a tag of 1–10 characters without spaces or #","Enter a tag of 1–10 characters without spaces or #",language);
+    case ProfileFailure::value:return L("Enter a number within the allowed range","Enter a number within the allowed range",language);
+    case ProfileFailure::image:return L("Choose a readable image file","Choose a readable image file",language);
+    case ProfileFailure::imageTooLarge:return L("Choose an image smaller than 128 MB","Choose an image smaller than 128 MB",language);
+    case ProfileFailure::imageDimensions:return L("Choose a portrait no larger than 128 megapixels or 32,768 pixels on either side","Choose a portrait no larger than 128 megapixels or 32,768 pixels on either side",language);
+    case ProfileFailure::record:return L("The personal card could not be read. The saved data has been preserved","The personal card could not be read. The saved data has been preserved",language);
+    case ProfileFailure::newerVersion:return L("This personal card was saved by a newer version of Aster","This personal card was saved by a newer version of Aster",language);
+    case ProfileFailure::changedOnDisk:return L("The personal card changed in another app instance. Restart before editing","The personal card changed in another app instance. Restart before editing",language);
+    case ProfileFailure::persistence:return L("The personal card could not be saved: ","The personal card could not be saved: ",language)+std::string(detail.substr(0,1024));
+    case ProfileFailure::unavailable:return L("Profile storage is unavailable","Profile storage is unavailable",language);
     }
     return {};
 }
@@ -83,14 +83,14 @@ std::string profileErrorText(const std::exception&e,core::Language language){
 std::string_view profileFieldID(ProfileField f)noexcept{const auto n=static_cast<std::size_t>(f);return n<ids.size()?ids[n]:std::string_view{};}
 std::optional<ProfileField>profileField(std::string_view s)noexcept{const auto i=std::find(ids.begin(),ids.end(),s);return i==ids.end()?std::nullopt:std::optional(static_cast<ProfileField>(i-ids.begin()));}
 std::string profileFieldTitle(ProfileField f,core::Language l){switch(f){
-    case ProfileField::name:return L("Name","名称",l);case ProfileField::playerID:return L("Player ID","玩家 ID",l);case ProfileField::tag:return "#";
-    case ProfileField::introduction:return L("Introduction","个人介绍",l);case ProfileField::awakeningDate:return L("Awakening day","苏醒日",l);case ProfileField::birthday:return L("Birthday","生日",l);
-    case ProfileField::permissionLevel:return L("Authority level","权限等级",l);case ProfileField::explorationLevel:return L("Exploration level","探索等级",l);
-    case ProfileField::operatorsCount:return L("Operators","干员",l);case ProfileField::weaponsCount:return L("Weapons","武器",l);case ProfileField::archivesCount:return L("Archives","档案",l);
-    case ProfileField::backgroundWidth:return L("Background width","背景宽度",l);case ProfileField::backgroundZoom:return L("Background zoom","背景缩放",l);
-    case ProfileField::backgroundOffsetX:return L("Background X","背景 X",l);case ProfileField::backgroundOffsetY:return L("Background Y","背景 Y",l);
-    case ProfileField::thumbnailZoom:return L("Thumbnail zoom","缩略图缩放",l);case ProfileField::thumbnailOffsetX:return L("Thumbnail X","缩略图 X",l);case ProfileField::thumbnailOffsetY:return L("Thumbnail Y","缩略图 Y",l);
-    case ProfileField::avatarZoom:return L("Zoom","缩放",l);case ProfileField::avatarOffsetX:return L("Portrait X","头像 X",l);case ProfileField::avatarOffsetY:return L("Portrait Y","头像 Y",l);
+    case ProfileField::name:return L("Name","Name",l);case ProfileField::playerID:return L("Player ID","Player ID",l);case ProfileField::tag:return "#";
+    case ProfileField::introduction:return L("Introduction","Introduction",l);case ProfileField::awakeningDate:return L("Awakening day","Awakening",l);case ProfileField::birthday:return L("Birthday","Birthday",l);
+    case ProfileField::permissionLevel:return L("Authority level","Authority",l);case ProfileField::explorationLevel:return L("Exploration level","Exploration level",l);
+    case ProfileField::operatorsCount:return L("Operators","Operators",l);case ProfileField::weaponsCount:return L("Weapons","Weapons",l);case ProfileField::archivesCount:return L("Archives","Archives",l);
+    case ProfileField::backgroundWidth:return L("Background width","Background width",l);case ProfileField::backgroundZoom:return L("Background zoom","Background zoom",l);
+    case ProfileField::backgroundOffsetX:return L("Background X","Background X",l);case ProfileField::backgroundOffsetY:return L("Background Y","Background Y",l);
+    case ProfileField::thumbnailZoom:return L("Thumbnail zoom","Thumbnail zoom",l);case ProfileField::thumbnailOffsetX:return L("Thumbnail X","Thumbnail X",l);case ProfileField::thumbnailOffsetY:return L("Thumbnail Y","Thumbnail Y",l);
+    case ProfileField::avatarZoom:return L("Zoom","Zoom",l);case ProfileField::avatarOffsetX:return L("Portrait X","Portrait X",l);case ProfileField::avatarOffsetY:return L("Portrait Y","Portrait Y",l);
     }return {};}
 bool profileGeometryField(ProfileField f)noexcept{return f>=ProfileField::backgroundWidth&&f<=ProfileField::avatarOffsetY;}
 bool profileNumericField(ProfileField f)noexcept{return f>=ProfileField::permissionLevel&&f<=ProfileField::archivesCount;}

@@ -365,8 +365,8 @@ final class ChargeIndicatorView: NSView {
         metricProgress = reading.progress
         withoutActions {
             let englishMode = self.snapshot.isChargeMode ? "CHARGE MODE" : "POWER MODE"
-            let localizedMode = self.snapshot.isChargeMode ? L10n.text("CHARGE MODE", "超充模式")
-                : L10n.text("POWER MODE", "电源模式")
+            let localizedMode = self.snapshot.isChargeMode ? L10n.text("CHARGE MODE")
+                : L10n.text("POWER MODE")
             let title = NSAttributedString(string: "// " + englishMode, attributes: [
                 .font: HUDFontResolver.nsFont(size: 7.5, weight: .medium),
                 .foregroundColor: self.foreground.withAlphaComponent(0.55), .kern: 0.2
@@ -415,10 +415,10 @@ final class ChargeIndicatorView: NSView {
             ])
             self.ringProgress.strokeEnd = CGFloat(reading.progress ?? 0)
         }
-        let state = snapshot.isCharging ? L10n.text("Charging", "正在充电")
-            : snapshot.isPluggedIn ? L10n.text("Power connected", "已连接电源")
-            : L10n.text("On battery", "使用电池")
-        setAccessibilityLabel("EndfieldHUD, \(reading.accessibilityValue), \(state)" + (preview ? L10n.text(", Preview", "，预览") : ""))
+        let state = snapshot.isCharging ? L10n.text("Charging")
+            : snapshot.isPluggedIn ? L10n.text("Power connected")
+            : L10n.text("On battery")
+        setAccessibilityLabel("Aster, \(reading.accessibilityValue), \(state)" + (preview ? L10n.text(", Preview") : ""))
         updateColors(for: stage)
     }
 

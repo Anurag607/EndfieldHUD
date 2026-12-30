@@ -9,9 +9,9 @@ enum WorldMapPinArtwork {
     static func color(for style: MapPinStyle) -> NSColor { style == .green ? green : yellow }
     static func title(for style: MapPinStyle) -> String {
         switch style {
-        case .yellow: return L10n.text("Yellow pin", "黄色标记")
-        case .green: return L10n.text("Green pin", "绿色标记")
-        case .player: return L10n.text("Player marker", "玩家标记")
+        case .yellow: return L10n.text("Yellow pin")
+        case .green: return L10n.text("Green pin")
+        case .player: return L10n.text("Player marker")
         }
     }
     static let playerGlyph = load("sprites/icon_char---2308601083109874541.png")

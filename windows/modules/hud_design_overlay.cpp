@@ -149,7 +149,7 @@ void ConfirmBar::configure(const ConfirmRequest& request) {
     pillSet_ = std::make_unique<PillSet>(env, ++pillSerial_);
     const Pill::Kind kind = request.danger ? Pill::Kind::danger : Pill::Kind::confirm;
     const bool twin = request.cancelPillConfirms;
-    const std::string cancelTitle = request.cancelTitle.empty() ? core::localized("Cancel", "取消", env.language) : request.cancelTitle;
+    const std::string cancelTitle = request.cancelTitle.empty() ? core::localized("Cancel", "Cancel", env.language) : request.cancelTitle;
     auto& cancel = pillSet_->builder.make<Pill>(request.id + ":cancel", cancelTitle, twin ? request.glyph() : Icon::x,
         twin ? kind : Pill::Kind::cancel);
     auto& confirm = pillSet_->builder.make<Pill>(request.id + ":confirm", request.confirmTitle, request.glyph(), kind);
@@ -247,8 +247,8 @@ PlacementEditor::PlacementEditor(Environment& env, std::string id, std::vector<S
     : env_(&env), arena_("placement", &env.deadlines), builder_{env, arena_, controls_} {
     const auto& p = env.palette;
     layer_ = &builder_.layer("editor");
-    cancel_ = &builder_.make<Pill>(id + ":cancel", core::localized("Cancel", "取消", env.language), Icon::x, Pill::Kind::cancel);
-    confirm_ = &builder_.make<Pill>(id + ":confirm", core::localized("Confirm", "确认", env.language), Icon::check, Pill::Kind::confirm);
+    cancel_ = &builder_.make<Pill>(id + ":cancel", core::localized("Cancel", "Cancel", env.language), Icon::x, Pill::Kind::cancel);
+    confirm_ = &builder_.make<Pill>(id + ":confirm", core::localized("Confirm", "Confirm", env.language), Icon::check, Pill::Kind::confirm);
     const TextStyle style = titleStyle(p);
     double titleWidth = 48;
     for (const auto& spec : specs) titleWidth = std::max(titleWidth, std::ceil(env.text.width(spec.title, style)));

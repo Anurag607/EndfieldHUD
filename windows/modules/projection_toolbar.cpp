@@ -30,15 +30,15 @@ ProjectionToolbar::ProjectionToolbar(d::Builder& b, std::array<std::uint32_t, 6>
     const auto& env = b.env;
     layer_ = &b.layer("projection.toolbar");
     layer_->setPartRoot(true);
-    custom_ = &b.make<d::Swatch>("color:custom", tr(env, "Custom color", "自定义颜色"), std::nullopt, 22.0);
-    pen_ = &b.make<d::IconButton>("pen", tr(env, "Pen", "画笔"), d::Icon::pen);
-    eraser_ = &b.make<d::IconButton>("eraser", tr(env, "Eraser", "橡皮擦"), d::Icon::eraser);
-    brush_ = &b.make<d::Dropdown>("brush", tr(env, "Brush thickness", "画笔粗细"), "80 PX", std::nullopt, d::Dropdown::Height::compact, 84.0);
-    background_ = &b.make<d::IconButton>("background", tr(env, "Background", "背景"), d::Icon::grid);
-    auto& appearance = b.make<d::IconButton>("appearance", tr(env, "Background appearance", "背景外观"), d::Icon::eye);
-    auto& media = b.make<d::IconButton>("media", tr(env, "Image/Video", "图片/视频"), d::Icon::image);
-    auto& clear = b.make<d::Button>("clear", tr(env, "Clear all", "清空"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
-    auto& close = b.make<d::Button>("close", tr(env, "Return", "返回"), d::Icon::back, d::Button::Kind::primary, d::Button::Height::compact);
+    custom_ = &b.make<d::Swatch>("color:custom", tr(env, "Custom color", "Custom color"), std::nullopt, 22.0);
+    pen_ = &b.make<d::IconButton>("pen", tr(env, "Pen", "Pen"), d::Icon::pen);
+    eraser_ = &b.make<d::IconButton>("eraser", tr(env, "Eraser", "Eraser"), d::Icon::eraser);
+    brush_ = &b.make<d::Dropdown>("brush", tr(env, "Brush thickness", "Brush thickness"), "80 PX", std::nullopt, d::Dropdown::Height::compact, 84.0);
+    background_ = &b.make<d::IconButton>("background", tr(env, "Background", "Background"), d::Icon::grid);
+    auto& appearance = b.make<d::IconButton>("appearance", tr(env, "Background appearance", "Background appearance"), d::Icon::eye);
+    auto& media = b.make<d::IconButton>("media", tr(env, "Image/Video", "Image/Video"), d::Icon::image);
+    auto& clear = b.make<d::Button>("clear", tr(env, "Clear all", "Clear"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& close = b.make<d::Button>("close", tr(env, "Return", "Return"), d::Icon::back, d::Button::Kind::primary, d::Button::Height::compact);
     double x = 12;
     const auto place = [&](d::Control& control) {
         control.layer().setOrigin({x, std::round((height - control.layer().bounds().height) / 2)});
@@ -56,7 +56,7 @@ ProjectionToolbar::ProjectionToolbar(d::Builder& b, std::array<std::uint32_t, 6>
     };
     for (const auto hex : palette) {
         const auto name = hexName(hex);
-        auto& swatch = b.make<d::Swatch>("color:" + name, tr(env, "Pen color", "画笔颜色") + " #" + name, d::rgb(hex), 22.0);
+        auto& swatch = b.make<d::Swatch>("color:" + name, tr(env, "Pen color", "Pen color") + " #" + name, d::rgb(hex), 22.0);
         swatches_.emplace_back(hex, &swatch);
         place(swatch);
     }
@@ -158,14 +158,14 @@ void ProjectionWorkspaceChrome::perform(std::string_view action) {
     }
     if (action == "color" || action == "color:custom") {
         // Picks apply live without closing; one brushChanged when it closes.
-        auto picker = notesColorPicker(*env_, "penColor", tr(*env_, "PEN COLOR", "画笔颜色"), ProjectionPenSettings::hex(model_->color()), chrome_,
+        auto picker = notesColorPicker(*env_, "penColor", tr(*env_, "PEN COLOR", "Pen color"), ProjectionPenSettings::hex(model_->color()), chrome_,
             [this](std::uint32_t hex) { setPen(hex, false); });
         showPopover("color", std::move(picker.popover), std::move(picker.controls), "color:custom");
         return;
     }
     if (action == "brush") {
-        auto popover = std::make_unique<d::Popover>(*env_, tr(*env_, "BRUSH", "画笔"), std::nullopt, 260, 54 - 8);
-        auto& slider = adjustment(popover->builder(), "brush", tr(*env_, "Brush thickness", "画笔粗细"), model_->brushWidth(), 1, 80, d::ValueFormat::pixels,
+        auto popover = std::make_unique<d::Popover>(*env_, tr(*env_, "BRUSH", "Pen"), std::nullopt, 260, 54 - 8);
+        auto& slider = adjustment(popover->builder(), "brush", tr(*env_, "Brush thickness", "Brush thickness"), model_->brushWidth(), 1, 80, d::ValueFormat::pixels,
             [this](double value) {
                 model_->setBrushWidth(value);
                 pendingMenuEvent_ = ProjectionChromeEvent::brushChanged;
@@ -178,15 +178,15 @@ void ProjectionWorkspaceChrome::perform(std::string_view action) {
         return;
     }
     if (action == "appearance") {
-        auto popover = std::make_unique<d::Popover>(*env_, tr(*env_, "BACKGROUND", "背景"), std::nullopt, 260, 2 * 54 - 8);
+        auto popover = std::make_unique<d::Popover>(*env_, tr(*env_, "BACKGROUND", "Background"), std::nullopt, 260, 2 * 54 - 8);
         const auto changed = [this] {
             pendingMenuEvent_ = ProjectionChromeEvent::backgroundChanged;
             refresh();
             if (services_.backgroundChanged) services_.backgroundChanged();
         };
-        auto& darkness = adjustment(popover->builder(), "darkness", tr(*env_, "Darkness", "背景深度"), model_->darkness() * 100, 0, 100, d::ValueFormat::percent,
+        auto& darkness = adjustment(popover->builder(), "darkness", tr(*env_, "Darkness", "Darkness"), model_->darkness() * 100, 0, 100, d::ValueFormat::percent,
             [this, changed](double value) { model_->setDarkness(value / 100); changed(); });
-        auto& blur = adjustment(popover->builder(), "blur", tr(*env_, "Blur", "模糊"), model_->blur() * 100, 0, 100, d::ValueFormat::percent,
+        auto& blur = adjustment(popover->builder(), "blur", tr(*env_, "Blur", "Blur"), model_->blur() * 100, 0, 100, d::ValueFormat::percent,
             [this, changed](double value) { model_->setBlur(value / 100); changed(); });
         d::Slider* sliders[]{&darkness, &blur};
         popover = sliderPopover({}, sliders, std::move(popover));
@@ -196,7 +196,7 @@ void ProjectionWorkspaceChrome::perform(std::string_view action) {
     if (action == "media") {
         // "Choose in Finder" is the File Explorer chooser on Windows.
         showMenu("media", {item("finder", std::string(core::translated(core::chooseInFileExplorer, env_->language))),
-            item("shelf", tr(*env_, "Choose from Shelf", "从暂存架选择"))}, "media", [this](const d::Menu::Item& picked) {
+            item("shelf", tr(*env_, "Choose from Shelf", "Choose from Shelf"))}, "media", [this](const d::Menu::Item& picked) {
             const bool shelf = picked.id == "shelf";
             closePopup();
             if (shelf) chooseShelf(); else if (services_.chooseFinder) services_.chooseFinder();
@@ -240,12 +240,12 @@ std::unique_ptr<d::Popover> ProjectionWorkspaceChrome::sliderPopover(std::string
 }
 // showClearConfirmation (:312-327).
 void ProjectionWorkspaceChrome::showClearConfirmation() {
-    auto popover = std::make_unique<d::Popover>(*env_, tr(*env_, "CLEAR ALL", "清空"), std::nullopt, 280, 18 + 12 + 26);
+    auto popover = std::make_unique<d::Popover>(*env_, tr(*env_, "CLEAR ALL", "Clear"), std::nullopt, 280, 18 + 12 + 26);
     auto& b = popover->builder();
-    auto& text = d::makeText(b, "clear.text", tr(*env_, "Clear drawings and media?", "清空绘画和媒体？"),
+    auto& text = d::makeText(b, "clear.text", tr(*env_, "Clear drawings and media?", "Clear drawings and media?"),
         d::TextStyle{12.5, d::FontWeight::regular, env_->palette.token(d::ThemeToken::menuText)}, {0, 2, 256, 12.5});
-    auto& cancel = b.make<d::Button>("clear:cancel", tr(*env_, "Cancel", "取消"), std::nullopt, d::Button::Kind::secondary, d::Button::Height::compact);
-    auto& confirm = b.make<d::Button>("clear:confirm", tr(*env_, "Clear all", "清空"), d::Icon::trash, d::Button::Kind::primary, d::Button::Height::compact);
+    auto& cancel = b.make<d::Button>("clear:cancel", tr(*env_, "Cancel", "Cancel"), std::nullopt, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& confirm = b.make<d::Button>("clear:confirm", tr(*env_, "Clear all", "Clear"), d::Icon::trash, d::Button::Kind::primary, d::Button::Height::compact);
     confirm.place({256 - confirm.preferredWidth(), 30});
     cancel.place({confirm.layer().frame().x - 8 - cancel.preferredWidth(), 30});
     cancel.onActivate = [this] { closePopup(); };
@@ -263,7 +263,7 @@ void ProjectionWorkspaceChrome::clearContent() {
 // supported and available; no entries at all shows the message instead.
 void ProjectionWorkspaceChrome::chooseShelf() {
     const auto choices = services_.shelfChoices ? services_.shelfChoices() : std::vector<NotesShelfChoice>{};
-    if (choices.empty()) { showMessage(tr(*env_, "The shelf has no images or videos", "暂存架中没有图片或视频")); return; }
+    if (choices.empty()) { showMessage(tr(*env_, "The shelf has no images or videos", "The shelf has no images or videos")); return; }
     std::vector<d::Menu::Item> items;
     for (const auto& choice : choices) items.push_back(item(choice.id, choice.title, choice.supported && choice.available));
     showMenu("shelf", std::move(items), "media", [this](const d::Menu::Item& picked) {

@@ -121,7 +121,7 @@ struct NowPlayingAdapterLineBuffer {
 /// is bundled source-built MediaRemoteAdapter (BSD-3-Clause), hosted by the OS
 /// Perl interpreter for macOS compatibility. No repeated get/spawn polling.
 final class NowPlayingAdapter {
-    private let queue = DispatchQueue(label: "EndfieldHUD.NowPlayingAdapter", qos: .utility)
+    private let queue = DispatchQueue(label: "Aster.NowPlayingAdapter", qos: .utility)
     private let lock = NSLock()
     private var state = NowPlayingAdapterState()
     private var process: Process?

@@ -73,7 +73,7 @@ final class WorldMapSurface {
     private var contentsScale: CGFloat = 2
     private var drag: (start: CGPoint, camera: WorldMapViewport, moved: Bool)?
     private var relievedPaintCount = 0
-    private static let loaderQueue = DispatchQueue(label: "EndfieldHUD.world-map", qos: .utility)
+    private static let loaderQueue = DispatchQueue(label: "Aster.world-map", qos: .utility)
     private static var cachedTerrain: Result<WorldMapTerrain, Error>?
     private static var cachedCountries: Result<WorldMapCountries, Error>?
 
@@ -248,11 +248,11 @@ final class WorldMapSurface {
                 guard let self else { return }
                 switch terrain {
                 case .success(let data): self.terrain = data
-                case .failure: self.onError?(L10n.text("Terrain data could not be loaded", "无法载入地形数据"))
+                case .failure: self.onError?(L10n.text("Terrain data could not be loaded"))
                 }
                 switch countries {
                 case .success(let data): self.countries = data
-                case .failure: self.onError?(L10n.text("Country shapes could not be loaded", "无法载入地图轮廓"))
+                case .failure: self.onError?(L10n.text("Country shapes could not be loaded"))
                 }
                 self.raster.setData(terrain: self.terrain, countries: self.countries)
             }

@@ -85,10 +85,8 @@ struct ProfileCanvasServices {
 // Issue #17's Windows-only menu item and toast (the Mac rows say "Mac" and
 // stay out of the generated catalog). The wording is not yet confirmed:
 // change it here only.
-inline constexpr core::TranslationEntry useWindowsAccountInfo{"Use Windows account info", "使用 Windows 账户信息", "使用 Windows 帳號資訊",
-    "Windows のアカウント情報を使用", "Windows 계정 정보 사용"};
-inline constexpr core::TranslationEntry windowsAccountInfoToast{"Windows account info", "已使用 Windows 账户信息", "已使用 Windows 帳號資訊",
-    "Windows のアカウント情報を使用しました", "Windows 계정 정보 사용됨"};
+inline constexpr core::TranslationEntry useWindowsAccountInfo{"Use Windows account info", "Use Windows account info", "Use Windows account info", "Use Windows account info", "Use Windows account info"};
+inline constexpr core::TranslationEntry windowsAccountInfoToast{"Windows account info", "Windows account info", "Windows account info", "Windows account info", "Windows account info"};
 
 class ProfileCanvas final : public design::Canvas {
 public:

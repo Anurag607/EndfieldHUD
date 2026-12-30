@@ -218,8 +218,8 @@ final class HUDNotesInteraction: NSObject, NSTextViewDelegate {
             text.textStorage?.addAttribute(.paragraphStyle, value: paragraph, range: NSRange(location: 0, length: (text.string as NSString).length))
         }
         text.delegate = self
-        text.setAccessibilityLabel(next.multiline ? L10n.text("Edit text note", "编辑文字便笺") : L10n.text("Edit checklist item", "编辑待办事项"))
-        text.setAccessibilityHelp(L10n.text("Escape or Command-Return saves. Text notes support multiple lines", "按 Esc 或 Command-Return 保存。文字便笺支持多行"))
+        text.setAccessibilityLabel(next.multiline ? L10n.text("Edit text note") : L10n.text("Edit checklist item"))
+        text.setAccessibilityHelp(L10n.text("Escape or Command-Return saves. Text notes support multiple lines"))
         text.onFinish = { [weak self] in self?.finishEditing() }
         text.onToggle = { [weak self] in self?.onToggle?() }
         text.onEscape = { [weak self] in
@@ -324,7 +324,7 @@ final class HUDNotesInteraction: NSObject, NSTextViewDelegate {
         if drawing { style.color = NotesRGBA(workspace.currentDrawingColor) }
         if let editor { style = NotesFormattingEditor.style(in: editor, scale: editorScale, defaultColor: ink) }
         let popup = NotesDesktopPopup(kind: kind, style: style, defaultColor: ink,
-                                      colorTitle: drawing ? L10n.text("PEN COLOR", "画笔颜色") : L10n.text("TEXT COLOR", "文字颜色"),
+                                      colorTitle: drawing ? L10n.text("PEN COLOR", "Pen color") : L10n.text("TEXT COLOR"),
                                       env: workspace.env)
         popup.takesFocus = editor == nil
         formatting = popup; formattingNoteID = noteID
@@ -469,8 +469,8 @@ final class HUDNotesInteraction: NSObject, NSTextViewDelegate {
         guard active, chooser == nil, let window = host?.window else { return }
         finishEditing(); onLock?()
         let panel = NSOpenPanel()
-        panel.title = L10n.text("Add image/video notes", "添加图片/视频便笺")
-        panel.prompt = L10n.text("Add media", "添加媒体")
+        panel.title = L10n.text("Add image/video notes")
+        panel.prompt = L10n.text("Add media")
         if #available(macOS 11.0, *) { panel.allowedContentTypes = [.image, .movie] }
         else { panel.allowedFileTypes = NotesMediaFactory.supportedFileExtensions }
         panel.canChooseDirectories = false

@@ -249,7 +249,7 @@ bool SanityGaugeModel::renderTooltip() {
     // Korean takes ":" like English.
     using L=core::Language;
     const auto colon=language_==L::simplifiedChinese||language_==L::traditionalChinese||language_==L::japanese?"：":":";
-    const auto first=core::localized("Next recovery","下次回复",language_)+colon,second=core::localized("Full recovery","全部回复",language_)+colon;
+    const auto first=core::localized("Next recovery","Next recovery",language_)+colon,second=core::localized("Full recovery","Full recovery",language_)+colon;
     const auto next=gaugeCountdown(sanity_->nextRecoveryAt,date_,false),full=gaugeCountdown(sanity_->fullRecoveryAt,date_,true);
     char scaleText[32];std::snprintf(scaleText,sizeof scaleText,"%.17g",scale_);
     const auto key=first+"|"+second+"|"+next+"|"+full+"|"+scaleText+"|"+(sanity_->refreshAvailable?"1":"0")+"|"+(sanity_->isRefreshing?"1":"0");
@@ -300,13 +300,13 @@ std::vector<GaugeAction> SanityGaugeModel::accessibleActions(core::Language lang
     if(!isInteractive()) return {};
     std::vector<GaugeAction> actions{{"toggle",label_,bounds,true}};
     const auto popover=popoverRect(),refresh=tooltip_.layout.refresh();
-    if(open_) actions.push_back({"refresh",core::localized("Refresh","刷新",language),{refresh.x+popover.x,refresh.y+popover.y,refresh.width,refresh.height},
+    if(open_) actions.push_back({"refresh",core::localized("Refresh","Refresh",language),{refresh.x+popover.x,refresh.y+popover.y,refresh.width,refresh.height},
         sanity_->refreshAvailable&&!sanity_->isRefreshing});
     return actions;
 }
 std::optional<std::string> SanityGaugeModel::accessibilityValue(core::Language language) const {
     if(!open_||!sanity_) return std::nullopt;
-    return core::localized("Next recovery","下次回复",language)+" "+tooltip_.text[2]+"; "+core::localized("Full recovery","全部回复",language)+" "+tooltip_.text[3];
+    return core::localized("Next recovery","Next recovery",language)+" "+tooltip_.text[2]+"; "+core::localized("Full recovery","Full recovery",language)+" "+tooltip_.text[3];
 }
 std::optional<Time> SanityGaugeModel::nextTooltipChange() const {
     if(!open_||!sanity_) return std::nullopt;

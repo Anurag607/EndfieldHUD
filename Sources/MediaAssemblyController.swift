@@ -20,7 +20,7 @@ final class MediaAssemblyController {
     var onChange: (() -> Void)?
     var onEvent: ((String) -> Void)?
     private let engine = MediaAssemblyEngine()
-    private let queue = DispatchQueue(label: "EndfieldHUD.MediaAssembly", qos: .utility)
+    private let queue = DispatchQueue(label: "Aster.MediaAssembly", qos: .utility)
     private var active = false
     private var importGeneration = 0, previewGeneration = 0, playerGeneration = 0
     private var working = false, preparingPlayer = false, wantsPlayback = false
@@ -176,7 +176,7 @@ final class MediaAssemblyController {
                     self.playerAccess = pair.1
                     let player = AVPlayer(playerItem: pair.0); self.player = player
                     player.actionAtItemEnd = .pause
-                    self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: pair.0, queue: .main) { [weak self] _ in
+                    self.endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: pair.0, queue: .main) { [weak self] _ in
                         guard let self else { return }; self.wantsPlayback = false; self.isPlaying = false; self.removeTimeObserver(); self.requestPreview(); self.onChange?()
                     }
                     self.beginPlayback(player)

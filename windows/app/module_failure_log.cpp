@@ -27,7 +27,7 @@ ModuleFailure startFailure(std::string_view owner, const std::exception& e) {
     return {std::string(owner), typeid(e).name(), "start", failureMessage(e.what()), stage.empty() ? "start [" + std::string(owner) + "]" : std::string(stage)};
 }
 std::string failureLine(const ModuleFailure& f) {
-    return "EndfieldHUD module " + f.owner + (f.operation == "start" ? " could not start (" + f.what + ")" : " was disabled after a " + f.what + " during " + f.operation) +
+    return "Aster module " + f.owner + (f.operation == "start" ? " could not start (" + f.what + ")" : " was disabled after a " + f.what + " during " + f.operation) +
         (f.message.empty() ? std::string() : ": " + f.message) + " (" + f.stage + ")\n";
 }
 std::string budgetLines(const FailureBudgets& b) {

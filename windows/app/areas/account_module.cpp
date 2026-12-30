@@ -1014,7 +1014,7 @@ private:
         step.check(!w.host.queued() && !w.host.activeRequests() && !owner_->activeRequests(), "No account work is pending between steps");
 #ifdef EHUD_ACCOUNT_WEBVIEW2_NOTICES
         if (step.cycle == 0) {
-            // The static WebView2 loader is in EndfieldHUD.exe: its licence
+            // The static WebView2 loader is in Aster.exe: its licence
             // and notices are staged in the verified package.
             const auto starts = [](const fs::path& file, std::string_view text) {
                 const auto bytes = file.empty() ? std::nullopt : ehud::data::detail::readFile(file, 64 * 1024);

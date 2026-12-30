@@ -6,16 +6,16 @@ import QuartzCore
 struct HUDAccountPresentation: Equatable {
     enum Region: String, CaseIterable {
         case china, global
-        var title: String { self == .china ? L10n.text("Mainland China", "国服") : L10n.text("Global", "国际服") }
+        var title: String { self == .china ? L10n.text("Mainland China") : L10n.text("Global") }
     }
     enum HeaderMode: String, CaseIterable {
         // Hiding the gauge is Display > HUD elements > Show Sanity (1.3.1).
         case workMode, endfield, arknights
         var title: String {
             switch self {
-            case .workMode: return L10n.text("Work Mode", "工作模式")
-            case .endfield: return L10n.text("Arknights: Endfield", "明日方舟：终末地")
-            case .arknights: return L10n.text("Arknights", "明日方舟")
+            case .workMode: return L10n.text("Work Mode")
+            case .endfield: return L10n.text("Arknights: Endfield")
+            case .arknights: return L10n.text("Arknights")
             }
         }
     }
@@ -24,12 +24,12 @@ struct HUDAccountPresentation: Equatable {
         case name, tag, uid, awakening, levels, counts
         var title: String {
             switch self {
-            case .name: return L10n.text("Game name", "游戏名称")
-            case .tag: return L10n.text("# number", "# 编号")
+            case .name: return L10n.text("Game name")
+            case .tag: return L10n.text("# number")
             case .uid: return "UID"
-            case .awakening: return L10n.text("Awakening date", "苏醒日期")
-            case .levels: return L10n.text("Levels", "等级")
-            case .counts: return L10n.text("Collection counts", "收集数量")
+            case .awakening: return L10n.text("Awakening date")
+            case .levels: return L10n.text("Levels")
+            case .counts: return L10n.text("Collection counts")
             }
         }
     }
@@ -101,18 +101,18 @@ final class HUDAccountCanvas: HUDDesignCanvas {
             navigate(dx: value.region == .global ? 1 : -1)
         } else if old.isLinked != value.isLinked {
             navigate(dx: value.isLinked ? 1 : -1)
-            if value.isLinked { toast(icon: .link2, "Account linked", "账户已绑定", detail: value.region.title) }
-            else if awaitingUnlink { toast(icon: .x, "Disconnected", "已断开连接") }
+            if value.isLinked { toast(icon: .link2, "Account linked", "Account linked", detail: value.region.title) }
+            else if awaitingUnlink { toast(icon: .x, "Disconnected", "Disconnected") }
             awaitingUnlink = false; awaitingRefresh = false
         } else if structure != renderedStructure { rerender() } else { binders.forEach { $0() } }
         if awaitingRefresh, old.status == .refreshing, value.status != .refreshing {
             awaitingRefresh = false
             if value.status == .connected {
-                toast(icon: .refresh, "Sanity refreshed", "理智已刷新", detail: sanityPresentation.map { "\($0.current) / \($0.maximum)" })
+                toast(icon: .refresh, "Sanity refreshed", "Sanity refreshed", detail: sanityPresentation.map { "\($0.current) / \($0.maximum)" })
             }
         }
         if isActive, value.statusMessage != old.statusMessage, !value.statusMessage.isEmpty {
-            toast(icon: .warn, "Notice", "提示", detail: value.statusMessage)
+            toast(icon: .warn, "Notice", "Notice", detail: value.statusMessage)
         }
         updateClock()
     }
@@ -154,22 +154,22 @@ final class HUDAccountCanvas: HUDDesignCanvas {
         var actions: [HUDControl] = []
         if p.isLinked {
             if p.needsReconnect {
-                let reconnect = HUDButton(id: "reconnect", title: L10n.text("Reconnect", "重新连接"), icon: .link2, kind: .primary, size: .small, env: env)
+                let reconnect = HUDButton(id: "reconnect", title: L10n.text("Reconnect"), icon: .link2, kind: .primary, size: .small, env: env)
                 reconnect.place(at: .zero)
                 reconnect.onActivate = { [weak self] in guard let self else { return }; self.onAction?(.connect(self.presentation.region)) }
                 bind { [weak reconnect] p in reconnect?.isEnabled = !p.busy }
                 actions.append(reconnect)
             }
-            let disconnect = HUDButton(id: "disconnect", title: L10n.text("Disconnect", "解除绑定"), icon: .x, kind: .secondary, size: .small, env: env)
+            let disconnect = HUDButton(id: "disconnect", title: L10n.text("Disconnect"), icon: .x, kind: .secondary, size: .small, env: env)
             disconnect.place(at: .zero)
             disconnect.onActivate = { [weak self] in self?.confirmDisconnect() }
             bind { [weak disconnect] p in disconnect?.isEnabled = !p.busy }
             actions.append(disconnect)
         }
-        header.configure(crumbs: ["ACCOUNT"], code: "MOD-16", title: HUDModuleTitle("Account", "账户绑定"),
+        header.configure(crumbs: ["ACCOUNT"], code: "MOD-16", title: HUDModuleTitle("Account", "Account"),
                          counter: p.isLinked ? "LINKED" : "OFFLINE", showsBack: false, actions: actions)
         let regions = HUDAccountPresentation.Region.allCases
-        let segmented = HUDSegmentedControl(id: "region", label: L10n.text("Region", "地区"), options: regions.map(\.title),
+        let segmented = HUDSegmentedControl(id: "region", label: L10n.text("Region"), options: regions.map(\.title),
                                             selectedIndex: regions.firstIndex(of: p.region) ?? 0, width: HUDMetric.box.width, env: env)
         segmented.onChange = { [weak self] index in
             guard let self, regions.indices.contains(index), regions[index] != self.presentation.region else { return }
@@ -189,9 +189,9 @@ final class HUDAccountCanvas: HUDDesignCanvas {
 
     private func buildOffline(_ page: HUDDesignPage, top: CGFloat) {
         let size = CGSize(width: HUDMetric.box.width, height: 250), reserved: CGFloat = 16 + 40
-        let panel = HUDEmptyState.make(title: L10n.text("NOT LINKED", "未绑定"), subtitle: L10n.text("Hypergryph account", "鹰角网络通行证"),
+        let panel = HUDEmptyState.make(title: L10n.text("NOT LINKED"), subtitle: L10n.text("Hypergryph account"),
                                        size: size, reserving: reserved, env: env)
-        let connect = HUDButton(id: "connect", title: L10n.text("Connect", "绑定账户"), icon: .link2, kind: .primary, size: .large, env: env)
+        let connect = HUDButton(id: "connect", title: L10n.text("Connect"), icon: .link2, kind: .primary, size: .large, env: env)
         let y = HUDEmptyState.textBottom(size: size, subtitle: true, reserving: reserved) + 16
         connect.place(at: CGPoint(x: ((size.width - connect.preferredWidth) / 2).rounded(), y: y))
         connect.onActivate = { [weak self] in guard let self else { return }; self.onAction?(.connect(self.presentation.region)) }
@@ -212,27 +212,27 @@ final class HUDAccountCanvas: HUDDesignCanvas {
         page.add(readout.plate)
         var y = top + readout.layer.bounds.height + 8
         // Rows: game role, header display, sync with refresh.
-        let role = dropdown("role", L10n.text("Game role", "游戏角色"), width: 240) { [weak self] anchor in self?.openRoleMenu(anchor) }
+        let role = dropdown("role", L10n.text("Game role"), width: 240) { [weak self] anchor in self?.openRoleMenu(anchor) }
         bind { [weak role] p in
-            role?.setValue(p.roles.first { $0.id == p.selectedRoleID }?.title ?? L10n.text("Choose account", "选择账户"))
+            role?.setValue(p.roles.first { $0.id == p.selectedRoleID }?.title ?? L10n.text("Choose account"))
             role?.isEnabled = !p.roles.isEmpty && !p.busy
         }
-        let headerMode = dropdown("header", L10n.text("Header display", "顶部显示")) { [weak self] anchor in self?.openHeaderMenu(anchor) }
+        let headerMode = dropdown("header", L10n.text("Header display")) { [weak self] anchor in self?.openHeaderMenu(anchor) }
         bind { [weak headerMode] p in headerMode?.setValue(p.headerMode.title) }
-        let refresh = HUDIconButton(id: "refresh", label: L10n.text("Refresh", "刷新"), icon: .refresh, env: env)
+        let refresh = HUDIconButton(id: "refresh", label: L10n.text("Refresh"), icon: .refresh, env: env)
         refresh.onActivate = { [weak self] in
             guard let self, !self.presentation.busy else { return }
             self.awaitingRefresh = true
             self.onAction?(.refresh)
         }
         bind { [weak refresh] p in refresh?.isEnabled = !p.busy && !p.needsReconnect }
-        let sync = HUDToggle(id: "syncProfile", label: L10n.text("Sync personal profile", "同步个人名片"), isOn: presentation.syncProfile, env: env)
+        let sync = HUDToggle(id: "syncProfile", label: L10n.text("Sync personal profile"), isOn: presentation.syncProfile, env: env)
         sync.onChange = { [weak self] on in self?.onAction?(.setSyncProfile(on)) }
         bind { [weak sync] p in sync?.setOn(p.syncProfile, animated: true) }
         let rows = [
-            row("role", L10n.text("Game role", "游戏角色"), [role.layer]),
-            row("header", L10n.text("Header display", "顶部显示"), [headerMode.layer]),
-            row("sync", L10n.text("Sync personal profile", "同步个人名片"), [refresh.layer, sync.layer],
+            row("role", L10n.text("Game role"), [role.layer]),
+            row("header", L10n.text("Header display"), [headerMode.layer]),
+            row("sync", L10n.text("Sync personal profile"), [refresh.layer, sync.layer],
                 sublabel: presentation.lastSync.isEmpty ? nil : presentation.lastSync)
         ]
         if let syncRow = rows.last { bind { [weak syncRow] p in if !p.lastSync.isEmpty { syncRow?.setSublabel(p.lastSync) } } }
@@ -251,7 +251,7 @@ final class HUDAccountCanvas: HUDDesignCanvas {
             bind { [weak chip] p in chip?.setOn(p.syncFields.contains(field)) }
             chipControls.append(chip)
         }
-        let avatar = AccountChip(id: "field:avatar", title: L10n.text("Avatar", "头像"), isOn: presentation.syncAvatar, env: env)
+        let avatar = AccountChip(id: "field:avatar", title: L10n.text("Avatar"), isOn: presentation.syncAvatar, env: env)
         avatar.onToggle = { [weak self] on in self?.onAction?(.setSyncAvatar(on)) }
         bind { [weak avatar] p in avatar?.setOn(p.syncAvatar) }
         chipControls.append(avatar)
@@ -277,8 +277,8 @@ final class HUDAccountCanvas: HUDDesignCanvas {
     }
 
     private func confirmDisconnect() {
-        confirm(HUDConfirmRequest(id: "disconnect", title: L10n.text("Disconnect this account?", "解除此账户绑定？"),
-                                  message: presentation.region.title, confirmTitle: L10n.text("Disconnect", "解除绑定"),
+        confirm(HUDConfirmRequest(id: "disconnect", title: L10n.text("Disconnect this account?"),
+                                  message: presentation.region.title, confirmTitle: L10n.text("Disconnect"),
                                   danger: true, icon: .x)) { [weak self] in
             guard let self, self.presentation.isLinked else { return }
             self.awaitingUnlink = true
@@ -291,8 +291,8 @@ final class HUDAccountCanvas: HUDDesignCanvas {
         let value = sanityPresentation
         let next = HUDAccountGauge.countdown(until: value?.nextRecoveryAt, at: now(), hours: true)
         let full = HUDAccountGauge.countdown(until: value?.fullRecoveryAt, at: now(), hours: true)
-        context.toast(HUDToastRequest(icon: .bolt, title: L10n.text("Next \(next)", "下次回复 \(next)"),
-                                      caption: L10n.text("All recovered \(full)", "全部回复 \(full)")))
+        context.toast(HUDToastRequest(icon: .bolt, title: L10n.text("Next \(next)"),
+                                      caption: L10n.text("All recovered \(full)")))
     }
 
     private func openRoleMenu(_ anchor: HUDControl) {
@@ -365,7 +365,7 @@ private final class SanityReadout {
         let height = Self.height
         let sanity = Self.statPlate(CGSize(width: sanityWidth, height: height), env: env)
         let recovery = Self.statPlate(CGSize(width: recoveryWidth, height: height), env: env)
-        plate = HUDControl(id: "sanity", label: L10n.text("Sanity", "理智"), env: env, layer: sanity)
+        plate = HUDControl(id: "sanity", label: L10n.text("Sanity"), env: env, layer: sanity)
         cells = HUDCells(count: 24, width: sanityWidth - 24, capacity: true, height: 8, env: env)
         HUDMotion.perform {
             layer.bounds = CGRect(x: 0, y: 0, width: sanityWidth + 10 + recoveryWidth, height: height)
@@ -425,7 +425,7 @@ private final class SanityReadout {
             full.text = fullText
         }
         cells.set(filled: state.2, animated: !first)
-        plate.label = L10n.text("Sanity", "理智") + " " + current + " " + limit
+        plate.label = L10n.text("Sanity") + " " + current + " " + limit
         env.applyScale(to: number); env.applyScale(to: maximum)
     }
 }

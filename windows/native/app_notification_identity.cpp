@@ -50,7 +50,7 @@ void ordinaryFile(File&file,PCWSTR path,DWORD access=FILE_READ_ATTRIBUTES,DWORD 
 void actualPaths(const AppNotificationIdentity&i){File exe;const auto path=wide(i.executable);ordinaryFile(exe,path.c_str());const auto directory=wide(i.workingDirectory);const auto attributes=GetFileAttributesW(directory.c_str());need(attributes!=INVALID_FILE_ATTRIBUTES&&(attributes&FILE_ATTRIBUTE_DIRECTORY)&&!(attributes&FILE_ATTRIBUTE_REPARSE_POINT));}
 struct Variant{PROPVARIANT value{};~Variant(){PropVariantClear(&value);}};
 void stringValue(PROPVARIANT&v,const std::wstring&s){v.vt=VT_LPWSTR;v.pwszVal=static_cast<PWSTR>(CoTaskMemAlloc((s.size()+1)*sizeof(wchar_t)));if(!v.pwszVal)throw std::bad_alloc{};std::copy(s.begin(),s.end(),v.pwszVal);v.pwszVal[s.size()]=0;}
-// GetModuleFileNameW keeps an 8.3 spelling when EndfieldHUD.exe was started
+// GetModuleFileNameW keeps an 8.3 spelling when Aster.exe was started
 // through one, while the Shell stores a shortcut's target with long names:
 // both sides are expanded with GetLongPathNameW (unchanged when that fails)
 // and compared ordinally without case, as NTFS names are.

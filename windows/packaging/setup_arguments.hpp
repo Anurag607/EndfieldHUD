@@ -1,15 +1,15 @@
 #pragma once
-// Command line of EndfieldHUD-Setup.exe and uninstall.exe (portable).
+// Command line of Aster-Setup.exe and uninstall.exe (portable).
 //
-//   EndfieldHUD-Setup.exe [--quiet] [--launch-at-login on|off] [--open]
+//   Aster-Setup.exe [--quiet] [--launch-at-login on|off] [--open]
 //                         [--allow-downgrade] [--verify-payload] [--result <file>]
 //   uninstall.exe         [--quiet] [--remove-user-data] [--result <file>]
 //
 // --quiet (also /quiet, /S) shows no window. Without --launch-at-login the
 // app's saved preference is kept. --remove-user-data is the explicit consent
-// to delete the EndfieldHUD data root; nothing else ever touches user data.
+// to delete the Aster data root; nothing else ever touches user data.
 //
-// Isolation (tests): --test-registry Software\EndfieldHUD-Test-<id> moves every
+// Isolation (tests): --test-registry Software\Aster-Test-<id> moves every
 // registry value (uninstall entry, Run, StartupApproved, Classes) below that
 // private HKCU subtree and REQUIRES --install-root, --programs-folder and
 // --data-base (temporary folders). Only then are --work-folder (the

@@ -55,9 +55,9 @@ AppNotificationIdentity currentCalendarNotificationIdentity() {
     std::wstring executable(MAX_PATH, L'\0');
     for (;;) {
         const auto length = GetModuleFileNameW(nullptr, executable.data(), static_cast<DWORD>(executable.size()));
-        if (!length) throw std::system_error(static_cast<int>(GetLastError()), std::system_category(), "Locate EndfieldHUD.exe");
+        if (!length) throw std::system_error(static_cast<int>(GetLastError()), std::system_category(), "Locate Aster.exe");
         if (length < executable.size()) { executable.resize(length); break; }
-        if (executable.size() >= 32768) throw std::runtime_error("EndfieldHUD.exe path exceeds the Windows path limit");
+        if (executable.size() >= 32768) throw std::runtime_error("Aster.exe path exceeds the Windows path limit");
         executable.resize(executable.size() * 2);
     }
     return calendarNotificationIdentity(utf8(executable), currentUserProgramsFolder());

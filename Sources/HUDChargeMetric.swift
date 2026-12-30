@@ -9,11 +9,11 @@ enum HUDChargeMetric: String, Codable, CaseIterable {
 
     var title: String {
         switch self {
-        case .battery: return L10n.text("Battery", "电池")
-        case .ram: return L10n.text("RAM", "RAM")
+        case .battery: return L10n.text("Battery", "BATTERY")
+        case .ram: return L10n.text("RAM")
         case .cpu: return "CPU"
-        case .network: return L10n.text("Network", "网络")
-        case .disk: return L10n.text("Disk", "磁盘")
+        case .network: return L10n.text("Network")
+        case .disk: return L10n.text("Disk", "DISK")
         case .gpu: return "GPU"
         }
     }
@@ -33,7 +33,7 @@ struct HUDChargeMetricReading: Equatable {
 
     static func resolve(metric: HUDChargeMetric, battery: BatterySnapshot,
                         telemetry: SystemActivitySnapshot?) -> HUDChargeMetricReading {
-        let unavailable = L10n.text("Unavailable", "不可用")
+        let unavailable = L10n.text("Unavailable")
         switch metric {
         case .battery:
             let capacity = battery.hasBattery ? battery.capacity : nil
@@ -68,12 +68,12 @@ struct HUDChargeMetricReading: Equatable {
                         accessibilityValue: metric.title + ": " + (percent == nil ? unavailable : value))
         case .network:
             return rates(first: telemetry?.uploadBytesPerSecond, second: telemetry?.downloadBytesPerSecond,
-                         trailing: "↑/↓", firstName: L10n.text("Upload ", "上传 "),
-                         secondName: L10n.text("Download ", "下载 "))
+                         trailing: "↑/↓", firstName: L10n.text("Upload "),
+                         secondName: L10n.text("Download "))
         case .disk:
             return rates(first: telemetry?.diskReadBytesPerSecond, second: telemetry?.diskWriteBytesPerSecond,
-                         trailing: "R/W", firstName: L10n.text("Read ", "读取 "),
-                         secondName: L10n.text("Write ", "写入 "))
+                         trailing: "R/W", firstName: L10n.text("Read "),
+                         secondName: L10n.text("Write "))
         }
     }
 
@@ -87,7 +87,7 @@ struct HUDChargeMetricReading: Equatable {
         while index < units.count - 1 && largest / divisor >= 1000 { index += 1; divisor *= 1000 }
         let a = first.map { decimal($0 / divisor, keepingFraction: true) } ?? "—"
         let b = second.map { decimal($0 / divisor, keepingFraction: true) } ?? "—"
-        let unit = units[index], unavailable = L10n.text("Unavailable", "不可用")
+        let unit = units[index], unavailable = L10n.text("Unavailable")
         return Self(primary: a, secondary: "/" + b, unit: unit, trailing: trailing, progress: nil,
                     accessibilityValue: firstName + (first == nil ? unavailable : a + " " + unit)
                         + ", " + secondName + (second == nil ? unavailable : b + " " + unit))

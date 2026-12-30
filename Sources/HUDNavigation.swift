@@ -1169,7 +1169,7 @@ final class HUDNavigationEntry {
         let scale = contentsScale.isFinite && contentsScale > 0 ? max(1, min(8, contentsScale)) : 2
         withoutActions {
             self.updateTitle()
-            self.subtitle.string = self.module == .power ? L10n.text("Device Battery", "设备电量") : ""
+            self.subtitle.string = self.module == .power ? L10n.text("Device Battery") : ""
             self.applyColors()
             self.layer.contentsScale = HUDRenderScale.contentScale(for: self.layer, baseScale: scale)
             for item in [self.faceLayer, self.contentClip, self.contentLayer, self.hoverLight, self.connectors, self.side, self.plate, self.inset, self.bevel, self.marker, self.icon, self.appIcon, self.title, self.subtitle, self.bottomStripe, self.bottomTechnical] {
@@ -1208,7 +1208,7 @@ final class HUDNavigationEntry {
         let hasTwoLines = (!L10n.isCJK && (module == .fileShelf || module == .clipboard))
             || (L10n.isCJK && !L10n.isChinese && module == .fileShelf)
         if hasTwoLines {
-            if japanese { text = "一時ファイル\nシェルフ" }
+            if japanese { text = "Temporary File\nShelf" }
             else if !L10n.isCJK { text = module == .fileShelf ? "Temporary\nFile Shelf" : "Clipboard\nCache" }
             size = 9.5
             title.frame = CGRect(x: 7, y: 39, width: rect.width - 14, height: 29)

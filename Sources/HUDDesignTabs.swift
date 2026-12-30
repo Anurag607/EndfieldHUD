@@ -1,7 +1,7 @@
 import AppKit
 import QuartzCore
 
-/// The 行动手册 tab bar (spec §2.9): Q / E keycap labels at both ends, a yellow
+/// The field manual tab bar (spec §2.9): Q / E keycap labels at both ends, a yellow
 /// active tab that rises 3 px and opens from the centre, separators hidden
 /// around it, an underline below it and an optional orange news diamond.
 final class HUDTabs {

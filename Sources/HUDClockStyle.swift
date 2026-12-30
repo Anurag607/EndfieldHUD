@@ -7,11 +7,11 @@ enum HUDClockStyle: String, Codable, CaseIterable {
     /// The one source of the styles' names (Settings > Display).
     var title: String {
         switch self {
-        case .digital: return L10n.text("Digital", "数字")
-        case .split: return L10n.text("Split", "分栏")
-        case .dial: return L10n.text("Dial", "表盘")
-        case .rail: return L10n.text("Rail", "轨道")
-        case .stacked: return L10n.text("Stacked", "堆叠")
+        case .digital: return L10n.text("Digital")
+        case .split: return L10n.text("Split")
+        case .dial: return L10n.text("Dial")
+        case .rail: return L10n.text("Rail")
+        case .stacked: return L10n.text("Stacked")
         }
     }
     func advanced(_ direction: Int) -> Self {

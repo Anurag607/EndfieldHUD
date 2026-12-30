@@ -147,7 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let identifier = Bundle.main.bundleIdentifier,
            let existing = NSRunningApplication.runningApplications(withBundleIdentifier: identifier)
             .first(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }) {
-            existing.activate(options: [.activateIgnoringOtherApps])
+            existing.activate(options: [])
             NSApp.terminate(nil)
             return
         }
@@ -439,7 +439,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusFileDropView = dropView
         }
         updateApplicationIcon()
-        item.button?.setAccessibilityLabel("EndfieldHUD")
+        item.button?.setAccessibilityLabel("Aster")
         let menu = NSMenu()
         // Native menu chrome; its titles in the HUD's faces for this language.
         menu.font = HUDFontResolver.nsFont(size: NSFont.menuFont(ofSize: 0).pointSize)
@@ -448,7 +448,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(batteryMenuItem)
         menu.addItem(.separator())
         let summon = store.configuration.summonShortcut
-        let power = NSMenuItem(title: L10n.text("Open overlay", "打开浮层"), action: #selector(openSystemOverlay(_:)), keyEquivalent: summon.menuKeyEquivalent)
+        let power = NSMenuItem(title: L10n.text("Open overlay"), action: #selector(openSystemOverlay(_:)), keyEquivalent: summon.menuKeyEquivalent)
         power.keyEquivalentModifierMask = summon.modifiers.appKitValue
         power.target = self
         menu.addItem(power)
@@ -457,22 +457,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         workMenuItem.action = #selector(openWorkMode(_:))
         updateWorkMenu()
         menu.addItem(workMenuItem)
-        let settings = NSMenuItem(title: L10n.text("Settings…", "设置…"), action: #selector(showPreferences(_:)), keyEquivalent: ",")
+        let settings = NSMenuItem(title: L10n.text("Settings…"), action: #selector(showPreferences(_:)), keyEquivalent: ",")
         settings.target = self
         menu.addItem(settings)
-        let preview = NSMenuItem(title: L10n.text("Preview charging effect", "预览充电效果"), action: #selector(preview(_:)), keyEquivalent: "")
+        let preview = NSMenuItem(title: L10n.text("Preview charging effect"), action: #selector(preview(_:)), keyEquivalent: "")
         preview.target = self
         menu.addItem(preview)
         menu.addItem(.separator())
-        let about = NSMenuItem(title: L10n.text("About EndfieldHUD", "关于 EndfieldHUD"), action: #selector(about(_:)), keyEquivalent: "")
+        let about = NSMenuItem(title: L10n.text("About Aster"), action: #selector(about(_:)), keyEquivalent: "")
         about.target = self
         menu.addItem(about)
         updateMenuItem.menu?.removeItem(updateMenuItem)
         updateMenuItem.target = self
         updateMenuItem.action = #selector(checkForAppUpdates(_:))
-        updateMenuItem.title = L10n.text("Check for Updates…", "检查更新…")
+        updateMenuItem.title = L10n.text("Check for Updates…")
         menu.addItem(updateMenuItem)
-        let quit = NSMenuItem(title: L10n.text("Quit EndfieldHUD", "退出 EndfieldHUD"), action: #selector(quit(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L10n.text("Quit Aster"), action: #selector(quit(_:)), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
         item.menu = menu
@@ -481,19 +481,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let mainMenu = NSMenu()
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
-        let mainQuit = NSMenuItem(title: L10n.text("Quit EndfieldHUD", "退出 EndfieldHUD"), action: #selector(quit(_:)), keyEquivalent: "q")
+        let mainQuit = NSMenuItem(title: L10n.text("Quit Aster"), action: #selector(quit(_:)), keyEquivalent: "q")
         mainQuit.target = self
-        let mainSettings = NSMenuItem(title: L10n.text("Settings…", "设置…"), action: #selector(showPreferences(_:)), keyEquivalent: ",")
+        let mainSettings = NSMenuItem(title: L10n.text("Settings…"), action: #selector(showPreferences(_:)), keyEquivalent: ",")
         mainSettings.target = self
         appMenu.addItem(mainSettings)
         appMenu.addItem(.separator())
         appMenu.addItem(mainQuit)
         appMenuItem.submenu = appMenu
         mainMenu.addItem(appMenuItem)
-        let editMenuItem = NSMenuItem(title: L10n.text("Edit", "编辑"), action: nil, keyEquivalent: "")
-        let edit = NSMenu(title: L10n.text("Edit", "编辑"))
-        for (title, selector, key) in [(L10n.text("Cut", "剪切"), "cut:", "x"), (L10n.text("Copy", "复制"), "copy:", "c"),
-                                        (L10n.text("Paste", "粘贴"), "paste:", "v"), (L10n.text("Select All", "全选"), "selectAll:", "a")] {
+        let editMenuItem = NSMenuItem(title: L10n.text("Edit"), action: nil, keyEquivalent: "")
+        let edit = NSMenu(title: L10n.text("Edit"))
+        for (title, selector, key) in [(L10n.text("Cut"), "cut:", "x"), (L10n.text("Copy"), "copy:", "c"),
+                                        (L10n.text("Paste"), "paste:", "v"), (L10n.text("Select All"), "selectAll:", "a")] {
             edit.addItem(NSMenuItem(title: title, action: Selector(selector), keyEquivalent: key))
         }
         editMenuItem.submenu = edit
@@ -545,14 +545,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateUpdateMenu(_ state: HUDUpdateState) {
         updateMenuItem.title = state.hasUpdate
-            ? L10n.text("Update available", "发现新版本") + ((state.updateVersion ?? state.latestVersion).map { " " + $0 } ?? "") + "…"
-            : (state.phase == .checking ? L10n.text("Checking for updates…", "正在检查更新…") : L10n.text("Check for Updates…", "检查更新…"))
+            ? L10n.text("Update available") + ((state.updateVersion ?? state.latestVersion).map { " " + $0 } ?? "") + "…"
+            : (state.phase == .checking ? L10n.text("Checking for updates…") : L10n.text("Check for Updates…"))
         updateMenuItem.isEnabled = !terminating
         updateMenuItem.setAccessibilityHelp(state.detail ?? state.title)
-        statusItem?.button?.toolTip = state.hasUpdate ? "EndfieldHUD — " + state.title : "EndfieldHUD"
+        statusItem?.button?.toolTip = state.hasUpdate ? "Aster — " + state.title : "Aster"
         if let button = statusItem?.button {
             button.wantsLayer = true
-            let key = "EndfieldHUD.updateBadge"
+            let key = "Aster.updateBadge"
             let existing = button.layer?.sublayers?.first { $0.name == key }
             if state.hasUpdate && existing == nil {
                 let dot = CALayer(); dot.name = key
@@ -573,12 +573,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let state: String
         switch overlay.workMode.snapshot.phase {
         case .idle: state = ""
-        case .running: state = L10n.text("Active", "进行中")
-        case .paused: state = L10n.text("Paused", "已暂停")
-        case .stopped: state = L10n.text("Stopped", "已停止")
-        case .completed: state = L10n.text("Countdown complete", "倒计时结束")
+        case .running: state = L10n.text("Active")
+        case .paused: state = L10n.text("Paused")
+        case .stopped: state = L10n.text("Stopped")
+        case .completed: state = L10n.text("Countdown complete")
         }
-        let title = L10n.text("Work Mode", "工作模式") + (state.isEmpty ? "" : " — " + state)
+        let title = L10n.text("Work Mode") + (state.isEmpty ? "" : " — " + state)
         if workMenuItem.title != title { workMenuItem.title = title }
     }
 
@@ -596,11 +596,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updateMenu(_ value: BatterySnapshot) {
-        let percent = value.percentage.map { "\($0)%" } ?? L10n.text("Unknown charge", "电量未知")
-        let state = value.isCharging ? L10n.text("Charging", "正在充电") : (value.isPluggedIn ? L10n.text("Power connected", "已连接电源") : L10n.text("On battery", "使用电池"))
-        let description = value.hasBattery ? "\(percent) — \(state)" : L10n.text("No internal battery — preview available", "无内置电池，可预览效果")
+        let percent = value.percentage.map { "\($0)%" } ?? L10n.text("Unknown charge")
+        let state = value.isCharging ? L10n.text("Charging") : (value.isPluggedIn ? L10n.text("Power connected") : L10n.text("On battery"))
+        let description = value.hasBattery ? "\(percent) — \(state)" : L10n.text("No internal battery — preview available")
         batteryMenuItem.title = description
-        statusItem?.button?.toolTip = "EndfieldHUD — \(description)"
+        statusItem?.button?.toolTip = "Aster — \(description)"
     }
 
     @objc private func showPreferences(_ sender: Any?) {
@@ -686,6 +686,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.overlay.closeSystemOverlay()
         }
         hudSettings.onOpenLink = { [weak self] url in
+            guard url.isFileURL || url.scheme == "x-apple.systempreferences" else { return }
             guard let self else { return }
             self.overlay.afterSystemClose = { NSWorkspace.shared.open(url) }
             self.overlay.closeSystemOverlay()
@@ -1108,7 +1109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                     if let selected = overlay.systemSelectedModule {
                         let visibleSelection = accessible.filter { !$0.isAccessibilityHidden() && $0.accessibilityLabel() == selected.title }
-                        check(visibleSelection.allSatisfy { ($0.accessibilityValue() as? String) == L10n.text("Selected", "已选择") },
+                        check(visibleSelection.allSatisfy { ($0.accessibilityValue() as? String) == L10n.text("Selected") },
                               "A visible selected module uses the existing localized accessibility state")
                     }
                     check(overlay.systemCenterContentCount == 1 && !overlay.isSwitchingSystemModule,
@@ -1318,14 +1319,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                         isFullyCharged: false, hasBattery: true))
                 DispatchQueue.main.asyncAfter(deadline: .now() + ChargeIndicatorView.entranceDuration + 0.5) { [self] in
                     precondition(overlay.isVisible, "Battery updates must not cut a stop-charging popup short")
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + ChargeIndicatorView.exitDuration + 0.3) { [self] in
-                        precondition(!overlay.isVisible, "A stop-charging popup must still expire")
-                        print("PASS: charging-stop display and timeout, preview retention, position commit/discard, overlay timeout, reconnection race, persistent display, monitor restart, suspended charging and multi-reason wake")
-                        NSApp.terminate(nil)
+                    let exitDelay: TimeInterval = ChargeIndicatorView.exitDuration + 0.8
+                    let exitDeadline = DispatchTime.now() + exitDelay
+                    DispatchQueue.main.asyncAfter(deadline: exitDeadline) { [weak self] in
+                        self?.verifyChargingStopExpired()
                     }
                 }
             }
         }
+    }
+
+    private func verifyChargingStopExpired() {
+        precondition(!overlay.isVisible, "A stop-charging popup must still expire")
+        print("PASS: battery presentation and lifecycle smoke checks")
+        NSApp.terminate(nil)
     }
 
     private func renderPreview(to path: String) {

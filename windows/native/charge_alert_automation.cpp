@@ -68,7 +68,7 @@ public:
         if (!live()) return UIA_E_ELEMENTNOTAVAILABLE;
         return guarded([&]() -> HRESULT {
             if (id == UIA_AutomationIdPropertyId) *out = text("chargeAlert");
-            else if (id == UIA_FrameworkIdPropertyId) *out = text("EndfieldHUD");
+            else if (id == UIA_FrameworkIdPropertyId) *out = text("Aster");
             return S_OK;
         });
     }

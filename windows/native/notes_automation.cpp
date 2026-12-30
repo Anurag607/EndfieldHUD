@@ -77,7 +77,7 @@ public:
         // The field the HUD's keyboard input (its text service) edits.
         case UIA_HasKeyboardFocusPropertyId:*out=flag(control.role==Role::edit&&control.selected);break;
         case UIA_IsOffscreenPropertyId:{const auto s=state.lock();*out=flag(!s||!s->screen(control.rect));break;}
-        case UIA_FrameworkIdPropertyId:*out=text("EndfieldHUD");break;
+        case UIA_FrameworkIdPropertyId:*out=text("Aster");break;
         // Source plates drawn "selected" (accent tint): the chosen font/size
         // row, an active trait, the eraser and background toggles.
         case UIA_ItemStatusPropertyId:if(control.selected&&control.role==Role::button)*out=text("selected");break;

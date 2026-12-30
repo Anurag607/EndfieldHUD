@@ -13,7 +13,7 @@ final class HUDSettingsInteraction: NSObject {
     private var colorCloseObserver: NSObjectProtocol?
     private var logoPanel: NSOpenPanel?
     private var logoImportGeneration = 0
-    private static let logoImportQueue = DispatchQueue(label: "EndfieldHUD.logo-import", qos: .utility)
+    private static let logoImportQueue = DispatchQueue(label: "Aster.logo-import", qos: .utility)
     var isInputLocked: Bool { isPresentingPanel }
     var isPresentingPanel: Bool { colorPanel != nil || logoPanel != nil }
     var isCapturingShortcut: Bool { active && canvas.isCapturingShortcut }
@@ -52,7 +52,7 @@ final class HUDSettingsInteraction: NSObject {
         colorPanel = panel
         panel.setTarget(nil); panel.setAction(nil)
         panel.color = initial; panel.showsAlpha = false; panel.mode = .wheel; panel.isContinuous = true
-        panel.title = L10n.text("Theme color", "主题颜色")
+        panel.title = L10n.text("Theme color")
         panel.level = NSWindow.Level(rawValue: max(NSWindow.Level.floating.rawValue, window.level.rawValue + 1))
         panel.setTarget(self); panel.setAction(#selector(colorChanged(_:)))
         colorCloseObserver = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: panel, queue: .main) { [weak self] _ in
@@ -70,7 +70,7 @@ final class HUDSettingsInteraction: NSObject {
         else { panel.allowedFileTypes = ["public.image"] }
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false; panel.canChooseFiles = true
-        panel.title = L10n.text("Center logo", "中心标志")
+        panel.title = L10n.text("Center logo")
         panel.level = NSWindow.Level(rawValue: window.level.rawValue + 1)
         logoImportGeneration += 1
         let generation = logoImportGeneration, previous = canvas.customLogoRevision

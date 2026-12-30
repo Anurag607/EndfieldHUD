@@ -1,12 +1,12 @@
 #pragma once
-// EndfieldHUD application owner: the single lifecycle/state owner of the
+// Aster application owner: the single lifecycle/state owner of the
 // Windows HUD (Mac AppDelegate + OverlayController). It owns COM/OLE, the UI
 // DispatcherQueue, OverlayHost, Renderer, desktop backdrop, the source watch
 // session and chrome, the shared UtilityExecutor, settings/event-log saves,
 // tray and hotkey, the shared media broker and every module owner, registered
 // through ModuleRegistry (app/module_owner.hpp).
 //
-// EndfieldHUD.exe constructs it in production mode with the versioned data
+// Aster.exe constructs it in production mode with the versioned data
 // root and packaged resources. watch_session_preview constructs the SAME owner
 // in its development modes with explicit synthetic inputs, so hidden coverage
 // exercises production code.
@@ -76,7 +76,7 @@ using ApplicationModuleFactory = std::function<std::unique_ptr<ModuleOwner>(cons
 inline constexpr double closedGraphicsGraceSeconds = 600;
 
 enum class ApplicationMode {
-    production,     // EndfieldHUD.exe: real providers, tray, lifecycle, persistent root
+    production,     // Aster.exe: real providers, tray, lifecycle, persistent root
     visiblePreview, // development: explicit visible launch with synthetic inputs
     hiddenBenchmark // development: hidden offscreen benchmark/coverage, never shown
 };
@@ -111,7 +111,7 @@ struct ApplicationOptions {
     bool persistLaunchMarker{true};
     bool isolateModuleFailures{};
     std::wstring windowTitle;
-    // EndfieldHUD.exe --data-root (section 9 gate): no startup entry, no
+    // Aster.exe --data-root (section 9 gate): no startup entry, no
     // shared notification identity (the calendarReminders area stays absent).
     bool isolatedDataRoot{};
     // Production: after the launch effects, open the HUD on this module (a
@@ -196,7 +196,7 @@ struct ApplicationOptions {
 
 // A visible Application throws this when Windows has no host backdrop
 // (DWMWA_USE_HOSTBACKDROPBRUSH, provided from Windows 11 build 22000), which
-// the HUD's blurred background needs; EndfieldHUD.exe then reports that
+// the HUD's blurred background needs; Aster.exe then reports that
 // Windows 11 is required. `result` is DwmSetWindowAttribute's HRESULT.
 class SystemBackdropUnavailable final : public std::runtime_error {
 public:

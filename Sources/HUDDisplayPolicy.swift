@@ -55,9 +55,9 @@ enum HUDDisplayPolicy {
 
     static func selectionTitle(configuration: AppConfiguration, displays: [HUDDisplayDescriptor]) -> String {
         guard let uuid = configuration.hudDisplayUUID else {
-            return configuration.openOnActiveDisplay ? L10n.text("Pointer display", "鼠标所在显示器") : L10n.text("Main display", "主显示器")
+            return configuration.openOnActiveDisplay ? L10n.text("Pointer display") : L10n.text("Main display")
         }
         if let display = displays.first(where: { $0.uuid.caseInsensitiveCompare(uuid) == .orderedSame }) { return display.name }
-        return (configuration.hudDisplayName ?? L10n.text("Saved display", "已选显示器")) + L10n.text(" (disconnected)", "（未连接）")
+        return (configuration.hudDisplayName ?? L10n.text("Saved display")) + L10n.text(" (disconnected)")
     }
 }

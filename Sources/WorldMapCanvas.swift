@@ -61,7 +61,7 @@ final class WorldMapCanvas: HUDDesignCanvas {
         super.init(module: .map, context: context)
         surface.onCamera = { [weak self] animated in self?.cameraChanged(animated: animated) }
         surface.onPins = { [weak self] in self?.pinsChanged() }
-        surface.onError = { [weak self] text in self?.toast(icon: .warn, "Notice", "提示", detail: text) }
+        surface.onError = { [weak self] text in self?.toast(icon: .warn, "Notice", "Notice", detail: text) }
         surface.onRecenter = { [weak self] in self?.onRecenter?() }
         surface.onPinStyleChanged = { [weak self] style in self?.onPinStyleChanged?(style) }
     }
@@ -108,7 +108,7 @@ final class WorldMapCanvas: HUDDesignCanvas {
         surface.prepareForPresentation()
         surface.activate()
         cameraChanged(animated: false)
-        if let message, !messageShown { messageShown = true; toast(icon: .warn, "Notice", "提示", detail: message) }
+        if let message, !messageShown { messageShown = true; toast(icon: .warn, "Notice", "Notice", detail: message) }
     }
 
     override func didDeactivate() {
@@ -129,7 +129,7 @@ final class WorldMapCanvas: HUDDesignCanvas {
     // MARK: Page
 
     override func buildPage(_ page: HUDDesignPage) {
-        header.configure(crumbs: ["MAP"], code: "MOD-13", title: HUDModuleTitle("Map", "地图"), counter: counterText, showsBack: false)
+        header.configure(crumbs: ["MAP"], code: "MOD-13", title: HUDModuleTitle("Map", "Map"), counter: counterText, showsBack: false)
         let well = HUDLayer.plain("map.well")
         let crosshair = HUDEmptyState.crosshair()
         let plate = HUDLayer.plain("map.zoom.plate"), text = HUDTextLayer(style: Self.readoutStyle, alignment: .center)
@@ -159,10 +159,10 @@ final class WorldMapCanvas: HUDDesignCanvas {
         // centre placement on the right.
         let column = Self.v1(37, 223), pitch: CGFloat = 34
         let buttons: [(String, String, HUDIcon, CGPoint, () -> Void)] = [
-            ("map.zoomIn", L10n.text("Zoom in", "放大"), .plus, CGPoint(x: column.x, y: column.y - pitch), { [weak self] in self?.zoomStep(1.5) }),
-            ("map.zoomOut", L10n.text("Zoom out", "缩小"), .minus, column, { [weak self] in self?.zoomStep(1 / 1.5) }),
-            ("map.reset", L10n.text("Reset view", "重置视图"), .reset, CGPoint(x: column.x, y: column.y + pitch), { [weak self] in self?.resetView() }),
-            ("map.addPin", L10n.text("Place pin at map center", "在地图中心放置标记"), .rec, Self.v1(403, 218), { [weak self] in self?.addCenterPin() })
+            ("map.zoomIn", L10n.text("Zoom in"), .plus, CGPoint(x: column.x, y: column.y - pitch), { [weak self] in self?.zoomStep(1.5) }),
+            ("map.zoomOut", L10n.text("Zoom out"), .minus, column, { [weak self] in self?.zoomStep(1 / 1.5) }),
+            ("map.reset", L10n.text("Reset view"), .reset, CGPoint(x: column.x, y: column.y + pitch), { [weak self] in self?.resetView() }),
+            ("map.addPin", L10n.text("Place pin at map center"), .rec, Self.v1(403, 218), { [weak self] in self?.addCenterPin() })
         ]
         let controls = buttons.map { item -> HUDIconButton in
             let button = HUDIconButton(id: item.0, label: item.1, icon: item.2, round: item.0 == "map.addPin", env: env)
@@ -183,7 +183,7 @@ final class WorldMapCanvas: HUDDesignCanvas {
     /// readout now sits just under the header that replaced its title.
     private static let readoutTop = HUDMetric.headerHeight + 10
 
-    private var counterText: String { HUDFormat.pad2(surface.pins.count) + " " + L10n.text("PINS", "标记") }
+    private var counterText: String { HUDFormat.pad2(surface.pins.count) + " " + L10n.text("PINS", "PIN") }
 
     // MARK: Live chrome (in place; no re-render on camera or pin changes)
 
@@ -220,7 +220,7 @@ final class WorldMapCanvas: HUDDesignCanvas {
         }
         let pin = pins[index]
         let latitude = 90 - pin.y * 180, longitude = WorldMapStore.wrappedX(pin.x) * 360 - 180
-        let texts = [L10n.text("PIN", "标记") + " " + HUDFormat.pad2(index + 1),
+        let texts = [L10n.text("PIN") + " " + HUDFormat.pad2(index + 1),
                      String(format: "%@ %.2f", latitude < 0 ? "S" : "N", abs(latitude)),
                      String(format: "%@ %.2f", longitude < 0 ? "W" : "E", abs(longitude))]
         HUDMotion.perform {
@@ -252,14 +252,14 @@ final class WorldMapCanvas: HUDDesignCanvas {
 
     private func deletePin(_ id: UUID) {
         guard surface.removePin(id: id) else { return }
-        toast(icon: .trash, "PIN DELETED", "标记已删除")
+        toast(icon: .trash, "PIN DELETED", "PIN DELETED")
     }
 
     private func addCenterPin() { if canPlacePin { addPin(at: WorldMapSurface.center) } }
 
     private func addPin(at point: CGPoint) {
         guard storeAvailable else {
-            toast(icon: .warn, "Notice", "提示", detail: message ?? L10n.text("Map", "地图")); return
+            toast(icon: .warn, "Notice", "Notice", detail: message ?? L10n.text("Map")); return
         }
         surface.addPin(at: point)
     }
@@ -401,7 +401,7 @@ final class WorldMapCanvas: HUDDesignCanvas {
                     .insetBy(dx: -WorldMapSurface.pinHitRadius(pin.style), dy: -WorldMapSurface.pinHitRadius(pin.style))))
         }
         if surface.selectedPinID != nil, let plate = coordinates?.plate {
-            items.append(HUDAccessibilityItem(id: "map.removePin", label: L10n.text("Remove selected pin", "移除选中标记"),
+            items.append(HUDAccessibilityItem(id: "map.removePin", label: L10n.text("Remove selected pin"),
                                               role: .button, rect: plate.convert(plate.bounds, to: root)))
         }
         return items

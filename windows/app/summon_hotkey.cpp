@@ -147,7 +147,7 @@ bool SummonHotkeyHook::start(SummonChord chord, std::uintptr_t generation) {
     if (!p.ready) return false;
     bool installed{};
     p.thread = std::thread([&p, chord, generation, &installed] {
-        SetThreadDescription(GetCurrentThread(), L"EndfieldHUD summon shortcut");
+        SetThreadDescription(GetCurrentThread(), L"Aster summon shortcut");
         // The hook must answer quickly even while a game saturates the CPU.
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
         p.run(chord, generation, installed);

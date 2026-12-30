@@ -133,7 +133,7 @@ void Application::Impl::chooseCenterLogo() {
     if (!visibleMode()) { ++logoRequests; return; } // hidden coverage never opens a dialog
     if (pickerOwner != PickerOwner::none || !mediaPicker || themeColorSession.open()) return;
     const auto l = settingsLanguage(configuration);
-    mediaPicker->setLabels({core::localized("Center logo", "中心标志", l), core::localized("Open", "打开", l), core::localized("Open", "打开", l),
+    mediaPicker->setLabels({core::localized("Center logo", "Center logo", l), core::localized("Open", "Open", l), core::localized("Open", "Open", l),
         gpu::ShelfPickerMode::singleFile, std::string(core::translated(core::imageFilesFilter, l)), narrow(gpu::profileImageFilterSpec())});
     if (!mediaPicker->request()) return;
     const auto& stored = configuration.fields["centerLogoRevision"];
@@ -183,7 +183,7 @@ void Application::Impl::chooseThemeColor() {
     const auto live = [this](std::array<double, 3> c) { if (settingsUI && !stopping) { isolate(settingsModuleOwner, "theme color", [&] { settingsUI->setCustomColor(c, areaClock()); }); refresh(areaClock()); } };
     std::optional<std::array<double, 3>> chosen;
     host.suspendCursor(true);
-    try { chosen = gpu::chooseProfileColor(static_cast<HWND>(host.hwnd()), initial, core::localized("Theme color", "主题颜色", l), live, &themeColorSession); }
+    try { chosen = gpu::chooseProfileColor(static_cast<HWND>(host.hwnd()), initial, core::localized("Theme color", "Theme color", l), live, &themeColorSession); }
     catch (...) { host.suspendCursor(false); throw; }
     host.suspendCursor(false);
     const bool dismissed = std::exchange(themeColorDismissed, false);
@@ -359,15 +359,15 @@ void Application::Impl::constructClockAutomation() {
         if (!clockAcceptsInput() || !chrome->statusWorld()) return;
         const auto l = watchAppearance.language == core::Language::system ? core::Language::english : watchAppearance.language;
         HudButtonPeer work;
-        work.id = std::string(clockWorkModeID); work.name = core::localized("Work Mode", "工作模式", l); work.slot = 0;
+        work.id = std::string(clockWorkModeID); work.name = core::localized("Work Mode", "Work Mode", l); work.slot = 0;
         out.push_back(std::move(work));
         const auto selected = static_cast<unsigned>(chromeContent.style);
         for (unsigned n = 0; n < clockStyles.size(); ++n) {
             HudButtonPeer style;
             style.id = std::string(clockStylePrefix) + std::to_string(n);
-            style.name = core::localized("Clock style", "时钟样式", l) + " " + std::to_string(n + 1);
+            style.name = core::localized("Clock style", "Clock style", l) + " " + std::to_string(n + 1);
             style.hasValue = true;
-            style.value = n == selected ? core::localized("Selected", "已选择", l) : std::string{};
+            style.value = n == selected ? core::localized("Selected", "Selected", l) : std::string{};
             style.slot = n + 1;
             out.push_back(std::move(style));
         }

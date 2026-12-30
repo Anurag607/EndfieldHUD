@@ -1,21 +1,21 @@
 #pragma once
-// Per-user, unpackaged EndfieldHUD install engine (no MSIX, no elevation).
+// Per-user, unpackaged Aster install engine (no MSIX, no elevation).
 //
 // Production layout (InstallLayout::production):
-//   %LOCALAPPDATA%\Programs\EndfieldHUD\     EndfieldHUD.exe, THIRD-PARTY-NOTICES.txt,
+//   %LOCALAPPDATA%\Programs\Aster\     Aster.exe, THIRD-PARTY-NOTICES.txt,
 //                                           fonts\, resources\, uninstall.exe,
-//                                           EndfieldHUD.install.json (the files to remove)
-//   Start menu Programs\EndfieldHUD.lnk      AppUserModelID + toast activator CLSID
+//                                           Aster.install.json (the files to remove)
+//   Start menu Programs\Aster.lnk      AppUserModelID + toast activator CLSID
 //   HKCU\Software\Classes\CLSID\{activator}\LocalServer32
 //   HKCU\...\CurrentVersion\Uninstall\EndfieldHUD
-//   HKCU\...\CurrentVersion\Run  "EndfieldHUD" = "<exe>" --login (per the app's
+//   HKCU\...\CurrentVersion\Run  "Aster" = "<exe>" --login (per the app's
 //                                launchAtLogin preference; app/application_login_item)
-//   %LOCALAPPDATA%\EndfieldHUD\              user data: never touched, except the
+//   %LOCALAPPDATA%\Aster\              user data: never touched, except the
 //                                           launchAtLogin choice made in Setup and
 //                                           an explicitly confirmed data removal
 //
 // Install/upgrade is a transaction: the payload is extracted and verified
-// beside the install folder; a running EndfieldHUD.exe from that folder is
+// beside the install folder; a running Aster.exe from that folder is
 // closed through the Restart Manager (WM_QUERYENDSESSION/WM_ENDSESSION, so the
 // app saves first; nothing else is stopped); the folders are swapped by rename;
 // registrations are written with snapshots. Any failure restores the previous
@@ -43,8 +43,8 @@ namespace endfield::packaging {
 // checks that both definitions agree whenever that library is built.
 inline constexpr std::string_view installedAppUserModelID = "io.github.endfieldcharge.EndfieldCharge";
 inline constexpr std::string_view installedActivatorCLSID = "{FF18639C-ADE8-4BA7-AC09-7F1216F9E200}";
-inline constexpr std::wstring_view installedShortcutName = L"EndfieldHUD.lnk";
-inline constexpr std::wstring_view registrationName = L"EndfieldHUD";
+inline constexpr std::wstring_view installedShortcutName = L"Aster.lnk";
+inline constexpr std::wstring_view registrationName = L"Aster";
 
 struct InstallLayout {
     std::filesystem::path installRoot, programsFolder, dataBase, workFolder;
@@ -74,11 +74,11 @@ struct RunningApplication {
 
 struct OperationCallbacks {
     std::function<void(double fraction, SetupText step)> progress;
-    // Called before anything changes when EndfieldHUD runs from the install
+    // Called before anything changes when Aster runs from the install
     // folder; false cancels.
     std::function<bool(std::span<const RunningApplication>)> confirmStop;
     // Tests only: stands in for AllowSetForegroundWindow when Setup passes its
-    // right to take the foreground on to the EndfieldHUD it restarts
+    // right to take the foreground on to the Aster it restarts
     // (packaging/foreground_launch.hpp): anyProcess just before the Restart
     // Manager's restart, the new process ID before a fallback start runs.
     ForegroundGrant grantForeground;
@@ -120,7 +120,7 @@ std::string encodeOperationResult(const OperationResult&);
 // Repairs an interrupted swap first (warnings name what was restored).
 struct InstallPlan {
     InstallLayout layout;                     // the root of an existing registration wins
-    std::optional<InstallManifest> installed; // EndfieldHUD.install.json in that root
+    std::optional<InstallManifest> installed; // Aster.install.json in that root
     Outcome intended{Outcome::installed};     // installed, upgraded, repaired or refused
     Refusal refusal{Refusal::none};
     bool launchAtLogin{true};                 // the app's saved preference (Mac default: on)
@@ -150,15 +150,15 @@ struct UninstallOptions {
 OperationResult uninstall(const InstallLayout&, const UninstallOptions&, const OperationCallbacks&, ScheduledNotifications*);
 
 std::optional<InstallManifest> readInstallManifest(const std::filesystem::path& root);
-// EndfieldHUD.exe processes started from the install folder (found through
+// Aster.exe processes started from the install folder (found through
 // the Restart Manager by the files they use); `excludedProcess` is skipped.
 std::vector<RunningApplication> runningApplications(const InstallLayout&, const std::optional<InstallManifest>&, std::uint32_t excludedProcess = 0);
-// Starts the installed EndfieldHUD.exe (optionally with --login), suspended
+// Starts the installed Aster.exe (optionally with --login), suspended
 // until Setup has passed it the right to take the foreground, so the HUD it
 // opens comes to the front (packaging/foreground_launch.hpp; `grant` only in
 // tests). Its process ID, or nullopt when it could not start.
 std::optional<std::uint32_t> launchInstalledApplication(const InstallLayout&, bool login, const ForegroundGrant& grant = {});
-// Stale relocated uninstall workers (EndfieldHUD-Uninstall-*) in the work
+// Stale relocated uninstall workers (Aster-Uninstall-*) in the work
 // folder; folders still in use stay.
 void removeStaleUninstallWorkers(const std::filesystem::path& workFolder);
 bool launchAtLoginPreference(const InstallLayout&);

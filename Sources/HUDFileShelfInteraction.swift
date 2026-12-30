@@ -80,12 +80,12 @@ final class HUDFileShelfInteraction: NSObject, NSDraggingSource {
         guard active, !isDraggingOut, chooser == nil, let window = host?.window else { return }
         onLock?()
         let panel = NSOpenPanel()
-        panel.title = L10n.text("Add to Temporary File Shelf", "添加到文件暂存架")
-        panel.prompt = L10n.text("Add references", "添加引用")
+        panel.title = L10n.text("Add to Temporary File Shelf")
+        panel.prompt = L10n.text("Add references")
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.allowedFileTypes = nil
+        HUDFileTypes.configure(panel, extensions: nil)
         panel.allowsOtherFileTypes = true
         panel.resolvesAliases = false
         panel.level = NSWindow.Level(rawValue: max(panel.level.rawValue, window.level.rawValue + 1))
@@ -109,7 +109,7 @@ final class HUDFileShelfInteraction: NSObject, NSDraggingSource {
             let access = try store.access(id: id)
             defer { access.close() }
             guard NSWorkspace.shared.open(access.url) else {
-                canvas.showError(L10n.text("This item could not be opened", "无法打开此项目"))
+                canvas.showError(L10n.text("This item could not be opened"))
                 return false
             }
             return true

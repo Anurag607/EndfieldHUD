@@ -34,7 +34,7 @@ enum StatusItemShelfVerification {
         configuration.closeOnFocusLost = false
         configuration.reduceMotion = false
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("EndfieldHUD-StatusItemShelf-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("Aster-StatusItemShelf-\(UUID().uuidString)", isDirectory: true)
         let payload = Data("Status item drop fixture\n".utf8)
         let files = (0..<8).map { directory.appendingPathComponent("fixture-\($0).txt") }
         do {

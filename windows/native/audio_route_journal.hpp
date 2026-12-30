@@ -42,7 +42,7 @@ struct AudioRouteJournalEntry {
 class AudioRouteJournal final {
 public:
     static constexpr std::size_t maximumEntries=256,maximumBytes=1024*1024;
-    static constexpr std::string_view format="EndfieldHUD.Windows.AudioRouteJournal";
+    static constexpr std::string_view format="Aster.Windows.AudioRouteJournal";
     static constexpr int schema=1;
     // Reads once (bounded). Missing file: empty and available.
     explicit AudioRouteJournal(std::filesystem::path);

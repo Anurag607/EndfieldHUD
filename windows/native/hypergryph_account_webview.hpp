@@ -29,7 +29,7 @@
 // asks the loader again and continues to the consent page once a runtime is
 // installed (no restart), and closing the page reports runtimeUnavailable.
 // The HUD hiding closes the page like any login (the controller cancels it).
-// No profile, browser process or download is started by EndfieldHUD itself.
+// No profile, browser process or download is started by Aster itself.
 //
 // Keyboard: the window is no dialog, so its pages do what the dialog manager
 // would. Tab / Shift+Tab walk the page's controls in visual order (after
@@ -48,7 +48,7 @@ struct WebViewLoginOptions {
     std::function<void()> scheduleChanged;     // host re-reads nextDeadline()
     std::function<void(std::string_view)> diagnostic; // explicit diagnostics only (fixed tags)
     // Parent of the temporary private browser profiles (empty: %TEMP%). Only
-    // folders named EndfieldHUD-Login-* below it are created or swept.
+    // folders named Aster-Login-* below it are created or swept.
     std::filesystem::path profileRoot;
     // Runs the profile folders' sweep and deletes elsewhere (the app's utility
     // worker): enumerating %TEMP% and deleting a WebView2 user-data folder of
@@ -71,7 +71,7 @@ public:
     ~WebViewLoginPresenter() override;
     // The installed WebView2 runtime the loader would use (official loader
     // query; no browser process is started). Checked at every Connect, so a
-    // runtime installed while EndfieldHUD runs is used without a restart.
+    // runtime installed while Aster runs is used without a restart.
     static std::optional<std::wstring> runtimeVersion();
     // Without a runtime the window shows the explanation page (no profile or
     // browser); however it closes (including cancel()), the completion

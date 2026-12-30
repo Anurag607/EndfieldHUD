@@ -116,7 +116,7 @@ final class HUDAccountGauge {
         guard isInteractive else { return [] }
         var actions = [Action(id: "toggle", label: accessibilityLabel, rect: CGRect(origin: .zero, size: Self.size), enabled: true)]
         if isPopoverOpen {
-            actions.append(Action(id: "refresh", label: L10n.text("Refresh", "刷新"),
+            actions.append(Action(id: "refresh", label: L10n.text("Refresh"),
                 rect: refreshRect.offsetBy(dx: popoverRect.minX, dy: popoverRect.minY),
                 enabled: presentation?.refreshAvailable == true && presentation?.isRefreshing != true))
         }
@@ -294,8 +294,8 @@ final class HUDAccountGauge {
         guard let presentation else { return }
         let fullWidthColon = [.simplifiedChinese, .traditionalChinese, .japanese].contains(L10n.resolvedLanguage)
         let colon = fullWidthColon ? "：" : ":"
-        let first = L10n.text("Next recovery", "下次回复") + colon
-        let second = L10n.text("Full recovery", "全部回复") + colon
+        let first = L10n.text("Next recovery") + colon
+        let second = L10n.text("Full recovery") + colon
         nextRecoveryText = Self.countdown(until: presentation.nextRecoveryAt, at: date, hours: false)
         fullRecoveryText = Self.countdown(until: presentation.fullRecoveryAt, at: date, hours: true)
         let key = [first, second, nextRecoveryText, fullRecoveryText, String(Double(renderScale)), String(presentation.refreshAvailable), String(presentation.isRefreshing)].joined(separator: "|")

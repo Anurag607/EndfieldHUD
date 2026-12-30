@@ -22,7 +22,7 @@ struct ConfirmRequest {
     std::string id, title, message;
     std::optional<int> countdown;      // replaces the message with the bold accent number ("Keep this UI scale?")
     std::string confirmTitle;
-    std::string cancelTitle;           // empty: core::localized("Cancel", "取消")
+    std::string cancelTitle;           // empty: core::localized("Cancel", "Cancel")
     bool danger{};
     std::optional<Icon> icon;          // default trash when danger, else check
     Style style{Style::standard};

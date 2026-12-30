@@ -141,7 +141,7 @@ void Application::Impl::recordMemory(std::string_view stage, bool threads) {
         if (production()) writeMemoryTrace();
     } catch (const std::exception& e) {
         if (!production()) throw;
-        const auto line = std::string("EndfieldHUD memory trace could not be recorded (") + typeid(e).name() + ")\n";
+        const auto line = std::string("Aster memory trace could not be recorded (") + typeid(e).name() + ")\n";
         std::fputs(line.c_str(), stderr); OutputDebugStringA(line.c_str());
     }
 }
@@ -158,14 +158,14 @@ void Application::Impl::writeMemoryTrace() {
                 {"dedicatedVideoCapacityBytes", bytes(info.dedicatedVideoBytes)}, {"sharedSystemCapacityBytes", bytes(info.sharedSystemBytes)}, {"warp", args.warp}};
         }
         const Json report = Json::Object{{"schema", 1},
-            {"scope", "EndfieldHUD memory and thread census: numbers, module owner names and system module file names; no text, paths or document content"},
+            {"scope", "Aster memory and thread census: numbers, module owner names and system module file names; no text, paths or document content"},
             {"mode", production() ? "production" : "hidden"}, {"device", std::move(device)},
             {"startupStages", startup.rows()}, {"snapshots", memoryTrace->rows()}, {"visits", memoryTrace->visits()}};
         const auto text = report.encode(bound);
         ehud::data::detail::replaceFile(memoryTrace->path(), ehud::data::detail::readFile(memoryTrace->path(), bound), text, bound);
     } catch (const std::exception& e) {
         if (!production()) throw;
-        const auto line = std::string("EndfieldHUD memory trace could not be written (") + typeid(e).name() + ")\n";
+        const auto line = std::string("Aster memory trace could not be written (") + typeid(e).name() + ")\n";
         std::fputs(line.c_str(), stderr); OutputDebugStringA(line.c_str());
     }
 }

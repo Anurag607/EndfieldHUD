@@ -115,7 +115,7 @@ final class VolumeCanvas: HUDDesignCanvas {
         if structure != renderedStructure, !isSliding { rerender() } else { binders.forEach { $0() } }
         guard isActive else { return }
         let status = controller.statusMessage
-        if let status, status != lastStatus { toast(icon: .warn, "Notice", "提示", detail: status) }
+        if let status, status != lastStatus { toast(icon: .warn, "Notice", "Notice", detail: status) }
         lastStatus = status
     }
 
@@ -131,7 +131,7 @@ final class VolumeCanvas: HUDDesignCanvas {
     override func buildPage(_ page: HUDDesignPage) {
         binders = []; appList = nil; masterSlider = nil; selectedSlider = nil
         renderedStructure = structure
-        let tabs = HUDTabs(id: "volumeTab", titles: [(L10n.text("Devices", "设备"), .devices), (L10n.text("App volume", "应用音量"), .apps)],
+        let tabs = HUDTabs(id: "volumeTab", titles: [(L10n.text("Devices"), .devices), (L10n.text("App volume"), .apps)],
                            selectedIndex: tab, width: HUDMetric.box.width, env: env)
         // The orange dot marks App volume only while some app's volume can be adjusted.
         tabs.tabs[1].hasNews = hasAdjustableApplication
@@ -144,7 +144,7 @@ final class VolumeCanvas: HUDDesignCanvas {
         page.tabs = tabs
         page.add(tabs.controls)
         if tab == 0 { buildDevices(page) } else { buildApplications(page) }
-        header.configure(crumbs: ["VOLUME"], code: "MOD-08", title: HUDModuleTitle("Volume", "音量"), counter: counterText, showsBack: false)
+        header.configure(crumbs: ["VOLUME"], code: "MOD-08", title: HUDModuleTitle("Volume", "Volume"), counter: counterText, showsBack: false)
         binders.append { [weak self, weak tabs] in
             guard let self else { return }
             let adjustable = self.hasAdjustableApplication
@@ -159,13 +159,13 @@ final class VolumeCanvas: HUDDesignCanvas {
 
     /// Master volume as two digits, or MUTED (spec §3.13 header).
     private var counterText: String {
-        if snapshot.outputMuted == true { return L10n.text("MUTED", "已静音") }
+        if snapshot.outputMuted == true { return L10n.text("MUTED") }
         return HUDFormat.pad2(Int(((snapshot.outputVolume ?? 0) * 100).rounded()))
     }
 
     private func buildDevices(_ page: HUDDesignPage) {
-        let output = dropdown("output", L10n.text("Output", "输出"), input: false)
-        let input = dropdown("input", L10n.text("Input", "输入"), input: true)
+        let output = dropdown("output", L10n.text("Output"), input: false)
+        let input = dropdown("input", L10n.text("Input"), input: true)
         let mute = HUDIconButton(id: "mute", label: muteLabel, icon: snapshot.outputMuted == true ? .mute : .vol, env: env)
         mute.onActivate = { [weak self] in
             guard let self, self.snapshot.canSetOutputMute, let muted = self.snapshot.outputMuted else { return }
@@ -177,7 +177,7 @@ final class VolumeCanvas: HUDDesignCanvas {
             mute.isOn = muted; mute.setIcon(muted ? .mute : .vol); mute.label = self.muteLabel
             mute.isEnabled = self.snapshot.canSetOutputMute && self.snapshot.outputMuted != nil
         }
-        let volume = sliderRow("volume", L10n.text("Volume", "音量"), accessibility: L10n.text("Output volume", "输出音量"),
+        let volume = sliderRow("volume", L10n.text("Volume"), accessibility: L10n.text("Output volume"),
                                range: HUDSlider.Range(minimum: 0, maximum: 100, step: 1), format: .percent, trailing: mute,
                                read: { $0.outputVolume.map { $0 * 100 } }, writable: { $0.canSetOutputVolume && $0.outputVolume != nil }) {
             [weak self] value, _ in
@@ -186,13 +186,13 @@ final class VolumeCanvas: HUDDesignCanvas {
             _ = self.controller.setOutputVolume(value / 100)
         }
         masterSlider = volume.slider
-        let balance = sliderRow("balance", L10n.text("Balance", "平衡"), accessibility: L10n.text("Left/right balance", "左右声道平衡"),
+        let balance = sliderRow("balance", L10n.text("Balance"), accessibility: L10n.text("Left/right balance"),
                                 range: HUDSlider.Range(minimum: -100, maximum: 100, step: 1, zero: 0), format: .balance,
                                 read: { $0.balance.map { $0 * 100 } }, writable: { $0.canSetBalance && $0.balance != nil }) {
             [weak self] value, _ in _ = self?.controller.setBalance(value / 100)
         }
         var rows: [HUDRowPlate] = []
-        for (id, title, field) in [("output", L10n.text("Output", "输出"), output), ("input", L10n.text("Input", "输入"), input)] {
+        for (id, title, field) in [("output", L10n.text("Output"), output), ("input", L10n.text("Input"), input)] {
             let plate = HUDRowPlate(id: "row:" + id, title: title, variant: .compact, env: env)
             plate.setCluster([field.layer])
             rows.append(plate)
@@ -211,7 +211,7 @@ final class VolumeCanvas: HUDDesignCanvas {
         binders.forEach { $0() }
     }
 
-    private var muteLabel: String { snapshot.outputMuted == true ? L10n.text("Unmute", "取消静音") : L10n.text("Mute", "静音") }
+    private var muteLabel: String { snapshot.outputMuted == true ? L10n.text("Unmute") : L10n.text("Mute") }
 
     private func dropdown(_ id: String, _ label: String, input: Bool) -> HUDDropdown {
         let field = HUDDropdown(id: id, label: label, value: deviceName(input: input), env: env)
@@ -230,7 +230,7 @@ final class VolumeCanvas: HUDDesignCanvas {
 
     private func deviceName(input: Bool) -> String {
         let device = input ? snapshot.inputs.first { $0.id == snapshot.defaultInputID } : currentOutput
-        return device?.name ?? L10n.text("No device", "无设备")
+        return device?.name ?? L10n.text("No device")
     }
 
     /// Every connected device, headphones and Bluetooth included.
@@ -290,9 +290,9 @@ final class VolumeCanvas: HUDDesignCanvas {
         let apps = listedApplications
         let viewport = appViewport
         guard snapshot.applicationActivitySupported, !apps.isEmpty else {
-            let title = L10n.text("No adjustable audio apps", "暂无可调节音量的应用")
+            let title = L10n.text("No adjustable audio apps")
             let detail = snapshot.applicationActivitySupported ? emptyReason
-                : snapshot.applicationActivityMessage ?? L10n.text("Audio app detection requires macOS 14.2 or later", "音频应用检测需要 macOS 14.2 或更高版本")
+                : snapshot.applicationActivityMessage ?? L10n.text("Audio app detection requires macOS 14.2 or later")
             let empty = HUDEmptyState.make(title: title.uppercased(), subtitle: detail,
                                            size: CGSize(width: HUDMetric.box.width, height: appViewport.height), env: env)
             HUDMotion.perform { empty.frame.origin = CGPoint(x: 0, y: Self.listTop); page.layer.addSublayer(empty) }
@@ -347,7 +347,7 @@ final class VolumeCanvas: HUDDesignCanvas {
     private func applicationRow(_ app: AudioApplicationInfo, width: CGFloat, page: HUDDesignPage) -> HUDRowPlate {
         let id = "app:\(app.id)"
         let row = sliderRow(id, "", accessibility: (app.name == "PID \(app.pid)" ? app.name : app.name + " / PID \(app.pid)")
-                                + L10n.text(" volume", " 音量"),
+                                + L10n.text(" volume"),
                             range: HUDSlider.Range(minimum: 0, maximum: 100, step: 1), format: .percent, width: width,
                             height: Self.appRowHeight,
                             read: { [weak self] _ in self.map { ($0.session(app.id)?.gain ?? 1) * 100 } },
@@ -383,10 +383,10 @@ final class VolumeCanvas: HUDDesignCanvas {
     private func routeState(_ app: AudioApplicationInfo) -> String {
         switch session(app.id)?.state {
         case .active?: return "PID \(app.pid)"
-        case .preparing?: return L10n.text("Starting…", "正在启动…")
-        case .stopping?: return L10n.text("Stopping…", "正在停止…")
-        case .failed?: return L10n.text("Route failed", "路由失败")
-        case nil: return isRouteAdjustable(app) ? "PID \(app.pid)" : L10n.text("Unsupported route", "暂不支持此路由")
+        case .preparing?: return L10n.text("Starting…")
+        case .stopping?: return L10n.text("Stopping…")
+        case .failed?: return L10n.text("Route failed")
+        case nil: return isRouteAdjustable(app) ? "PID \(app.pid)" : L10n.text("Unsupported route")
         }
     }
 

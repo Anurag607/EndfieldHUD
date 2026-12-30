@@ -23,7 +23,7 @@ public:
         NowPlayingReadResult result;const auto time=now_();
         modules::NowPlayingSession session{1,std::string(nowPlayingFixtureApplication),"Music"};result.value.sessions={session};result.value.session=session;
         modules::NowPlayingTrack track;{std::lock_guard lock(state_->mutex);
-            track.title="EndfieldHUD Fixture "+std::to_string(state_->track);track.position=state_->current(time);track.isPlaying=state_->playing;
+            track.title="Aster Fixture "+std::to_string(state_->track);track.position=state_->current(time);track.isPlaying=state_->playing;
             result.value.metadataRevision=state_->track;}
         track.artist="Local verification";track.album="Now Playing";track.duration=fixtureDuration;track.sampledAt=time;
         track.timedLyrics="[00:00]Previous\n[00:30]Current\n[01:00]Next";
@@ -77,7 +77,7 @@ NativeNowPlayingService::Factory nowPlayingFixtureProvider(std::function<double(
 NowPlayingAudioFixture::NowPlayingAudioFixture(std::function<void()>notice):notice_(std::move(notice)){
     // One synthetic process (PID + creation-time identity) with the fixture
     // session's captured AppUserModelID; its sessions start unattenuated.
-    process_.id=std::string(route);process_.name=L"EndfieldHUD Fixture";process_.pid=4242;process_.available=true;
+    process_.id=std::string(route);process_.name=L"Aster Fixture";process_.pid=4242;process_.available=true;
     process_.state=AudioApplicationRouteState::direct;process_.appUserModelID=std::string(nowPlayingFixtureApplication);
     published_.reserve(1);
 }

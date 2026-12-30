@@ -44,9 +44,9 @@ final class HUDTaskCard: HUDControl {
     init(id: String, title text: String, done: Bool, attention showsAttention: Bool = false, redacted: Bool = false, width: CGFloat,
          env: HUDDesignEnvironment) {
         isDone = done; needsAttention = showsAttention
-        titleText = redacted ? L10n.text("Redacted", "已隐藏") : text
+        titleText = redacted ? L10n.text("Redacted") : text
         action = Action(id: id + ":toggle", label: "", env: env)
-        delete = Delete(id: id + ":delete", label: L10n.text("Delete", "删除") + " " + titleText, env: env)
+        delete = Delete(id: id + ":delete", label: L10n.text("Delete") + " " + titleText, env: env)
         super.init(id: id, label: titleText, env: env)
         let bounds = CGRect(x: 0, y: 0, width: width, height: Self.height)
         let bodyWidth = width - Self.sideWidth
@@ -119,7 +119,7 @@ final class HUDTaskCard: HUDControl {
     }
 
     fileprivate func renderAction() {
-        let state = isDone ? L10n.text("Done", "已完成") : L10n.text("In progress", "进行中")
+        let state = isDone ? L10n.text("Done") : L10n.text("In progress", "Active")
         HUDMotion.perform {
             action.label = titleText + ", " + state
             action.text.text = state
@@ -325,7 +325,7 @@ final class HUDTileMoreButton: HUDControl {
     /// The tile id a control id names: a tile's own id, or its ⋯ button's.
     static func tileID(_ id: String) -> String { id.hasSuffix(suffix) ? String(id.dropLast(suffix.count)) : id }
     /// The button's spoken label for the tile named `name`.
-    static func label(for name: String) -> String { L10n.text("More", "更多") + ", " + name }
+    static func label(for name: String) -> String { L10n.text("More") + ", " + name }
 
     override init(id: String, label: String = "", env: HUDDesignEnvironment, layer: CALayer = HUDLayer.plain()) {
         super.init(id: id, label: label, env: env, layer: layer)
@@ -503,7 +503,7 @@ final class HUDArchiveTile: HUDControl {
     /// The red stamp of a classified tile: padding 3 × 7, 2 px ring, 900 10 px, rotated −10°.
     private static func classifiedStamp(center: CGPoint, env: HUDDesignEnvironment) -> CALayer {
         let stamp = HUDLayer.plain("tile.stamp")
-        let text = HUDTextLayer(L10n.text("CLASSIFIED", "机密"), style: HUDTextStyle(size: 10, weight: .black, color: HUDColor.red, tracking: 0.18),
+        let text = HUDTextLayer(L10n.text("CLASSIFIED"), style: HUDTextStyle(size: 10, weight: .black, color: HUDColor.red, tracking: 0.18),
                                 alignment: .center)
         let width = ceil(text.preferredWidth) + 14 + 4
         HUDMotion.perform {

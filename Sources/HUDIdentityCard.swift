@@ -193,11 +193,11 @@ final class HUDIdentityCard {
         let capsuleMask = CAShapeLayer()
         capsuleMask.path = CGPath(roundedRect: capsule.bounds, cornerWidth: 15, cornerHeight: 15, transform: nil)
         capsule.mask = capsuleMask; foreground.addSublayer(capsule)
-        text(L10n.text("Authority", "权限等级"), in: foreground,
+        text(L10n.text("Authority"), in: foreground,
              rect: CGRect(x: 147, y: 41, width: 50, height: 12), size: 8.2,
              color: NSColor(white: 0.98, alpha: 0.94), weight: .medium, alignment: .right)
         if level == 60 {
-            text(L10n.text("MAX", "满级"), in: foreground,
+            text(L10n.text("MAX"), in: foreground,
                  rect: CGRect(x: 175, y: 52, width: 22, height: 10), size: 7.4,
                  color: gold, weight: .medium, alignment: .right)
         }
@@ -210,7 +210,7 @@ final class HUDIdentityCard {
                                     fill: NSColor.black.withAlphaComponent(0.35)))
         var completed = progress; completed.size.width *= CGFloat(level) / 60
         foreground.addSublayer(shape(CGPath(roundedRect: completed, cornerWidth: 1.25, cornerHeight: 1.25, transform: nil), fill: gold))
-        text("UID: " + (uidRedacted ? "[ " + L10n.text("REDACTED", "已隐藏") + " ]" : details?.displayedUID ?? "—"), in: foreground, rect: CGRect(x: 84, y: 71, width: 120, height: 10), size: 6.7,
+        text("UID: " + (uidRedacted ? "[ " + L10n.text("REDACTED", "Redacted") + " ]" : details?.displayedUID ?? "—"), in: foreground, rect: CGRect(x: 84, y: 71, width: 120, height: 10), size: 6.7,
              color: muted.withAlphaComponent(0.77), weight: .medium)
         for index in 0..<4 {
             let mark = CGRect(x: 216 + CGFloat(index) * 3.3, y: 73, width: 1.2, height: index.isMultiple(of: 2) ? 3.1 : 1.7)

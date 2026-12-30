@@ -60,7 +60,7 @@ final class NotesCentreStore {
         if let value = try? JSONDecoder().decode(NotesCentreDocument.self, from: data), value.isValid { document = value; return }
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
         try? FileManager.default.moveItem(at: url, to: directory.appendingPathComponent("centre-unreadable-\(stamp).json"))
-        loadError = L10n.text("The centre notes could not be read and were set aside", "无法读取中央便笺，原文件已另存")
+        loadError = L10n.text("The centre notes could not be read and were set aside")
     }
 
     /// Applies `change`; the document changes even when writing fails (the
@@ -119,7 +119,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         workspace = NotesWorkspace(store: store, error: error, notesSelected: notesSelected,
                                    textLayoutRangeBudget: textLayoutRangeBudget, reduceMotion: reduceMotion)
         self.centre = centre ?? NotesCentreStore(directory: store?.directoryURL)
-        storageError = store == nil ? (error ?? L10n.text("Notes storage is unavailable", "便笺存储不可用")) : nil
+        storageError = store == nil ? (error ?? L10n.text("Notes storage is unavailable", "NOTES UNAVAILABLE")) : nil
         super.init(module: .notes, context: context)
         workspace.onAction = { [weak self] event in self?.onAction?(event); self?.workspaceDidAct(event) }
         workspace.onChooseImage = { [weak self] point in self?.presentMediaSources(at: point) }
@@ -167,7 +167,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         attachNote()
         guard !reportedLoadProblem, let error = storageError ?? centre.loadError else { return }
         reportedLoadProblem = true
-        toast(icon: .warn, "Notice", "提示", detail: error)
+        toast(icon: .warn, "Notice", "Notice", detail: error)
     }
 
     override func didDeactivate() {
@@ -208,7 +208,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         if let editing = editingTask, !editing.field.isEditing { editingTask = nil }
         let doc = document
         let folded = doc.isFolded && storageError == nil
-        header.configure(crumbs: ["NOTES"], code: "MOD-01", title: HUDModuleTitle("Notes", "便笺"), counter: counterText,
+        header.configure(crumbs: ["NOTES"], code: "MOD-01", title: HUDModuleTitle("Notes", "Notes"), counter: counterText,
                          showsBack: false, actions: storageError == nil ? [foldButton(folded)] : [])
         let clip = HUDLayer.plain("notes.body"), content = HUDLayer.plain("notes.body.content")
         HUDMotion.perform {
@@ -219,12 +219,12 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         let contentHeight: CGFloat
         var showsNote = false
         if storageError != nil {
-            let empty = HUDEmptyState.bilingual("NOTES UNAVAILABLE", "便笺存储不可用", size: CGSize(width: 586, height: 250), env: env)
+            let empty = HUDEmptyState.bilingual("NOTES UNAVAILABLE", "NOTES UNAVAILABLE", size: CGSize(width: 586, height: 250), env: env)
             HUDMotion.perform { empty.frame.origin = CGPoint(x: 2, y: 4); content.addSublayer(empty) }
             staggered.append(empty)
             contentHeight = 4 + 250 + 2
         } else {
-            let bar = HUDTabs(id: "notes.tabs", titles: [(L10n.text("TEXT", "文字"), .text), (L10n.text("TODO", "待办"), .todo)],
+            let bar = HUDTabs(id: "notes.tabs", titles: [(L10n.text("TEXT", "Text"), .text), (L10n.text("TODO"), .todo)],
                               selectedIndex: doc.tab == .text ? 0 : 1, width: 586, env: env)
             bar.tabs[1].hasNews = doc.hasDot
             bar.onSelect = { [weak self] index, direction in self?.selectTab(index == 0 ? .text : .todo, direction: direction) }
@@ -262,7 +262,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
     }
 
     private func foldButton(_ folded: Bool) -> HUDButton {
-        let button = HUDButton(id: "notes.fold", title: folded ? L10n.text("Show", "显示") : L10n.text("Hide", "隐藏"),
+        let button = HUDButton(id: "notes.fold", title: folded ? L10n.text("Show", "Display") : L10n.text("Hide"),
                                icon: folded ? .eye : .eyeoff, kind: .secondary, size: .small, env: env)
         button.place(at: .zero)
         button.onActivate = { [weak self] in self?.setFolded(!folded) }
@@ -277,7 +277,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         let listHeight: CGFloat
         if doc.tasks.isEmpty {
             listHeight = 126
-            let empty = HUDEmptyState.bilingual("NO TASKS", "待办为空", size: CGSize(width: 586, height: listHeight), env: env)
+            let empty = HUDEmptyState.bilingual("NO TASKS", "NO TASKS", size: CGSize(width: 586, height: listHeight), env: env)
             HUDMotion.perform { empty.frame.origin = CGPoint(x: 2, y: top); content.addSublayer(empty) }
             staggered.append(empty)
         } else {
@@ -293,7 +293,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
                 // The card's left edge: drag to reorder; a press opens the item menu (edit, orange dot,
                 // move, delete), which is also how keyboard and VoiceOver reach those actions.
                 let grip = HUDDragGrip(id: "task:" + task.id.uuidString + ":grip",
-                                       label: L10n.text("Item options", "事项选项") + " " + (context.recordingMode ? "" : task.text),
+                                       label: L10n.text("Item options") + " " + (context.recordingMode ? "" : task.text),
                                        size: CGSize(width: 14, height: HUDTaskCard.height), dotsAt: CGPoint(x: 4, y: 25), env: env)
                 grip.onActivate = { [weak self, weak grip] in self?.openTaskMenu(task.id, anchor: grip) }
                 grip.onDrag = { [weak self, weak grip] phase, point in
@@ -318,7 +318,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         }
         let formTop = top + listHeight + 8
         let form = HUDLayer.plain("notes.addForm")
-        let add = HUDButton(id: "notes.addTask", title: L10n.text("Add", "添加"), icon: .plus, kind: .primary, env: env)
+        let add = HUDButton(id: "notes.addTask", title: L10n.text("Add"), icon: .plus, kind: .primary, env: env)
         add.onActivate = { [weak self] in self?.submitTask() }
         let field = taskField(width: 586 - 8 - add.preferredWidth)
         HUDMotion.perform {
@@ -344,8 +344,8 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         var options = HUDDesignTextField.Options()
         options.maximumLength = NotesCentreDocument.maximumTaskLength
         options.inset = CGSize(width: 12, height: 0)
-        let field = HUDDesignTextField(id: "notes.newTask", label: L10n.text("Add item", "添加事项"), text: addField?.text ?? "",
-                                       placeholder: L10n.text("+ Add item", "+ 添加事项"), size: CGSize(width: width, height: 32),
+        let field = HUDDesignTextField(id: "notes.newTask", label: L10n.text("Add item", "Add event"), text: addField?.text ?? "",
+                                       placeholder: L10n.text("+ Add item"), size: CGSize(width: width, height: 32),
                                        options: options, env: env)
         field.onReturn = { [weak self] in self?.submitTask() }
         addField = field
@@ -357,11 +357,11 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         guard let index = document.tasks.firstIndex(where: { $0.id == id }), let card = cards[id] else { return }
         if isMenuOpen { closeMenu(); return }
         let count = document.tasks.count
-        let items = [HUDMenu.Item(id: "edit", title: L10n.text("Edit", "编辑"), enabled: !context.recordingMode),
-                     HUDMenu.Item(id: "dot", title: L10n.text("Orange dot", "橙色标记"), selected: document.flagged.contains(id)),
-                     HUDMenu.Item(id: "up", title: L10n.text("Move up", "上移"), separatorBefore: true, enabled: index > 0),
-                     HUDMenu.Item(id: "down", title: L10n.text("Move down", "下移"), enabled: index + 1 < count),
-                     HUDMenu.Item(id: "delete", title: L10n.text("Delete", "删除"), danger: true, separatorBefore: true)]
+        let items = [HUDMenu.Item(id: "edit", title: L10n.text("Edit"), enabled: !context.recordingMode),
+                     HUDMenu.Item(id: "dot", title: L10n.text("Orange dot"), selected: document.flagged.contains(id)),
+                     HUDMenu.Item(id: "up", title: L10n.text("Move up"), separatorBefore: true, enabled: index > 0),
+                     HUDMenu.Item(id: "down", title: L10n.text("Move down"), enabled: index + 1 < count),
+                     HUDMenu.Item(id: "delete", title: L10n.text("Delete"), danger: true, separatorBefore: true)]
         let anchorRect = point.map { CGRect(origin: $0, size: .zero) } ?? anchor?.rect(in: root) ?? card.rect(in: root)
         openMenu(id: "notes.task", items: items, anchorRect: anchorRect, anchor: anchor, minimumWidth: 168) { [weak self] item in
             guard let self else { return }
@@ -408,7 +408,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         options.style = HUDTaskCard.titleStyle
         options.inset = CGSize(width: 8, height: 0)
         let width = 580 - HUDTaskCard.sideWidth - 18
-        let field = HUDDesignTextField(id: "task:" + id.uuidString + ":edit", label: L10n.text("Edit item", "编辑事项"), text: task.text,
+        let field = HUDDesignTextField(id: "task:" + id.uuidString + ":edit", label: L10n.text("Edit item"), text: task.text,
                                        size: CGSize(width: width, height: 24), options: options, env: env)
         field.onCommit = { [weak self] text in self?.finishTaskEdit(id, text: text) }
         field.onCancel = { [weak self] in self?.finishTaskEdit(id, text: nil) }
@@ -524,8 +524,8 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
     private func noteEditor() -> ArchiveBodyArea {
         if let noteArea { return noteArea }
         let doc = document
-        let area = ArchiveBodyArea(id: "notes.text", label: L10n.text("Edit text note", "编辑文字便笺"),
-                                   placeholder: L10n.text("Start writing", "开始书写"), env: env)
+        let area = ArchiveBodyArea(id: "notes.text", label: L10n.text("Edit text note"),
+                                   placeholder: L10n.text("Start writing"), env: env)
         HUDMotion.perform { area.layer.borderWidth = 0; area.layer.backgroundColor = nil }
         area.canvas = self
         let base = doc.style.textStyle
@@ -667,8 +667,8 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
     private func buildAddBar(_ page: HUDDesignPage) -> CALayer {
         let bar = HUDLayer.plain("notes.addBar")
         let width = (HUDMetric.box.width - 3 * 8) / 4
-        let kinds: [(String, String, HUDIcon)] = [("text", L10n.text("Text", "文字"), .text), ("todo", L10n.text("TODO", "待办"), .todo),
-                                                 ("image", L10n.text("Media", "媒体"), .image), ("drawing", L10n.text("Drawing", "画画"), .pen)]
+        let kinds: [(String, String, HUDIcon)] = [("text", L10n.text("Text"), .text), ("todo", L10n.text("TODO"), .todo),
+                                                 ("image", L10n.text("Media"), .image), ("drawing", L10n.text("Drawing"), .pen)]
         HUDMotion.perform { bar.frame = CGRect(x: 0, y: 0, width: HUDMetric.box.width, height: 40); page.layer.addSublayer(bar) }
         for (index, kind) in kinds.enumerated() {
             let button = NotesAddButton(id: "notes.new." + kind.0, title: kind.1, icon: kind.2, size: CGSize(width: width, height: 40), env: env)
@@ -686,7 +686,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
 
     private func save(_ change: (inout NotesCentreDocument) -> Void) {
         do { try centre.update(change) }
-        catch { toast(icon: .warn, "Notice", "提示", detail: L10n.text("Could not save: ", "无法保存：") + error.localizedDescription) }
+        catch { toast(icon: .warn, "Notice", "Notice", detail: L10n.text("Could not save: ") + error.localizedDescription) }
     }
 
     private func selectTab(_ tab: NotesCentreDocument.Tab, direction: CGFloat) {
@@ -702,7 +702,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         endEditing(commit: true); closePopups()
         saveNote()
         save { $0.isFolded = folded }
-        header.configure(crumbs: ["NOTES"], code: "MOD-01", title: HUDModuleTitle("Notes", "便笺"), counter: counterText,
+        header.configure(crumbs: ["NOTES"], code: "MOD-01", title: HUDModuleTitle("Notes", "Notes"), counter: counterText,
                          showsBack: false, actions: [foldButton(folded)])
         page.tabs = folded ? nil : tabs
         if folded { noteArea?.suspend() } else { attachNote() }
@@ -754,8 +754,8 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
     /// Media: Choose in Finder or from the File Shelf, from a menu on the button.
     private func presentMediaSources(at point: CGPoint) {
         guard isActive, let anchor = mediaButton else { return }
-        let items = [HUDMenu.Item(id: "finder", title: L10n.text("Choose in Finder", "从 Finder 选择")),
-                     HUDMenu.Item(id: "shelf", title: L10n.text("Choose from Shelf", "从暂存架选择"))]
+        let items = [HUDMenu.Item(id: "finder", title: L10n.text("Choose in Finder")),
+                     HUDMenu.Item(id: "shelf", title: L10n.text("Choose from Shelf"))]
         openMenu(id: "notes.media", items: items, anchor: anchor) { [weak self] item in
             if item.id == "finder" { self?.onChooseFiles?(point) } else { self?.onChooseShelf?(point) }
         }
@@ -765,7 +765,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
     /// folders, other kinds and missing files are listed but disabled.
     func presentShelfMedia(choices: [NotesShelfMediaChoice], onSelect: @escaping (UUID) -> Void) {
         guard isActive, let anchor = mediaButton else { return }
-        guard !choices.isEmpty else { toast(icon: .folder, "Shelf empty", "暂存架为空"); return }
+        guard !choices.isEmpty else { toast(icon: .folder, "Shelf empty", "Shelf is empty"); return }
         let items = choices.map { HUDMenu.Item(id: $0.id.uuidString, title: $0.title, enabled: $0.isSupported && $0.isAvailable) }
         openMenu(id: "notes.shelf", items: items, anchor: anchor, minimumWidth: 260) { item in
             if let id = UUID(uuidString: item.id) { onSelect(id) }
@@ -775,10 +775,10 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
     private func workspaceDidAct(_ event: NotesCanvasEvent) {
         guard isActive else { return }
         switch event {
-        case .createdText: toast(icon: .text, "New text note", "已在桌面创建便笺")
-        case .createdTODO: toast(icon: .todo, "New TODO note", "已在桌面创建便笺")
-        case .createdMedia: toast(icon: .image, "New media note", "已在桌面创建便笺")
-        case .createdDrawing: toast(icon: .pen, "New drawing note", "已在桌面创建便笺")
+        case .createdText: toast(icon: .text, "New text note", "New drawing note")
+        case .createdTODO: toast(icon: .todo, "New TODO note", "New drawing note")
+        case .createdMedia: toast(icon: .image, "New media note", "New drawing note")
+        case .createdDrawing: toast(icon: .pen, "New drawing note", "New drawing note")
         default: break
         }
     }
@@ -787,7 +787,7 @@ final class NotesCanvas: HUDDesignCanvas, NSTextViewDelegate {
         let status = workspace.statusMessage
         defer { reportedStatus = status }
         guard isActive, let status, status != reportedStatus else { return }
-        toast(icon: .warn, "Notice", "提示", detail: status)
+        toast(icon: .warn, "Notice", "Notice", detail: status)
     }
 
     // MARK: Verification

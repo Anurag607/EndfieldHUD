@@ -2,7 +2,7 @@
 // Windows side of the package format (packaging/package_format.hpp): SHA-256
 // (BCrypt), LZMS (Windows Compression API, cabinet.dll — an OS component, no
 // third-party compressor), the setup packer used at staging time and the
-// verified payload reader used by EndfieldHUD-Setup.exe.
+// verified payload reader used by Aster-Setup.exe.
 #ifdef _WIN32
 #include "packaging/package_format.hpp"
 #include <array>
@@ -55,7 +55,7 @@ PayloadManifest writeSetup(const std::filesystem::path& stub, std::vector<PackSo
                            const PackOptions&, const std::filesystem::path& output);
 
 // --- Reader (setup) -----------------------------------------------------------
-// Opens a setup file (normally the running EndfieldHUD-Setup.exe), locates the
+// Opens a setup file (normally the running Aster-Setup.exe), locates the
 // trailer at the end of its signed content, verifies the payload SHA-256 and
 // decodes the manifest before anything else happens. The file stays open
 // without write sharing until destruction.

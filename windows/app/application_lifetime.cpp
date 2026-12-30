@@ -50,7 +50,7 @@ void Application::Impl::cleanup(){if(cleaned)return;cleaned=true;ready=false;sto
     if(hudElements){registry.remove(*hudElements);hudElements.reset();}
     if(designOverlay){registry.remove(*designOverlay);
         if(designOverlay->context().canvases().empty())designOverlay.reset();
-        else{designKept=true;const char*line="EndfieldHUD teardown: a design canvas outlived its owner's drop; the shared design Context is kept\n";std::fputs(line,stderr);OutputDebugStringA(line);}}
+        else{designKept=true;const char*line="Aster teardown: a design canvas outlived its owner's drop; the shared design Context is kept\n";std::fputs(line,stderr);OutputDebugStringA(line);}}
     designClipboard.reset();
     // Retire state routes before the shared file executor; accepted immutable
     // writes finish on its existing shutdown barrier, with callbacks dead.
@@ -114,7 +114,7 @@ void Application::Impl::writeStartupTrace(){
         ehud::data::detail::replaceFile(args.startupTrace,ehud::data::detail::readFile(args.startupTrace,bound),report.encode(),bound);
     }catch(const std::exception&e){
         if(!production())throw;
-        const auto line=std::string("EndfieldHUD startup trace could not be written (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
+        const auto line=std::string("Aster startup trace could not be written (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
     }
 }
 void Application::Impl::shutdownVisible(){

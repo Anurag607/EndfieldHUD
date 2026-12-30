@@ -226,13 +226,13 @@ if(WIN32)
 endif()
 
 # Production module area (app/module_owner.hpp, "Adding a module area"):
-# EndfieldHUD.exe and the hidden owner coverage construct Now Playing through
+# Aster.exe and the hidden owner coverage construct Now Playing through
 # endfield::areas::nowPlayingModule. Production: GSMTC with the window-title
 # fallback players, public lyric/cover downloads, the shared AudioRuntime
 # route and Event Log playbackAction. Development previews: the fixture player
 # and the synthetic per-app route only; hidden coverage adds a synthetic
 # desktop behind the same composite provider. app.cmake links this library into
-# EndfieldHUD.exe and watch_session_preview from the registration below.
+# Aster.exe and watch_session_preview from the registration below.
 if(WIN32)
   add_library(hud_now_playing_area STATIC app/areas/now_playing_module.cpp native/now_playing_cover.cpp)
   target_include_directories(hud_now_playing_area PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

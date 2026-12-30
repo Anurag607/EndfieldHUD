@@ -66,8 +66,10 @@ final class HUDSourceUIComposite {
         color.alphaBlendOperation = .add
         color.writeMask = .all
         var reflection: MTLRenderPipelineReflection?
-        pipeline = try device.makeRenderPipelineState(descriptor: descriptor, options: .argumentInfo, reflection: &reflection)
-        guard reflection?.vertexArguments?.first(where: { $0.type == .buffer && $0.index == Int(constantSlot) })?.bufferDataSize == 32 else {
+        pipeline = try device.makeRenderPipelineState(descriptor: descriptor, options: HUDMetalReflection.options, reflection: &reflection)
+        guard let reflection,
+              HUDMetalReflection.buffers(reflection, stage: .vertex)
+                .first(where: { $0.index == Int(constantSlot) })?.byteCount == 32 else {
             throw HUDSourceError.invalid("Compiled UI composite constant-buffer ABI differs")
         }
         // Platform mapping of the separately named sampler_LinearClamp. Its

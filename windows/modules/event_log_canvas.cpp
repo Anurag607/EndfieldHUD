@@ -58,11 +58,11 @@ EventLogFilter eventLogFilterOf(EventKind kind) noexcept {
 bool eventLogFilterIncludes(EventLogFilter filter, EventKind kind) noexcept { return filter == EventLogFilter::all || eventLogFilterOf(kind) == filter; }
 std::string eventLogFilterTitle(EventLogFilter filter, core::Language language) {
     switch (filter) {
-    case EventLogFilter::all: return core::localized("All", "全部", language);
-    case EventLogFilter::timer: return core::localized("Timer", "计时", language);
-    case EventLogFilter::shelf: return core::localized("Shelf", "暂存架", language);
-    case EventLogFilter::devices: return core::localized("Devices", "设备", language);
-    case EventLogFilter::other: return core::localized("Other", "其他", language);
+    case EventLogFilter::all: return core::localized("All", "All", language);
+    case EventLogFilter::timer: return core::localized("Timer", "Timer", language);
+    case EventLogFilter::shelf: return core::localized("Shelf", "Shelf", language);
+    case EventLogFilter::devices: return core::localized("Devices", "Devices", language);
+    case EventLogFilter::other: return core::localized("Other", "Other", language);
     }
     return {};
 }
@@ -90,153 +90,153 @@ std::string eventLogLine(const SystemEvent& event, core::Language language) {
     if (const auto p = value(m, "percentage")) percentage = std::string(*p) + "%";
     const auto action = value(m, "action");
     switch (event.kind) {
-    case EventKind::overlayOpened: return t("HUD opened", "界面已打开");
-    case EventKind::moduleOpened: return t("Module opened", "模块已打开");
+    case EventKind::overlayOpened: return t("HUD opened", "HUD opened");
+    case EventKind::moduleOpened: return t("Module opened", "Module opened");
     case EventKind::appShortcutOpened:
-        if (const auto app = value(m, "app")) return with("Opened {0}", "已打开 {0}", *app);
-        return t("App shortcut opened", "已打开应用快捷方式");
+        if (const auto app = value(m, "app")) return with("Opened {0}", "Opened {0}", *app);
+        return t("App shortcut opened", "App shortcut opened");
     case EventKind::clipboardCopied: {
         const auto kind = value(m, "kind");
-        if (kind == "text") return t("Copied text", "已复制文本");
-        if (kind == "url") return t("Copied a link", "已复制链接");
-        if (kind == "image") return t("Copied an image", "已复制图像");
-        if (kind == "files") return t("Copied files", "已复制文件");
-        return t("Copied from the clipboard", "已从剪贴板复制");
+        if (kind == "text") return t("Copied text", "Copied text");
+        if (kind == "url") return t("Copied a link", "Copied a link");
+        if (kind == "image") return t("Copied an image", "Copied an image");
+        if (kind == "files") return t("Copied files", "Copied files");
+        return t("Copied from the clipboard", "Copied from the clipboard");
     }
     case EventKind::shelfAdded:
-        if (const auto name = value(m, "filename")) return with("Added {0}", "已添加 {0}", *name);
-        return t("Added to the shelf", "已添加到暂存架");
+        if (const auto name = value(m, "filename")) return with("Added {0}", "Added {0}", *name);
+        return t("Added to the shelf", "Added to the shelf");
     case EventKind::shelfRemoved:
-        if (const auto name = value(m, "filename")) return with("Removed {0}", "已移除 {0}", *name);
-        return t("Removed from the shelf", "已从暂存架移除");
+        if (const auto name = value(m, "filename")) return with("Removed {0}", "Removed {0}", *name);
+        return t("Removed from the shelf", "Removed from the shelf");
     case EventKind::shelfCleared:
-        if (const auto count = value(m, "count")) return with("Shelf cleared, {0} items", "暂存架已清空，共 {0} 项", *count);
-        return t("Shelf cleared", "暂存架已清空");
+        if (const auto count = value(m, "count")) return with("Shelf cleared, {0} items", "Shelf cleared, {0} items", *count);
+        return t("Shelf cleared", "Shelf cleared");
     case EventKind::workStarted:
-        return stopwatch ? t("Stopwatch started", "秒表开始") : joined(t("Countdown started", "倒计时开始"), duration);
+        return stopwatch ? t("Stopwatch started", "Stopwatch started") : joined(t("Countdown started", "Countdown started"), duration);
     case EventKind::workPaused:
-        return stopwatch ? t("Stopwatch paused", "秒表暂停") : joined(t("Countdown paused", "倒计时暂停"), duration);
+        return stopwatch ? t("Stopwatch paused", "Stopwatch paused") : joined(t("Countdown paused", "Countdown paused"), duration);
     case EventKind::workResumed:
-        return stopwatch ? t("Stopwatch resumed", "秒表继续") : joined(t("Countdown resumed", "倒计时继续"), duration);
+        return stopwatch ? t("Stopwatch resumed", "Stopwatch resumed") : joined(t("Countdown resumed", "Countdown resumed"), duration);
     case EventKind::workReset:
-        return stopwatch ? t("Stopwatch reset", "秒表重置") : joined(t("Countdown reset", "倒计时重置"), duration);
-    case EventKind::workCompleted: return joined(t("Countdown finished", "倒计时结束"), duration);
-    case EventKind::powerConnected: return joined(t("Power connected", "电源已连接"), percentage);
-    case EventKind::powerDisconnected: return joined(t("Power disconnected", "电源已断开"), percentage);
+        return stopwatch ? t("Stopwatch reset", "Stopwatch reset") : joined(t("Countdown reset", "Countdown reset"), duration);
+    case EventKind::workCompleted: return joined(t("Countdown finished", "Countdown complete"), duration);
+    case EventKind::powerConnected: return joined(t("Power connected", "Power connected"), percentage);
+    case EventKind::powerDisconnected: return joined(t("Power disconnected", "Power disconnected"), percentage);
     case EventKind::batteryStateChanged: {
         const auto state = value(m, "state");
         std::string phrase;
-        if (state == "charging") phrase = t("Charging started", "开始充电");
-        else if (state == "full") phrase = t("Battery full", "电池已充满");
-        else if (state == "connected") phrase = t("Plugged in, not charging", "已接通电源，未在充电");
-        else if (state == "battery") phrase = t("On battery power", "正在使用电池");
-        else if (state == "noBattery" || state == "unavailable") phrase = t("Battery unavailable", "电池不可用");
-        else phrase = t("Battery state changed", "电池状态已变化");
+        if (state == "charging") phrase = t("Charging started", "Charging started");
+        else if (state == "full") phrase = t("Battery full", "Battery full");
+        else if (state == "connected") phrase = t("Plugged in, not charging", "Plugged in, not charging");
+        else if (state == "battery") phrase = t("On battery power", "On battery power");
+        else if (state == "noBattery" || state == "unavailable") phrase = t("Battery unavailable", "Battery unavailable");
+        else phrase = t("Battery state changed", "Battery state changed");
         return joined(std::move(phrase), percentage);
     }
     case EventKind::audioDeviceConnected: case EventKind::displayConnected:
-        if (const auto device = value(m, "device")) return with("{0} connected", "{0} 已连接", *device);
-        return event.kind == EventKind::audioDeviceConnected ? t("Audio device connected", "音频设备已连接") : t("Display connected", "显示器已连接");
+        if (const auto device = value(m, "device")) return with("{0} connected", "{0} connected", *device);
+        return event.kind == EventKind::audioDeviceConnected ? t("Audio device connected", "Audio device connected") : t("Display connected", "Display connected");
     case EventKind::audioDeviceDisconnected: case EventKind::displayDisconnected:
-        if (const auto device = value(m, "device")) return with("{0} disconnected", "{0} 已断开", *device);
-        return event.kind == EventKind::audioDeviceDisconnected ? t("Audio device disconnected", "音频设备已断开") : t("Display disconnected", "显示器已断开");
+        if (const auto device = value(m, "device")) return with("{0} disconnected", "{0} disconnected", *device);
+        return event.kind == EventKind::audioDeviceDisconnected ? t("Audio device disconnected", "Audio device disconnected") : t("Display disconnected", "Display disconnected");
     case EventKind::displaySettingsChanged: {
         const auto field = value(m, "field"), setting = value(m, "value");
         if (field == "clockStyle" && setting) {
             const auto it = std::find(clockStyles.begin(), clockStyles.end(), *setting);
             const std::string number = d::format::pad2(it == clockStyles.end() ? 1 : (it - clockStyles.begin()) + 1);
-            return with("Clock style {0}", "时钟样式 {0}", number);
+            return with("Clock style {0}", "Clock style {0}", number);
         }
-        if (field == "centerLogo" && setting == "customImported") return t("Center logo imported", "已导入中心标志");
+        if (field == "centerLogo" && setting == "customImported") return t("Center logo imported", "Center logo imported");
         if (field == "centerLogo" && setting) {
             const auto choice = centerLogoChoice(*setting);
-            return with("Center logo: {0}", "中心标志：{0}", choice ? centerLogoTitle(*choice, language) : std::string(*setting));
+            return with("Center logo: {0}", "Center logo: {0}", choice ? centerLogoTitle(*choice, language) : std::string(*setting));
         }
         if (field == "alertMetric" && setting) {
             const auto metric = chargeMetricFromKey(*setting);
-            return with("Battery alert reading: {0}", "电池提醒数据：{0}", metric ? chargeMetricTitle(*metric, language) : std::string(*setting));
+            return with("Battery alert reading: {0}", "Battery alert reading: {0}", metric ? chargeMetricTitle(*metric, language) : std::string(*setting));
         }
-        return t("Display setting changed", "显示设置已更改");
+        return t("Display setting changed", "Display setting changed");
     }
     case EventKind::profileCropChanged: {
         const auto target = value(m, "target");
-        if (target == "background") return t("Profile background cropped", "已裁剪名片背景");
-        if (target == "thumbnail") return t("Profile picture cropped", "已裁剪头像");
-        if (target == "both") return t("Profile background and picture cropped", "已裁剪名片背景和头像");
-        return t("Profile crop changed", "名片裁剪已更改");
+        if (target == "background") return t("Profile background cropped", "Profile background cropped");
+        if (target == "thumbnail") return t("Profile picture cropped", "Profile picture cropped");
+        if (target == "both") return t("Profile background and picture cropped", "Profile background and picture cropped");
+        return t("Profile crop changed", "Profile crop changed");
     }
-    case EventKind::mapPinStyleChanged: return t("Map pin style changed", "地图标记样式已更改");
-    case EventKind::mapRecentered: return t("Map recentered", "地图已居中");
+    case EventKind::mapPinStyleChanged: return t("Map pin style changed", "Map pin style changed");
+    case EventKind::mapRecentered: return t("Map recentered", "Map recentered");
     case EventKind::noteAction:
-        if (action == "createdText") return t("Text note added", "已添加文字便笺");
-        if (action == "createdTODO") return t("Checklist added", "已添加待办清单");
-        if (action == "createdMedia") return t("Media note added", "已添加媒体便笺");
-        if (action == "createdDrawing") return t("Drawing added", "已添加画画便笺");
-        if (action == "editedText") return t("Note edited", "便笺已编辑");
-        if (action == "formattedText") return t("Note formatted", "便笺格式已更改");
-        if (action == "editedTODO") return t("Checklist edited", "待办清单已编辑");
-        if (action == "drawingEdited") return t("Drawing edited", "绘图已编辑");
-        if (action == "deletedNote") return t("Note deleted", "便笺已删除");
-        if (action == "mediaPlayback") return t("Note media played", "已播放便笺媒体");
-        return t("Note changed", "便笺已更改");
+        if (action == "createdText") return t("Text note added", "Text note added");
+        if (action == "createdTODO") return t("Checklist added", "Checklist added");
+        if (action == "createdMedia") return t("Media note added", "Media note added");
+        if (action == "createdDrawing") return t("Drawing added", "Drawing added");
+        if (action == "editedText") return t("Note edited", "Note edited");
+        if (action == "formattedText") return t("Note formatted", "Note formatted");
+        if (action == "editedTODO") return t("Checklist edited", "Checklist edited");
+        if (action == "drawingEdited") return t("Drawing edited", "Drawing edited");
+        if (action == "deletedNote") return t("Note deleted", "Note deleted");
+        if (action == "mediaPlayback") return t("Note media played", "Note media played");
+        return t("Note changed", "Note changed");
     case EventKind::playbackAction: {
         std::string phrase;
-        if (action == "playPause") phrase = t("Play / pause", "播放 / 暂停");
-        else if (action == "previous") phrase = t("Previous track", "上一首");
-        else if (action == "next") phrase = t("Next track", "下一首");
-        else if (action == "seek") phrase = t("Playback position changed", "播放进度已调整");
-        else phrase = t("Playback changed", "播放已更改");
+        if (action == "playPause") phrase = t("Play / pause", "Play / pause");
+        else if (action == "previous") phrase = t("Previous track", "Previous track");
+        else if (action == "next") phrase = t("Next track", "Next track");
+        else if (action == "seek") phrase = t("Playback position changed", "Playback position changed");
+        else phrase = t("Playback changed", "Playback changed");
         const auto source = value(m, "source");
         return joined(std::move(phrase), source ? playbackSourceTitle(*source) : std::nullopt);
     }
     case EventKind::projectionAction:
-        if (action == "drawingEdited") return t("Projection drawing edited", "投影绘图已编辑");
-        if (action == "erased") return t("Projection drawing erased", "投影绘图已擦除");
-        if (action == "brushChanged") return t("Projection brush changed", "投影画笔已更改");
-        if (action == "backgroundChanged") return t("Projection background changed", "投影背景已更改");
-        if (action == "mediaAdded") return t("Media added to the projection", "已向投影添加媒体");
-        if (action == "mediaRemoved") return t("Media removed from the projection", "已从投影移除媒体");
-        if (action == "cleared") return t("Projection cleared", "投影已清空");
-        return t("Projection changed", "投影已更改");
+        if (action == "drawingEdited") return t("Projection drawing edited", "Projection drawing edited");
+        if (action == "erased") return t("Projection drawing erased", "Projection drawing erased");
+        if (action == "brushChanged") return t("Projection brush changed", "Projection brush changed");
+        if (action == "backgroundChanged") return t("Projection background changed", "Projection background changed");
+        if (action == "mediaAdded") return t("Media added to the projection", "Media added to the projection");
+        if (action == "mediaRemoved") return t("Media removed from the projection", "Media removed from the projection");
+        if (action == "cleared") return t("Projection cleared", "Projection cleared");
+        return t("Projection changed", "Projection changed");
     case EventKind::archiveAction:
-        if (action == "created") return t("Archive document created", "已创建档案文档");
-        if (action == "edited") return t("Archive document edited", "档案文档已编辑");
-        if (action == "deleted") return t("Archive document deleted", "档案文档已删除");
-        if (action == "mediaAdded") return t("Media added to a document", "已向文档添加媒体");
-        if (action == "mediaRemoved") return t("Media removed from a document", "已从文档移除媒体");
-        if (action == "categoryCreated") return t("Archive category created", "已创建档案分类");
-        if (action == "categoryChanged") return t("Archive category changed", "档案分类已更改");
-        if (action == "categoryDeleted") return t("Archive category deleted", "档案分类已删除");
-        return t("Archive changed", "档案已更改");
+        if (action == "created") return t("Archive document created", "Archive document created");
+        if (action == "edited") return t("Archive document edited", "Archive document edited");
+        if (action == "deleted") return t("Archive document deleted", "Archive document deleted");
+        if (action == "mediaAdded") return t("Media added to a document", "Media added to a document");
+        if (action == "mediaRemoved") return t("Media removed from a document", "Media removed from a document");
+        if (action == "categoryCreated") return t("Archive category created", "Archive category created");
+        if (action == "categoryChanged") return t("Archive category changed", "Archive category changed");
+        if (action == "categoryDeleted") return t("Archive category deleted", "Archive category deleted");
+        return t("Archive changed", "Archive changed");
     case EventKind::readerAction:
         // "progress" is no longer recorded (MODS-747) but old records still read.
-        if (action == "imported") return t("Book added to the reader", "已向阅读器添加书籍");
-        if (action == "deleted") return t("Book removed from the reader", "已从阅读器移除书籍");
-        if (action == "bookmarked") return t("Bookmark changed", "书签已更改");
-        if (action == "progress") return t("Reading progress saved", "阅读进度已保存");
-        if (action == "settings") return t("Reading settings changed", "阅读设置已更改");
-        return t("Reader changed", "阅读器已更改");
+        if (action == "imported") return t("Book added to the reader", "Book added to the reader");
+        if (action == "deleted") return t("Book removed from the reader", "Book removed from the reader");
+        if (action == "bookmarked") return t("Bookmark changed", "Bookmark changed");
+        if (action == "progress") return t("Reading progress saved", "Reading progress saved");
+        if (action == "settings") return t("Reading settings changed", "Reading settings changed");
+        return t("Reader changed", "Reader changed");
     case EventKind::mediaAssemblyAction:
-        if (action == "imported") return t("Media imported", "已导入媒体");
-        if (action == "edited") return t("Media edited", "媒体已编辑");
-        if (action == "exported") return t("Media exported", "媒体已导出");
-        return t("Media changed", "媒体已更改");
+        if (action == "imported") return t("Media imported", "Media imported");
+        if (action == "edited") return t("Media edited", "Media edited");
+        if (action == "exported") return t("Media exported", "Media exported");
+        return t("Media changed", "Media changed");
     case EventKind::calendarAction:
-        if (action == "created") return t("Calendar event added", "已添加日历事项");
-        if (action == "edited") return t("Calendar event edited", "日历事项已编辑");
-        if (action == "deleted") return t("Calendar event deleted", "日历事项已删除");
-        return t("Calendar changed", "日历已更改");
+        if (action == "created") return t("Calendar event added", "Calendar event added");
+        if (action == "edited") return t("Calendar event edited", "Calendar event edited");
+        if (action == "deleted") return t("Calendar event deleted", "Calendar event deleted");
+        return t("Calendar changed", "Calendar changed");
     case EventKind::minigameAction:
-        if (action == "started") return t("Minigame started", "小游戏已开始");
-        if (action == "restarted") return t("Minigame restarted", "小游戏已重新开始");
-        if (action == "finished") return t("Minigame finished", "小游戏已结束");
-        return t("Minigame played", "已进行小游戏");
+        if (action == "started") return t("Minigame started", "Minigame started");
+        if (action == "restarted") return t("Minigame restarted", "Minigame restarted");
+        if (action == "finished") return t("Minigame finished", "Minigame finished");
+        return t("Minigame played", "Minigame played");
     case EventKind::accountAction:
-        if (action == "linked") return t("Account linked", "账户已绑定");
-        if (action == "unlinked") return t("Account unlinked", "账户已解绑");
-        if (action == "synced") return t("Profile refreshed", "名片已刷新");
-        if (action == "settings") return t("Account settings changed", "账户设置已更改");
-        return t("Account changed", "账户已更改");
+        if (action == "linked") return t("Account linked", "Account linked");
+        if (action == "unlinked") return t("Account unlinked", "Account unlinked");
+        if (action == "synced") return t("Profile refreshed", "Profile refreshed");
+        if (action == "settings") return t("Account settings changed", "Account settings changed");
+        return t("Account changed", "Account changed");
     }
     return {};
 }
@@ -294,7 +294,7 @@ void EventLogCanvas::resetSession() {
 void EventLogCanvas::storeChanged() {
     if (!observing_) return;
     const auto current = status();
-    if (current && current != lastStatus_ && isActive()) toast(d::Icon::warn, "Event log", "事件日志", *current);
+    if (current && current != lastStatus_ && isActive()) toast(d::Icon::warn, "Event log", "Event Log", *current);
     lastStatus_ = current;
     refresh();
 }
@@ -312,11 +312,11 @@ void EventLogCanvas::buildPage(d::Page& page) {
     shown_.clear();
     for (const auto& event : all) if (eventLogFilterIncludes(filter_, event.kind)) shown_.push_back(event);
     rows_.clear(); parked_.clear(); list_ = nullptr; listPage_ = nullptr;
-    auto& clear = page.make<d::Button>("eventLog.clear", text("Clear", "清空"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
+    auto& clear = page.make<d::Button>("eventLog.clear", text("Clear", "Clear"), d::Icon::trash, d::Button::Kind::secondary, d::Button::Height::compact);
     clear.place({0, 0});
     clear.setEnabled(!all.empty());
     clear.onActivate = [this] { confirmClear(); };
-    header().configure({"EVENT LOG"}, "MOD-14", title("Event Log", "事件日志"), d::format::pad2(std::int64_t(all.size())), false, {&clear});
+    header().configure({"EVENT LOG"}, "MOD-14", title("Event Log", "Event Log"), d::format::pad2(std::int64_t(all.size())), false, {&clear});
     std::vector<d::Tabs::Title> titles;
     for (std::size_t n = 0; n < eventLogFilterCount; ++n) titles.push_back({eventLogFilterTitle(EventLogFilter(n), env().language), std::nullopt});
     auto& tabs = page.makeTabs("eventLog.filter", std::move(titles), int(filter_), d::metric::boxWidth);
@@ -327,7 +327,7 @@ void EventLogCanvas::buildPage(d::Page& page) {
     page.layer().add(tabs.layer());
     page.add(tabs.controls()); page.tabs = &tabs; page.stagger(tabs.layer());
     if (shown_.empty()) {
-        auto& empty = d::emptyState::bilingual(page.builder(), "eventLog.empty", "NO EVENTS", "日志为空");
+        auto& empty = d::emptyState::bilingual(page.builder(), "eventLog.empty", "NO EVENTS", "NO EVENTS");
         empty.setOrigin({0, listTop});
         page.layer().add(empty);
         page.stagger(empty);
@@ -427,14 +427,14 @@ void EventLogCanvas::confirmClear() {
     const std::string number = std::to_string(count);
     const std::array<std::string_view, 1> args{number};
     d::ConfirmRequest request;
-    request.id = "eventLog.clear"; request.title = text("Clear the event log?", "清空事件日志？");
-    request.message = text("{0} entries", "{0} 条记录", args); request.confirmTitle = text("Clear", "清空");
+    request.id = "eventLog.clear"; request.title = text("Clear the event log?", "Clear the event log?");
+    request.message = text("{0} entries", "{0} records", args); request.confirmTitle = text("Clear", "Clear");
     request.danger = true; request.icon = d::Icon::trash;
     confirm(std::move(request), [this] {
         listOffset_ = 0; list_ = nullptr; listPage_ = nullptr;
         if (store_.clear) store_.clear();
         refresh();
-        toast(d::Icon::trash, "Log cleared", "日志已清空");
+        toast(d::Icon::trash, "Log cleared", "Log cleared");
     });
 }
 // The wheel over the list scrolls it and brings the next rows in. While a

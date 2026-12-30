@@ -168,13 +168,13 @@ enum AudioDeviceError: LocalizedError {
     func message(language: AppLanguage) -> String {
         func localized(_ english: L10n.Text, _ chineseText: L10n.Text) -> String { L10n.text(english, chineseText, language: language) }
         switch self {
-        case .unavailable: return localized("Audio device information is unavailable", "音频设备信息不可用")
-        case .unsupported: return localized("This device does not support this control", "此设备不支持该控制")
-        case .deviceChanged: return localized("The audio device changed. Try the control again", "音频设备已更改，请重试")
-        case .invalidValue: return localized("The audio control value is invalid", "音频控制值无效")
-        case .readback: return localized("The device could not confirm the audio change", "无法确认设备的音频更改")
-        case .hal(let code): return localized("macOS could not complete the audio operation", "macOS 无法完成音频操作") + " (\(code))"
-        case .rollback: return localized("The audio change failed and could not be fully restored. Check the current device levels", "音频更改失败且未能完全恢复，请检查当前设备音量")
+        case .unavailable: return localized("Audio device information is unavailable", "Audio device information is unavailable")
+        case .unsupported: return localized("This device does not support this control", "This device does not support this control")
+        case .deviceChanged: return localized("The audio device changed. Try the control again", "The audio device changed. Try the control again")
+        case .invalidValue: return localized("The audio control value is invalid", "The audio control value is invalid")
+        case .readback: return localized("The device could not confirm the audio change", "The device could not confirm the audio change")
+        case .hal(let code): return localized("macOS could not complete the audio operation", "macOS could not complete the audio operation") + " (\(code))"
+        case .rollback: return localized("The audio change failed and could not be fully restored. Check the current device levels", "The audio change failed and could not be fully restored. Check the current device levels")
         }
     }
 }
@@ -570,7 +570,7 @@ private final class AudioDeviceStateEngine {
                 let inputChannels = channelCount(device: id, scope: Self.input)
                 guard outputChannels > 0 || inputChannels > 0 else { continue }
                 let transport = uint(property(id, kAudioDevicePropertyTransportType))
-                let device = AudioDeviceInfo(id: id, name: (try? backend.string(property(id, kAudioObjectPropertyName))) ?? localized("Audio device", "音频设备"),
+                let device = AudioDeviceInfo(id: id, name: (try? backend.string(property(id, kAudioObjectPropertyName))) ?? localized("Audio device", "Audio device"),
                     uid: uid,
                     outputChannels: outputChannels, inputChannels: inputChannels,
                     isHeadphones: headphones(id, desired: &desired),
@@ -783,7 +783,7 @@ private final class AudioDeviceStateEngine {
         }
         if let source = uint(property(device, kAudioDevicePropertyDataSource, scope: Self.output)),
            let name = try? backend?.sourceName(device: device, source: source, scope: Self.output) {
-            confirmed = confirmed || name.range(of: "headphone", options: .caseInsensitive) != nil || name.contains("耳机")
+            confirmed = confirmed || name.range(of: "headphone", options: .caseInsensitive) != nil || name.contains("Headphones")
         }
         let jack = uint(property(device, kAudioDevicePropertyJackIsConnected, scope: Self.output))
         return confirmed && jack != 0
@@ -791,12 +791,12 @@ private final class AudioDeviceStateEngine {
     private func readApplications(into next: inout AudioDeviceSnapshot, desired: inout Set<AudioHALProperty>) {
         guard let backend, backend.supportsProcessActivity,
               backend.has(systemProperty(kAudioHardwarePropertyProcessObjectList)) else {
-            next.applicationActivityMessage = localized("Active audio apps require macOS 14.2 or later and compatible Core Audio support", "活跃音频应用需要 macOS 14.2 或更新版本及兼容的 Core Audio 支持")
+            next.applicationActivityMessage = localized("Active audio apps require macOS 14.2 or later and compatible Core Audio support", "Active audio apps require macOS 14.2 or later and compatible Core Audio support")
             return
         }
         desired.insert(systemProperty(kAudioHardwarePropertyProcessObjectList))
         guard let processes: [UInt32] = try? array(systemProperty(kAudioHardwarePropertyProcessObjectList)) else {
-            next.applicationActivityMessage = localized("Active audio app information is unavailable", "活跃音频应用信息不可用")
+            next.applicationActivityMessage = localized("Active audio app information is unavailable", "Active audio app information is unavailable")
             return
         }
         next.applicationActivitySupported = true
@@ -853,7 +853,7 @@ private final class AudioDeviceStateEngine {
         }
         for address in desired where listeners[address] == nil {
             do { listeners[address] = try backend.listen(address) { [weak self] in self?.scheduleRefresh() } }
-            catch { setStatus(localized("Some audio changes could not be observed. Reopen Volume to refresh", "无法监听部分音频更改，请重新打开音量模块刷新")) }
+            catch { setStatus(localized("Some audio changes could not be observed. Reopen Volume to refresh", "Some audio changes could not be observed. Reopen Volume to refresh")) }
         }
     }
     private func scheduleRefresh() {

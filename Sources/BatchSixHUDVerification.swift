@@ -10,7 +10,7 @@ enum BatchSixHUDVerification {
     }
     private final class Session {
         let overlay: OverlayController
-        let fixture = FileManager.default.temporaryDirectory.appendingPathComponent("EndfieldHUD-Batch6-\(UUID())", isDirectory: true)
+        let fixture = FileManager.default.temporaryDirectory.appendingPathComponent("Aster-Batch6-\(UUID())", isDirectory: true)
         var view: SystemHUDView!
         var count = 0, done = false
         var monitor: Any?
@@ -169,7 +169,7 @@ enum BatchSixHUDVerification {
                 (view.window?.firstResponder as? NSTextView)?.keyDown(with: key(48, "\t"))
                 guard !title.isEditing, let body = view.window?.firstResponder as? ArchiveBodyTextView,
                       let editor = view.subviews.compactMap({ $0 as? HUDProjectedTextEditor }).first(where: { $0.textView === body }) else { fail("Tab moves from the title to the body") }
-                type("Batch six fixture\n中文・日本語・한국어\n" + String(repeating: "Persistent journal body.\n", count: 100))
+                type("Batch six fixture\n中文・Japanese・한국어\n" + String(repeating: "Persistent journal body.\n", count: 100))
                 check(archive.controller.selected?.body.hasPrefix("Batch six fixture") == true, "Typing updates the document body")
                 check(editor.scrollView.alphaValue == 0 && sequence(first: editor.artwork, next: { $0.superlayer }).contains { $0 === archive.root },
                       "Body text is drawn only on the module's tilted plane")
@@ -213,6 +213,7 @@ enum BatchSixHUDVerification {
             overlay.closeSystemOverlay()
             wait("Archive close", until: { self.overlay.systemPhase == .closed }) { [self] in
                 check(closed?.presentation == nil, "Closed archive holds no media decoder")
+                closed = nil
                 check(overlay.lastClosedAnimationCount == 0, "Closed HUD retains no animations")
                 overlay.drainDocumentWrites { [self] ok in
                     check(ok, "Close drains final document write")

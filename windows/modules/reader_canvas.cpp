@@ -202,7 +202,7 @@ void ReaderCanvas::stateChanged() { controllerChanged(); }
 // controllerChanged (:131-142).
 void ReaderCanvas::controllerChanged() {
     const std::optional<std::string> error = state_->error() ? std::optional(errorText()) : std::nullopt;
-    if (error && error != lastError_ && isActive()) toast(d::Icon::warn, "Notice", "提示", *error);
+    if (error && error != lastError_ && isActive()) toast(d::Icon::warn, "Notice", "Notice", *error);
     lastError_ = error;
     std::vector<std::string> books;
     for (const auto& book : state_->library().books) books.push_back(key(book));
@@ -231,17 +231,17 @@ void ReaderCanvas::handleEvent(std::string_view action) {
     if (action == "imported") {
         if (!pendingImport_) return;
         const auto [name, shelf] = *std::exchange(pendingImport_, std::nullopt);
-        if (shelf) toast(d::Icon::folder, "From shelf", "从暂存架添加", name);
-        else toast(d::Icon::open, "Book added", "已加入书库", name);
+        if (shelf) toast(d::Icon::folder, "From shelf", "From shelf", name);
+        else toast(d::Icon::open, "Book added", "Book added", name);
         refreshMissing();
         if (tab_ != Tab::reading) select(Tab::reading);
     } else if (action == "deleted") {
-        if (std::exchange(pendingRemoval_, false)) toast(d::Icon::trash, "Removed", "已从书库移除");
+        if (std::exchange(pendingRemoval_, false)) toast(d::Icon::trash, "Removed", "Removed");
     } else if (action == "bookmarked") {
         if (!pendingBookmark_) return;
         const auto [added, page] = *std::exchange(pendingBookmark_, std::nullopt);
-        if (added) toast(d::Icon::bookmark, "Bookmarked", "已添加书签", "P. " + std::to_string(page));
-        else toast(d::Icon::bookmark, "Bookmark removed", "已移除书签", "P. " + std::to_string(page));
+        if (added) toast(d::Icon::bookmark, "Bookmarked", "Bookmarked", "P. " + std::to_string(page));
+        else toast(d::Icon::bookmark, "Bookmark removed", "Bookmark removed", "P. " + std::to_string(page));
     }
 }
 
@@ -272,8 +272,8 @@ void ReaderCanvas::refreshMissing() {
 void ReaderCanvas::buildPage(d::Page& page) {
     binders_.clear();
     renderedStructure_ = structure();
-    auto& tabs = page.makeTabs("readerTabs", {{text("Open", "打开"), d::Icon::open}, {text("Library", "书库"), d::Icon::apps},
-        {text("Reading", "阅读"), d::Icon::text}, {text("Marks", "书签"), d::Icon::bookmark}}, int(tab_), d::metric::boxWidth);
+    auto& tabs = page.makeTabs("readerTabs", {{text("Open", "Open"), d::Icon::open}, {text("Library", "Library"), d::Icon::apps},
+        {text("Reading", "Reading"), d::Icon::text}, {text("Marks", "Bookmark"), d::Icon::bookmark}}, int(tab_), d::metric::boxWidth);
     tabs.onSelect = [this](int index, double direction) {
         if (index < 0 || index > 3) return;
         setTab(Tab(index));
@@ -296,7 +296,7 @@ void ReaderCanvas::buildPage(d::Page& page) {
         const auto& rules = env().characters;
         crumbs.push_back(rules.count(book->title) > 44 ? rules.prefix(book->title, 43) + "…" : book->title);
     }
-    header().configure(std::move(crumbs), "MOD-10", title("E-Reader", "阅读器"), counter(), false);
+    header().configure(std::move(crumbs), "MOD-10", title("E-Reader", "E-Reader"), counter(), false);
 }
 // A page installed without the paper drops the page layers of the one that
 // left (they were drawn while it left, as the Mac builds the next page late).
@@ -311,8 +311,8 @@ void ReaderCanvas::didInstall(d::Page&) {
 void ReaderCanvas::buildOpen(d::Page& page) {
     const d::Size size{d::metric::boxWidth, 300};
     auto& panel = d::emptyState::make(page.builder(), "reader.open", "OPEN A BOOK", std::string("PDF / EPUB / TXT"), std::nullopt, size, 16 + 32);
-    auto& choose = page.make<d::Button>("chooseFile", text("Choose file", "选择文件"), d::Icon::open, d::Button::Kind::primary);
-    auto& shelf = page.make<d::Button>("fromShelf", text("From shelf", "从暂存架"), d::Icon::folder, d::Button::Kind::secondary);
+    auto& choose = page.make<d::Button>("chooseFile", text("Choose file", "Choose file"), d::Icon::open, d::Button::Kind::primary);
+    auto& shelf = page.make<d::Button>("fromShelf", text("From shelf", "From shelf"), d::Icon::folder, d::Button::Kind::secondary);
     const double total = choose.preferredWidth() + 8 + shelf.preferredWidth();
     const double top = d::emptyState::textBottom(size, true, 16 + 32) + 16;
     choose.place({std::round((size.width - total) / 2), std::round(top)});
@@ -408,14 +408,14 @@ void ReaderCanvas::buildReading(d::Page& page) {
 
     // ◀ slider ▶  37 / 100  bookmark  settings, one 30 px row under the paper.
     auto& row = page.makeLayer("reader.controls");
-    auto& previous = page.make<d::IconButton>("previous", text("Previous page", "上一页"), d::Icon::left);
-    auto& next = page.make<d::IconButton>("next", text("Next page", "下一页"), d::Icon::right);
-    auto& bookmark = page.make<d::IconButton>("bookmark", text("Bookmark", "书签"), d::Icon::bookmark);
-    auto& gear = page.make<d::IconButton>("settings", text("Reading settings", "阅读设置"), d::Icon::gear);
+    auto& previous = page.make<d::IconButton>("previous", text("Previous page", "Previous page"), d::Icon::left);
+    auto& next = page.make<d::IconButton>("next", text("Next page", "Next page"), d::Icon::right);
+    auto& bookmark = page.make<d::IconButton>("bookmark", text("Bookmark", "Bookmark"), d::Icon::bookmark);
+    auto& gear = page.make<d::IconButton>("settings", text("Reading settings", "Reading settings"), d::Icon::gear);
     const double numberWidth = 64, gap = 8;
     const auto number = pageNumber();
     const double total = number ? double(number->total) : 100;
-    auto& slider = page.make<d::Slider>("page", text("Page", "页码"), double(number ? number->current : 1),
+    auto& slider = page.make<d::Slider>("page", text("Page", "Page"), double(number ? number->current : 1),
         d::Slider::Range{1, std::max(2., total), 1, std::nullopt}, d::ValueFormat::page, d::metric::boxWidth - 4 * 30 - 5 * gap - numberWidth, true, false, false);
     hostBubble(slider);
     slider.onChange = [this](double value, bool final) {
@@ -719,9 +719,9 @@ void ReaderCanvas::buildMarks(d::Page& page) {
         const auto number = ReaderCanvas::page(mark, *book);
         const auto ordinal = d::format::pad2(std::int64_t(index) + 1);
         const std::string_view arguments[]{ordinal};
-        auto& row = page.make<d::RowPlate>("mark:" + mark.id, text("Bookmark {0}", "书签 {0}", arguments), "P. " + std::to_string(number),
+        auto& row = page.make<d::RowPlate>("mark:" + mark.id, text("Bookmark {0}", "Bookmark {0}", arguments), "P. " + std::to_string(number),
             d::RowPlate::Variant::standard, "›", width);
-        auto& go = page.make<d::Button>("mark:" + mark.id + ":go", text("Go", "前往"), std::nullopt, d::Button::Kind::secondary, d::Button::Height::compact);
+        auto& go = page.make<d::Button>("mark:" + mark.id + ":go", text("Go", "Go"), std::nullopt, d::Button::Kind::secondary, d::Button::Height::compact);
         go.place({0, 0});
         const auto location = mark.location;
         go.onActivate = [this, location] {
@@ -729,7 +729,7 @@ void ReaderCanvas::buildMarks(d::Page& page) {
             setTab(Tab::reading);
             navigate(-1);
         };
-        auto& remove = page.make<d::IconButton>("mark:" + mark.id + ":remove", text("Remove bookmark", "移除书签") + " P. " + std::to_string(number), d::Icon::x);
+        auto& remove = page.make<d::IconButton>("mark:" + mark.id + ":remove", text("Remove bookmark", "Remove bookmark") + " P. " + std::to_string(number), d::Icon::x);
         const std::string id = mark.id;
         remove.onActivate = [this, id] { state_->removeBookmark(id); };
         row.setCluster({&go.layer(), &remove.layer()});
@@ -772,8 +772,8 @@ void ReaderCanvas::openBook(const ReaderBook& book) {
     navigate(1);
 }
 void ReaderCanvas::openBookMenu(const ReaderBook& book, Rect anchorRect, const d::Control* anchor) {
-    auto open = item("open", text("Open", "打开")), relinkItem = item("relink", text("Relink…", "重新链接…")),
-        remove = item("remove", text("Remove from library", "从书库移除"));
+    auto open = item("open", text("Open", "Open")), relinkItem = item("relink", text("Relink…", "Relink…")),
+        remove = item("remove", text("Remove from library", "Remove from library"));
     remove.danger = true; remove.separatorBefore = true;
     const std::string id = book.id;
     openMenu("bookMenu", {open, relinkItem, remove}, anchorRect, anchor, 170.0, [this, id](const d::Menu::Item& item) {
@@ -790,9 +790,9 @@ void ReaderCanvas::confirmRemove(const ReaderBook& book) {
     const std::string_view arguments[]{book.title};
     d::ConfirmRequest request;
     request.id = "readerRemove";
-    request.title = text("Remove {0} from the library?", "从书库移除 {0}？", arguments);
-    request.message = text("The file itself stays on disk", "文件本身仍保留在磁盘上");
-    request.confirmTitle = text("Remove", "移除");
+    request.title = text("Remove {0} from the library?", "Remove {0} from the library?", arguments);
+    request.message = text("The file itself stays on disk", "The file itself stays on disk");
+    request.confirmTitle = text("Remove", "Remove");
     request.danger = true; request.icon = d::Icon::trash;
     const std::string id = book.id;
     confirm(std::move(request), [this, id] {
@@ -802,7 +802,7 @@ void ReaderCanvas::confirmRemove(const ReaderBook& book) {
 }
 void ReaderCanvas::relink(const ReaderBook& book) {
     const std::string_view arguments[]{book.title};
-    presentPanel(text("Locate {0}", "查找 {0}", arguments), book.id);
+    presentPanel(text("Locate {0}", "Locate {0}", arguments), book.id);
 }
 // The chosen file replaced the book's reference (:684-690).
 void ReaderCanvas::relinked(std::string_view id, bool success) {
@@ -810,7 +810,7 @@ void ReaderCanvas::relinked(std::string_view id, bool success) {
     const auto& books = state_->library().books;
     const auto found = std::find_if(books.begin(), books.end(), [&](const ReaderBook& b) { return b.id == id; });
     missing_.erase(std::string(id));
-    toast(d::Icon::link2, "Book relinked", "已重新链接", found == books.end() ? std::optional<std::string>{} : std::optional(found->title));
+    toast(d::Icon::link2, "Book relinked", "Book relinked", found == books.end() ? std::optional<std::string>{} : std::optional(found->title));
     refreshMissing();
     controllerChanged();
 }
@@ -823,7 +823,7 @@ void ReaderCanvas::prepareImport() { closePopups(); }
 void ReaderCanvas::importBegan(std::string name, bool shelf) { pendingImport_ = std::pair{std::move(name), shelf}; }
 void ReaderCanvas::importFailed(std::string message) {
     pendingImport_.reset();
-    if (isActive() && !message.empty()) toast(d::Icon::warn, "Notice", "提示", std::move(message));
+    if (isActive() && !message.empty()) toast(d::Icon::warn, "Notice", "Notice", std::move(message));
 }
 void ReaderCanvas::openShelfMenu(const d::Control& anchor) {
     const auto choices = availableShelfChoices();
@@ -905,22 +905,22 @@ void ReaderCanvas::toggleSettings() {
 void ReaderCanvas::openSettings(const d::Control& anchor) {
     const double width = 270, inner = width - 24, rowHeight = 26;
     struct Stepper { const char* id; std::string title; double ReaderPreferences::* key; double minimum, maximum; };
-    const std::array<Stepper, 3> steppers{{{"fontSize", text("Font size", "字号"), &ReaderPreferences::fontSize, 10, 32},
-        {"lineSpacing", text("Line spacing", "行间距"), &ReaderPreferences::lineSpacing, 0, 18},
-        {"margin", text("Page margins", "页边距"), &ReaderPreferences::margin, 6, 48}}};
+    const std::array<Stepper, 3> steppers{{{"fontSize", text("Font size", "Font size"), &ReaderPreferences::fontSize, 10, 32},
+        {"lineSpacing", text("Line spacing", "Line spacing"), &ReaderPreferences::lineSpacing, 0, 18},
+        {"margin", text("Page margins", "Page margins"), &ReaderPreferences::margin, 6, 48}}};
     auto popover = std::make_unique<d::Popover>(env(), "", std::nullopt, width, 30 + 10 + double(steppers.size() + 1) * (rowHeight + 8) - 8, false);
     auto& b = popover->builder();
     std::vector<d::Control*> controls;
-    auto& direction = b.make<d::SegmentedControl>("direction", text("Reading direction", "阅读方向"),
-        std::vector<std::string>{text("Left to right", "从左到右"), text("Top to bottom", "从上到下")},
+    auto& direction = b.make<d::SegmentedControl>("direction", text("Reading direction", "Reading direction"),
+        std::vector<std::string>{text("Left to right", "Left to right"), text("Top to bottom", "Top to bottom")},
         state_->library().preferences.vertical() ? 1 : 0, inner);
     direction.onChange = [this](int index) { updatePreferences([index](ReaderPreferences& p) { p.setVertical(index == 1); }); };
     controls.push_back(&direction);
     for (auto* segment : direction.segments()) controls.push_back(segment);
-    auto& font = b.make<d::Dropdown>("font", text("Font", "字体"), state_->library().preferences.fontName, std::nullopt, d::Dropdown::Height::compact, 150.0);
+    auto& font = b.make<d::Dropdown>("font", text("Font", "Font"), state_->library().preferences.fontName, std::nullopt, d::Dropdown::Height::compact, 150.0);
     font.onActivate = [this, &font] { openFontMenu(font); };
     controls.push_back(&font);
-    std::vector<std::pair<std::string, d::Layer*>> rows{{text("Font", "字体"), &font.layer()}};
+    std::vector<std::pair<std::string, d::Layer*>> rows{{text("Font", "Font"), &font.layer()}};
     auto updates = std::make_shared<std::vector<std::function<void()>>>();
     for (const auto& stepper : steppers) {
         auto& value = d::makeText(b, std::string("reader.stepper.") + stepper.id + ".value", "",

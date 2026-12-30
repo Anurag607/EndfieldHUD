@@ -304,7 +304,12 @@ final class HUDSourceWatchBackdrop {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb,
             width: width, height: height, mipmapped: false)
         descriptor.usage = .shaderRead
+        #if arch(arm64)
+        descriptor.storageMode = .shared
+        #else
+        // Discrete Intel GPUs still require managed storage for CPU uploads.
         descriptor.storageMode = device.hasUnifiedMemory ? .shared : .managed
+        #endif
         guard let texture = device.makeTexture(descriptor: descriptor) else {
             throw HUDSourceError.invalid("WatchBlur explicit RGBA8 sRGB upload texture unavailable")
         }

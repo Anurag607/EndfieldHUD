@@ -250,7 +250,7 @@ struct ChargeIndicatorColors {
 // ChargeIndicatorView foreground/background/bodyBorder/levelColor/updateColors.
 ChargeIndicatorColors chargeIndicatorColors(const ChargeIndicatorAppearance&, const BatteryReading&,
     ChargeMetric, std::optional<double> metricProgress, ChargeStage, bool embeddedHovered) noexcept;
-// "CHARGE MODE"/"超充模式" for a plugged-in battery machine; otherwise POWER MODE.
+// "CHARGE MODE"/"CHARGE MODE" for a plugged-in battery machine; otherwise POWER MODE.
 std::string chargeModeTitle(const BatteryReading&, core::Language);
 std::string chargeModeEnglish(const BatteryReading&);
 std::string chargePowerState(const BatteryReading&, core::Language); // Charging/Power connected/On battery

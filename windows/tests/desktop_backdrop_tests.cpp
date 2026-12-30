@@ -48,8 +48,8 @@ void source(const Json&raw){
     }
     check(animation.entrance.controlPoints==std::array<float,4>{1.f/3.f,0,2.f/3.f,1},"Entrance retains exact source Float Bezier control points");
     const auto dark=desktopBackdropStyle(true),light=desktopBackdropStyle(false);
-    check(dark.tintWhite==.015&&light.tintWhite==.90,"Source dark/light backdrop whites");
-    check(dark.vignetteAlpha==std::array<double,3>{0,.06,.38}&&light.vignetteAlpha==std::array<double,3>{0,.02,.14},"Source dark/light vignette alpha");
+    check(dark.tintWhite==0&&light.tintWhite==0,"Both themes use a black desktop overlay");
+    check(dark.vignetteAlpha==std::array<double,3>{0,0,0}&&light.vignetteAlpha==std::array<double,3>{0,0,0},"Uniform overlay has no additional edge shading");
     check(dark.vignetteStart==std::array<double,2>{.5,.46}&&dark.vignetteEnd==std::array<double,2>{1,1}&&dark.vignetteLocations==std::array<double,3>{0,.5,1},"Source radial descriptors remain explicit");
     for(const bool darkMode:{false,true}){const auto projection=desktopBackdropStyle(darkMode,true);check(projection.tintWhite==0&&projection.vignetteAlpha==std::array<double,3>{0,0,0},"Projection removes HUD vignette/coloration while sharing its native material owner");}
     auto invalid=raw;invalid["default_speed"]=2;rejects([&]{DesktopBackdropAnimation::fromSource(invalid);},"Changed wrapper speed is rejected rather than guessed");

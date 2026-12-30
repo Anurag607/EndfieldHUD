@@ -1,5 +1,5 @@
 #pragma once
-// Toast identity of an unpackaged, per-user EndfieldHUD install. Calendar
+// Toast identity of an unpackaged, per-user Aster install. Calendar
 // reminders are the app's only Windows notifications (Mac
 // HUDCalendarNativeNotifications through UNUserNotificationCenter). An
 // unpackaged desktop app can show and schedule toasts only under an
@@ -8,17 +8,17 @@
 // (native/app_notification_identity.hpp). The INSTALLER creates both; the app
 // itself never writes the Start menu or HKCU\Software\Classes:
 //
-//   install   tools/calendar_notification_setup install <EndfieldHUD.exe>
-//             -> %APPDATA%\Microsoft\Windows\Start Menu\Programs\EndfieldHUD.lnk
+//   install   tools/calendar_notification_setup install <Aster.exe>
+//             -> %APPDATA%\Microsoft\Windows\Start Menu\Programs\Aster.lnk
 //                (System.AppUserModel.ID + ToastActivatorCLSID, no arguments)
 //             -> HKCU\Software\Classes\CLSID\{activator}\LocalServer32 =
-//                "<EndfieldHUD.exe>" --notification-activation
+//                "<Aster.exe>" --notification-activation
 //   runtime   the calendarReminders area (app/areas/calendar_reminder_module)
 //             finds that registration read-only, establishes the process
 //             AppUserModelID, registers the activator on the HUD's STA and
 //             consumes clicks; NativeCalendarNotifications then schedules with
 //             the process identity (native/calendar_notifications.hpp).
-//   uninstall tools/calendar_notification_setup remove <EndfieldHUD.exe>
+//   uninstall tools/calendar_notification_setup remove <Aster.exe>
 //             -> removes every scheduled Calendar toast, then exactly the
 //                matching shortcut and LocalServer32 binding.
 //
@@ -32,15 +32,15 @@
 #include <string_view>
 
 namespace endfield::native {
-// Stable for every EndfieldHUD.exe build. The AppUserModelID is the Mac bundle
+// Stable for every Aster.exe build. The AppUserModelID is the Mac bundle
 // identifier (Resources/Info.plist CFBundleIdentifier); the activator CLSID and
 // shortcut name are fixed so an update keeps the user's notification setting.
 inline constexpr std::string_view calendarNotificationAppUserModelID = "io.github.endfieldcharge.EndfieldCharge";
 inline constexpr std::string_view calendarNotificationActivatorCLSID = "{FF18639C-ADE8-4BA7-AC09-7F1216F9E200}";
-inline constexpr std::string_view calendarNotificationShortcutName = "EndfieldHUD.lnk";
+inline constexpr std::string_view calendarNotificationShortcutName = "Aster.lnk";
 
 // The installed identity of an executable: its folder is the working
-// directory and the shortcut is <programs>\EndfieldHUD.lnk. Both arguments
+// directory and the shortcut is <programs>\Aster.lnk. Both arguments
 // are absolute UTF-8 Windows paths (drive or UNC); throws
 // std::invalid_argument otherwise. Pure: no file system or registry access.
 AppNotificationIdentity calendarNotificationIdentity(std::string_view executable, std::string_view programsFolder);

@@ -43,7 +43,7 @@ ChargeMetricReading rates(std::optional<double> first, std::optional<double> sec
     while (index < 4 && largest / divisor >= 1000) { ++index; divisor *= 1000; }
     const auto a = first ? decimal(*first / divisor, true) : std::string("—");
     const auto b = second ? decimal(*second / divisor, true) : std::string("—");
-    const std::string unit = units[index], unavailable = tr("Unavailable", "不可用", language);
+    const std::string unit = units[index], unavailable = tr("Unavailable", "Unavailable", language);
     return {a, "/" + b, unit, trailing, std::nullopt,
             firstName + (first ? a + " " + unit : unavailable) + ", " + secondName + (second ? b + " " + unit : unavailable)};
 }
@@ -163,11 +163,11 @@ std::optional<ChargeMetric> chargeMetricFromKey(std::string_view key) noexcept {
 bool chargeMetricRequiresTelemetry(ChargeMetric metric) noexcept { return metric != ChargeMetric::battery; }
 std::string chargeMetricTitle(ChargeMetric metric, core::Language language) {
     switch (metric) {
-    case ChargeMetric::battery: return tr("Battery", "电池", language);
+    case ChargeMetric::battery: return tr("Battery", "BATTERY", language);
     case ChargeMetric::ram: return tr("RAM", "RAM", language);
     case ChargeMetric::cpu: return "CPU";
-    case ChargeMetric::network: return tr("Network", "网络", language);
-    case ChargeMetric::disk: return tr("Disk", "磁盘", language);
+    case ChargeMetric::network: return tr("Network", "Network", language);
+    case ChargeMetric::disk: return tr("Disk", "DISK", language);
     case ChargeMetric::gpu: return "GPU"; // like CPU, the same in every language
     }
     return {};
@@ -196,7 +196,7 @@ bool batteryChargeMode(const BatteryReading& reading) noexcept { return reading.
 
 ChargeMetricReading resolveChargeMetric(ChargeMetric metric, const BatteryReading& battery,
                                         const std::optional<ChargeTelemetry>& telemetry, core::Language language) {
-    const auto unavailable = tr("Unavailable", "不可用", language);
+    const auto unavailable = tr("Unavailable", "Unavailable", language);
     switch (metric) {
     case ChargeMetric::battery: {
         const auto& capacity = battery.present ? battery.capacity : std::nullopt;
@@ -236,10 +236,10 @@ ChargeMetricReading resolveChargeMetric(ChargeMetric metric, const BatteryReadin
     }
     case ChargeMetric::network:
         return rates(telemetry ? telemetry->upload : std::nullopt, telemetry ? telemetry->download : std::nullopt, "↑/↓",
-                     tr("Upload ", "上传 ", language), tr("Download ", "下载 ", language), language);
+                     tr("Upload ", "Upload ", language), tr("Download ", "Download ", language), language);
     case ChargeMetric::disk:
         return rates(telemetry ? telemetry->diskRead : std::nullopt, telemetry ? telemetry->diskWrite : std::nullopt, "R/W",
-                     tr("Read ", "读取 ", language), tr("Write ", "写入 ", language), language);
+                     tr("Read ", "Read ", language), tr("Write ", "Write ", language), language);
     }
     return {};
 }
@@ -537,17 +537,17 @@ ChargeIndicatorColors chargeIndicatorColors(const ChargeIndicatorAppearance& app
 }
 std::string chargeModeEnglish(const BatteryReading& battery) { return batteryChargeMode(battery) ? "CHARGE MODE" : "POWER MODE"; }
 std::string chargeModeTitle(const BatteryReading& battery, core::Language language) {
-    return batteryChargeMode(battery) ? tr("CHARGE MODE", "超充模式", language) : tr("POWER MODE", "电源模式", language);
+    return batteryChargeMode(battery) ? tr("CHARGE MODE", "CHARGE MODE", language) : tr("POWER MODE", "POWER MODE", language);
 }
 std::string chargePowerState(const BatteryReading& battery, core::Language language) {
-    return battery.charging ? tr("Charging", "正在充电", language)
-         : battery.pluggedIn ? tr("Power connected", "已连接电源", language)
-                             : tr("On battery", "使用电池", language);
+    return battery.charging ? tr("Charging", "Charging", language)
+         : battery.pluggedIn ? tr("Power connected", "Power connected", language)
+                             : tr("On battery", "On battery", language);
 }
 std::string chargeIndicatorAccessibility(const ChargeMetricReading& reading, const BatteryReading& battery, bool preview,
                                          core::Language language) {
-    return "EndfieldHUD, " + reading.accessibilityValue + ", " + chargePowerState(battery, language) +
-           (preview ? tr(", Preview", "，预览", language) : std::string());
+    return "Aster, " + reading.accessibilityValue + ", " + chargePowerState(battery, language) +
+           (preview ? tr(", Preview", ", Preview", language) : std::string());
 }
 
 Json chargeTextDescriptor(const Json& textLayer) { return textLayer["text"]; }

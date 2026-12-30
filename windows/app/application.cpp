@@ -1,4 +1,4 @@
-// EndfieldHUD application owner. The lifecycle, module wiring and event routes
+// Aster application owner. The lifecycle, module wiring and event routes
 // below were extracted from the former build-only watch_session_preview wmain
 // without changing their behavior; the copy-pasted if(owner) chains became the
 // ModuleRegistry (app/module_owner.hpp). Production mode adds the Mac
@@ -101,13 +101,12 @@ std::string text5(core::Language l,std::string_view en,std::string_view hans,std
 // area): the About page's update row opens the GitHub releases page, and
 // automatic installation is reported unavailable (canSetAutomatic=false).
 modules::SettingsUpdateStatus updateStatus(core::Language l){
-    modules::SettingsUpdateStatus u;
-    u.title=text5(l,"Open GitHub releases ↗","打开 GitHub 发布页 ↗","打開 GitHub 發佈頁 ↗","GitHub のリリースを開く ↗","GitHub 릴리스 열기 ↗");
-    u.detail=text5(l,"Automatic updates are not available on Windows yet. New versions are published on GitHub","Windows 版暂不支持自动更新，新版本发布在 GitHub",
-        "Windows 版暫不支援自動更新，新版本發佈於 GitHub","Windows 版ではまだ自動アップデートを利用できません。新しいバージョンは GitHub で公開されます","Windows 버전은 아직 자동 업데이트를 지원하지 않습니다. 새 버전은 GitHub에 게시됩니다");
-    u.releaseURL=std::string(releasesURL);u.canCheck=true;u.canSetAutomatic=false;u.automaticallyInstalls=false;
-    return u;
-}
+    (void)l;
+    modules::SettingsUpdateStatus status;
+    status.title = "Local-only build";
+    status.detail = "Remote updates are disabled. Build a reviewed checkout to update.";
+    return status;
+    }
 }
 // Stable display identity across topology changes (HMONITOR handles are not).
 std::string displayKey(const gpu::DisplayDescriptor&d){
@@ -246,7 +245,7 @@ Json StartupTrace::report(const Json::Array&startupStages,double preparedMS)cons
             {"meanFrameCPUMilliseconds",o.frames.empty()?0.:cpu/double(o.frames.size())},{"maxFrameCPUMilliseconds",maxCPU},
             {"framesOverOneRefreshCPU",over16},{"maxFrameIntervalMilliseconds",maxInterval},{"intervalsOver25Milliseconds",over25},{"intervalsOverOneAndHalfRefresh",late},
             {"frameIntervalsMilliseconds",std::move(intervals)},{"frameCPUMilliseconds",std::move(costs)}});}
-    return Json::Object{{"schema",1},{"numericOnly",true},{"scope","EndfieldHUD startup and opening timing; no text, paths or document content"},
+    return Json::Object{{"schema",1},{"numericOnly",true},{"scope","Aster startup and opening timing; no text, paths or document content"},
         {"preparationMilliseconds",preparedMS},{"launchToFirstFrameMilliseconds",launchToFirstFrameMS_.value_or(-1)},{"processToFirstFrameMilliseconds",processToFirstFrameMS_.value_or(-1)},
         {"startupStages",startupStages},{"prewarm",stages_},{"openings",std::move(openings)}};
 }
@@ -502,7 +501,7 @@ void Application::Impl::construct(){
     if(!args.cursor.empty())cursor=gpu::SourceCursor::fromOriginalPNG(args.cursor);startup.mark("native-cursor");
     configurationPending=!args.settingsAssets.empty()||args.storageFixture||args.nativeStorage||args.activityFixture||args.nativeActivity||args.reader||args.calendar||!args.mapGeography.empty();
     configuration.set("launchAtLogin",false);session->setSettings(settings,0);session->setEnvironment(environment,0);
-    OverlayOptions windowOptions{!args.windowTitle.empty()?args.windowTitle:!args.dataRoot.empty()?L"EndfieldHUD Notes preview — temporary sample data":L"EndfieldHUD source shell feasibility — synthetic data",0,0,1280,800,{}};
+    OverlayOptions windowOptions{!args.windowTitle.empty()?args.windowTitle:!args.dataRoot.empty()?L"Aster Notes preview — temporary sample data":L"Aster source shell feasibility — synthetic data",0,0,1280,800,{}};
     if(visibleMode()){
         // A launch at sign-in can start before the user's desktop takes input
         // (or behind the lock screen after an update restart): GetCursorPos
@@ -534,7 +533,7 @@ void Application::Impl::construct(){
         backdropQueue=std::make_unique<BackdropQueue>();
         const BOOL known=FALSE;const auto result=DwmSetWindowAttribute(static_cast<HWND>(host.hwnd()),DWMWA_USE_HOSTBACKDROPBRUSH,&known,sizeof(known));
         // Without it (before Windows 11 build 22000) the HUD cannot draw its
-        // blurred background: EndfieldHUD.exe reports that Windows 11 is required.
+        // blurred background: Aster.exe reports that Windows 11 is required.
         if(FAILED(result))throw SystemBackdropUnavailable(static_cast<std::int32_t>(result));
         backdropState.pixelWidth=metrics.pixelWidth;backdropState.pixelHeight=metrics.pixelHeight;backdrop.initialize(host.hwnd(),backdropState,{false});
     }
@@ -559,7 +558,7 @@ void Application::Impl::construct(){
     materials->upload(renderer.sourceGraphics());publishNative();host.setCursor(cursor.handle());ready=true;startup.mark("initial-gpu-upload");
     environment.viewport={metrics.width,metrics.height};const auto start=visibleMode()?now():hostTime(args.benchmarkEpoch);session->setEnvironment(environment,start);
     if(args.nativeClipboard||args.nativeActivity||args.activityFixture||args.reader||args.calendar||!args.mapGeography.empty()||args.eventLogFixture||args.nativeEventLog||!args.settingsAssets.empty()||args.archive||args.storageFixture||args.nativeStorage||!args.modules.empty()){
-        const auto window=static_cast<HWND>(host.hwnd());utility=std::make_unique<UtilityExecutor>([window]{need(PostMessageW(window,utilityMessage,serviceGeneration,0)!=FALSE,"Post utility completion");},32,utilityIdleExit,"EndfieldHUD utility");
+        const auto window=static_cast<HWND>(host.hwnd());utility=std::make_unique<UtilityExecutor>([window]{need(PostMessageW(window,utilityMessage,serviceGeneration,0)!=FALSE,"Post utility completion");},32,utilityIdleExit,"Aster utility");
         attributeCompletions(*utility);
         // The Shelf reads item properties and writes Migration/relink.json on the
         // shared executor (tools/shelf_owner.hpp); it was constructed before it.
@@ -643,7 +642,7 @@ void Application::Impl::constructAreas(){
     // wait behind an export. Completions post the same utility notice.
     if(utility){
         const auto window=static_cast<HWND>(host.hwnd());
-        longWork=std::make_unique<UtilityExecutor>([window]{PostMessageW(window,utilityMessage,serviceGeneration,0);},32,utilityIdleExit,"EndfieldHUD long work");attributeCompletions(*longWork);
+        longWork=std::make_unique<UtilityExecutor>([window]{PostMessageW(window,utilityMessage,serviceGeneration,0);},32,utilityIdleExit,"Aster long work");attributeCompletions(*longWork);
         areaHost->publish(longWorkExecutorKey,*longWork);
     }
     // The Power page shows the area's merged reading (with the mWh pair).
@@ -819,7 +818,7 @@ void Application::Impl::listModuleRepairs(){
 void Application::Impl::recordModuleRepair(const ModuleRepair&repair,std::string_view result)noexcept{
     try{
         const auto*owner=(this->*repair.owner).get();const std::string name=owner?std::string(owner->name()):std::string(core::moduleIdentifier(repair.module));
-        const auto line="EndfieldHUD module "+name+": "+std::string(result)+"\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
+        const auto line="Aster module "+name+": "+std::string(result)+"\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
         recordModuleFailure({name,"(none)","repair",std::string(result),"repair ["+name+"]"});
     }catch(...){}
 }
@@ -835,7 +834,7 @@ bool Application::Impl::repairModule(core::Module module,double time){
     if(!owner||registry.enabled(*owner))return false;
     if(registry.routing()||framePresenting){pendingRepair=module;if(ready&&!stopping)host.invalidate();return false;}
     if(repair.rebuilds>=moduleRepairLimit){
-        if(!repair.capped){repair.capped=true;recordModuleRepair(repair,"stopped: rebuilt "+std::to_string(moduleRepairLimit)+" times in this run; it stays off until EndfieldHUD restarts");}
+        if(!repair.capped){repair.capped=true;recordModuleRepair(repair,"stopped: rebuilt "+std::to_string(moduleRepairLimit)+" times in this run; it stays off until Aster restarts");}
         return false;}
     ++repair.rebuilds;
     time=hostTime(time);
@@ -893,7 +892,7 @@ void Application::Impl::releaseConcealedGraphics(){
     try{publishNative();if(moduleContrast&&moduleContrast->scene.park(renderer))moduleContrast->posed=false;(void)renderer.releaseFrameTargets();}
     catch(const std::exception&e){
         if(!production())throw;
-        const auto line=std::string("EndfieldHUD could not release the closed HUD's graphics (")+typeid(e).name()+")\n";
+        const auto line=std::string("Aster could not release the closed HUD's graphics (")+typeid(e).name()+")\n";
         std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
     }
     // The process heaps keep the blocks freed by the owners' releases (raster
@@ -931,7 +930,7 @@ void Application::Impl::releaseIdleGraphics(double time){
     }
     catch(const std::exception&e){
         if(!production())throw;
-        const auto line=std::string("EndfieldHUD could not release the closed HUD's graphics device (")+typeid(e).name()+")\n";
+        const auto line=std::string("Aster could not release the closed HUD's graphics device (")+typeid(e).name()+")\n";
         std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
     }
     if(lifecycleTraced()&&memoryTrace->closings<8)recordMemory("closed-idle-"+std::to_string(memoryTrace->closings),true);
@@ -941,7 +940,7 @@ void Application::Impl::prepareGraphics(bool anticipated){
     try{if(renderer.prepareDevice()&&anticipated&&session->phase()==core::VisibilityPhase::concealed){preparedGraphicsUntil=now()+preparedGraphicsLifetime;scheduleDeadline();}}
     catch(const std::exception&e){
         if(!production())throw;
-        const auto line=std::string("EndfieldHUD could not prepare the HUD's graphics device (")+typeid(e).name()+")\n";
+        const auto line=std::string("Aster could not prepare the HUD's graphics device (")+typeid(e).name()+")\n";
         std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
     }
 }
@@ -970,7 +969,7 @@ void Application::Impl::finishAreaPicker(ApplicationFileResult result){
     auto completion=std::exchange(areaPicker,{});if(!completion)return;
     if(!production()){completion(std::move(result));return;}
     try{completion(std::move(result));}
-    catch(const std::exception&e){const auto line=std::string("EndfieldHUD module area file dialog completion failed (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());}
+    catch(const std::exception&e){const auto line=std::string("Aster module area file dialog completion failed (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());}
 }
 
 ApplicationAreaMode Application::Impl::AreaHost::mode()const noexcept{return impl_.areaMode();}
@@ -1340,8 +1339,8 @@ void Application::Impl::constructClipboard(){
     modules::ClipboardActions actions;
     if(clipboardProvider)actions=clipboardProvider->actions();else{
     auto synthetic=std::make_shared<modules::ClipboardSnapshot>();synthetic->capacity=20;
-    for(unsigned n=0;n<12;++n){modules::ClipboardRecord r;r.id=n+1;r.pinned=n==0;r.preview="临时剪贴板测试 "+std::to_string(n+1)+" EndfieldHUD";r.createdAt=wallClock()-90.*n;
-        r.details.source="EndfieldHUD";r.details.characters=std::int64_t(r.preview.size());synthetic->items.push_back(std::move(r));}
+    for(unsigned n=0;n<12;++n){modules::ClipboardRecord r;r.id=n+1;r.pinned=n==0;r.preview="Temporary clipboard test "+std::to_string(n+1)+" Aster";r.createdAt=wallClock()-90.*n;
+        r.details.source="Aster";r.details.characters=std::int64_t(r.preview.size());synthetic->items.push_back(std::move(r));}
     actions.snapshot=[synthetic]{return *synthetic;};
     actions.copy=[synthetic](std::uint64_t id){return std::any_of(synthetic->items.begin(),synthetic->items.end(),[&](const auto&r){return r.id==id;});};
     actions.togglePin=[synthetic](std::uint64_t id){for(auto&r:synthetic->items)if(r.id==id){r.pinned=!r.pinned;return true;}return false;};
@@ -1398,7 +1397,7 @@ void Application::Impl::constructStorage(){
     options.openSettings=[this]{openStorageSettingsAfterClose(now());};
     // The startup disk's fallback name in the HUD language (the Mac passes
     // L10n.language to its worker).
-    options.startupName=[this]{return core::localized("Startup disk","启动磁盘",designOverlay?designOverlay->context().env().language:watchAppearance.language);};
+    options.startupName=[this]{return core::localized("Startup disk","Startup disk",designOverlay?designOverlay->context().env().language:watchAppearance.language);};
     if(!args.nativeStorage){
         // Replace ALL OS providers before constructing the owner: one synthetic
         // startup disk, no disk list (the Mac's injected readCapacity alone).
@@ -1609,17 +1608,17 @@ void Application::Impl::constructVolume(){
         audio->volume().setReceiver([this](const gpu::VolumeSnapshot&value){if(volumeCanvas)isolate(volumeModuleOwner,"audio",[&]{volumeCanvas->receive(value);});if(ready&&!stopping)host.invalidate();});
     }else{
         auto sample=std::make_shared<gpu::VolumeSnapshot>();
-        sample->outputs={{.id="test-speaker",.name="测试扬声器"},{.id="test-headphones",.name="测试耳机",.headphones=true}};
-        sample->inputs={{"test-microphone","测试麦克风"}};sample->outputID="test-speaker";sample->inputID="test-microphone";
+        sample->outputs={{.id="test-speaker",.name="Test speaker"},{.id="test-headphones",.name="Test headphones",.headphones=true}};
+        sample->inputs={{"test-microphone","Test microphone"}};sample->outputID="test-speaker";sample->inputID="test-microphone";
         sample->volume=.45;sample->balance=0;sample->muted=false;
         sample->canSetVolume=sample->canSetMute=sample->canSetBalance=sample->canSetDefaultOutput=sample->canSetDefaultInput=true;
         // Five synthetic adjustable apps (no real audio): the three-row app
         // list scrolls (maximum offset 5 x 60 - 6 - 174 = 120 px).
         sample->applicationActivitySupported=true;
-        for(unsigned n=0;n<5;++n){sample->applications.push_back({std::to_string(9100+n)+":1","测试应用 "+std::to_string(n+1),9100u+n,true});
+        for(unsigned n=0;n<5;++n){sample->applications.push_back({std::to_string(9100+n)+":1","Test application "+std::to_string(n+1),9100u+n,true});
             // Synthetic executables (never opened): the icons come from the
             // synthetic extractor below through the same shared queue.
-            gpu::AudioApplicationExecutable executable;executable.path="C:\\EndfieldHUD-synthetic\\app-"+std::to_string(n+1)+".exe";
+            gpu::AudioApplicationExecutable executable;executable.path="C:\\Aster-synthetic\\app-"+std::to_string(n+1)+".exe";
             executable.identity.objectID[0]=static_cast<std::uint8_t>(n+1);executable.identity.volumeSerial=0x5eed;sample->applications.back().executable=std::move(executable);}
         // Apps 1, 2, 4 and 5 have an icon resource; app 3 has none and keeps
         // the source's nil icon.
@@ -1703,7 +1702,7 @@ void Application::Impl::createSettings(const ehud::data::Settings&loaded){
     // unless the low-level hook path can deliver it on its own.
     options.callbacks.registerShortcut=[this](auto value)->std::optional<std::string>{
         // GlobalShortcutController.applyShortcut's refusal (the Hotkeys toast's detail).
-        const auto refused=[this]{return core::localized("That shortcut is already in use or unavailable. Choose another combination","该快捷键已被占用或不可用，请选择其他组合",settingsLanguage(configuration));};
+        const auto refused=[this]{return core::localized("That shortcut is already in use or unavailable. Choose another combination","That shortcut is already in use or unavailable. Choose another combination",settingsLanguage(configuration));};
         if(!tray)return refused();
         if(!summonHotkeyEnabled()){updateTrayMenu();return {};}
         const bool registered=tray->setHotkey(gpu::TrayHotkey{value.modifiers,value.key});
@@ -1820,7 +1819,7 @@ void Application::Impl::constructTray(){
     loadTrayIcon();
     // Explorer may be absent or hide the icon; hotkey and relaunch activation
     // remain available, so a production tray failure is not fatal.
-    const bool installed=tray->start(static_cast<HICON>(applicationIcon.handle()),production()?L"EndfieldHUD":L"EndfieldHUD migration preview");
+    const bool installed=tray->start(static_cast<HICON>(applicationIcon.handle()),production()?L"Aster":L"Aster migration preview");
     if(!production())need(installed,"Windows could not add the preview tray icon");
     // The low-level hook path (production only: a development preview never
     // installs a global keyboard hook).
@@ -1848,8 +1847,8 @@ bool Application::Impl::loadTrayIcon(){
 }
 void Application::Impl::applyTrayIcon(){
     if(!tray)return;
-    try{if(loadTrayIcon())(void)tray->updateIcon(static_cast<HICON>(applicationIcon.handle()),trayTooltip.empty()?std::wstring(production()?L"EndfieldHUD":L"EndfieldHUD migration preview"):trayTooltip);}
-    catch(const std::exception&e){if(!production())throw;const auto line=std::string("EndfieldHUD tray icon could not change (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());}
+    try{if(loadTrayIcon())(void)tray->updateIcon(static_cast<HICON>(applicationIcon.handle()),trayTooltip.empty()?std::wstring(production()?L"Aster":L"Aster migration preview"):trayTooltip);}
+    catch(const std::exception&e){if(!production())throw;const auto line=std::string("Aster tray icon could not change (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());}
 }
 void Application::Impl::recordDisplays(){
     if(!eventRecorder)return;
@@ -1877,8 +1876,8 @@ void Application::Impl::updateTrayMenu(){
     std::vector<gpu::TrayMenuItem>menu;
     if(!production()){
         const bool shortcut=tray->hotkey().has_value();
-        menu.push_back({gpu::TrayAction::openOverlay,shortcut?L"打开浮层\tCtrl + `":L"打开浮层"});
-        if(!args.settingsAssets.empty())menu.push_back({gpu::TrayAction::settings,L"设置…"});if(workMode)menu.push_back({gpu::TrayAction::workMode,L"工作模式"});menu.push_back({gpu::TrayAction::none,{},false,false,true});menu.push_back({gpu::TrayAction::quit,L"退出 EndfieldHUD"});
+        menu.push_back({gpu::TrayAction::openOverlay,shortcut?L"Open overlay\tCtrl + `":L"Open overlay"});
+        if(!args.settingsAssets.empty())menu.push_back({gpu::TrayAction::settings,L"Settings…"});if(workMode)menu.push_back({gpu::TrayAction::workMode,L"Work Mode"});menu.push_back({gpu::TrayAction::none,{},false,false,true});menu.push_back({gpu::TrayAction::quit,L"Quit Aster"});
         tray->setMenu(std::move(menu));return;
     }
     // AppDelegate.makeMenu: status, separator, Open overlay (shortcut), Work
@@ -1894,31 +1893,31 @@ void Application::Impl::updateTrayMenu(){
         if(tip!=trayTooltip&&applicationIcon.handle()){trayTooltip=std::move(tip);(void)tray->updateIcon(static_cast<HICON>(applicationIcon.handle()),trayTooltip);}
     }else if(systemServices&&systemServices->battery().available){
         const auto&b=systemServices->battery();
-        const auto percent=b.percent?std::to_string(*b.percent)+"%":core::localized("Unknown charge","电量未知",language);
-        const auto state=b.charging.value_or(false)?core::localized("Charging","正在充电",language):b.ac_connected.value_or(false)?core::localized("Power connected","已连接电源",language):core::localized("On battery","使用电池",language);
-        const auto text=b.present.value_or(false)?percent+" — "+state:core::localized("No internal battery — preview available","无内置电池，可预览效果",language);
+        const auto percent=b.percent?std::to_string(*b.percent)+"%":core::localized("Unknown charge","Unknown charge",language);
+        const auto state=b.charging.value_or(false)?core::localized("Charging","Charging",language):b.ac_connected.value_or(false)?core::localized("Power connected","Power connected",language):core::localized("On battery","On battery",language);
+        const auto text=b.present.value_or(false)?percent+" — "+state:core::localized("No internal battery — preview available","No internal battery — preview available",language);
         menu.push_back({gpu::TrayAction::none,wide(text),false});menu.push_back({gpu::TrayAction::none,{},false,false,true});
-        // AppDelegate.updateMenu: "EndfieldHUD — <description>" tooltip.
-        auto tip=L"EndfieldHUD \u2014 "+wide(text);
+        // AppDelegate.updateMenu: "Aster — <description>" tooltip.
+        auto tip=L"Aster \u2014 "+wide(text);
         if(tip!=trayTooltip&&applicationIcon.handle()){trayTooltip=std::move(tip);(void)tray->updateIcon(static_cast<HICON>(applicationIcon.handle()),trayTooltip);}
     }
-    auto open=t("Open overlay","打开浮层");if(tray->hotkey())open+=L"\t"+wide(modules::settingsShortcutTitle(modules::settingsShortcut(configuration)));
+    auto open=t("Open overlay","Open overlay");if(tray->hotkey())open+=L"\t"+wide(modules::settingsShortcutTitle(modules::settingsShortcut(configuration)));
     menu.push_back({gpu::TrayAction::openOverlay,std::move(open)});
-    std::wstring work=t("Work Mode","工作模式");
+    std::wstring work=t("Work Mode","Work Mode");
     if(workMode){using P=modules::WorkModePhase;const auto phase=workMode->snapshot(now()).phase;
-        const auto state=phase==P::running?core::localized("Active","进行中",language):phase==P::paused?core::localized("Paused","已暂停",language):phase==P::stopped?core::localized("Stopped","已停止",language):phase==P::completed?core::localized("Countdown complete","倒计时结束",language):std::string{};
+        const auto state=phase==P::running?core::localized("Active","Active",language):phase==P::paused?core::localized("Paused","Paused",language):phase==P::stopped?core::localized("Stopped","Stopped",language):phase==P::completed?core::localized("Countdown complete","Countdown complete",language):std::string{};
         if(!state.empty())work+=L" \u2014 "+wide(state);} // AppDelegate.updateWorkMenu: "Work Mode — <state>"
     menu.push_back({gpu::TrayAction::workMode,std::move(work),bool(workMode)});
-    menu.push_back({gpu::TrayAction::settings,t("Settings…","设置…"),bool(settingsUI)});
+    menu.push_back({gpu::TrayAction::settings,t("Settings…","Settings…"),bool(settingsUI)});
     if(power)menu.push_back({gpu::TrayAction::previewCharging,std::move(powerPreview),true});
     menu.push_back({gpu::TrayAction::none,{},false,false,true});
-    menu.push_back({gpu::TrayAction::about,t("About EndfieldHUD","关于 EndfieldHUD"),bool(settingsUI)});
+    menu.push_back({gpu::TrayAction::about,t("About Aster","About Aster"),bool(settingsUI)});
     // AppDelegate.checkForAppUpdates: the windowsUpdates area's state title
     // ("Update available 1.2.1 (19)…", "Checking for updates…") or the plain item.
-    std::wstring updateTitle=t("Check for Updates…","检查更新…");
+    std::wstring updateTitle=t("Check for Updates…","Check for Updates…");
     if(auto*u=updates())(void)isolateService(UpdateService::key,"tray",[&]{updateTitle=wide(u->trayTitle(language));});
     menu.push_back({gpu::TrayAction::checkUpdates,std::move(updateTitle),bool(settingsUI)});
-    menu.push_back({gpu::TrayAction::quit,t("Quit EndfieldHUD","退出 EndfieldHUD")});
+    menu.push_back({gpu::TrayAction::quit,t("Quit Aster","Quit Aster")});
     tray->setMenu(std::move(menu));
 }
 
@@ -2055,7 +2054,7 @@ void Application::Impl::open(double time){
     graphicsIdleAt.reset();preparedGraphicsUntil.reset();idleGraphicsAttempted=idleDeviceSuspended=idleGraphicsRefused=false;
     try{if(!renderer.prepareDevice()&&!renderer.deviceSuspended()&&visibleMode())(void)renderer.restorePresentation();}catch(const std::exception&e){
         if(!production())throw;
-        const auto line=std::string("EndfieldHUD could not restore the HUD's graphics (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());}
+        const auto line=std::string("Aster could not restore the HUD's graphics (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());}
     // A game keeps the CPU and GPU busy: the shown HUD schedules ahead of it.
     if(visibleMode())presentationPriority.raise(&renderer);
     registry.forEach([&](ModuleOwner&o){o.setOverlayVisible(true,hostTime(time));},"open");
@@ -2224,7 +2223,7 @@ void Application::Impl::sessionEnding(SessionEnd phase,std::uint32_t reason){
     const auto time=now();const auto window=static_cast<HWND>(host.hwnd());
     // The shutdown-block reason Windows lists while the records save (no Mac
     // counterpart): Windows-only text in the five source languages.
-    static constexpr core::TranslationEntry savingData{"Saving EndfieldHUD data…","正在保存 EndfieldHUD 数据…","正在儲存 EndfieldHUD 資料…","EndfieldHUD のデータを保存しています…","EndfieldHUD 데이터 저장 중…"};
+    static constexpr core::TranslationEntry savingData{"Saving Aster data…", "Saving Aster data…", "Saving Aster data…", "Saving Aster data…", "Saving Aster data…"};
     const auto reasonText=wide(core::translated(savingData,watchAppearance.language));
     const bool blocked=ShutdownBlockReasonCreate(window,reasonText.c_str())!=FALSE;
     try{
@@ -2302,7 +2301,7 @@ void Application::Impl::applyConfiguration(double time){
     const auto clock=configuration.string("clockStyle");chromeContent.style=clock=="split"?source::DesktopClockStyle::split:clock=="dial"?source::DesktopClockStyle::dial:clock=="rail"?source::DesktopClockStyle::rail:clock=="stacked"?source::DesktopClockStyle::stacked:source::DesktopClockStyle::digital;
     // SystemHUDView.hintLabel (:2654): the shortcut's name uppercased (key titles are ASCII), shown also
     // while opening by hotkey is off; the close text is the catalog row.
-    chromeContent.localizedClose=core::localized("CLICK OUTSIDE TO CLOSE","点击外侧关闭",watchAppearance.language);chromeContent.uppercaseShortcut=modules::design::asciiUppercase(modules::settingsShortcutTitle(modules::settingsShortcut(configuration)));
+    chromeContent.localizedClose=core::localized("CLICK OUTSIDE TO CLOSE","CLICK OUTSIDE TO CLOSE",watchAppearance.language);chromeContent.uppercaseShortcut=modules::design::asciiUppercase(modules::settingsShortcutTitle(modules::settingsShortcut(configuration)));
     // Display > Close hint: off hides only that line (nothing else moves).
     chromeContent.showsCloseHint=configuration.showsCloseHint();
     // Display > HUD elements (SystemHUDView.applyOverlayLayout: the layout or
@@ -2521,7 +2520,7 @@ void Application::Impl::prewarm(){
     };
     if(!production())work();
     else try{work();}catch(const std::exception&e){
-        const auto line=std::string("EndfieldHUD launch prewarm was skipped (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());}
+        const auto line=std::string("Aster launch prewarm was skipped (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());}
     if(startupTrace)startupTrace->stage("launch-prewarm",begin,Clock::now());
     if(memoryTrace&&production())recordMemory("launch-prewarm",true);
 }
@@ -2699,7 +2698,7 @@ bool Application::Impl::present(double time,bool submit){
 bool Application::Impl::requestMediaPicker(bool notesMedia){
     if(pickerOwner!=PickerOwner::none||!mediaPicker)return false;
     const auto language=watchAppearance.language;
-    mediaPicker->setLabels({notesMedia?core::localized("Add image/video notes","添加图片/视频便笺",language):std::string{},notesMedia?core::localized("Add media","添加媒体",language):std::string{},{},gpu::ShelfPickerMode::media});
+    mediaPicker->setLabels({notesMedia?core::localized("Add image/video notes","Add image/video notes",language):std::string{},notesMedia?core::localized("Add media","Add media",language):std::string{},{},gpu::ShelfPickerMode::media});
     return mediaPicker->request();
 }
 void Application::Impl::importReaderReference(std::uint64_t generation,std::string path,std::shared_ptr<void>lease,double time){
@@ -2731,7 +2730,7 @@ void Application::Impl::activate(const WatchActivation&event){
 
 // SystemHUDView.presentQuitConfirmation (Mac 1.3.0; HUDQuitConfirmationView
 // is gone): the red power button asks on the shared confirm bar on the disc
-// ("Quit EndfieldHUD?" / "Notes, shelf files and settings are saved", Quit,
+// ("Quit Aster?" / "Notes, shelf files and settings are saved", Quit,
 // the default Cancel, red, the power glyph). Esc / Cancel / a press outside
 // keep the HUD; Return / Quit accept once, after the bar's 120 ms press (at
 // once under Reduce Motion), then the normal closing plays and the ordered
@@ -2748,8 +2747,8 @@ void Application::Impl::presentQuitConfirmation(double time){
         if(isolateService(quitPreemptionService,"quit",[&]{dismissed=(*preempt)(hostTime(time),true);})&&dismissed){automationChanged();refresh(time);return;}}
     quitPromptOpen=true;
     modules::design::ConfirmRequest request;request.id="quit";
-    request.title=context.text("Quit EndfieldHUD?","退出 EndfieldHUD？");request.message=context.text("Notes, shelf files and settings are saved","便笺、暂存文件与设置均已保存");
-    request.confirmTitle=context.text("Quit","退出");request.danger=true;request.icon=modules::design::Icon::power;
+    request.title=context.text("Quit Aster?","Quit Aster?");request.message=context.text("Notes, shelf files and settings are saved","Notes, shelf files and settings are saved");
+    request.confirmTitle=context.text("Quit","Quit");request.danger=true;request.icon=modules::design::Icon::power;
     (void)registry.guard(*designOverlay,[&]{context.confirm(std::move(request),
         // confirmQuit: accepted synchronously, so focus loss cannot cancel it.
         [this]{if(!quitPromptOpen||quitRequested)return;quitPromptOpen=false;perform(lifecycle.requestQuit(),now());},
@@ -2776,7 +2775,7 @@ void Application::Impl::bindNavigation(double time,bool animated){
             entries=std::move(combined);
         }catch(const std::exception&e){
             if(!production())throw;
-            const auto line=std::string("EndfieldHUD app shortcut navigation failed (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
+            const auto line=std::string("Aster app shortcut navigation failed (")+typeid(e).name()+")\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
             navigation=baseNavigation;navigation.rightActions=right;
         }
     }
@@ -2946,7 +2945,7 @@ HudAutomationSource Application::Impl::automationSource(){
         if(const auto m=o.automationModule()){const auto id=core::moduleIdentifier(*m);return moduleCaption(id,watchAppearance.language,id);}
         for(unsigned n=0;n<=static_cast<unsigned>(core::Module::profile);++n){const auto module=static_cast<core::Module>(n);
             if(o.presents(module)){const auto id=core::moduleIdentifier(module);return moduleCaption(id,watchAppearance.language,id);}}
-        return std::string("EndfieldHUD");};
+        return std::string("Aster");};
     return source;
 }
 std::optional<std::intptr_t> Application::Impl::automationObject(const NativeMessage&m){
@@ -2979,7 +2978,7 @@ bool Application::Impl::restartDisplay(const std::string&reason,double time){
     if(deviceLost||stopping)return true;
     deviceLost=true;
     if(notes&&session->phase()!=core::VisibilityPhase::concealed&&!closing)deviceLostModule=notes->selected();
-    const auto line="EndfieldHUD "+reason+"; restarting the display\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
+    const auto line="Aster "+reason+"; restarting the display\n";std::fputs(line.c_str(),stderr);OutputDebugStringA(line.c_str());
     // The session-end drain: no animation, editors committed, every save queue flushed.
     (void)lifecycle.forceClose();forceConceal(time);broadcast(HostEvent::Kind::quitting,time);
     if(archive)isolate(archiveModuleOwner,"device loss",[&]{(void)archive->finishEditing(hostTime(time));});
@@ -2996,18 +2995,13 @@ bool Application::Impl::restartDisplay(const std::string&reason,double time){
 // is on. Hidden runs take the same decision and count the link instead of
 // opening a browser.
 void Application::Impl::openAfterClose(std::string url,double time){
-    if(url.rfind("https://",0)!=0||url.size()>2048||url.find_first_of(" \"<>\\^`{|}")!=std::string::npos||quitRequested)return;
-    pendingLink=std::move(url);
-    if(hudClosed()){openPendingLink();return;}
-    perform(lifecycle.close(),time);
-}
+    // External browser hand-offs are unavailable in local-only builds.
+    (void)url;
+    (void)time;
+    }
 void Application::Impl::openPendingLink(){
-    auto link=std::exchange(pendingLink,std::nullopt);if(!link||quitRequested)return;
-    if(!visibleMode()){++linkRequests;return;}
-    const auto target=wide(*link);
-    const auto result=reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr,L"open",target.c_str(),nullptr,nullptr,SW_SHOWNORMAL));
-    if(result<=32&&!production())std::cerr<<"Link could not open: "<<result<<'\n';
-}
+    pendingLink.reset();
+    }
 // Storage > Storage Settings (OverlayController: openStorageAfterClose = true;
 // closeSystemOverlay()): Windows Settings opens once the HUD is hidden, at
 // once while it is already closed.

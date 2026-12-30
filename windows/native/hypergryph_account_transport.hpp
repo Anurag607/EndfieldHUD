@@ -1,3 +1,5 @@
+// Local-only fork: network implementations are removed. Legacy declarations
+// below retain caller compatibility; transport requests report unavailable.
 #pragma once
 #include "modules/hypergryph_account_api.hpp"
 #include <cstdint>
@@ -22,7 +24,7 @@
 // and no request is in flight. Constructing the transport opens nothing.
 namespace endfield::native {
 // A transport whose completions run only when the owner drains it (WinHTTP in
-// EndfieldHUD.exe; the in-process synthetic transport in hidden coverage).
+// Aster.exe; the in-process synthetic transport in hidden coverage).
 // Deadlines are host-clock seconds folded into the host's single scheduler.
 class OwnerDrainedAccountTransport:public modules::hypergryph::HttpTransport {
 public:
@@ -43,7 +45,7 @@ public:
         std::function<double()> now;           // host frame clock (seconds)
         // Unversioned, like the update check's: the Mac sends the system's own agent, so no version
         // here could go stale with a release.
-        std::wstring userAgent{L"EndfieldHUD (Windows)"};
+        std::wstring userAgent{L"Aster (Windows)"};
         double requestTimeout{modules::hypergryph::requestTimeoutSeconds};
         double resourceTimeout{modules::hypergryph::resourceTimeoutSeconds};
         double imageTimeout{10};

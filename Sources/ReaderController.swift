@@ -32,8 +32,8 @@ final class ReaderController {
     /// The E-Reader was last left reading its open book (persisted with the library).
     var isReading: Bool { snapshot.reading }
     private var size = CGSize(width: 376, height: 334), dark = true
-    private let queue = DispatchQueue(label: "EndfieldHUD.Reader", qos: .userInitiated)
-    private let writer = DispatchQueue(label: "EndfieldHUD.Reader.library", qos: .utility)
+    private let queue = DispatchQueue(label: "Aster.Reader", qos: .userInitiated)
+    private let writer = DispatchQueue(label: "Aster.Reader.library", qos: .utility)
     private let writes = DispatchGroup()
     private let worker = ReaderWorker()
     private var generation = 0

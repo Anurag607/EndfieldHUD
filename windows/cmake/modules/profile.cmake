@@ -118,7 +118,7 @@ if(WIN32 AND TARGET hud_profile AND TARGET hud_design_native)
 endif()
 
 # Module area (app/module_owner.hpp, "Adding a module area"): the Personal
-# Profile owner joins EndfieldHUD.exe and the hidden coverage through the
+# Profile owner joins Aster.exe and the hidden coverage through the
 # registered factory; the card artwork and pinned card source are packaged as
 # resources/profile. The host's bottom-left card presenter
 # (native/id_card_presenter.hpp) lives in hud_profile_native, linked into the

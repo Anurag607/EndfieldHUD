@@ -15,7 +15,7 @@
 // played width, and the cover <img> whose source embeds the catalog picture
 // URL (orpheus://cache/?http://p3.music.126.net/...). The rules below read
 // those as well, confined to the bar that holds the transport controls, so
-// the page's playlists (their "播放" buttons and "03:33" lengths) never count.
+// the page's playlists (their "Play" buttons and "03:33" lengths) never count.
 // windows/tests/fixtures/now-playing-netease-tree.json is that tree's shape.
 #include "modules/now_playing_model.hpp"
 #include <cstdint>
@@ -159,7 +159,7 @@ private:
 NowPlayingPlayerControls nowPlayingPlayerControls(std::span<const NowPlayingWalked>);
 
 // A control label without a trailing keyboard shortcut in parentheses
-// ("下一首（Ctrl + Right）" -> "下一首"), trimmed.
+// ("下一首（Ctrl + Right）" -> "Next track"), trimmed.
 std::string nowPlayingControlText(std::string_view);
 // The command a control is named for: its label or description (without a
 // shortcut) equals a Mac menu item name (Play/Pause/播放/暂停/暫停,

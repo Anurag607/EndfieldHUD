@@ -46,11 +46,11 @@ core::Module facilityAlertModule(FacilityAlertKind k) noexcept {
 }
 std::string facilityAlertTitle(FacilityAlertKind k, core::Language l) {
     switch (k) {
-    case FacilityAlertKind::disk: return text("LOW DISK SPACE", "存储空间不足", l);
-    case FacilityAlertKind::memory: return text("HIGH MEMORY PRESSURE", "内存压力过高", l);
+    case FacilityAlertKind::disk: return text("LOW DISK SPACE", "LOW DISK SPACE", l);
+    case FacilityAlertKind::memory: return text("HIGH MEMORY PRESSURE", "HIGH MEMORY PRESSURE", l);
     case FacilityAlertKind::heat: break;
     }
-    return text("OVERHEATING", "设备过热", l);
+    return text("OVERHEATING", "OVERHEATING", l);
 }
 
 std::optional<FacilityDiskReading> FacilityDiskReading::make(std::string volumeName, std::int64_t total, std::int64_t available) {
@@ -76,20 +76,20 @@ std::string FacilityAlert::value(core::Language l) const {
     case FacilityAlertKind::disk: return std::to_string(measurement.disk->freePercent()) + "%";
     case FacilityAlertKind::memory:
         if (measurement.memory->usage) return std::to_string(measurement.memory->usage->usedPercent()) + "%";
-        return measurement.memory->pressure == FacilityMemoryPressure::critical ? text("CRITICAL", "危急", l) : text("WARNING", "警告", l);
+        return measurement.memory->pressure == FacilityMemoryPressure::critical ? text("CRITICAL", "CRITICAL", l) : text("WARNING", "WARNING", l);
     case FacilityAlertKind::heat: break;
     }
     if (const auto celsius = measurement.heat->temperatureCelsius) return std::to_string(int(std::round(*celsius))) + "°C";
-    return measurement.heat->state == FacilityThermalState::critical ? text("CRITICAL", "危急", l) : text("SERIOUS", "严重", l);
+    return measurement.heat->state == FacilityThermalState::critical ? text("CRITICAL", "CRITICAL", l) : text("SERIOUS", "SERIOUS", l);
 }
 std::string FacilityAlert::unit(core::Language l) const {
     switch (kind()) {
-    case FacilityAlertKind::disk: return text("FREE", "可用", l);
-    case FacilityAlertKind::memory: return text("PRESSURE", "压力", l);
+    case FacilityAlertKind::disk: return text("FREE", "FREE", l);
+    case FacilityAlertKind::memory: return text("PRESSURE", "PRESSURE", l);
     case FacilityAlertKind::heat: break;
     }
     // Public APIs expose no CPU die temperature; the Mac's reading is the battery's.
-    return measurement.heat->temperatureCelsius ? text("BATTERY", "电池", l) : text("THERMAL STATE", "热状态", l);
+    return measurement.heat->temperatureCelsius ? text("BATTERY", "BATTERY", l) : text("THERMAL STATE", "THERMAL STATE", l);
 }
 std::string FacilityAlert::detail(core::Language l) const {
     switch (kind()) {
@@ -97,27 +97,27 @@ std::string FacilityAlert::detail(core::Language l) const {
         const auto& disk = *measurement.disk;
         const auto left = storage(disk.availableBytes);
         const std::array<std::string_view, 2> arguments{disk.volumeName, left};
-        return text("{0}  {1} left", "{0}  剩余 {1}", l, arguments);
+        return text("{0}  {1} left", "{0}  {1} left", l, arguments);
     }
     case FacilityAlertKind::memory: {
         const auto& usage = measurement.memory->usage;
         if (!usage) return {};
         const auto used = gigabytes(usage->usedBytes), total = gigabytes(usage->totalBytes);
         const std::array<std::string_view, 2> arguments{used, total};
-        return text("{0} / {1} GB in use", "已用 {0} / {1} GB", l, arguments);
+        return text("{0} / {1} GB in use", "{0} / {1} GB in use", l, arguments);
     }
     case FacilityAlertKind::heat: break;
     }
     // The thermal state documentation: at serious, fans run at maximum speed.
-    return text("Fans at maximum", "风扇全速运转", l);
+    return text("Fans at maximum", "Fans at maximum", l);
 }
 std::string FacilityAlert::tagLabel(core::Language l) const {
     switch (kind()) {
-    case FacilityAlertKind::disk: return text("DISK", "磁盘", l);
+    case FacilityAlertKind::disk: return text("DISK", "DISK", l);
     case FacilityAlertKind::memory: return text("RAM", "RAM", l);
     case FacilityAlertKind::heat: break;
     }
-    return text("HEAT", "温度", l);
+    return text("HEAT", "HEAT", l);
 }
 std::optional<std::string> FacilityAlert::tagSuffix(core::Language l) const {
     if (kind() == FacilityAlertKind::heat) return std::nullopt;

@@ -73,6 +73,6 @@ struct CalendarRemindersOptions {
 std::unique_ptr<app::ModuleOwner> makeCalendarRemindersArea(const app::ApplicationModuleContext&, CalendarRemindersOptions);
 
 // Area factory: the installed identity with its live activator in
-// EndfieldHUD.exe, the synthetic identity in hidden coverage, null otherwise.
+// Aster.exe, the synthetic identity in hidden coverage, null otherwise.
 std::unique_ptr<app::ModuleOwner> calendarRemindersModule(const app::ApplicationModuleContext&);
 } // namespace endfield::areas

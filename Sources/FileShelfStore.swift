@@ -59,21 +59,21 @@ enum FileShelfStoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidRecord:
-            return L10n.text("The saved file shelf could not be read. Its original data has been preserved", "无法读取暂存架数据，原始数据已保留")
+            return L10n.text("The saved file shelf could not be read. Its original data has been preserved")
         case .newerVersion:
-            return L10n.text("This file shelf was saved by a newer version of EndfieldCharge", "此暂存架由较新版本的 EndfieldCharge 保存")
+            return L10n.text("This file shelf was saved by a newer version of EndfieldCharge")
         case .changedOnDisk:
-            return L10n.text("The saved shelf changed outside this window. Restart EndfieldCharge before making changes", "暂存架数据已在外部更改，请重新启动 EndfieldCharge 后再编辑")
+            return L10n.text("The saved shelf changed outside this window. Restart EndfieldCharge before making changes")
         case .invalidFile:
-            return L10n.text("Choose a file or folder that is available on this Mac", "请选择此 Mac 上可访问的文件或文件夹")
+            return L10n.text("Choose a file or folder that is available on this Mac")
         case .missingItem:
-            return L10n.text("This item is no longer on the shelf", "此项目已不在暂存架中")
+            return L10n.text("This item is no longer on the shelf")
         case .replacedItem:
-            return L10n.text("The original item is unavailable. A different item now occupies its old location", "原始项目不可用，其他项目已占用了原来的位置")
+            return L10n.text("The original item is unavailable. A different item now occupies its old location")
         case .unavailable(let detail):
-            return L10n.text("This item is unavailable: ", "此项目不可用：") + detail
+            return L10n.text("This item is unavailable: ") + detail
         case .persistence(let detail):
-            return L10n.text("The file shelf could not be saved or opened: ", "无法保存或打开暂存架：") + detail
+            return L10n.text("The file shelf could not be saved or opened: ") + detail
         }
     }
 }
@@ -274,7 +274,7 @@ final class FileShelfStore {
             var result = ShelfItem(id: previous?.id ?? UUID(), bookmark: previous?.bookmark ?? Data(),
                 isSecurityScoped: previous?.isSecurityScoped ?? false, lastKnownPath: url.path,
                 name: url.lastPathComponent,
-                typeDescription: values.localizedTypeDescription ?? (isDirectory ? L10n.text("Folder", "文件夹") : L10n.text("File", "文件")),
+                typeDescription: values.localizedTypeDescription ?? (isDirectory ? L10n.text("Folder") : L10n.text("File")),
                 byteCount: isDirectory ? nil : values.fileSize.map(Int64.init), isDirectory: isDirectory,
                 createdAt: previous?.createdAt ?? Date(), availabilityError: nil)
             result.identity = identity

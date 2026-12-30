@@ -66,8 +66,8 @@ enum WorldMapStoreError: LocalizedError {
         case .invalidCoordinates: return "The map position is invalid"
         case .pinLimit: return "The map can hold up to 128 pins. Remove a pin before adding another"
         case .invalidRecord: return "The saved map could not be read. The original data has been preserved"
-        case .newerVersion: return "This map was saved by a newer version of EndfieldHUD"
-        case .changedOnDisk: return "The map changed outside this window. Reopen EndfieldHUD before editing it"
+        case .newerVersion: return "This map was saved by a newer version of Aster"
+        case .changedOnDisk: return "The map changed outside this window. Reopen Aster before editing it"
         case .persistence(let detail): return "The map could not be saved or opened: " + detail
         }
     }
@@ -105,7 +105,7 @@ final class WorldMapStore {
     }
     private struct Version: Decodable { let version: Int }
     private static let diagnosticDirectory = FileManager.default.temporaryDirectory
-        .appendingPathComponent("EndfieldHUD-WorldMap-\(ProcessInfo.processInfo.processIdentifier)-\(UUID().uuidString)", isDirectory: true)
+        .appendingPathComponent("Aster-WorldMap-\(ProcessInfo.processInfo.processIdentifier)-\(UUID().uuidString)", isDirectory: true)
 
     static func applicationDirectory() -> URL {
         if CommandLine.arguments.contains(where: {

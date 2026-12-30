@@ -1,3 +1,7 @@
+# Aster credits
+
+Aster is a local-only fork of EndfieldHUD. The original copyright and third-party terms below remain in effect. Network services and embedded sign-in are removed; historical references below record provenance, not enabled functionality.
+
 # Credits
 
 EndfieldHUD is an unofficial fan project by [DDDuoDuo](https://github.com/DDDuoDuo). [Bilibili](https://space.bilibili.com/223936961)
@@ -5,7 +9,7 @@ EndfieldHUD is an unofficial fan project by [DDDuoDuo](https://github.com/DDDuoD
 ## Visual inspiration
 
 - *Arknights: Endfield* supplies the HUD's visual reference, including the Watch menu, motion, typography and Photo Mode.
-- [氰氨锗 / QinAnze](https://github.com/QinAnze/zmd-charge)
+- [QinAnze](https://github.com/QinAnze/zmd-charge)
 - [llynxxx](https://www.bilibili.com/video/BV1DBaP6yEHs/)
 
 EndfieldHUD's Swift app and desktop renderer are independently implemented. No source code or assets from the QinAnze or llynxxx apps are included.
@@ -30,7 +34,7 @@ User-supplied portraits, logos and reference recordings retain their owners' rig
 
 | Project | Use and license |
 | --- | --- |
-| [Sparkle 2.9.6](https://github.com/sparkle-project/Sparkle/releases/tag/2.9.6) | Signed app updates. MIT, Sparkle Project. |
+Sparkle was used upstream for updates and is not included by the Aster macOS build.
 | [MediaRemote Adapter](https://github.com/ungive/mediaremote-adapter) | Now Playing information. BSD 3-Clause, Jonas van den Berg and contributors. [Local changes and license](ThirdParty/MediaRemoteAdapter/NOTICE.md). |
 | [Matter.js 0.20.0](https://github.com/liabru/matter-js) | OrbiPom physics. MIT, Liam Brummitt and contributors. [Included license](Resources/OrbiPom/Matter-LICENSE.txt). |
 | [Unity uGUI](https://github.com/Unity-Technologies/uGUI) | Image geometry reference. MIT, Unity Technologies. [Included notice](Resources/WatchSource/NOTICE.txt). |

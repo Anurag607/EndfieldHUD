@@ -236,7 +236,7 @@ private final class FacilityTag {
         var runs = [HUDText.Run(alert.tagLabel + " ", Self.textStyle), HUDText.Run(alert.value, Self.textStyle.colored(HUDColor.orange))]
         if let suffix = alert.tagSuffix { runs.append(HUDText.Run(" " + suffix, Self.textStyle)) }
         control.label = alert.title + ", " + alert.tagText
-        close.label = L10n.text("Dismiss", "忽略") + ", " + alert.title
+        close.label = L10n.text("Dismiss") + ", " + alert.title
         guard runs != text.runs || width == 0 else { return }
         HUDMotion.perform { text.runs = runs }
         layout()

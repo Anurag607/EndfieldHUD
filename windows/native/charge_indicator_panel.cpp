@@ -259,7 +259,7 @@ struct ChargeIndicatorPanel::Impl {
         const int w = std::max(1, static_cast<int>(std::lround(r.width))), h = std::max(1, static_cast<int>(std::lround(r.height)));
         auto create = [&](bool clickThroughLayered) {
             const DWORD style = chargeAlertWindowStyle(clickThroughLayered);
-            HWND hwnd = CreateWindowExW(style, windowClassName, L"EndfieldHUD", WS_POPUP, static_cast<int>(std::lround(r.x)),
+            HWND hwnd = CreateWindowExW(style, windowClassName, L"Aster", WS_POPUP, static_cast<int>(std::lround(r.x)),
                                         static_cast<int>(std::lround(r.y)), w, h, nullptr, nullptr, GetModuleHandleW(nullptr), this);
             if (hwnd && clickThroughLayered) SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
             return hwnd;
@@ -391,8 +391,8 @@ struct ChargeIndicatorPanel::Impl {
         using M = m::ChargeIndicatorMetrics;
         const auto bar = state.barSettings();
         std::vector<d::PlacementEditor::SliderSpec> specs{
-            {sizeID, core::localized("Size", "大小", env.language), bar.scale * 100, {M::minimumScale * 100, M::maximumScale * 100, 1, {}}, d::ValueFormat::percent},
-            {lengthID, core::localized("Length", "长度", env.language), 100, {0, 100, 1, {}}, d::ValueFormat::percent}};
+            {sizeID, core::localized("Size", "SIZE", env.language), bar.scale * 100, {M::minimumScale * 100, M::maximumScale * 100, 1, {}}, d::ValueFormat::percent},
+            {lengthID, core::localized("Length", "Length", env.language), 100, {0, 100, 1, {}}, d::ValueFormat::percent}};
         if (editor) { editor->cancelPointer(); retired.push_back(std::move(editor)); }
         editor = std::make_unique<d::PlacementEditor>(env, "chargeBar", std::move(specs));
         editor->onChange = [this](const std::string& id, double value, bool) { editorChanged(id, value); };

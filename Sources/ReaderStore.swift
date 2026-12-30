@@ -53,7 +53,7 @@ final class ReaderStore {
     private var persisted: Data?
     static let maximumBooks = 50
     private static let diagnosticDirectory = FileManager.default.temporaryDirectory
-        .appendingPathComponent("EndfieldHUD-Reader-\(ProcessInfo.processInfo.processIdentifier)-\(UUID().uuidString)")
+        .appendingPathComponent("Aster-Reader-\(ProcessInfo.processInfo.processIdentifier)-\(UUID().uuidString)")
     static func applicationDirectory(arguments: [String] = CommandLine.arguments) -> URL {
         if arguments.contains(where: { $0 == "--ui-test" || $0.hasSuffix("smoke-test") || $0.hasPrefix("--render-") }) {
             return diagnosticDirectory

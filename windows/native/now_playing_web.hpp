@@ -1,3 +1,5 @@
+// Local-only fork: network implementations are removed. Legacy declarations
+// below retain caller compatibility; transport requests report unavailable.
 #pragma once
 #include "modules/now_playing_lyrics_sources.hpp"
 #include <cstdint>
@@ -73,7 +75,7 @@ std::string nowPlayingWebMediaType(std::string_view contentType);
 // WinHTTP transport with ONE kept-alive asynchronous session: every request
 // of an owner reuses the session's pooled connections (keep-alive, HTTP/2 when
 // the server offers it) instead of a new TLS handshake per lookup. No redirect,
-// cookie, credential or cache; User-Agent "EndfieldHUD/1.0", Referer
+// cookie, credential or cache; User-Agent "Aster/1.0", Referer
 // https://music.163.com/ for NetEase; gzip/deflate decoded by WinHTTP; the
 // 1 MiB / 8 MiB bounds are enforced while streaming. Requests start without
 // blocking the caller and complete on WinHTTP's own pool threads.
@@ -86,7 +88,7 @@ std::string nowPlayingWebMediaType(std::string_view contentType);
 class NowPlayingHttp final {
 public:
     struct Options {
-        std::wstring agent{L"EndfieldHUD/1.0"};
+        std::wstring agent{L"Aster/1.0"};
         // https only (production). Tests: plain http to a loopback server.
         bool secure{true};
         // No proxy (tests); production uses the system proxy settings.

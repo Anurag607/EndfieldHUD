@@ -6,20 +6,20 @@ enum AppShortcutIcon: String, Codable, CaseIterable {
 
     var title: String {
         switch self {
-        case .original: return L10n.text("App icon", "原始图标")
-        case .bolt: return L10n.text("Bolt", "闪电")
-        case .star: return L10n.text("Star", "星形")
-        case .terminal: return L10n.text("Terminal", "终端")
-        case .globe: return L10n.text("Globe", "地球")
-        case .folder: return L10n.text("Folder", "文件夹")
-        case .music: return L10n.text("Music", "音乐")
-        case .play: return L10n.text("Play", "播放")
-        case .brush: return L10n.text("Brush", "画笔")
-        case .code: return L10n.text("Code", "代码")
-        case .game: return L10n.text("Game", "游戏")
-        case .camera: return L10n.text("Camera", "相机")
-        case .grid: return L10n.text("Grid", "网格")
-        case .textBubble: return L10n.text("Text bubble", "文字气泡")
+        case .original: return L10n.text("App icon")
+        case .bolt: return L10n.text("Bolt")
+        case .star: return L10n.text("Star")
+        case .terminal: return L10n.text("Terminal")
+        case .globe: return L10n.text("Globe")
+        case .folder: return L10n.text("Folder")
+        case .music: return L10n.text("Music")
+        case .play: return L10n.text("Play")
+        case .brush: return L10n.text("Brush", "Pen")
+        case .code: return L10n.text("Code")
+        case .game: return L10n.text("Game")
+        case .camera: return L10n.text("Camera")
+        case .grid: return L10n.text("Grid")
+        case .textBubble: return L10n.text("Text bubble")
         }
     }
 }
@@ -51,25 +51,25 @@ enum AppShortcutStoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidApplication:
-            return L10n.text("Choose a macOS application (.app) with an available executable", "请选择包含可用执行文件的 macOS 应用程序（.app）")
+            return L10n.text("Choose a macOS application (.app) with an available executable")
         case .invalidName:
-            return L10n.text("Enter a name of 1–128 characters without line breaks", "请输入 1–128 个字符的名称，不含换行")
+            return L10n.text("Enter a name of 1–128 characters without line breaks")
         case .duplicate:
-            return L10n.text("This application is already saved. Edit its existing shortcut instead", "此应用已添加，请编辑现有快捷方式")
+            return L10n.text("This application is already saved. Edit its existing shortcut instead")
         case .missingItem:
-            return L10n.text("This app shortcut is no longer available", "此应用快捷方式已不存在")
+            return L10n.text("This app shortcut is no longer available")
         case .applicationChanged:
-            return L10n.text("A different application now occupies this location. Choose the application again", "此位置的应用已更改，请重新选择应用")
+            return L10n.text("A different application now occupies this location. Choose the application again")
         case .invalidRecord:
-            return L10n.text("The saved app shortcuts could not be read. The original data has been preserved", "无法读取应用快捷方式，原始数据已保留")
+            return L10n.text("The saved app shortcuts could not be read. The original data has been preserved")
         case .newerVersion:
-            return L10n.text("These app shortcuts were saved by a newer version of EndfieldCharge", "这些快捷方式由较新版本的 EndfieldCharge 保存")
+            return L10n.text("These app shortcuts were saved by a newer version of EndfieldCharge")
         case .changedOnDisk:
-            return L10n.text("App shortcuts changed outside this window. Restart EndfieldCharge before editing", "应用快捷方式已在外部更改，请重启 EndfieldCharge 后再编辑")
+            return L10n.text("App shortcuts changed outside this window. Restart EndfieldCharge before editing")
         case .unavailable(let detail):
-            return L10n.text("The application is unavailable: ", "应用不可用：") + detail
+            return L10n.text("The application is unavailable: ") + detail
         case .persistence(let detail):
-            return L10n.text("App shortcuts could not be saved or opened: ", "无法保存或打开应用快捷方式：") + detail
+            return L10n.text("App shortcuts could not be saved or opened: ") + detail
         }
     }
 }

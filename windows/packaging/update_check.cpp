@@ -277,9 +277,9 @@ std::optional<std::uint64_t> unsignedInteger(std::string_view text, const Node* 
     return value;
 }
 
-// "EndfieldHUD-<X.Y.Z>-build<N>-windows-x64-setup.exe" -> (X.Y.Z, N)
+// "Aster-<X.Y.Z>-build<N>-windows-x64-setup.exe" -> (X.Y.Z, N)
 std::optional<std::pair<std::string, int>> parseSetupName(std::string_view name) {
-    constexpr std::string_view prefix = "EndfieldHUD-", suffix = "-windows-x64-setup.exe", marker = "-build";
+    constexpr std::string_view prefix = "Aster-", suffix = "-windows-x64-setup.exe", marker = "-build";
     if (!name.starts_with(prefix) || !name.ends_with(suffix)) return std::nullopt;
     const auto middle = name.substr(prefix.size(), name.size() - prefix.size() - suffix.size());
     const auto at = middle.rfind(marker);
@@ -448,10 +448,10 @@ std::string releaseTitle(const std::optional<std::string>& name, std::string_vie
 }
 
 std::string setupAssetName(std::string_view release, int build) {
-    return "EndfieldHUD-" + std::string(release) + "-build" + std::to_string(build) + "-windows-x64-setup.exe";
+    return "Aster-" + std::string(release) + "-build" + std::to_string(build) + "-windows-x64-setup.exe";
 }
 std::string sumsAssetName(std::string_view release, int build) {
-    return "EndfieldHUD-" + std::string(release) + "-build" + std::to_string(build) + "-windows-x64-SHA256SUMS.txt";
+    return "Aster-" + std::string(release) + "-build" + std::to_string(build) + "-windows-x64-SHA256SUMS.txt";
 }
 std::string releaseDownloadURL(std::string_view tag, std::string_view name) {
     return "https://github.com" + std::string(repositoryPath) + "/releases/download/" + std::string(tag) + "/" + std::string(name);

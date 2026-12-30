@@ -52,11 +52,11 @@ d::Color BatteryCanvas::pulse(Tone t) noexcept {
 std::string BatteryCanvas::condition(const std::optional<std::string>& value, core::Language language) {
     if (!value) return std::string(telemetry::missing);
     const auto& v = *value;
-    if (v == "Good") return core::localized("Normal", "正常", language);
-    if (v == "Fair") return core::localized("Fair", "一般", language);
-    if (v == "Poor") return core::localized("Poor", "较差", language);
+    if (v == "Good") return core::localized("Normal", "Normal", language);
+    if (v == "Fair") return core::localized("Fair", "Fair", language);
+    if (v == "Poor") return core::localized("Poor", "Poor", language);
     if (v == "Check Battery" || v == "Service Battery" || v == "Service Recommended" || v == "Permanent Battery Failure")
-        return core::localized("Service Recommended", "建议维修", language);
+        return core::localized("Service Recommended", "Service Recommended", language);
     return v;
 }
 
@@ -74,11 +74,11 @@ int BatteryCanvas::liveAnimationCount() const noexcept { return live_ ? live_->c
 
 // MARK: Page (:82-125)
 void BatteryCanvas::buildPage(d::Page& page) {
-    header().configure({"BATTERY"}, "PWR-00", title("Battery", "电池状态"), "LIVE", false);
+    header().configure({"BATTERY"}, "PWR-00", title("Battery", "Battery"), "LIVE", false);
     const auto& p = env().palette;
     const double width = d::metric::boxWidth;
     d::Layer& top = page.makeLayer("battery.top");
-    d::Layer& source = d::makeText(page.builder(), "battery.source", "// " + text("Power source", "电源"), d::type::label(p), {0, 0, 300, 10});
+    d::Layer& source = d::makeText(page.builder(), "battery.source", "// " + text("Power source", "Source"), d::type::label(p), {0, 0, 300, 10});
     auto& numeral = page.own<d::BigNumeral>("battery.numeral", 96);
     d::Layer& status = page.makeLayer("battery.status");
     d::Layer& caption = d::makeText(page.builder(), "battery.caption", "", d::type::labelCJK(p), {});
@@ -96,7 +96,7 @@ void BatteryCanvas::buildPage(d::Page& page) {
     reading.onActivate = [this] { if (onOpenBatteryAlert) onOpenBatteryAlert(); };
     d::Layer& heroFrame = page.makeLayer("battery.level");
     heroFrame.setFrame({0, 81, width, 138});
-    live.hero = &page.builder().controls.make<d::Readout>(env(), "battery.level", text("Battery", "电池"), "", heroFrame);
+    live.hero = &page.builder().controls.make<d::Readout>(env(), "battery.level", text("Battery", "BATTERY"), "", heroFrame);
     std::array<d::Layer*, 5> readoutFrames{};
     for (std::size_t index = 0; index < live.readouts.size(); ++index) {
         readoutFrames[index] = &page.makeLayer("battery.plate." + std::to_string(index) + ".readout");
@@ -160,11 +160,11 @@ void BatteryCanvas::apply(bool animated) {
     else if (!s.present) chips.push_back(&chip("NO BATTERY", d::Chip::Variant::outline));
     chips.push_back(charge ? &chip("CHARGE MODE", d::Chip::Variant::yellow, d::Icon::bolt) : &chip("POWER MODE", d::Chip::Variant::outline));
     const auto language = env().language;
-    const auto mode = charge ? telemetry::caption("CHARGE MODE", "超充模式", language) : telemetry::caption("POWER MODE", "电源模式", language);
+    const auto mode = charge ? telemetry::caption("CHARGE MODE", "CHARGE MODE", language) : telemetry::caption("POWER MODE", "POWER MODE", language);
     std::optional<std::string> lead;
-    if (t) lead = *t == Tone::good ? telemetry::caption("Charge good", "电量充足", language)
-        : *t == Tone::moderate ? telemetry::caption("Charge moderate", "电量中等", language) : telemetry::caption("Charge low", "电量不足", language);
-    else if (!s.present) lead = telemetry::caption("No battery", "未检测到电池", language);
+    if (t) lead = *t == Tone::good ? telemetry::caption("Charge good", "Charge good", language)
+        : *t == Tone::moderate ? telemetry::caption("Charge moderate", "Charge moderate", language) : telemetry::caption("Charge low", "Charge low", language);
+    else if (!s.present) lead = telemetry::caption("No battery", "No battery", language);
     const double x = std::ceil(live.numeral->layer().bounds().width) + 24;
     for (auto& [_, made] : live.chips) made->layer().removeFromParent();
     double chipX = 0;
@@ -183,7 +183,7 @@ void BatteryCanvas::apply(bool animated) {
     }
     d::editText(*live.caption, [&](d::TextBlock& block) { block.setText(captionText); block.language.reset(); });
     d::setLine(*live.caption, {x, 79, d::metric::boxWidth - x - 160, 11.5});
-    const auto timeLabel = charge ? text("Until full", "充满还需") : text("Remaining", "剩余时间");
+    const auto timeLabel = charge ? text("Until full", "Until full") : text("Remaining", "Remaining");
     const auto time = timeText();
     d::editText(*live.timeLabel, [&](d::TextBlock& block) { block.setText(timeLabel); });
     d::editText(*live.time, [&](d::TextBlock& block) { block.setText(time); });
@@ -226,11 +226,11 @@ void BatteryCanvas::applyPlates() {
     if (!live_) return;
     auto& live = *live_;
     const auto& s = reading_;
-    const std::array<std::string, 6> labels{text("Source", "电源"), text("Capacity", "容量"), text("Cycles", "循环次数"),
-        text("Condition", "状态"), text("Temperature", "温度"), text("Bar reading", "电池条读数")};
+    const std::array<std::string, 6> labels{text("Source", "Source"), text("Capacity", "Capacity"), text("Cycles", "Cycles"),
+        text("Condition", "Condition"), text("Temperature", "HEAT"), text("Bar reading", "Bar reading")};
     std::array<std::pair<std::string, std::optional<std::string>>, 6> values;
     const bool external = !s.present || s.pluggedIn;
-    values[0] = {external ? text("External", "外接电源") : text("Battery", "电池"),
+    values[0] = {external ? text("External", "External") : text("Battery", "BATTERY"),
         s.adapterWatts ? std::optional(std::to_string(*s.adapterWatts) + " W") : std::nullopt};
     // The Mac's absolute pair is mAh; Windows' battery class driver reports
     // mWh, shown the same way with its own unit. A percent pair reads "NN%".
@@ -251,6 +251,6 @@ void BatteryCanvas::applyPlates() {
             live.readouts[index]->value = values[index].first + (values[index].second ? " " + *values[index].second : std::string{});
         }
     }
-    live.reading->label = text("Battery alert", "电池提醒") + ", " + labels[5] + " " + chargeMetricTitle(metric_, env().language);
+    live.reading->label = text("Battery alert", "Battery alert") + ", " + labels[5] + " " + chargeMetricTitle(metric_, env().language);
 }
 } // namespace endfield::modules

@@ -131,7 +131,7 @@ enum StorageVolumeCatalog {
                                                             options: [.skipHiddenVolumes]) ?? []
         let urls = [URL(fileURLWithPath: "/", isDirectory: true)] + visible.filter { $0.path != "/" }
         let candidates = urls.compactMap { candidate(at: $0, mount: mounts[$0.path], session: session) }
-        return volumes(from: candidates, date: date, startupName: L10n.text("Startup disk", "启动磁盘", language: language))
+        return volumes(from: candidates, date: date, startupName: L10n.text("Startup disk", language: language))
     }
 
     struct MountEntry: Equatable {
@@ -478,7 +478,7 @@ final class StorageController {
         guard let candidate = StorageVolumeCatalog.candidate(at: URL(fileURLWithPath: "/", isDirectory: true),
                                                              mount: nil, session: nil) else { return nil }
         return StorageVolumeCatalog.volumes(from: [candidate], date: date,
-                                            startupName: L10n.text("Startup disk", "启动磁盘", language: language)).first?.capacity
+                                            startupName: L10n.text("Startup disk", language: language)).first?.capacity
     }
 
     static func fixture() -> StorageController {

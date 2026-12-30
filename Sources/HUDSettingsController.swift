@@ -23,17 +23,17 @@ struct HUDAboutInformation {
             return url
         }
         return HUDAboutInformation(
-            name: "EndfieldHUD", version: build.map { "\(version) (\($0))" } ?? version,
+            name: "Aster", version: build.map { "\(version) (\($0))" } ?? version,
             author: bundle.object(forInfoDictionaryKey: "HUDAuthor") as? String ?? "DDDuoDuo",
             licenseName: "MIT", repositoryURL: repository,
             credits: [
-                HUDCredit(name: "Arknights: Endfield", role: L10n.text("Unofficial fan project", "非官方同人项目"),
+                HUDCredit(name: "Arknights: Endfield", role: L10n.text("Unofficial fan project"),
                           url: nil),
-                HUDCredit(name: "llynxxx", role: L10n.text("Inspiration", "灵感来源"),
+                HUDCredit(name: "llynxxx", role: L10n.text("Inspiration"),
                           url: URL(string: "https://www.bilibili.com/video/BV1DBaP6yEHs/")),
-                HUDCredit(name: "QinAnze / 氰氨锗", role: L10n.text("Inspiration", "灵感来源"),
+                HUDCredit(name: "QinAnze", role: L10n.text("Inspiration"),
                           url: URL(string: "https://github.com/QinAnze/zmd-charge")),
-                HUDCredit(name: "Ronit Singh / FineTune", role: L10n.text("Audio architecture reference", "音频架构参考"),
+                HUDCredit(name: "Ronit Singh / FineTune", role: L10n.text("Audio architecture reference"),
                           url: URL(string: "https://github.com/ronitsingh10/FineTune"))
             ])
     }
@@ -217,8 +217,8 @@ final class HUDSettingsController {
         if clock() >= deadline {
             let positionChanged = isPositionPreviewPending
             clearLayoutPreview()
-            status = positionChanged ? L10n.text("UI layout restored", "已恢复界面布局")
-                : L10n.text("UI scale restored", "已恢复界面缩放")
+            status = positionChanged ? L10n.text("UI layout restored")
+                : L10n.text("UI scale restored")
             publish()
         } else if layoutConfirmationRemaining != lastLayoutSecond {
             lastLayoutSecond = layoutConfirmationRemaining

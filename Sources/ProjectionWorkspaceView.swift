@@ -46,7 +46,7 @@ final class ProjectionWorkspaceView: NSView, HUDControlFeedbackHost {
     private var importing = false
     private var importTicket: ProjectionImportCancellation?
     private(set) var completedImportCountForVerification = 0
-    private let importQueue = DispatchQueue(label: "EndfieldHUD.Projection.Import", qos: .utility)
+    private let importQueue = DispatchQueue(label: "Aster.Projection.Import", qos: .utility)
     private var openPanel: NSOpenPanel?
     private var toolbarTopInset: CGFloat = 64
     private var dotSize = CGSize.zero
@@ -87,7 +87,7 @@ final class ProjectionWorkspaceView: NSView, HUDControlFeedbackHost {
         self.standIns = standIns
         refreshRouter()
         registerForDraggedTypes([.fileURL])
-        setAccessibilityRole(.group); setAccessibilityLabel(L10n.text("Projection", "投影"))
+        setAccessibilityRole(.group); setAccessibilityLabel(L10n.text("Projection"))
         layoutWorkspace()
     }
     required init?(coder: NSCoder) { nil }
@@ -244,29 +244,29 @@ final class ProjectionWorkspaceView: NSView, HUDControlFeedbackHost {
         case "eraser": model.erasing.toggle(); toolbar.update(model); updateCursor(); onEvent?(.brushChanged)
         case "background": model.backgroundEnabled.toggle(); refreshBackground(); onEvent?(.backgroundChanged)
         case "color", "color:custom":
-            let picker = NotesFormatBar.colorPicker(id: "penColor", title: L10n.text("PEN COLOR", "画笔颜色"),
+            let picker = NotesFormatBar.colorPicker(id: "penColor", title: L10n.text("PEN COLOR", "Pen color"),
                                                     color: NotesFormatBar.hex(model.color.cgColor), env: env, bubbleHost: chrome) { [weak self] hex in
                 self?.setPen(color: hex, closing: false)
             }
             showPopover("color", picker.popover, controls: picker.controls, anchor: "color:custom")
         case "brush":
-            let slider = adjustment("brush", L10n.text("Brush thickness", "画笔粗细"), value: Double(model.brushWidth), range: 1...80, format: .pixels) { [weak self] value in
+            let slider = adjustment("brush", L10n.text("Brush thickness"), value: Double(model.brushWidth), range: 1...80, format: .pixels) { [weak self] value in
                 guard let self else { return }
                 self.model.setBrushWidth(CGFloat(value)); self.pendingMenuEvent = .brushChanged
                 self.toolbar.update(self.model); self.updateCursor()
             }
-            showPopover("brush", popover(L10n.text("BRUSH", "画笔"), [slider]), controls: [slider], anchor: "brush")
+            showPopover("brush", popover(L10n.text("BRUSH", "Pen"), [slider]), controls: [slider], anchor: "brush")
         case "appearance":
-            let darkness = adjustment("darkness", L10n.text("Darkness", "背景深度"), value: model.darkness * 100, range: 0...100, format: .percent) { [weak self] value in
+            let darkness = adjustment("darkness", L10n.text("Darkness"), value: model.darkness * 100, range: 0...100, format: .percent) { [weak self] value in
                 self?.model.setDarkness(value / 100); self?.pendingMenuEvent = .backgroundChanged; self?.refreshBackground()
             }
-            let blur = adjustment("blur", L10n.text("Blur", "模糊"), value: model.blur * 100, range: 0...100, format: .percent) { [weak self] value in
+            let blur = adjustment("blur", L10n.text("Blur"), value: model.blur * 100, range: 0...100, format: .percent) { [weak self] value in
                 self?.model.setBlur(value / 100); self?.pendingMenuEvent = .backgroundChanged; self?.refreshBackground()
             }
-            showPopover("appearance", popover(L10n.text("BACKGROUND", "背景"), [darkness, blur]), controls: [darkness, blur], anchor: "appearance")
+            showPopover("appearance", popover(L10n.text("BACKGROUND", "Background"), [darkness, blur]), controls: [darkness, blur], anchor: "appearance")
         case "media":
-            showMenu("media", items: [HUDMenu.Item(id: "finder", title: L10n.text("Choose in Finder", "从 Finder 选择")),
-                                      HUDMenu.Item(id: "shelf", title: L10n.text("Choose from Shelf", "从暂存架选择"))], anchor: "media") { [weak self] item in
+            showMenu("media", items: [HUDMenu.Item(id: "finder", title: L10n.text("Choose in Finder")),
+                                      HUDMenu.Item(id: "shelf", title: L10n.text("Choose from Shelf"))], anchor: "media") { [weak self] item in
                 guard let self else { return }
                 self.closePopup()
                 if item.id == "shelf" { self.chooseShelf() } else { self.chooseFinder() }
@@ -311,10 +311,10 @@ final class ProjectionWorkspaceView: NSView, HUDControlFeedbackHost {
     }
 
     private func showClearConfirmation() {
-        let result = HUDPopover(title: L10n.text("CLEAR ALL", "清空"), width: 280, contentHeight: 18 + 12 + HUDButton.Size.small.height, env: env)
-        let text = HUDTextLayer(L10n.text("Clear drawings and media?", "清空绘画和媒体？"), style: HUDTextStyle(size: 12.5, weight: .regular, color: HUDColor.menuText))
-        let cancel = HUDButton(id: "clear:cancel", title: L10n.text("Cancel", "取消"), kind: .secondary, size: .small, env: env)
-        let confirm = HUDButton(id: "clear:confirm", title: L10n.text("Clear all", "清空"), icon: .trash, kind: .primary, size: .small, env: env)
+        let result = HUDPopover(title: L10n.text("CLEAR ALL", "Clear"), width: 280, contentHeight: 18 + 12 + HUDButton.Size.small.height, env: env)
+        let text = HUDTextLayer(L10n.text("Clear drawings and media?"), style: HUDTextStyle(size: 12.5, weight: .regular, color: HUDColor.menuText))
+        let cancel = HUDButton(id: "clear:cancel", title: L10n.text("Cancel"), kind: .secondary, size: .small, env: env)
+        let confirm = HUDButton(id: "clear:confirm", title: L10n.text("Clear all", "Clear"), icon: .trash, kind: .primary, size: .small, env: env)
         confirm.place(at: CGPoint(x: 256 - confirm.preferredWidth, y: 30))
         cancel.place(at: CGPoint(x: confirm.layer.frame.minX - 8 - cancel.preferredWidth, y: 30))
         cancel.onActivate = { [weak self] in self?.closePopup() }
@@ -415,7 +415,7 @@ final class ProjectionWorkspaceView: NSView, HUDControlFeedbackHost {
     private func chooseFinder() {
         guard let window, !importing else { return }
         let panel = NSOpenPanel(); panel.canChooseDirectories = false; panel.allowsMultipleSelection = true
-        panel.allowedFileTypes = NotesMediaFactory.supportedFileExtensions; panel.allowsOtherFileTypes = false
+        HUDFileTypes.configure(panel, extensions: NotesMediaFactory.supportedFileExtensions); panel.allowsOtherFileTypes = false
         openPanel = panel
         panel.beginSheetModal(for: window) { [weak self, weak panel] response in
             guard let self, self.active, let panel, self.openPanel === panel else { return }
@@ -425,7 +425,7 @@ final class ProjectionWorkspaceView: NSView, HUDControlFeedbackHost {
     }
     private func chooseShelf() {
         let choices = shelfChoices?() ?? []
-        guard !choices.isEmpty else { showMessage(L10n.text("The shelf has no images or videos", "暂存架中没有图片或视频")); return }
+        guard !choices.isEmpty else { showMessage(L10n.text("The shelf has no images or videos")); return }
         showMenu("shelf", items: choices.map { HUDMenu.Item(id: $0.id.uuidString, title: $0.title, enabled: $0.isSupported && $0.isAvailable) },
                  anchor: "media") { [weak self] item in
             guard let self, let id = UUID(uuidString: item.id) else { return }
@@ -439,12 +439,12 @@ final class ProjectionWorkspaceView: NSView, HUDControlFeedbackHost {
     func importMedia(urls: [URL], at point: CGPoint? = nil, access: ShelfFileAccess? = nil) {
         guard active, !importing, !urls.isEmpty else { access?.close(); return }
         guard urls.count <= ProjectionModel.maximumMedia - model.media.count else {
-            access?.close(); showMessage(L10n.text("Projection supports up to 16 media items", "投影最多可添加 16 个媒体")); return
+            access?.close(); showMessage(L10n.text("Projection supports up to 16 media items")); return
         }
         importing = true; importGeneration += 1
         let ticket = ProjectionImportCancellation(); importTicket = ticket
         let token = importGeneration, destination = point ?? CGPoint(x: bounds.midX, y: bounds.midY)
-        showMessage(L10n.text("Loading media…", "正在载入媒体…"))
+        showMessage(L10n.text("Loading media…"))
         importQueue.async { [weak self, access, ticket] in
             defer { access?.close() }
             let result = Result { try urls.map { url in
@@ -561,7 +561,7 @@ final class ProjectionWorkspaceView: NSView, HUDControlFeedbackHost {
                 let retained = strokeLayer(stroke); strokes.addSublayer(retained)
                 strokeLayers.append(retained); renderedStrokes.append(stroke); onEvent?(.strokeCompleted)
             }
-            else { showMessage(L10n.text("This drawing has reached the stroke limit", "此画布已达到笔画数量上限")) }
+            else { showMessage(L10n.text("This drawing has reached the stroke limit")) }
         }
         if eraseChanged { onEvent?(.erased) }
         pendingStroke = nil; lastEraserPoint = nil; eraseChanged = false; liveStroke.path = nil
@@ -665,7 +665,7 @@ private final class ProjectionMediaNode {
         for button in [playButton, closeButton] { button.title = ""; button.isBordered = false; host.addSubview(button) }
         playButton.onPress = { [weak self] in self?.onAction?("play") }
         closeButton.onPress = { [weak self] in self?.onAction?("remove") }
-        closeButton.setAccessibilityLabel(L10n.text("Remove media", "移除媒体"))
+        closeButton.setAccessibilityLabel(L10n.text("Remove media"))
     }
     func layout(_ frame: CGRect) {
         if hasLayout, root.frame == frame { return }
@@ -708,7 +708,7 @@ private final class ProjectionMediaNode {
         if shownPlaying != presentation.isPlaying {
             shownPlaying = presentation.isPlaying
             play.set(presentation.isPlaying ? .pause : .play, size: 12)
-            playButton.setAccessibilityLabel(presentation.isPlaying ? L10n.text("Pause", "暂停") : L10n.text("Play", "播放"))
+            playButton.setAccessibilityLabel(presentation.isPlaying ? L10n.text("Pause") : L10n.text("Play"))
         }
         let seconds = presentation.currentTime, duration = presentation.reference.duration ?? 0
         let fraction = duration > 0 ? min(1, max(0, seconds / duration)) : 0

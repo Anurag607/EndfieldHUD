@@ -19,7 +19,7 @@ class ChargeAlertRoot;
 // What OverlayController's panel shows accessibility clients in its charging
 // role (Sources/OverlayController.swift, ChargeIndicatorView.swift): the
 // ChargeIndicatorView as one static text carrying its accessibility label
-// ("EndfieldHUD, Battery: 63%, Charging"), and, only while the bar editor
+// ("Aster, Battery: 63%, Charging"), and, only while the bar editor
 // shows its strip, the strip's items (design::PlacementEditor: the Size and
 // Length sliders, then the Cancel and Confirm pills; the Mac's
 // HUDAccessibilityStandIns for the strip). The panel lists them as

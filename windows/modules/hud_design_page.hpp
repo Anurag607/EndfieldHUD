@@ -10,11 +10,11 @@
 //   public:
 //       ClipboardCanvas(design::Context& c, ClipboardModel& m) : Canvas(core::Module::clipboard, c), model_(m) {}
 //       void buildPage(design::Page& page) override {
-//           auto& clear = page.make<design::Button>("clipboard.clear", text("Clear", "清空"), design::Icon::trash,
+//           auto& clear = page.make<design::Button>("clipboard.clear", text("Clear", "Clear"), design::Icon::trash,
 //               design::Button::Kind::secondary, design::Button::Height::compact);
 //           clear.place({0, 0});
 //           clear.onActivate = [this] { confirmClear(); };          // capture the canvas, never the page
-//           header().configure({"CLIPBOARD"}, "MOD-03", title("Clipboard", "剪贴板缓存"), counter(), false, {&clear});
+//           header().configure({"CLIPBOARD"}, "MOD-03", title("Clipboard", "Clipboard"), counter(), false, {&clear});
 //           auto& tabs = page.makeTabs("clipboard.filter", titles(), filterIndex(), design::metric::boxWidth);
 //           tabs.onSelect = [this](int index, double direction) { filter_ = index; navigate(direction); };
 //           tabs.layer().setOrigin({0, design::metric::headerHeight});

@@ -97,7 +97,7 @@ enum BatchTwoHUDVerification {
                 check(view.clockTransitionKeepsFrameStationaryForVerification,
                       "The frame, indicator bars and Work Mode badge stay outside the moving clock page")
                 check(overlay.systemSelectedModule == .power, "Indicator selection keeps the current center module")
-                check(button?.accessibilityValue() as? String == L10n.text("Selected", "已选择"),
+                check(button?.accessibilityValue() as? String == L10n.text("Selected"),
                       "Clock accessibility selects the clicked indicator")
                 checkRetainedShell()
                 checkClock(index: index + 1)
@@ -292,11 +292,11 @@ enum BatchTwoHUDVerification {
         private func readingLabelMatches(_ metric: HUDChargeMetric) -> Bool {
             let prefix: String
             switch metric {
-            case .network: prefix = L10n.text("Upload ", "上传 ")
-            case .disk: prefix = L10n.text("Read ", "读取 ")
+            case .network: prefix = L10n.text("Upload ")
+            case .disk: prefix = L10n.text("Read ")
             default: prefix = metric.title + ":"
             }
-            return view.chargeAccessibilityLabelForVerification.hasPrefix("EndfieldHUD, " + prefix)
+            return view.chargeAccessibilityLabelForVerification.hasPrefix("Aster, " + prefix)
         }
 
         private func checkRestingBadge() {

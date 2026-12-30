@@ -184,7 +184,7 @@ std::unique_ptr<app::ModuleOwner> calendarRemindersModule(const app::Application
         break;
     case ApplicationAreaMode::hiddenCoverage:
         options.installed = [] {
-            return std::optional(native::calendarNotificationIdentity("C:\\EndfieldHUD-Coverage\\EndfieldHUD.exe", "C:\\EndfieldHUD-Coverage\\Programs"));
+            return std::optional(native::calendarNotificationIdentity("C:\\Aster-Coverage\\Aster.exe", "C:\\Aster-Coverage\\Programs"));
         };
         options.privateRoute = true;
         break;

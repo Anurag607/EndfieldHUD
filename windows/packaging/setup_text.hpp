@@ -1,5 +1,5 @@
 #pragma once
-// Five-language text of EndfieldHUD-Setup.exe and uninstall.exe (portable).
+// Five-language text of Aster-Setup.exe and uninstall.exe (portable).
 // Shared terms follow the app catalog (core/localization_catalog.inc), e.g.
 // "Launch at login". Placeholders are {0}, {1}, ... rendered once each by
 // core::renderTranslation; every language uses exactly the English ones.

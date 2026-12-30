@@ -11,7 +11,7 @@ namespace endfield::native {
 // sharp), its drawn top-left on the core plane (the placement, clamped) and
 // Show title (off hides the title and the subtitle).
 struct DesktopChromeTitle {
-    std::string title{"ENDFIELDHUD"},subtitle{"SYSTEM INTERFACE"};
+    std::string title{"ASTER"},subtitle{"SYSTEM INTERFACE"};
     double size{1};
     core::Point origin{270,2};
     bool shown{true};

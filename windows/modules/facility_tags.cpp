@@ -82,7 +82,7 @@ public:
         if (const auto suffix = alert.tagSuffix(language)) runs.push_back({" " + *suffix, tagStyle()});
         const auto title = alert.title(language);
         control->label = title + ", " + alert.tagText(language);
-        close->label = core::localized("Dismiss", "忽略", language) + ", " + title;
+        close->label = core::localized("Dismiss", "Dismiss", language) + ", " + title;
         if (runs == d::textOf(*text).runs && width != 0) return;
         d::editText(*text, [&](d::TextBlock& block) { block.runs = std::move(runs); });
         layout();

@@ -124,10 +124,10 @@ final class NotesFormatBar {
     init(id: String, state: NotesFormatState, canvas: HUDDesignCanvas, env: HUDDesignEnvironment,
          families: [String] = NotesFormatBar.families, fontWidth: CGFloat = 150, sizeWidth: CGFloat = 72, trailing: [HUDControl] = []) {
         self.id = id; self.state = state; self.canvas = canvas; self.families = families; trailingCount = trailing.count
-        font = HUDDropdown(id: id + ".font", label: L10n.text("Font", "字体"), value: state.family, size: .small, width: fontWidth, env: env)
-        size = HUDDropdown(id: id + ".size", label: L10n.text("Font size", "字号"), value: Self.sizeTitle(state.size), size: .small,
+        font = HUDDropdown(id: id + ".font", label: L10n.text("Font"), value: state.family, size: .small, width: fontWidth, env: env)
+        size = HUDDropdown(id: id + ".size", label: L10n.text("Font size"), value: Self.sizeTitle(state.size), size: .small,
                            width: sizeWidth, env: env)
-        custom = HUDSwatch(id: id + ".color.custom", label: L10n.text("Custom color", "自定义颜色"), color: nil, size: 16, env: env)
+        custom = HUDSwatch(id: id + ".color.custom", label: L10n.text("Custom color"), color: nil, size: 16, env: env)
         font.onActivate = { [weak self] in self?.openFontMenu() }
         size.onActivate = { [weak self] in self?.openSizeMenu() }
         custom.onActivate = { [weak self] in self?.openColorWheel() }
@@ -141,9 +141,9 @@ final class NotesFormatBar {
         }
         place(font); place(size)
         let traits: [(NotesFormatToggle.Glyph, String, String, KeyPath<NotesFormatState, Bool>, NotesFormatChange)] = [
-            (.bold, "bold", L10n.text("Bold", "粗体"), \.bold, .bold), (.italic, "italic", L10n.text("Italic", "斜体"), \.italic, .italic),
-            (.underline, "underline", L10n.text("Underline", "下划线"), \.underline, .underline),
-            (.strikethrough, "strikethrough", L10n.text("Strikethrough", "删除线"), \.strikethrough, .strikethrough)]
+            (.bold, "bold", L10n.text("Bold"), \.bold, .bold), (.italic, "italic", L10n.text("Italic"), \.italic, .italic),
+            (.underline, "underline", L10n.text("Underline"), \.underline, .underline),
+            (.strikethrough, "strikethrough", L10n.text("Strikethrough"), \.strikethrough, .strikethrough)]
         for (glyph, name, label, key, change) in traits {
             let toggle = NotesFormatToggle(id: id + "." + name, label: label, glyph: glyph, isOn: state[keyPath: key], env: env)
             toggle.onActivate = { [weak self] in self?.onFormat?(change) }
@@ -152,7 +152,7 @@ final class NotesFormatBar {
         }
         for hex in Self.colors {
             let code = String(format: "%06X", hex)
-            let swatch = HUDSwatch(id: id + ".color." + code, label: L10n.text("Text color", "文字颜色") + " #" + code,
+            let swatch = HUDSwatch(id: id + ".color." + code, label: L10n.text("Text color", "TEXT COLOR") + " #" + code,
                                    color: HUDColor.rgb(hex), size: 16, env: env)
             swatch.onActivate = { [weak self] in self?.onFormat?(.color(Self.color(hex))) }
             swatches.append((swatch, hex))
@@ -218,7 +218,7 @@ final class NotesFormatBar {
     private func openColorWheel() {
         guard let canvas else { return }
         if canvas.isPopoverOpen { canvas.closePopover(); return }
-        let picker = Self.colorPicker(id: id, title: L10n.text("TEXT COLOR", "文字颜色"), color: state.color, env: custom.env,
+        let picker = Self.colorPicker(id: id, title: L10n.text("TEXT COLOR"), color: state.color, env: custom.env,
                                       bubbleHost: canvas.top) { [weak self] hex in
             guard let self, hex != self.state.color else { return }
             self.onFormat?(.color(Self.color(hex)))
@@ -235,9 +235,9 @@ final class NotesFormatBar {
         var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 1, alpha: CGFloat = 1
         Self.color(color).usingColorSpace(.deviceRGB)?.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
         let popover = HUDPopover(title: title, width: side + 24, contentHeight: side + 8 + HUDSlider.height, env: env)
-        let wheel = NotesColorWheelControl(id: id + ".wheel", label: L10n.text("Color wheel", "颜色轮盘"), side: side,
+        let wheel = NotesColorWheelControl(id: id + ".wheel", label: L10n.text("Color wheel"), side: side,
                                            hue: hue, saturation: saturation, brightness: brightness, env: env)
-        let light = HUDSlider(id: id + ".brightness", label: L10n.text("Brightness", "亮度"), value: Double(brightness * 100),
+        let light = HUDSlider(id: id + ".brightness", label: L10n.text("Brightness"), value: Double(brightness * 100),
                               range: HUDSlider.Range(minimum: 10, maximum: 100, step: 1), format: .percent, width: side,
                               dark: true, showsTicks: false, env: env)
         light.bubbleHost = bubbleHost
@@ -526,16 +526,16 @@ final class NotesDesktopPopup: NSView {
             panel = HUDLayer.plain("notes.styleBar")
             let side = Self.buttonSide, pitch = Self.buttonPitch, inset = (pitch - side) / 2 + 2
             let traits: [(NotesFormatToggle.Glyph, String, Bool, NotesFormatChange)] = [
-                (.bold, L10n.text("Bold", "粗体"), style.bold, .bold), (.italic, L10n.text("Italic", "斜体"), style.italic, .italic),
-                (.underline, L10n.text("Underline", "下划线"), style.underline, .underline),
-                (.strikethrough, L10n.text("Strikethrough", "删除线"), style.strikethrough, .strikethrough)]
+                (.bold, L10n.text("Bold"), style.bold, .bold), (.italic, L10n.text("Italic"), style.italic, .italic),
+                (.underline, L10n.text("Underline"), style.underline, .underline),
+                (.strikethrough, L10n.text("Strikethrough"), style.strikethrough, .strikethrough)]
             for (index, trait) in traits.enumerated() {
                 let toggle = NotesFormatToggle(id: "notes.desk.trait:\(index)", label: trait.1, glyph: trait.0, isOn: trait.2,
                                                size: CGSize(width: side, height: side), env: env)
                 toggle.onActivate = { [unowned toggle] in toggle.setOn(!toggle.isOn); emit?(trait.3) }
                 controls.append(toggle)
             }
-            controls.append(HUDIconButton(id: "notes.desk.close", label: L10n.text("Close", "关闭"), icon: .x, side: side, iconSize: 9, env: env))
+            controls.append(HUDIconButton(id: "notes.desk.close", label: L10n.text("Close"), icon: .x, side: side, iconSize: 9, env: env))
             HUDMotion.perform {
                 for (index, control) in controls.enumerated() {
                     control.layer.frame = CGRect(x: inset + CGFloat(index) * pitch, y: inset, width: side, height: side)

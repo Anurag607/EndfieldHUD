@@ -238,8 +238,8 @@ NotesColorPicker notesColorPicker(d::Environment& env, std::string id, std::stri
     NotesColorPicker picker;
     picker.popover = std::make_unique<d::Popover>(env, std::move(title), std::nullopt, side + 24, side + 8 + d::Slider::height);
     auto& builder = picker.popover->builder();
-    auto& wheel = builder.make<NotesColorWheel>(sub(id, "wheel"), core::localized("Color wheel", "颜色轮盘", env.language), side, hue, saturation, brightness);
-    auto& light = builder.make<d::Slider>(sub(id, "brightness"), core::localized("Brightness", "亮度", env.language), brightness * 100,
+    auto& wheel = builder.make<NotesColorWheel>(sub(id, "wheel"), core::localized("Color wheel", "Color wheel", env.language), side, hue, saturation, brightness);
+    auto& light = builder.make<d::Slider>(sub(id, "brightness"), core::localized("Brightness", "Brightness", env.language), brightness * 100,
         d::Slider::Range{10, 100, 1, std::nullopt}, d::ValueFormat::percent, side, true, true, false);
     light.setBubbleHost(bubbleHost);
     // The colour applies when a press or drag ends (wheel release, slider release).
@@ -271,9 +271,9 @@ NotesFormatBar::NotesFormatBar(d::Builder& b, d::Canvas& canvas, std::string id,
     const auto& s = shared_->state;
     const auto t = [&](std::string_view en, std::string_view zh) { return core::localized(en, zh, b.env.language); };
     layer_ = &b.layer(sub(id_, "formatBar"));
-    font_ = &b.make<d::Dropdown>(sub(id_, "font"), t("Font", "字体"), s.family, std::nullopt, d::Dropdown::Height::compact, fontWidth);
-    size_ = &b.make<d::Dropdown>(sub(id_, "size"), t("Font size", "字号"), notesFormat::sizeTitle(s.size), std::nullopt, d::Dropdown::Height::compact, sizeWidth);
-    custom_ = &b.make<d::Swatch>(sub(id_, "color.custom"), t("Custom color", "自定义颜色"), std::nullopt, 16);
+    font_ = &b.make<d::Dropdown>(sub(id_, "font"), t("Font", "Font"), s.family, std::nullopt, d::Dropdown::Height::compact, fontWidth);
+    size_ = &b.make<d::Dropdown>(sub(id_, "size"), t("Font size", "Font size"), notesFormat::sizeTitle(s.size), std::nullopt, d::Dropdown::Height::compact, sizeWidth);
+    custom_ = &b.make<d::Swatch>(sub(id_, "color.custom"), t("Custom color", "Custom color"), std::nullopt, 16);
     font_->onActivate = [this] {
         std::vector<d::Menu::Item> items;
         for (const auto& family : families_) { d::Menu::Item item; item.id = family; item.title = family; item.selected = family == shared_->state.family; items.push_back(std::move(item)); }
@@ -301,10 +301,10 @@ NotesFormatBar::NotesFormatBar(d::Builder& b, d::Canvas& canvas, std::string id,
     place(*font_); place(*size_);
     struct Trait { NotesFormatToggle::Glyph glyph; const char* name; std::string label; bool NotesFormatState::*key; core::notes::FormatKind kind; };
     const std::array<Trait, 4> traits{{
-        {NotesFormatToggle::Glyph::bold, "bold", t("Bold", "粗体"), &NotesFormatState::bold, core::notes::FormatKind::bold},
-        {NotesFormatToggle::Glyph::italic, "italic", t("Italic", "斜体"), &NotesFormatState::italic, core::notes::FormatKind::italic},
-        {NotesFormatToggle::Glyph::underline, "underline", t("Underline", "下划线"), &NotesFormatState::underline, core::notes::FormatKind::underline},
-        {NotesFormatToggle::Glyph::strikethrough, "strikethrough", t("Strikethrough", "删除线"), &NotesFormatState::strikethrough, core::notes::FormatKind::strikethrough}}};
+        {NotesFormatToggle::Glyph::bold, "bold", t("Bold", "Bold"), &NotesFormatState::bold, core::notes::FormatKind::bold},
+        {NotesFormatToggle::Glyph::italic, "italic", t("Italic", "Italic"), &NotesFormatState::italic, core::notes::FormatKind::italic},
+        {NotesFormatToggle::Glyph::underline, "underline", t("Underline", "Underline"), &NotesFormatState::underline, core::notes::FormatKind::underline},
+        {NotesFormatToggle::Glyph::strikethrough, "strikethrough", t("Strikethrough", "Strikethrough"), &NotesFormatState::strikethrough, core::notes::FormatKind::strikethrough}}};
     for (const auto& trait : traits) {
         auto& toggle = b.make<NotesFormatToggle>(sub(id_, trait.name), trait.label, trait.glyph, s.*trait.key);
         const auto kind = trait.kind;
@@ -314,7 +314,7 @@ NotesFormatBar::NotesFormatBar(d::Builder& b, d::Canvas& canvas, std::string id,
     }
     for (const auto hex : notesFormat::colors(b.env.palette)) {
         const auto name = code(hex);
-        auto& swatch = b.make<d::Swatch>(sub(id_, "color." + name), t("Text color", "文字颜色") + " #" + name, notesFormat::color(hex), 16);
+        auto& swatch = b.make<d::Swatch>(sub(id_, "color." + name), t("Text color", "TEXT COLOR") + " #" + name, notesFormat::color(hex), 16);
         swatch.onActivate = [shared = shared_, hex] {
             core::notes::FormatChange c; c.kind = core::notes::FormatKind::color; c.color = notesFormat::rgba(hex); shared->report(c);
         };
@@ -367,7 +367,7 @@ void NotesFormatBar::toggleMenu(d::Dropdown& anchor, std::vector<d::Menu::Item> 
 // is reported only when it differs from the one shown.
 void NotesFormatBar::openColorWheel() {
     if (canvas_->popoverOpen()) { canvas_->closePopover(); return; }
-    auto picker = notesColorPicker(custom_->env(), id_, core::localized("TEXT COLOR", "文字颜色", custom_->env().language), shared_->state.color,
+    auto picker = notesColorPicker(custom_->env(), id_, core::localized("TEXT COLOR", "TEXT COLOR", custom_->env().language), shared_->state.color,
         &canvas_->top(), [shared = shared_](std::uint32_t hex) {
             if (hex == shared->state.color) return;
             core::notes::FormatChange c; c.kind = core::notes::FormatKind::color; c.color = notesFormat::rgba(hex); shared->report(c);

@@ -8,7 +8,7 @@
 // Windows and Mac share the GitHub release list, never the Mac Sparkle feed:
 // the Windows files are extra assets on the regular release tags
 // ("v<SemVer>", the Mac HUDReleaseVersion format with its optional 'v'), so
-// EndfieldHUD 1.2.0 for Windows is uploaded to the existing v1.2.0 release
+// Aster 1.2.0 for Windows is uploaded to the existing v1.2.0 release
 // next to the Mac files. Tags "windows-v<SemVer>" are still read for
 // compatibility; the unchanged Mac HUDReleaseVersion rejects them (oracle:
 // tools/package_update_reference.sh), so such a release is never offered to
@@ -18,8 +18,8 @@
 // updates/appcast.xml and never downloads a Mac asset.
 //
 // A release counts for Windows ONLY when it carries exactly
-//   EndfieldHUD-<X.Y.Z>-build<N>-windows-x64-setup.exe
-//   EndfieldHUD-<X.Y.Z>-build<N>-windows-x64-SHA256SUMS.txt
+//   Aster-<X.Y.Z>-build<N>-windows-x64-setup.exe
+//   Aster-<X.Y.Z>-build<N>-windows-x64-SHA256SUMS.txt
 // (packaging/stage_release.cmake names, uploaded to that release) with
 // <X.Y.Z> equal to the tag's version. Any other release (a Mac-only release,
 // one whose Windows files are missing, still uploading or malformed) is
@@ -52,7 +52,7 @@ struct ReleaseVersion {
 bool operator<(const ReleaseVersion&, const ReleaseVersion&);
 
 // Which releases a checker reads. `mac` exists only to prove parity with the
-// Mac client over the oracle (no assets); EndfieldHUD.exe uses `windows`.
+// Mac client over the oracle (no assets); Aster.exe uses `windows`.
 enum class TagNamespace : std::uint8_t { mac, windows };
 inline constexpr std::string_view windowsTagPrefix = "windows-v"; // compatibility tags
 // mac: a HUDReleaseVersion tag ("v1.2.1", "1.2.1"). windows: the same tags,
@@ -88,8 +88,8 @@ struct InstallAssets {
     ReleaseAsset setup, sums;
     bool operator==(const InstallAssets&) const = default;
 };
-std::string setupAssetName(std::string_view release, int build); // EndfieldHUD-1.2.1-build19-windows-x64-setup.exe
-std::string sumsAssetName(std::string_view release, int build);  // EndfieldHUD-1.2.1-build19-windows-x64-SHA256SUMS.txt
+std::string setupAssetName(std::string_view release, int build); // Aster-1.2.1-build19-windows-x64-setup.exe
+std::string sumsAssetName(std::string_view release, int build);  // Aster-1.2.1-build19-windows-x64-SHA256SUMS.txt
 std::string releaseDownloadURL(std::string_view tag, std::string_view name);
 
 struct Release {
@@ -177,7 +177,7 @@ private:
     ReleaseVersion current_;
     int currentBuild_{};
 };
-inline constexpr std::string_view releaseUserAgent = "EndfieldHUD-release-check";
+inline constexpr std::string_view releaseUserAgent = "Aster-release-check";
 
 // --- Downloads -----------------------------------------------------------------------
 // A redirect target for an asset download: https, no user information, port

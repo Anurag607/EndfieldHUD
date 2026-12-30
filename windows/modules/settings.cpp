@@ -15,8 +15,7 @@ std::string tr(core::Language l,std::string_view en,std::string_view zh){return 
 // SummonShortcut.validationError's reserved-chord sentence without macOS
 // (Windows protects only its Control editing chords): Windows-only text in
 // the five source languages, worded as the Mac catalog row.
-constexpr core::TranslationEntry reservedEditingChord{"That combination is reserved for common editing commands","该组合用于常见编辑命令，请选择其他快捷键",
-    "該組合用於常見編輯命令，請選擇其他快速鍵","この組み合わせは編集操作で使われます。別のショートカットを選択してください","일반적인 편집 명령에 예약된 조합입니다"};
+constexpr core::TranslationEntry reservedEditingChord{"That combination is reserved for common editing commands", "That combination is reserved for common editing commands", "That combination is reserved for common editing commands", "That combination is reserved for common editing commands", "That combination is reserved for common editing commands"};
 std::string keyTitle(std::uint32_t key){
     if((key>='A'&&key<='Z')||(key>='0'&&key<='9'))return std::string(1,static_cast<char>(key));
     if(key>=0x70&&key<=0x87)return "F"+std::to_string(key-0x6f);
@@ -26,9 +25,9 @@ std::string keyTitle(std::uint32_t key){
 void putShortcut(Settings&settings,SettingsShortcut key){settings.set("windowsSummonShortcut",Json::Object{{"virtualKey",static_cast<std::int64_t>(key.key)},{"modifiers",static_cast<std::int64_t>(key.modifiers)}});}
 }
 std::optional<std::string>validateSettingsShortcut(SettingsShortcut key,core::Language language){
-    if(key.modifiers&~15u)return tr(language,"That modifier is not supported","不支持该修饰键");
-    const auto count=std::popcount(key.modifiers);if(count<1||count>2)return tr(language,"Use one key with one or two modifiers (up to three keys)","请使用一个普通键加一至两个修饰键（最多三个键）");
-    if(keyTitle(key.key).empty())return tr(language,"Choose a letter, number, punctuation, arrow, or function key","请选择字母、数字、标点、方向键或功能键");
+    if(key.modifiers&~15u)return tr(language,"That modifier is not supported","That modifier is not supported");
+    const auto count=std::popcount(key.modifiers);if(count<1||count>2)return tr(language,"Use one key with one or two modifiers (up to three keys)","Use one key with one or two modifiers (up to three keys)");
+    if(keyTitle(key.key).empty())return tr(language,"Choose a letter, number, punctuation, arrow, or function key","Choose a letter, number, punctuation, arrow, or function key");
     // Windows editing commands are protected in their native Control form.
     // Reserved OS/registered chords still fail through the injected platform.
     if((key.modifiers==2||key.modifiers==6)&&std::string_view("ACFHNOPQSTVWXZ").find(static_cast<char>(key.key))!=std::string_view::npos&&key.key<=127)
@@ -36,7 +35,7 @@ std::optional<std::string>validateSettingsShortcut(SettingsShortcut key,core::La
     return {};
 }
 std::string settingsFeedbackURL(core::Language l){return l==core::Language::simplifiedChinese?"https://wj.qq.com/s2/28548057/ejeu/":"https://docs.google.com/forms/d/e/1FAIpQLSeDwB4CzTp5kdT5ArjwIcQlvRS9UlVkQnMpGF3OHbYJ1_uBCg/viewform?usp=sharing&ouid=103818782106751591632";}
-std::vector<SettingsCredit>settingsCredits(core::Language l){return{{"Arknights: Endfield",tr(l,"Unofficial fan project","非官方同人项目"),{}},{"llynxxx",tr(l,"Inspiration","灵感来源"),"https://www.bilibili.com/video/BV1DBaP6yEHs/"},{"QinAnze / 氰氨锗",tr(l,"Inspiration","灵感来源"),"https://github.com/QinAnze/zmd-charge"},{"Ronit Singh / FineTune",tr(l,"Audio architecture reference","音频架构参考"),"https://github.com/ronitsingh10/FineTune"}};}
+std::vector<SettingsCredit>settingsCredits(core::Language l){return{{"Arknights: Endfield",tr(l,"Unofficial fan project","Unofficial fan project"),{}},{"llynxxx",tr(l,"Inspiration","Inspiration"),"https://www.bilibili.com/video/BV1DBaP6yEHs/"},{"QinAnze",tr(l,"Inspiration","Inspiration"),"https://github.com/QinAnze/zmd-charge"},{"Ronit Singh / FineTune",tr(l,"Audio architecture reference","Audio architecture reference"),"https://github.com/ronitsingh10/FineTune"}};}
 std::string settingsShortcutTitle(SettingsShortcut key){std::string result;const auto append=[&](std::string_view part){if(!result.empty())result+=" + ";result+=part;};if(key.modifiers&2)append("Ctrl");if(key.modifiers&1)append("Alt");if(key.modifiers&4)append("Shift");if(key.modifiers&8)append("Win");const auto title=keyTitle(key.key);append(title.empty()?"Key "+std::to_string(key.key):title);return result;}
 SettingsShortcut settingsShortcut(const Settings&settings){const auto&value=settings.fields["windowsSummonShortcut"];if(value.isNull())return {};need(value.isObject()&&value["virtualKey"].isNumber()&&value["modifiers"].isNumber(),"Invalid Windows shortcut record");const auto key=value["virtualKey"].integer(),modifiers=value["modifiers"].integer();need(key>=0&&key<=255&&modifiers>=0&&modifiers<=15,"Invalid Windows shortcut values");SettingsShortcut result{static_cast<std::uint32_t>(key),static_cast<std::uint32_t>(modifiers)};need(!validateSettingsShortcut(result,core::Language::english),"Invalid stored Windows shortcut");return result;}
 SettingsController::Layout SettingsController::layout(const Settings&s){return {s.number("hudScale"),s.number("hudOffsetX"),s.number("hudOffsetY")};}
@@ -67,11 +66,11 @@ bool SettingsController::scalePending()const noexcept{return preview_&&preview_-
 bool SettingsController::positionPending()const noexcept{return preview_&&(preview_->x!=layout(committed_).x||preview_->y!=layout(committed_).y);}
 bool SettingsController::confirmLayout(double time){finite(time);if(!preview_||!deadline_||time>=*deadline_){wake(time);return false;}auto candidate=committed_;applyLayout(candidate,*preview_);if(callbacks_.persist)callbacks_.persist(candidate);committed_=std::move(candidate);clearPreview();status_.clear();publish();return true;}
 void SettingsController::revertLayout(){if(!preview_)return;clearPreview();publish();}
-void SettingsController::wake(double time){finite(time);if(!deadline_)return;if(time>=*deadline_){const bool position=positionPending();clearPreview();status_=position?tr(language_,"UI layout restored","已恢复界面布局"):tr(language_,"UI scale restored","已恢复界面缩放");publish();}else if(confirmationRemaining(time)!=lastRemaining_){lastRemaining_=confirmationRemaining(time);publish();}}
+void SettingsController::wake(double time){finite(time);if(!deadline_)return;if(time>=*deadline_){const bool position=positionPending();clearPreview();status_=position?tr(language_,"UI layout restored","UI layout restored"):tr(language_,"UI scale restored","UI scale restored");publish();}else if(confirmationRemaining(time)!=lastRemaining_){lastRemaining_=confirmationRemaining(time);publish();}}
 void SettingsController::applyPersistent(Settings candidate,bool shortcutApplied){
     status_.clear();const auto previous=committed_;const auto nextShortcut=settingsShortcut(candidate),oldShortcut=settingsShortcut(previous);
-    if(!shortcutApplied&&nextShortcut!=oldShortcut){auto error=validateSettingsShortcut(nextShortcut,language_);if(!error)error=callbacks_.registerShortcut?callbacks_.registerShortcut(nextShortcut):std::optional(tr(language_,"Unavailable","不可用"));shortcutError_=error.value_or("");if(error){const auto&old=previous.fields["windowsSummonShortcut"];if(old.isNull())candidate.fields.erase("windowsSummonShortcut");else candidate.set("windowsSummonShortcut",old);status_=*error;}}else shortcutError_.clear();
-    if(candidate.boolean("launchAtLogin")!=previous.boolean("launchAtLogin")){const auto error=callbacks_.launchAtLogin?callbacks_.launchAtLogin(candidate.boolean("launchAtLogin")):std::optional(tr(language_,"Unavailable","不可用"));if(error){candidate.set("launchAtLogin",previous.boolean("launchAtLogin"));status_=*error;}}
+    if(!shortcutApplied&&nextShortcut!=oldShortcut){auto error=validateSettingsShortcut(nextShortcut,language_);if(!error)error=callbacks_.registerShortcut?callbacks_.registerShortcut(nextShortcut):std::optional(tr(language_,"Unavailable","Unavailable"));shortcutError_=error.value_or("");if(error){const auto&old=previous.fields["windowsSummonShortcut"];if(old.isNull())candidate.fields.erase("windowsSummonShortcut");else candidate.set("windowsSummonShortcut",old);status_=*error;}}else shortcutError_.clear();
+    if(candidate.boolean("launchAtLogin")!=previous.boolean("launchAtLogin")){const auto error=callbacks_.launchAtLogin?callbacks_.launchAtLogin(candidate.boolean("launchAtLogin")):std::optional(tr(language_,"Unavailable","Unavailable"));if(error){candidate.set("launchAtLogin",previous.boolean("launchAtLogin"));status_=*error;}}
     candidate=normalize(std::move(candidate));if(candidate!=committed_&&callbacks_.persist)callbacks_.persist(candidate);committed_=std::move(candidate);publish();
 }
 void SettingsController::restoreDefaults(Settings::Scope scope){
@@ -81,7 +80,7 @@ void SettingsController::restoreDefaults(Settings::Scope scope){
 }
 bool SettingsController::isDefault(Settings::Scope scope)const{return effective_.isDefault(scope);}
 void SettingsController::close(){revertLayout();endShortcutCapture();}
-std::optional<std::string>SettingsController::setShortcut(SettingsShortcut key){auto error=validateSettingsShortcut(key,language_);if(!error)error=callbacks_.registerShortcut?callbacks_.registerShortcut(key):std::optional(tr(language_,"Unavailable","不可用"));if(error){bounded(*error);shortcutError_=status_=*error;publish();return error;}auto candidate=effective_;putShortcut(candidate,key);applyLayout(candidate,layout(committed_));applyPersistent(std::move(candidate),true);return shortcutStatus().empty()?std::nullopt:std::optional(shortcutStatus());}
+std::optional<std::string>SettingsController::setShortcut(SettingsShortcut key){auto error=validateSettingsShortcut(key,language_);if(!error)error=callbacks_.registerShortcut?callbacks_.registerShortcut(key):std::optional(tr(language_,"Unavailable","Unavailable"));if(error){bounded(*error);shortcutError_=status_=*error;publish();return error;}auto candidate=effective_;putShortcut(candidate,key);applyLayout(candidate,layout(committed_));applyPersistent(std::move(candidate),true);return shortcutStatus().empty()?std::nullopt:std::optional(shortcutStatus());}
 void SettingsController::beginShortcutCapture(){if(capturing_)return;capturing_=true;shortcutError_.clear();if(callbacks_.shortcutCapture)callbacks_.shortcutCapture(true);publish();}
 void SettingsController::endShortcutCapture(){if(!capturing_)return;capturing_=false;if(callbacks_.shortcutCapture)callbacks_.shortcutCapture(false);publish();}
 void SettingsController::setLanguage(core::Language language){if(language_==language)return;language_=language;publish();}

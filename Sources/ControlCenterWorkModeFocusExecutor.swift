@@ -52,12 +52,14 @@ final class ControlCenterWorkModeFocusExecutor: WorkModeFocusExecuting {
     /// Tests may inspect the same native controls without invoking a toggle.
     func inspectWithoutChangingFocus(completion: @escaping (Result<[ControlCenterFocusChoice], WorkModeFocusRunError>) -> Void) {
         guard access.isTrusted else { completion(.failure(.accessibilityRequired)); return }
-        worker.async {
+        worker.async { [self] in
             let result: Result<[ControlCenterFocusChoice], WorkModeFocusRunError>
             do { try self.access.open(); result = .success(try self.access.read()) }
             catch { result = .failure(error as? WorkModeFocusRunError ?? .controlCenterUnavailable) }
             self.access.close()
-            RunLoop.main.perform(inModes: [.common, RunLoop.Mode("NSModalPanelRunLoopMode")]) { completion(result) }
+            RunLoop.main.perform(inModes: [.common, RunLoop.Mode("NSModalPanelRunLoopMode")]) {
+                completion(result)
+            }
         }
     }
     func run(_ command: WorkModeFocusCommand, completion: @escaping (Result<String, WorkModeFocusRunError>) -> Void) {
@@ -67,7 +69,7 @@ final class ControlCenterWorkModeFocusExecutor: WorkModeFocusExecuting {
         let generation = presentationGeneration
         presenting = true
         lock.unlock()
-        worker.async {
+        worker.async { [self] in
             var mayHaveChangedFocus = false
             let result: Result<String, WorkModeFocusRunError>
             do {
@@ -91,7 +93,8 @@ final class ControlCenterWorkModeFocusExecutor: WorkModeFocusExecuting {
                                   : (error as? WorkModeFocusRunError ?? .controlCenterUnavailable))
             }
             self.access.close()
-            RunLoop.main.perform(inModes: [.common, RunLoop.Mode("NSModalPanelRunLoopMode")]) {
+            RunLoop.main.perform(inModes: [.common, RunLoop.Mode("NSModalPanelRunLoopMode")]) { [self] in
+                // Retain this executor until the caller receives its completion.
                 // Workspace/key-window notifications may already be queued on
                 // main when the AX worker dismisses the menu. Let that finite
                 // queue drain before normal focus-loss handling resumes.

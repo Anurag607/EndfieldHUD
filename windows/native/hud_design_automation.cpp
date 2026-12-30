@@ -169,7 +169,7 @@ public:
         case UIA_HasKeyboardFocusPropertyId: out = flag(hasFocus(data)); break;
         case UIA_IsOffscreenPropertyId: { const auto s = state.lock(); out = flag(!s || !s->screen(data)); break; }
         case UIA_IsPasswordPropertyId: if (is(Role::edit)) out = flag(data.secure); break;
-        case UIA_FrameworkIdPropertyId: out = text("EndfieldHUD"); break;
+        case UIA_FrameworkIdPropertyId: out = text("Aster"); break;
         case UIA_LiveSettingPropertyId: if (is(Role::status)) out = integer(Polite); break;
         case headingLevelProperty: if (is(Role::heading) && data.level >= 1 && data.level <= 9) out = integer(headingLevelNone + data.level); break;
         case isDialogProperty: if (is(Role::dialog)) out = flag(true); break;

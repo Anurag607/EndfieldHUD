@@ -1,10 +1,10 @@
 # A launch at sign-in before the user's desktop takes input (the Run key's
-# "EndfieldHUD.exe --login" at an early sign-in, or behind the lock screen
+# "Aster.exe --login" at an early sign-in, or behind the lock screen
 # after an update restart): GetCursorPos fails there, and 1.3.0 stopped with
-# "EndfieldHUD stopped because of an error" while choosing its display.
+# "Aster stopped because of an error" while choosing its display.
 #
 # The hidden SSH test session (session 0) has no input desktop either, so it
-# stands in for that moment: EndfieldHUD.exe --data-root <new temporary root>
+# stands in for that moment: Aster.exe --data-root <new temporary root>
 # --login must get past choosing its display. Session 0 has no compositor, so
 # the run then stops at the composition swap chain and shows its error box
 # where nobody sees it; the run is ended at the timeout and only the recorded

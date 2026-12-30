@@ -16,9 +16,9 @@ struct HUDOverlayLayout: Equatable {
         /// The editor strip's Size slider for the element.
         var sizeTitle: String {
             switch self {
-            case .title: return L10n.text("Title size", "标题大小")
-            case .sanity: return L10n.text("Sanity size", "理智大小")
-            case .alerts: return L10n.text("Alerts size", "警报大小")
+            case .title: return L10n.text("Title size")
+            case .sanity: return L10n.text("Sanity size")
+            case .alerts: return L10n.text("Alerts size")
             }
         }
     }
@@ -50,7 +50,7 @@ struct HUDOverlayLayout: Equatable {
     /// A coarse bound for stored offsets; the HUD keeps each element on the plane.
     static let offsetLimit: Double = 1_000
     static let textLimit = 24
-    static let defaultTitle = "ENDFIELDHUD", defaultSubtitle = "SYSTEM INTERFACE"
+    static let defaultTitle = "ASTER", defaultSubtitle = "SYSTEM INTERFACE"
 
     var title = Placement(), sanity = Placement(), alerts = Placement()
     var showsTitle = true, showsSanity = true

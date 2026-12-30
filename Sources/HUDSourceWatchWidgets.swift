@@ -17,7 +17,7 @@ final class HUDSourceWatchWidgets {
         /// An explicit artwork fixture, never a recovered/live player account.
         /// The recording's personal name and UID are intentionally omitted.
         static var recordReference: Profile {
-            Profile(displayName: "管理员", level: 60, isMaximumLevel: true,
+            Profile(displayName: "Administrator", level: 60, isMaximumLevel: true,
                 avatarArtwork: "icon_chr_0004_pelica", frameArtwork: "icon_user_avatar_frame_bp_1")
         }
     }

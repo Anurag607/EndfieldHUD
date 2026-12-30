@@ -60,7 +60,7 @@ std::size_t archiveThumbnailCost(const std::optional<J>&j){if(!j)return 0;valida
 // The All and Uncategorized filter titles in every AppLanguage, from the
 // shared catalog (LocalizationCatalog.swift:1021,1023), compared by name key.
 bool archiveReservedCategoryName(std::string_view name,const ArchiveTextRules&r){rules(r);const auto key=r.categoryNameKey(name);
-    for(const auto*entry:{core::translationEntry("All","全部"),core::translationEntry("Uncategorized","未分类")}){need(entry!=nullptr,"Archive reserved names need the shared catalog");
+    for(const auto*entry:{core::translationEntry("All","All"),core::translationEntry("Uncategorized","Uncategorized")}){need(entry!=nullptr,"Archive reserved names need the shared catalog");
         for(const auto title:{entry->english,entry->simplifiedChinese,entry->traditionalChinese,entry->japanese,entry->korean})if(r.categoryNameKey(title)==key)return true;}
     return false;}
 std::optional<ArchiveCategoryNameIssue>archiveCategoryNameIssue(std::string_view proposed,std::span<const ArchiveCategory>categories,const ArchiveTextRules&r,const std::optional<std::string>&excluding){rules(r);

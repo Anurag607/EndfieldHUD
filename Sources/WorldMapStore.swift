@@ -40,8 +40,8 @@ struct WorldMapViewport: Codable, Equatable {
     static let legacyMinZoom = 2.1
     static let maxZoom = 128.0
     static let defaultZoom = 3.0
-    static let defaultCenterX = (114.0579 + 180) / 360
-    static let defaultCenterY = (90 - 22.5431) / 180
+    static let defaultCenterX = ((OfflineMapLocation.current?.longitude ?? 0) + 180) / 360
+    static let defaultCenterY = (90 - (OfflineMapLocation.current?.latitude ?? 0)) / 180
     var centerX: Double = defaultCenterX
     var centerY: Double = defaultCenterY
     var zoom: Double = defaultZoom
@@ -125,12 +125,15 @@ final class WorldMapStore {
                 pins = archive.pins
                 viewport = archive.camera
                 persistedData = data
-                // Upgrade only old starting cameras once, preserving custom
-                // views and every pin. Schema 4 lets users later choose either
-                // previous default zoom without resetting it on each launch.
-                let oldDefault = (archive.version == 2 && archive.viewport == WorldMapViewport(zoom: 24))
-                    || (archive.version == 3 && archive.viewport == WorldMapViewport(zoom: 72))
-                if archive.version < 4 {
+                // Migrate only the former fixed starting cameras. User pans,
+                // custom zooms and pins survive the offline region default.
+                let legacyCenter = abs(viewport.centerX - (114.0579 + 180) / 360) < 0.00000001
+                    && abs(viewport.centerY - (90 - 22.5431) / 180) < 0.00000001
+                let oldDefault = legacyCenter && (
+                    (archive.version == 2 && viewport.zoom == 24)
+                    || (archive.version == 3 && viewport.zoom == 72)
+                    || (archive.version == 4 && viewport.zoom == 3))
+                if archive.version < 4 || oldDefault {
                     let next = archive.version == 1 || oldDefault ? WorldMapViewport() : viewport
                     try commit(pins: pins, viewport: next)
                 }

@@ -14,7 +14,6 @@
 #include "modules/hud_design_cards.hpp"
 #include "native/archive_password_vault.hpp"
 #include "native/hud_design_scene.hpp"
-#include "native/hypergryph_account_vault.hpp"
 #include "native/profile_text.hpp"
 #include "native/storage_files.hpp"
 #include <cctype>
@@ -1665,10 +1664,8 @@ void Application::Impl::constructSettings(){
         },[this]{refresh(now());}},
         // The HUD elements text is cut to 24 Characters (Swift prefix) on save.
         graphemes,
-        // Once, at a normal launch (AppDelegate: never a diagnostic run): a
-        // gauge hidden in 1.3.0's Account > Header display starts with Show
-        // Sanity off. The account cache is only read.
-        production()&&!args.isolatedDataRoot?std::function<bool()>([root=args.dataRoot]{return gpu::storedHeaderIsHidden(root/L"Account");}):std::function<bool()>{});settingsSaves->start();
+        // Retired account caches are never read by the local-only application.
+        std::function<bool()>{});settingsSaves->start();
     // Hidden integration owns no frame/message loop. This explicit test
     // preparation barrier drains the same asynchronous read before input.
     if(!visibleMode()){utility->waitIdle();utility->drain();need(settingsSaves->status().loaded,"Hidden Settings initial read failed");}

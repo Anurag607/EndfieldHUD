@@ -4,7 +4,8 @@
 
 Reviewed the first-party outbound HTTP paths, embedded sign-in browser, update
 configuration, external settings links, local storage boundaries and build tooling.
-This is a source hardening pass, not a claim that arbitrary inherited code or
+This covers source hardening and the installed Mac checks below, not a claim that
+arbitrary inherited code or
 third-party binary parsers are free of vulnerabilities.
 
 | Finding | Severity | Status | Action | Residual risk |
@@ -26,7 +27,7 @@ devops-ci-cd-containers, write-memory-safe-systems-code, logging and api-web-ser
 
 ## Verification record
 
-- Static source guard: passed across 972 runtime files.
+- Static source guard: passed across 966 runtime files.
 - Focused network-guard regression cases: passed.
 - macOS kernel policy: networking denied; ordinary local file access passed.
 - Local video metadata and bounded frame decoding: passed under that policy.
@@ -37,7 +38,44 @@ devops-ci-cd-containers, write-memory-safe-systems-code, logging and api-web-ser
   code signature: verified.
 - Python syntax and `git diff --check`: passed.
 
-The HUD was not installed or launched. Native Windows compilation/runtime and
-interactive visual/hardware testing remain unverified. The source guard is not a
+The HUD was installed and its normal interface inspected; 815 navigation and
+144 lifecycle assertions pass. Native Windows compilation/runtime and physical
+multi-monitor testing were explicitly skipped; older OS execution remains unverified. The source guard is not a
 substitute for review or a claim that all inherited parsers are defect-free.
 See [the final review](review.md) for ratings and validation scope.
+
+## Wallpaper and region refinement
+
+- Local wallpaper is read through `NSWorkspace.desktopImageURL`, decoded with a
+  3072-pixel ImageIO limit, blurred on a serial worker, and retained only in RAM.
+  No desktop/window capture, permission grant, screenshot file or upload occurs.
+- The country reference reads the OS time-zone table and configured time zone/
+  region. It makes no Core Location, IP lookup, Wi-Fi scan or geocoding request.
+  The existing camera store still saves a user-selected map viewport and pins.
+- The macOS kernel network-denial policy remains in force for these features.
+  Regression probes render wallpaper and resolve region inside that policy.
+- Residual limits: OS settings can give an inaccurate country, local files remain
+  readable to this unsandboxed-with-filesystem-access app, and native material
+  fallback appearance is controlled by the OS. Guided by: input-validation-injection
+  and write-memory-safe-systems-code.
+
+## Account Linking retirement
+
+The macOS linking page, sign-in types, credential vault, sync controller,
+avatar loader, header recovery gauge and their isolated UI fixture have been
+deleted. No account service is instantiated or credential cache read at startup.
+The local profile has no sync locks. Saved credentials/caches are not erased.
+Windows no longer registers the account owner, exposes its tile, accepts its
+saved/CLI module route, or reads its hidden-header cache during startup; historical
+account libraries remain only as source/test material. Their native Windows
+behavior has not been executed on this host.
+
+## Current validation boundary
+
+The installed Mac bundle passes strict signature/hash checks and the network-deny
+probes. Graphical suites and the normal installed interface have been checked; see [review.md](review.md) for results and the intermittent clock-check observation.
+No current claim of complete runtime or cross-platform verification is made.
+
+Missing wallpaper files use an original vector-generated geometric image,
+blurred in memory with the same bounded pipeline. No directory search, cached
+lock-screen photo, replacement download or screen capture is used at runtime.

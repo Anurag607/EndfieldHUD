@@ -3,7 +3,7 @@ import AppKit
 /// Display > HUD elements: where the HUD's own overlays sit on the core plane,
 /// their size, whether they show and the title's text. The module the HUD
 /// opens on is stored here too but shown as Display > Open on. The overlays
-/// are the ENDFIELDHUD / SYSTEM INTERFACE title, the Sanity gauge and the
+/// are the COMMAND DECK / LOCAL OPERATIONS title and the
 /// facility alert tags; the alerts' Show switch is the existing
 /// `facilityAlerts` setting, which also runs their monitor.
 ///
@@ -13,6 +13,7 @@ import AppKit
 struct HUDOverlayLayout: Equatable {
     enum Element: String, CaseIterable {
         case title, sanity, alerts
+        static let allCases: [Element] = [.title, .alerts]
         /// The editor strip's Size slider for the element.
         var sizeTitle: String {
             switch self {
@@ -50,10 +51,10 @@ struct HUDOverlayLayout: Equatable {
     /// A coarse bound for stored offsets; the HUD keeps each element on the plane.
     static let offsetLimit: Double = 1_000
     static let textLimit = 24
-    static let defaultTitle = "ASTER", defaultSubtitle = "SYSTEM INTERFACE"
+    static let defaultTitle = "COMMAND DECK", defaultSubtitle = "LOCAL OPERATIONS"
 
     var title = Placement(), sanity = Placement(), alerts = Placement()
-    var showsTitle = true, showsSanity = true
+    var showsTitle = true, showsSanity = false // Ignored legacy field; no gauge is constructed.
     /// One string for every language; empty shows the default text.
     var titleText = "", subtitleText = ""
     /// nil opens the HUD on the module last opened (the default).
@@ -160,7 +161,7 @@ enum HUDOverlayGeometry {
     static func anchor(_ element: HUDOverlayLayout.Element) -> CGPoint {
         switch element {
         case .title: return header.origin
-        case .sanity: return CGPoint(x: header.minX + HUDAccountGauge.headerPosition.x, y: header.minY + HUDAccountGauge.headerPosition.y)
+        case .sanity: return CGPoint(x: header.minX + 400, y: header.minY + 0)
         case .alerts: return CGPoint(x: header.minX - 8, y: header.minY + 50)
         }
     }

@@ -44,6 +44,10 @@ def check():
         failures.append('Local-only policy must precede application startup')
     if '(deny network*)' not in (ROOT / 'Sources/LocalOnlyPolicy.swift').read_text():
         failures.append('Kernel network-deny policy is missing')
+    if 'Account Linking' in (ROOT / 'Sources/HUDModule.swift').read_text():
+        failures.append('Retired Account Linking module must not be available')
+    if list((ROOT / 'Sources').glob('Hypergryph*.swift')) or list((ROOT / 'Sources').glob('HUDAccount*.swift')):
+        failures.append('Retired account services must not be compiled into the macOS app')
     for name in ('REMOVED_FEATURES.md', 'docs/feature-catalog.md', 'docs/security-review.md'):
         if not (ROOT / name).is_file():
             failures.append(f'Missing required documentation: {name}')

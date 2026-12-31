@@ -198,8 +198,8 @@ if(WIN32)
   if(MSVC)
     target_compile_options(hud_account_area PRIVATE /W4 /permissive- /EHsc)
   endif()
-  set_property(GLOBAL APPEND PROPERTY EHUD_APP_AREAS
-    "account|hud_account_area|app/areas/account_module.hpp|endfield::areas::accountModule")
+  # Account Linking is retired: keep isolated historical tests available,
+  # but never register or construct an account owner in the application.
   # The WebView2 SDK's static loader is linked into Aster.exe, so its
   # licence and third-party notices ship in the package (BSD-style licence:
   # binary redistributions reproduce the notice). Hidden coverage checks the

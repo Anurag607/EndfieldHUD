@@ -112,19 +112,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     var profileForVerification: UserProfile? {
         precondition(CommandLine.arguments.contains("--ui-test")); return profileStore?.profile
     }
-    var accountCanvasForVerification: HUDAccountCanvas {
-        precondition(CommandLine.arguments.contains("--ui-test")); return accountCanvas
-    }
-    var accountControllerForVerification: HypergryphAccountController {
-        precondition(CommandLine.arguments.contains("--ui-test")); return accountController
-    }
-    func accountGaugePointForVerification(_ point: CGPoint) -> CGPoint {
-        precondition(CommandLine.arguments.contains("--ui-test"))
-        return accountGaugeRect(CGRect(origin: point, size: .zero)).origin
-    }
-    var accountGaugeForVerification: HUDAccountGauge {
-        precondition(CommandLine.arguments.contains("--ui-test")); return accountGauge
-    }
     var minigameCanvasForVerification: OrbiPomCanvas {
         precondition(CommandLine.arguments.contains("--ui-test")); return minigameCanvas
     }
@@ -167,9 +154,10 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     private static let designSize = CGSize(width: 1000, height: 640)
     private static let verticalLift: CGFloat = 30
     private let backdrop = CALayer()
-    private let backgroundBlur = HUDBackgroundBlurView(frame: .zero)
+    private let backgroundBlur = HUDWallpaperBackdrop(frame: .zero)
     private let blurBackdrop = HUDBackgroundContainerView(frame: .zero)
     private let canvas = CALayer()
+    private let peripheralInstruments = HUDPeripheralInstruments()
     private let vignette = CAGradientLayer()
     // The source shell replaces this entire tree. Construct it only if its
     // native fallback is needed, including its otherwise unused bitmap tints.
@@ -191,8 +179,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     private lazy var chargePlane = HUDDepthPlane(name: "charge", depth: corePlane.depth,
                                                   travel: corePlane.travel, lag: corePlane.lag)
     // Above everything else on the HUD (the clock, the footer, the alert
-    // banner and pinned notes): the HUD elements editor strip and the Sanity
-    // recovery menu. Same pose as core, so both stay on the elements they edit.
+    // banner and pinned notes): the HUD elements editor strip. Its pose matches core.
     private lazy var topPlane = HUDDepthPlane(name: "top", depth: corePlane.depth,
                                               travel: corePlane.travel, lag: corePlane.lag)
     private var depthPlanes: [HUDDepthPlane] {
@@ -261,14 +248,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     private var modulePresentationAllowed = false
     private let archiveCanvas: ArchiveCanvas
     private let mediaAssemblyCanvas: MediaAssemblyCanvas
-    private let accountController: HypergryphAccountController
-    private let accountCanvas: HUDAccountCanvas
-    private let accountGauge = HUDAccountGauge()
-    /// The Sanity recovery menu's place on the top plane, kept on the gauge's
-    /// position and transform (`applyOverlayLayout`).
-    private let accountPopoverHost = CALayer()
-    private var accountGaugeControls: [HUDNavigationScrollButton] = []
-    private var accountObserver: UUID?
     private let minigameCanvas: OrbiPomCanvas
     private let calendarCanvas: HUDCalendarCanvas
     private let readerCanvas: ReaderCanvas
@@ -286,7 +265,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     private var displayedWorkPhase: WorkModePhase?
     private var workBadge = HUDStandardTextLayer()
     var isPresentingModulePanel: Bool {
-        accountController.isPresentingAccountPanel || notesInteraction?.isPresentingPanel == true || shelfInteraction?.isPresentingPanel == true
+        notesInteraction?.isPresentingPanel == true || shelfInteraction?.isPresentingPanel == true
             || settingsInteractions.values.contains { $0.isPresentingPanel } || designCanvases.values.contains { $0.isPresentingPanel }
     }
     var isDraggingShelfItem: Bool { shelfInteraction?.isDraggingOut == true }
@@ -314,7 +293,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     }
     /// An open menu, pop-over or confirm bar takes the next press anywhere (spec §1.12).
     private var popupCapturesPointer: Bool {
-        overlayEditor != nil || accountGauge.isPopoverOpen || (notesWorkspaceIsInteractive && notesInteraction?.capturesPointer == true)
+        overlayEditor != nil || (notesWorkspaceIsInteractive && notesInteraction?.capturesPointer == true)
             || activeDesignCanvas?.capturesPointer == true || designContext.overlay.capturesInput
     }
     private var navigationButtons: [HUDNavigationTarget: HUDNavigationHitButton] = [:]
@@ -379,7 +358,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
          archive: ArchiveController = ArchiveController(store: ArchiveStore(directory: ArchiveStore.applicationDirectory())),
          reader: ReaderController = ReaderController(loadStore: { try ReaderStore(directory: ReaderStore.applicationDirectory()) }),
          mediaAssembly: MediaAssemblyController = MediaAssemblyController(), calendar: HUDCalendarController = .fixture(),
-         minigame: OrbiPomSession = OrbiPomSession(), account: HypergryphAccountController? = nil,
+         minigame: OrbiPomSession = OrbiPomSession(),
          facility: FacilityAlertMonitor? = nil, initialConfiguration: AppConfiguration = .defaults,
          initialSnapshot: BatterySnapshot = .unavailable, initialModule: HUDModule = .power) {
         var startupPhase = HUDStartupTrace.begin()
@@ -387,7 +366,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         let context = HUDDesignContext()
         designContext = context
         facilityAlerts = facility
-        accountCanvas = HUDAccountCanvas(context: context)
         batteryCanvas = BatteryCanvas(context: context)
         projectionCanvas = ProjectionCanvas(context: context)
         configuration = initialConfiguration.normalized
@@ -401,8 +379,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         }
         self.profileStore = try? profile.get()
         profileStore?.hidesSystemAccount = configuration.recordingMode
-        self.accountController = account ?? HypergryphAccountController(profile: try? profile.get())
-        accountController.showsHeaderGauge = configuration.overlayLayout.showsSanity
         switch profile {
         case .success(let store): profileCanvas = PersonalProfileCanvas(context: context, store: store, workSeconds: { workMode.trackedWorkSeconds },
                                                                          minigameBest: { minigame.bestSoFar })
@@ -452,11 +428,8 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         HUDStartupTrace.end("native.canvases", since: &startupPhase)
         super.init(frame: frameRect)
         wantsLayer = true
-        backgroundBlur.material = .hudWindow
-        backgroundBlur.blendingMode = .behindWindow
-        backgroundBlur.state = .active
         backgroundBlur.wantsLayer = true
-        backgroundBlur.alphaValue = 0
+        backgroundBlur.alphaValue = 1
         blurBackdrop.wantsLayer = true
         blurBackdrop.layer?.zPosition = -100
         blurBackdrop.layer?.opacity = 0
@@ -464,6 +437,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         addSubview(blurBackdrop, positioned: .below, relativeTo: nil)
         layer?.addSublayer(backdrop)
         layer?.addSublayer(canvas)
+        canvas.addSublayer(peripheralInstruments.layer)
         canvas.bounds = CGRect(origin: .zero, size: Self.designSize)
         canvas.isGeometryFlipped = false // AppKit already flips the backing layer.
         buildDepthLayers()
@@ -567,8 +541,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         if let settingsCaptureMonitor { NSEvent.removeMonitor(settingsCaptureMonitor) }
         if let workObserver { workModeController.removeObserver(workObserver) }
         if let profileObserver { profileStore?.removeObserver(profileObserver) }
-        if let accountObserver { accountController.removeObserver(accountObserver) }
-        accountController.setVisible(false, accountModule: false)
         if let observer = motionPreferenceObserver { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
     }
 
@@ -588,6 +560,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             self.backdrop.frame = self.bounds
             self.blurBackdrop.frame = self.bounds
             self.backgroundBlur.frame = self.blurBackdrop.bounds
+            self.backgroundBlur.configure(blurAmount: self.configuration.lowPowerVisualMode ? 0 : self.configuration.blurAmount)
             self.notesWorkspace.frame = self.bounds
             self.notesCanvas.setWorkspaceBounds(self.bounds,
                 creationPoint: CGPoint(x: self.bounds.midX - 100, y: self.bounds.midY - 120))
@@ -626,6 +599,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
                 height: self.bounds.height / self.designScale)
             self.motion.setProjectionBounds(notesProjectionBounds, for: self.notesPlane)
             self.hintLabel.frame.origin.y = (self.bounds.height - self.designOrigin.y - 16) / self.designScale - self.hintLabel.bounds.height
+            self.layoutPeripheralInstruments()
             self.updateNavigationGeometry()
             self.updateContentsScale()
             if let projection = self.sourceCenterProjection { self.applySourceCenterProjection(projection) }
@@ -695,10 +669,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         if old.moduleLayout != configuration.moduleLayout { refreshAppNavigation(animated: true) }
         // Display > HUD elements: relaid only when the layout changes.
         if old.overlayLayout != configuration.overlayLayout { applyOverlayLayout() }
-        if accountController.showsHeaderGauge != configuration.overlayLayout.showsSanity {
-            accountController.showsHeaderGauge = configuration.overlayLayout.showsSanity
-            updateAccountGauge()
-        }
         let scaleChanged = old.hudScale != configuration.hudScale
         let layoutChanged = scaleChanged || old.hudOffsetX != configuration.hudOffsetX || old.hudOffsetY != configuration.hudOffsetY
         let previousTransform = canvas.presentation()?.transform ?? canvas.transform
@@ -1061,8 +1031,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         designCanvases.values.forEach { $0.settleSwap(concealed: true) }
         dropArrangePress(closing: true)
         facilityBanner.hide(animated: true)
-        accountGauge.dismiss(animated: true)
-        layoutAccountGaugeControls()
         notesInteraction?.deactivate(animated: true)
     }
 
@@ -1351,7 +1319,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
 
     private func activateNavigationTarget(_ target: HUDNavigationTarget) {
         guard allowsInputBesidePlacement else { return }
-        if accountGauge.isPopoverOpen { accountGauge.dismiss(); return }
         notesInteraction?.finishEditing()
         notesCanvas.clearSelection()
         switch target {
@@ -1579,7 +1546,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
 
     private func clearControlHighlights() {
         overlayEditor?.updateHighlights(in: overlayEditorHost, point: nil)
-        accountGauge.hover(at: nil)
         if clockHovered { clockHovered = false; updateStatusPanel() }
         if let moduleContent { HUDControlHighlightLayer.update(in: moduleContent.layer, point: nil) }
         HUDControlHighlightLayer.update(in: notesCanvas.workspaceLayer, point: nil)
@@ -1598,7 +1564,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         if let editor = overlayEditor {
             editor.updateHighlights(in: overlayEditorHost, point: designBoxPoint(location), pressed: pressed); return
         }
-        accountGauge.hover(at: accountGaugePoint(location))
         let notePoint = notesWorkspaceIsInteractive ? notesWorkspacePoint(location) : nil
         let menuCapturesPointer = popupCapturesPointer
         let notesCoverPointer = !menuCapturesPointer && notePoint.map { notesCanvas.containsWorkspacePoint($0) } == true
@@ -1636,7 +1601,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     override func hitTest(_ point: NSPoint) -> NSView? {
         let local = convert(point, from: superview)
         if allowsModuleInput, overlayEditor != nil, bounds.contains(local) { return self }
-        if allowsModuleInput, accountGauge.isPopoverOpen, bounds.contains(local) { return self }
         if allowsModuleInput, designContext.overlay.capturesInput || bootLog.isPlaying, bounds.contains(local) { return self }
         if allowsModuleInput, let point = facilityBannerPoint(local),
            facilityBannerRouter.control(at: point, in: facilityBanner.layer) != nil { return self }
@@ -1649,8 +1613,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         if notesWorkspaceIsInteractive, notesInteraction?.capturesPointer == true, bounds.contains(local) {
             return notesInteraction?.hitTestMenu(at: local) ?? self
         }
-        if allowsModuleInput, accountGauge.isInteractive, let gaugePoint = accountGaugePoint(local),
-           CGRect(origin: .zero, size: HUDAccountGauge.size).contains(gaugePoint) { return self }
         // Arrange on HUD: this view drags the right-hand tiles (native or drawn).
         if rightRowTarget(atView: local) != nil { return self }
         guard usesSourceShell, sourceOverviewPresented, bounds.contains(local) else { return super.hitTest(point) }
@@ -1695,9 +1657,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         if bootLog.isPlaying { bootLog.skip(); return }
         // Placing the HUD elements takes every press: the strip or a drag.
         if overlayEditor != nil { if allowsModuleInput { overlayPointerDown(location) }; return }
-        if allowsModuleInput, accountGauge.isPopoverOpen {
-            _ = accountGauge.mouseDown(at: accountGaugePoint(location)); return
-        }
         if allowsModuleInput, let point = facilityBannerPoint(location),
            facilityBannerRouter.pointerDown(at: point, in: facilityBanner.layer) { return }
         if allowsModuleInput, let point = facilityTagPoint(location),
@@ -1713,13 +1672,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             window?.makeFirstResponder(self); return
         }
         if notesWorkspaceIsInteractive, notesInteraction?.dismissMenuIfOutside(at: location) == true { return }
-        if allowsModuleInput, accountGauge.mouseDown(at: accountGaugePoint(location)) {
-            window?.makeFirstResponder(self)
-            return
-        }
-        // A press on the sanity bar never closes the HUD, also while it is still
-        // opening or while the bar shows Work Mode time without a linked account.
-        if let gauge = accountGaugePoint(location), CGRect(origin: .zero, size: HUDAccountGauge.size).contains(gauge) { return }
         if notesWorkspaceIsInteractive, let local = notesWorkspacePoint(location),
            notesInteraction?.mouseDownInWorkspace(at: local, clickCount: event.clickCount) == true { return }
         if notesWorkspaceIsInteractive {
@@ -1781,12 +1733,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         if let editor = overlayEditor {
             // Esc cancels and Return confirms the placement; the summon shortcut still closes.
             if !(modifiers.isEmpty && editor.key(event.keyCode)), SummonShortcut.active.matches(event: event) { onToggle?() }
-            return
-        }
-        if accountGauge.isPopoverOpen {
-            if event.keyCode == 53 && modifiers.isEmpty { accountGauge.dismiss() }
-            else if SummonShortcut.active.matches(event: event) { onToggle?() }
-            else if [36, 49, 76].contains(event.keyCode) && modifiers.isEmpty { accountGauge.perform("refresh") }
             return
         }
         if designContext.overlay.handleKey(event.keyCode) { return }
@@ -1916,8 +1862,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             }
             view.onClose = { [weak self] in
                 guard let self, self.allowsModuleInput else { return }
-                if self.accountGauge.isPopoverOpen { self.accountGauge.dismiss() }
-                else { self.onClose?() }
+                self.onClose?()
             }
             view.onQuit = { [weak self] in self?.presentQuitConfirmation() }
             view.onFailure = { [weak self] reason in
@@ -2028,7 +1973,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         scheduleProjectedControlLayout()
     }
 
-    /// The clock and account-gauge buttons are accessibility stand-ins on the
+    /// The clock buttons are accessibility stand-ins on the
     /// projected planes (their accessibility frames are projected on demand).
     /// Their view frames follow the camera once it settles: moving views on
     /// every rendered frame makes AppKit re-resolve and set the cursor each
@@ -2044,7 +1989,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             guard let self else { return }
             self.projectedControlLayout = nil
             guard ProcessInfo.processInfo.systemUptime >= self.projectedControlDeadline else { self.armProjectedControlLayout(); return }
-            self.layoutAccountGaugeControls(); self.layoutClockControls()
+            self.layoutClockControls()
         }
         projectedControlLayout = work
         let delay = max(0, projectedControlDeadline - ProcessInfo.processInfo.systemUptime)
@@ -2383,7 +2328,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         registerModule(mediaAssemblyCanvas, for: .mediaAssembly)
         registerModule(calendarCanvas, for: .calendar)
         registerModule(minigameCanvas, for: .minigame)
-        registerModule(accountCanvas, for: .account)
         registerModule(readerCanvas, for: .reader)
         registerModule(workCanvas, for: .workMode)
         registerModule(storageCanvas, for: .storage)
@@ -2451,33 +2395,8 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         clockDate = text("", rect: CGRect(x: 340, y: 31, width: 220, height: 18), size: 9,
                          parent: header, role: .muted, alignment: .right, tabular: true)
         clockTime.name = "hud.clock.time"; clockDate.name = "hud.clock.date"
-        accountGauge.layer.position = HUDAccountGauge.headerPosition
-        header.addSublayer(accountGauge.layer)
-        // The recovery menu draws on the top plane, above the clock and the rest of the HUD.
-        accountPopoverHost.name = "hud.account.recovery.host"
-        accountPopoverHost.anchorPoint = .zero
-        accountPopoverHost.bounds = CGRect(origin: .zero, size: HUDAccountGauge.size) // Placed by applyOverlayLayout.
-        topPlane.content.addSublayer(accountPopoverHost)
-        accountGauge.popoverHost = accountPopoverHost
-        accountGauge.onRefresh = { [weak self] in self?.accountController.refresh(manual: true) }
-        accountGauge.onChange = { [weak self] in self?.layoutAccountGaugeControls() }
-        accountGauge.onOpenWorkMode = { [weak self] in self?.activateNavigationTarget(.module(.workMode)) }
-        for index in 0..<2 {
-            let button = HUDNavigationScrollButton(frame: .zero)
-            button.tag = index; button.target = self; button.action = #selector(accountGaugeAction(_:))
-            button.title = ""; button.isBordered = false; button.isHidden = true
-            button.projectedFrame = { [weak self, weak button] in
-                guard let self, let window = self.window, let button else { return .zero }
-                let action = self.accountGauge.accessibleActions.first { $0.id == (button.tag == 0 ? "toggle" : "refresh") }
-                guard let action else { return .zero }
-                return window.convertToScreen(self.convert(self.accountGaugeRect(action.rect), to: nil))
-            }
-            addSubview(button); accountGaugeControls.append(button)
-        }
         headerClock.onChange = { [weak self] reading in
             guard let self else { return }
-            self.accountController.tick()
-            self.updateAccountGauge()
             self.withoutActions {
                 self.clockTime.string = reading.time; self.clockDate.string = reading.date
                 if self.usesSourceShell {
@@ -2670,7 +2589,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     /// confirmation; Esc or Cancel keep the HUD, Enter or Quit quit.
     func presentQuitConfirmation() {
         guard allowsInputBesidePlacement, window != nil else { return }
-        if accountGauge.isPopoverOpen { accountGauge.dismiss(); return }
         clearControlHighlights()
         navigation.hover(nil); identityCard.resetInteraction(animated: true)
         quitPromptOpen = true
@@ -2707,8 +2625,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     }
 
     private func updateButtonStates() {
-        accountController.setVisible(window != nil && interactionEnabled && !retracting, accountModule: selectedModule == .account)
-        updateAccountPresentation()
         notesInteraction?.setVisible(window != nil && interactionEnabled)
         // A close leaves the notes, the modules and the confirm bar drawn
         // (beginClosingExits); the hidden HUD's deactivation ends them.
@@ -2877,9 +2793,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             self.backdrop.backgroundColor = NSColor.black
                 .withAlphaComponent(CGFloat(self.configuration.backgroundDarkness)).cgColor
             let blur = self.configuration.lowPowerVisualMode ? 0 : self.configuration.blurAmount
-            self.backgroundBlur.alphaValue = CGFloat(blur)
-            self.backgroundBlur.isHidden = blur == 0
-            self.backgroundBlur.appearance = NSAppearance(named: .darkAqua)
+            self.backgroundBlur.configure(blurAmount: blur)
             // Additional edge shading would exceed the configured black opacity.
             self.vignette.colors = Array(repeating: NSColor.clear.cgColor, count: 3)
             for label in self.primaryTexts { label.foregroundColor = foreground.cgColor }
@@ -2895,6 +2809,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             self.currentDark = dark
             self.sourceWatch?.desktopDark = dark
             self.currentAccent = yellow
+            self.layoutPeripheralInstruments()
             self.updateLegacyCenterLogo()
             self.updateStatusPanel()
             self.currentBatteryTone = tone
@@ -2915,6 +2830,16 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             self.setAccessibilityLabel(L10n.text("System interface") + ", " + self.selectedModule.title)
             self.updateContentsScale()
         }
+    }
+
+    private func layoutPeripheralInstruments() {
+        guard designScale > 0 else { return }
+        peripheralInstruments.update(size: bounds.size, battery: snapshot.percentage,
+            accent: currentAccent, contentsScale: window?.backingScaleFactor ?? 2)
+        let instrument = peripheralInstruments.layer
+        instrument.anchorPoint = .zero
+        instrument.position = CGPoint(x: -designOrigin.x / designScale, y: -designOrigin.y / designScale)
+        instrument.setAffineTransform(CGAffineTransform(scaleX: 1 / designScale, y: 1 / designScale))
     }
 
     private enum TextRole { case primary, muted, accent }
@@ -3003,7 +2928,12 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         let c = track.controlPoints
         fade.timingFunction = CAMediaTimingFunction(controlPoints: c.x, c.y, c.z, c.w)
         blurLayer.add(fade, forKey: "deployment.opacity")
-        withoutActions { self.backdrop.opacity = Float(track.endAlpha) }
+        withoutActions {
+            // CA animations do not update model values. Without this, the blur
+            // vanished as soon as the finite entrance animation was removed.
+            blurLayer.opacity = Float(track.endAlpha)
+            self.backdrop.opacity = Float(track.endAlpha)
+        }
         backdrop.add(fade, forKey: "deployment.opacity")
     }
 
@@ -3042,7 +2972,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         chargeBadge.update(snapshot: snapshot, configuration: configuration, dark: currentDark, contentsScale: scale)
         identityCard.update(dark: currentDark, accent: currentAccent, contentsScale: scale)
         // HUD Scale, layout and display changes redraw the gauge's text and icon now.
-        accountGauge.setScale(scale)
         notesCanvas.setWorkspaceBackingScale(window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2)
     }
 
@@ -3237,20 +3166,12 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         overlayEditor != nil && overlayEditorHost.superlayer === topPlane.content
             && overlayFrames.superlayer === topPlane.content && topPlaneMatchesCoreForVerification
     }
-    /// The Sanity recovery menu draws on the top plane, over the gauge.
-    var accountPopoverDrawsOnTopForVerification: Bool {
-        accountGauge.popoverLayer.superlayer === accountPopoverHost && accountPopoverHost.superlayer === topPlane.content
-            && accountPopoverHost.position == overlayFrame(.sanity, shownOverlayLayout).origin
-            && CATransform3DEqualToTransform(accountPopoverHost.transform, accountGauge.layer.transform)
-            && topPlaneMatchesCoreForVerification
-    }
 
     /// The layout on screen: the editor's draft while placing, else the saved one.
     private var shownOverlayLayout: HUDOverlayLayout { overlayDraft ?? configuration.overlayLayout }
 
-    /// Places, sizes and fills the title, the Sanity gauge and the alert tags.
-    /// Text is resized through its font size and the gauge redraws its text and
-    /// icon at its size, so both stay sharp. Runs only when the layout, the
+    /// Places, sizes and fills the title and alert tags.
+    /// Text is resized through its font size to stay sharp. Runs when the layout, the
     /// language or the scale changes, or while placing.
     private func applyOverlayLayout() {
         let layout = shownOverlayLayout, origin = header.frame.origin
@@ -3263,24 +3184,16 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             titleLabel.frame = CGRect(x: title.minX - origin.x, y: title.minY - origin.y, width: width, height: 27 * size)
             subtitleLabel.frame = CGRect(x: title.minX - origin.x, y: title.minY - origin.y + 31 * size, width: width, height: 18 * size)
             titleLabel.isHidden = !layout.showsTitle; subtitleLabel.isHidden = !layout.showsTitle
-            let gauge = overlayFrame(.sanity, layout), scale = CGFloat(layout.sanity.size)
-            accountGauge.layer.position = CGPoint(x: gauge.minX - origin.x, y: gauge.minY - origin.y)
-            accountGauge.layer.transform = scale == 1 ? CATransform3DIdentity : CATransform3DMakeScale(scale, scale, 1)
-            accountPopoverHost.position = gauge.origin
-            accountPopoverHost.transform = accountGauge.layer.transform
+
         }
-        accountGauge.sizeFactor = CGFloat(layout.sanity.size)
-        accountGauge.popoverDirection = HUDAccountGauge.popoverDirection(gauge: overlayFrame(.sanity, layout), within: HUDOverlayGeometry.plane)
         layoutFacilityLayers()
-        layoutAccountGaugeControls()
         layoutOverlayEditor()
     }
 
     /// How much a Display > HUD elements size enlarges `layer` by its
     /// transform (1 for every other layer), so its buffers grow with it.
     private func overlayMagnification(of layer: CALayer) -> CGFloat {
-        layer === accountGauge.layer || layer === accountPopoverHost ? accountGauge.sizeFactor
-            : layer === facilityTags.layer ? facilityTags.magnification : 1
+        layer === facilityTags.layer ? facilityTags.magnification : 1
     }
 
     /// An element's size at 100 %, in core-plane points.
@@ -3289,7 +3202,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         case .title:
             let size = max(0.01, titleLabel.fontSize / 20)
             return CGSize(width: ceil(max(titleLabel.measuredWidth, subtitleLabel.measuredWidth) / size), height: 49)
-        case .sanity: return HUDAccountGauge.size
+        case .sanity: return .zero // Legacy saved layout field; no rendered account gauge.
         case .alerts:
             return CGSize(width: HUDFacilityTagStack.width * designUnit,
                           height: max(HUDFacilityTagStack.tagHeight, facilityTags.preferredHeight) * designUnit)
@@ -3310,10 +3223,10 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     /// The element under a core-plane point; the gauge first (the smallest).
     private func overlayElement(at point: CGPoint) -> HUDOverlayLayout.Element? {
         let layout = shownOverlayLayout
-        return [HUDOverlayLayout.Element.sanity, .title, .alerts].first { overlayFrame($0, layout).insetBy(dx: -6, dy: -6).contains(point) }
+        return HUDOverlayLayout.Element.allCases.first { overlayFrame($0, layout).insetBy(dx: -6, dy: -6).contains(point) }
     }
 
-    /// Starts placing the title, the Sanity gauge and the alert tags: drag one
+    /// Starts placing the title and alert tags: drag one
     /// on the HUD, set sizes on the strip; Cancel or Esc drops the draft,
     /// Confirm or Return saves it. The rest of the HUD waits meanwhile. The
     /// strip and the marks draw above every other HUD layer, the clock included.
@@ -3321,7 +3234,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         guard allowsModuleInput, overlayEditor == nil, !designContext.overlay.capturesInput else { return }
         activeDesignCanvas?.endEditing(commit: true)
         if activeDesignCanvas?.isMenuOpen == true { activeDesignCanvas?.closeMenu() }
-        accountGauge.dismiss(animated: false)
         clearControlHighlights()
         let layout = configuration.overlayLayout
         overlayDraft = layout; overlayFocus = nil; overlayDragged = nil
@@ -3771,9 +3683,6 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         }
         let today = HUDCalendarDay(now)
         let events = calendarController.events.filter { $0.day == today }.map(\.title)
-        let sanity = accountController.sanityPresentation().map {
-            (current: $0.current, maximum: $0.maximum, nextIn: $0.nextRecoveryAt.map { $0.timeIntervalSince(now) })
-        }
         // The streak counts consecutive days with Work Mode sessions, ending today or yesterday.
         let workDays = Set(eventLog.events.filter { [.workStarted, .workCompleted].contains($0.kind) }
             .map { calendar.startOfDay(for: $0.createdAt) })
@@ -3792,70 +3701,14 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
         }
         let name = profileStore?.profile.displayedName.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return HUDBootLogContent.lines(date: now, uptime: ProcessInfo.processInfo.systemUptime, battery: battery,
-                                       eventsToday: events, sanity: sanity, workStreak: work, disk: disk,
+                                       eventsToday: events, sanity: nil, workStreak: work, disk: disk,
                                        operatorName: name.isEmpty ? UserProfile.defaultName : name)
     }
 
     /// A view point in the gauge's own (unscaled 168 x 42) coordinates.
-    private func accountGaugePoint(_ point: CGPoint) -> CGPoint? {
-        guard !accountGauge.layer.isHidden, let local = coreDesignPoint(designPoint(point)) else { return nil }
-        let size = accountGauge.sizeFactor
-        return CGPoint(x: (local.x - header.frame.minX - accountGauge.layer.position.x) / size,
-                       y: (local.y - header.frame.minY - accountGauge.layer.position.y) / size)
-    }
-    private func accountGaugeRect(_ rect: CGRect) -> CGRect {
-        let size = accountGauge.sizeFactor
-        let design = CGRect(x: rect.minX * size, y: rect.minY * size, width: rect.width * size, height: rect.height * size)
-            .offsetBy(dx: header.frame.minX + accountGauge.layer.position.x, dy: header.frame.minY + accountGauge.layer.position.y)
-        let transform = corePlane.spatial.presentation()?.transform ?? corePlane.spatial.transform
-        return viewRect(projectedBounds(design, through: [transform]))
-    }
-    @objc private func accountGaugeAction(_ sender: NSButton) {
-        guard allowsInputBesidePlacement else { return }
-        accountGauge.perform(sender.tag == 0 ? "toggle" : "refresh")
-        window?.makeFirstResponder(self)
-    }
-    private func layoutAccountGaugeControls() {
-        let actions = accountGauge.accessibleActions
-        let interactive = allowsInputBesidePlacement
-        for button in accountGaugeControls {
-            let action = actions.first { $0.id == (button.tag == 0 ? "toggle" : "refresh") }
-            let hidden = !interactive || action == nil
-            let enabled = interactive && action?.enabled == true
-            if button.isHidden != hidden { button.isHidden = hidden }
-            if button.isEnabled != enabled { button.isEnabled = enabled }
-            if let action {
-                let rect = accountGaugeRect(action.rect)
-                if button.frame != rect { button.frame = rect }
-                if button.accessibilityLabel() != action.label { button.setAccessibilityLabel(action.label) }
-                let value = action.id == "toggle" && accountGauge.isPopoverOpen
-                    ? L10n.text("Next recovery") + " " + accountGauge.nextRecoveryText + "; "
-                        + L10n.text("Full recovery") + " " + accountGauge.fullRecoveryText : nil
-                if button.accessibilityValue() as? String != value { button.setAccessibilityValue(value) }
-            }
-        }
-    }
-    private func updateAccountGauge() {
-        let value = accountController.gaugeValue(work: workModeController.snapshot)
-        accountGauge.update(value: value.0, accessibilityLabel: value.1, visible: value.2,
-            accent: currentAccent, scale: hudRasterScale,
-            sanity: accountController.sanityPresentation())
-        layoutAccountGaugeControls()
-    }
-    private func updateAccountPresentation() {
-        accountCanvas.update(accountController.presentation)
-        profileCanvas.gameSyncActive = accountController.gameSyncActive
-        profileCanvas.syncedFields = accountController.gameSyncedFields
-        updateAccountGauge()
-    }
-    /// Host services of the redesigned modules: account actions, the File
+    /// Host services of the redesigned modules: the File
     /// Shelf as a document source, event-log records and outward links.
     private func configureModuleCallbacks(shelf: FileShelfStore?) {
-        accountCanvas.onAction = { [weak self] action in
-            guard let self else { return }; self.accountController.perform(action, window: self.window)
-        }
-        accountObserver = accountController.observe { [weak self] in self?.updateAccountPresentation() }
-        updateAccountPresentation()
         let media = Set(NotesMediaFactory.supportedFileExtensions)
         archiveCanvas.shelfChoices = { [weak shelf] in Self.documentShelfChoices(shelf: shelf, extensions: media) }
         archiveCanvas.shelfAccess = { [weak shelf] id in
@@ -4022,11 +3875,8 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             designCanvases.values.forEach { $0.suspendInput() }
             designContext.overlay.suspendInput()
             facilityBannerRouter.cancel(); facilityTagRouter.cancel()
-            layoutAccountGaugeControls()
         } else {
             cancelOverlayPlacement()
-            accountGauge.dismiss(animated: false)
-            layoutAccountGaugeControls()
             clearControlHighlights()
             notesInteraction?.deactivate()
             // A close's banner leave ends before the HUD is hidden.
@@ -4112,7 +3962,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     }
 
     override func rightMouseDown(with event: NSEvent) {
-        guard !accountGauge.isPopoverOpen, overlayEditor == nil else { return }
+        guard overlayEditor == nil else { return }
         let location = convert(event.locationInWindow, from: nil), design = designPoint(location)
         if notesWorkspaceIsInteractive, let point = notesWorkspacePoint(location), notesCanvas.containsWorkspacePoint(point) {
             _ = notesInteraction?.rightMouseDown(at: point); return
@@ -4124,7 +3974,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     }
 
     override func magnify(with event: NSEvent) {
-        guard !accountGauge.isPopoverOpen, overlayEditor == nil else { return }
+        guard overlayEditor == nil else { return }
         let location = convert(event.locationInWindow, from: nil), design = designPoint(location)
         if designContext.overlay.capturesInput { return }
         if let canvas = activeDesignCanvas, navigationTargetAtDesignPoint(design) == nil, let point = designBoxPoint(location),
@@ -4140,7 +3990,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
     }
 
     override func scrollWheel(with event: NSEvent) {
-        guard !accountGauge.isPopoverOpen, overlayEditor == nil else { return }
+        guard overlayEditor == nil else { return }
         let location = convert(event.locationInWindow, from: nil)
         let design = designPoint(location)
         // A wheel turned while a module button is dragged scrolls the list under

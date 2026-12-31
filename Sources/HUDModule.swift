@@ -4,7 +4,7 @@ enum HUDModuleGroup: String { case left, right, bottom, power }
 
 enum HUDModule: String, CaseIterable {
     case notes, fileShelf, clipboard, volume, workMode, eventLog, map, addApp
-    case nowPlaying, account
+    case nowPlaying
     case projection, reader, archive, mediaAssembly, calendar, minigame
     case system, display, hotkeys, about, storage, activityMonitor, power, profile
 
@@ -14,7 +14,6 @@ enum HUDModule: String, CaseIterable {
         case .fileShelf: return L10n.text("Temporary File Shelf", "File Shelf")
         case .clipboard: return L10n.text("Clipboard Cache")
         case .volume: return L10n.text("Volume")
-        case .account: return L10n.text("Account Linking", "Account")
         case .nowPlaying: return L10n.text("Now Playing")
         case .projection: return L10n.text("Projection")
         case .reader: return L10n.text("E-Reader")
@@ -43,7 +42,6 @@ enum HUDModule: String, CaseIterable {
         case .fileShelf: return "Temporary File Shelf"
         case .clipboard: return "Clipboard Cache"
         case .volume: return "Volume"
-        case .account: return "Account Linking"
         case .nowPlaying: return "Now Playing"
         case .projection: return "Projection"
         case .reader: return "E-Reader"
@@ -81,7 +79,7 @@ enum HUDModule: String, CaseIterable {
 
     var group: HUDModuleGroup {
         switch self {
-        case .notes, .fileShelf, .clipboard, .volume, .workMode, .eventLog, .map, .nowPlaying, .projection, .reader, .archive, .mediaAssembly, .calendar, .minigame, .account, .addApp: return .right
+        case .notes, .fileShelf, .clipboard, .volume, .workMode, .eventLog, .map, .nowPlaying, .projection, .reader, .archive, .mediaAssembly, .calendar, .minigame, .addApp: return .right
         case .system, .display, .hotkeys, .about: return .left
         case .storage, .activityMonitor: return .bottom
         case .power, .profile: return .power

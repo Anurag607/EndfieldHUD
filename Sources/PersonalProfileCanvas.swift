@@ -47,18 +47,6 @@ enum PersonalProfileField: String, CaseIterable {
         default: return nil
         }
     }
-    /// The Account field chip that lets an Endfield sync own this value.
-    var syncField: HUDAccountPresentation.SyncField? {
-        switch self {
-        case .name: return .name
-        case .tag: return .tag
-        case .playerID: return .uid
-        case .awakeningDate: return .awakening
-        case .permissionLevel, .explorationLevel: return .levels
-        case .operatorsCount, .weaponsCount, .archivesCount: return .counts
-        default: return nil
-        }
-    }
     static let geometryFields: [Self] = [.backgroundWidth, .backgroundZoom, .backgroundOffsetX, .backgroundOffsetY, .thumbnailZoom, .thumbnailOffsetX, .thumbnailOffsetY]
     static let portraitFields: [Self] = [.avatarZoom, .avatarOffsetX, .avatarOffsetY]
     static let counters: [Self] = [.operatorsCount, .weaponsCount, .archivesCount]
@@ -76,11 +64,7 @@ enum PersonalProfileField: String, CaseIterable {
 final class PersonalProfileCanvas: HUDDesignCanvas {
     /// Live drag previews for the shell's identity card (one save on release).
     var onGeometryPreview: ((UserProfile) -> Void)?
-    /// An Endfield sync owns the card's game fields (see `syncedFields`).
-    var gameSyncActive = false { didSet { if gameSyncActive != oldValue { editabilityChanged() } } }
-    /// The fields that sync writes; nil while the host reports only
-    /// `gameSyncActive`, which then locks every game field.
-    var syncedFields: Set<HUDAccountPresentation.SyncField>? { didSet { if syncedFields != oldValue { editabilityChanged() } } }
+
     private let store: UserProfileStore?
     private let workSeconds: () -> TimeInterval
     private let minigameBest: () -> Int
@@ -232,16 +216,7 @@ final class PersonalProfileCanvas: HUDDesignCanvas {
         if isActive { toast(icon: .warn, "Notice", "Notice", detail: message) }
     }
 
-    func canEdit(_ field: PersonalProfileField) -> Bool {
-        guard store != nil else { return false }
-        guard gameSyncActive, let owner = field.syncField else { return true }
-        return !(syncedFields ?? Set(HUDAccountPresentation.SyncField.allCases)).contains(owner)
-    }
-
-    private func editabilityChanged() {
-        if let field = editing?.field, !canEdit(field) { endEditing(commit: false) }
-        if renderedLanguage != nil { rerenderWhenIdle() }
-    }
+    func canEdit(_ field: PersonalProfileField) -> Bool { store != nil }
 
     private func rerenderWhenIdle() {
         if editing != nil { needsRerender = true } else { rerender() }

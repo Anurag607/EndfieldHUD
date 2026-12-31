@@ -45,10 +45,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             || CommandLine.arguments.contains("--render-system-preview")
             ? "EndfieldCharge.Smoke.\(UUID().uuidString)" : nil
         let defaults = diagnosticDomain.flatMap(UserDefaults.init(suiteName:)) ?? .standard
+        if diagnosticDomain != nil && CommandLine.arguments.contains("--interactive-review") {
+            // Temporary suite only: keep manual verification visible while
+            // the reviewer changes apps. Never modify the real preferences.
+            defaults.set(false, forKey: "closeOnFocusLost")
+        }
         store = ConfigurationStore(defaults: defaults)
-        // Once: a gauge hidden in 1.3.0's Account > Header display starts with Show Sanity off.
-        // Diagnostic runs never read the account cache, so they leave the migration for a normal launch.
-        if !OverlayController.isDiagnosticRun { store.migrateHiddenSanity { HypergryphAccountController.storedHeaderIsHidden(at: HypergryphAccountController.applicationFile()) } }
         super.init()
         overlay.eventRecorder.receiveConfiguration(store.configuration)
     }
@@ -56,10 +58,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         let args = CommandLine.arguments
-        if args.contains("--ui-test") && args.contains("--account-smoke-test") {
-            configureSystemOverlay()
-            HUDAccountHUDVerification.run(overlay: overlay); return
-        }
         if args.contains("--ui-test") && args.contains("--minigame-smoke-test") {
             configureSystemOverlay()
             OrbiPomHUDVerification.run(overlay:overlay); return

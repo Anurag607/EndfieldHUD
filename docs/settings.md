@@ -16,15 +16,17 @@ features and [removed features](../REMOVED_FEATURES.md) for intentional omission
 ## Desktop backdrop
 
 While the HUD is open, its full-screen backdrop defaults to a uniform 60% black
-overlay with 20% native blur intensity. The backdrop fades out with the HUD;
+overlay over the local wallpaper with a 20-point Gaussian blur (20% of the 0–100-point radius range). The backdrop fades out with the HUD;
 it stays dark in both light and dark themes. No extra vignette darkens the edges.
 The existing Background brightness and Blur amount controls can override these
 defaults. Previously saved custom values remain in effect; restore display defaults
 or set brightness to 40% and blur to 20% to use these values.
 
-Blur uses the operating system's native material blend, rather than a percentage
-of a Gaussian radius. Low-power mode and OS accessibility/transparency policies
-can disable or reduce native blur. No screenshot is taken for this effect.
+On macOS, wallpaper rendering uses local image data and never a desktop screenshot.
+Low Power visual mode sets the blur radius to zero. If a readable wallpaper is
+unavailable, an original geometric backdrop is rendered locally with the same
+blur radius. Native material is the last fallback if image rendering fails. The Windows port retains its prior native material blend. See
+[HUD presentation](system-overlay.md) for decoding bounds and layout limitations.
 
 ## Monitor scaling
 
@@ -38,3 +40,5 @@ have an explicit 8-pixel-per-point cap to bound memory use on very large display
 The user-selected HUD scale remains available. Extreme manual zoom or offsets
 can intentionally move content outside the screen; restore display defaults to
 return to the automatic fit.
+
+The default heading is **COMMAND DECK / LOCAL OPERATIONS**. Aster remains the app name. Title text remains customizable.

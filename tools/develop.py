@@ -122,6 +122,13 @@ def main():
                  ROOT / 'Sources/LocalOnlyPolicy.swift', ROOT / 'Sources/MediaAssetAccess.swift',
                  ROOT / 'tools/verify_media.swift', '-o', media])
             run([media, ROOT / 'windows/tests/fixtures/notes-owned-silent.mp4'])
+            appearance = OUTPUT / 'verify-wallpaper-location'
+            run(['xcrun', 'swiftc', '-warnings-as-errors',
+                 ROOT / 'Sources/LocalOnlyPolicy.swift', ROOT / 'Sources/HUDBackgroundViews.swift',
+                 ROOT / 'Sources/HUDWallpaperBackdrop.swift', ROOT / 'Sources/OfflineMapLocation.swift',
+                 ROOT / 'Sources/WorldMapStore.swift',
+                 ROOT / 'tools/verify_wallpaper_location.swift', '-o', appearance])
+            run([appearance])
             display = OUTPUT / 'verify-display'
             run(['xcrun', 'clang++', '-std=c++20', '-O2', '-Werror', '-Wl,-dead_strip',
                  '-I', ROOT / 'windows', ROOT / 'tools/verify_display.cpp',

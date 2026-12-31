@@ -30,12 +30,6 @@ final class OverlayController: NSObject {
     private var readerDocuments: ReaderController?
     private var mediaAssemblyDocuments: MediaAssemblyController?
     private var calendarDocuments: HUDCalendarController?
-    private lazy var accountController: HypergryphAccountController = {
-        let controller = HypergryphAccountController(profile: try? profileStore.get(), fileURL: HypergryphAccountController.applicationFile(),
-            vault: Self.isDiagnosticRun ? HypergryphMemoryCredentialVault() : HypergryphAccountKeychain())
-        controller.onEvent = { [weak self] action in self?.eventLog.record(kind: .accountAction, metadata: ["action": action]) }
-        return controller
-    }()
     private lazy var minigameSession: OrbiPomSession = {
         let value = OrbiPomSession(defaults: CommandLine.arguments.contains("--ui-test") ? nil : .standard)
         value.onEvent = { [weak self] action in self?.eventLog.record(kind:.minigameAction, metadata:["action":action]) }
@@ -894,7 +888,7 @@ final class OverlayController: NSObject {
                                  storage: storage, activity: activity, appActivity: appActivity, appShortcuts: appShortcutStore,
                                  settings: settingsController, profile: profileStore, mapStore: mapStore,
                                  archive: archiveController, reader: readerController,
-                                 mediaAssembly: mediaAssemblyController, calendar: calendarController, minigame: minigameSession, account: accountController,
+                                 mediaAssembly: mediaAssemblyController, calendar: calendarController, minigame: minigameSession,
                                  facility: facilityAlerts, initialConfiguration: configuration, initialSnapshot: snapshot ?? .unavailable,
                                  initialModule: opening)
         HUDStartupTrace.end("open.fullNativeView", since: &startup)

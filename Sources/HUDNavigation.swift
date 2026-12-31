@@ -1302,7 +1302,6 @@ final class HUDNavigationEntry {
         case .reader: return .readerBook
         case .mediaAssembly: return .mediaAssembly
         case .calendar: return .calendar
-        case .account: return .operatorProfile
         case .minigame: return .minigame
         case .eventLog: return .questionnaire
         case .projection: return .projectionCrystal
@@ -1521,8 +1520,6 @@ final class HUDNavigationEntry {
             box(3, 6, 26, 22); polygon(p(8, 23), p(15, 14), p(20, 20), p(25, 12), p(28, 25))
         case .calendar:
             box(3, 6, 26, 4); box(3, 12, 26, 16); box(8, 2, 3, 7); box(21, 2, 3, 7)
-        case .account:
-            path.addEllipse(in: CGRect(x: 10, y: 2, width: 12, height: 12)); box(4, 18, 24, 12)
         case .minigame:
             path.addEllipse(in: CGRect(x: 5, y: 5, width: 22, height: 22))
             box(8, 14, 8, 3); box(11, 11, 3, 9); box(21, 12, 3, 3); box(23, 18, 3, 3)

@@ -51,8 +51,8 @@ constexpr std::array<std::string_view, A + B> joinedModules(const std::array<std
     return out;
 }
 struct ModuleLayout {
-    static constexpr std::array<std::string_view, 17> configurable{"notes", "fileShelf", "clipboard", "archive", "mediaAssembly",
-        "minigame", "nowPlaying", "volume", "projection", "reader", "workMode", "calendar", "map", "eventLog", "profile", "account", "power"};
+    static constexpr std::array<std::string_view, 16> configurable{"notes", "fileShelf", "clipboard", "archive", "mediaAssembly",
+        "minigame", "nowPlaying", "volume", "projection", "reader", "workMode", "calendar", "map", "eventLog", "profile", "power"};
     // HUDDesktopWatchNavigation.fixedModules (Sources/HUDNavigationTarget.swift:59):
     // the modules outside Display > Modules, always in the navigation.
     static constexpr std::array<std::string_view, 6> fixed{"system", "display", "hotkeys", "about", "storage", "activityMonitor"};
@@ -126,7 +126,7 @@ struct OverlayLayout {
     static constexpr std::string_view key{"hudOverlayLayout"};
     static constexpr double minimumSize{.5}, maximumSize{2}, offsetLimit{1000};
     static constexpr std::size_t textLimit{24};
-    static constexpr std::string_view defaultTitle{"ASTER"}, defaultSubtitle{"SYSTEM INTERFACE"};
+    static constexpr std::string_view defaultTitle{"COMMAND DECK"}, defaultSubtitle{"LOCAL OPERATIONS"};
     Placement title, sanity, alerts;
     bool showsTitle{true}, showsSanity{true};
     std::string titleText, subtitleText; // one string for every language; empty shows the default

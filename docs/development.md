@@ -6,6 +6,9 @@
 | --- | --- |
 | `Sources/` | Native macOS app, local feature controllers, stores and renderer |
 | `Sources/LocalOnlyPolicy.swift` | Kernel network-deny boundary, applied before AppKit starts |
+| `Sources/HUDWallpaperBackdrop.swift` | Bounded local wallpaper decode and Gaussian blur; native fallback |
+| `Sources/OfflineMapLocation.swift` | Approximate map origin from the OS time-zone table and region |
+| `Sources/HUDPeripheralInstruments.swift` | Passive screen-margin instruments using existing snapshots |
 | `Sources/Localization.swift` | English presentation and safe interpolation |
 | `windows/app/` | Windows host, module ownership and UI lifecycle |
 | `windows/modules/`, `windows/core/` | Local models, presentation and storage |
@@ -19,12 +22,12 @@
 Compatibility types and legacy preference/data identifiers intentionally retain
 some original names. Renaming those keys would disconnect existing data. The new macOS bundle
 identifier intentionally separates this fork's preference domain from upstream;
-appearance and settings preferences are not automatically migrated. No migration
-or deletion of user documents is part of this change.
+appearance and settings preferences are not automatically migrated. User documents and credentials are not deleted. The map store migrates only the
+former fixed starter camera, preserving all pins and custom cameras; see [map.md](map.md).
 
 ## Build and validation
 
-Run `make check` before compilation. `make test` checks known outbound API patterns and, on macOS, compiles an isolated policy probe that verifies local file access and kernel rejection of a loopback connection. It does not build or launch the HUD. Use `make typecheck` to validate macOS source
+Run `make check` before compilation. `make test` checks known outbound API patterns and, on macOS, compiles an isolated policy probe that verifies local file access and kernel rejection of a loopback connection. It also checks local wallpaper blur, offline time-zone/region parsing, map starter migration and saved-camera/pin preservation under that policy. It does not build or launch the HUD. Use `make typecheck` to validate macOS source
 without an application artifact, and `make build` for the optimized local bundle.
 The release build uses Swift whole-module optimization. Resource packaging keeps
 only the runtime dependency inventory and verifies retained bytes against source.
@@ -70,8 +73,7 @@ Runtime testing on those older OS versions has not been performed.
 `make test` passes the network guard, kernel network-deny/file-access probe, local
 video metadata/frame decoder, logical display scaling, portable C++ backdrop and
 scaling checks, and HUD lifecycle state transitions. The app's ad-hoc signature
-and packaged resources were independently verified. No installation or HUD launch
-was performed.
+and packaged resources were independently verified. The later installed-app verification is recorded in [review.md](review.md).
 
 Swift 6.4.4's closure specializer asserted on the original entrance callback graph.
 Named callback factories retain weak ownership and generation checks while keeping

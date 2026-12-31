@@ -744,7 +744,6 @@ void SettingsCanvas::buildOverlay(d::Page& page) {
     rows.push_back(&toggleRow("overlayTitle", text("Show title", "Show title"), std::string(overlayShowsTitle), page));
     rows.push_back(&overlayTextRow("overlayTitleText", text("Title text", "Title text"), ehud::data::OverlayLayout::defaultTitle, &ehud::data::OverlayLayout::titleText, page));
     rows.push_back(&overlayTextRow("overlaySubtitleText", text("Subtitle text", "Subtitle text"), ehud::data::OverlayLayout::defaultSubtitle, &ehud::data::OverlayLayout::subtitleText, page));
-    rows.push_back(&toggleRow("overlaySanity", text("Show Sanity", "Show Sanity"), std::string(overlayShowsSanity), page));
     // The former Display > Facility alerts switch: off also stops the monitor.
     rows.push_back(&toggleRow("facility", text("Show facility alerts", "Show facility alerts"), "facilityAlerts", page, [this](std::function<void()> commit) { confirmFacilityOff(std::move(commit)); }));
     rows.push_back(&navRow("overlayEdit", text("Edit position and size", "Edit position and size"), page, [this] { if (hooks_.editOverlay) hooks_.editOverlay(); }, "↗"));

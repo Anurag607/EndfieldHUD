@@ -31,9 +31,9 @@ struct OverlayGeometry {
     static constexpr double titleHeight = 49;
     // The editor's hit and mark frames grow each element by this much.
     static constexpr double hitSlop = 6;
-    static constexpr std::array<Element, 3> elements{Element::title, Element::sanity, Element::alerts};
+    static constexpr std::array<Element, 2> elements{Element::title, Element::alerts};
     // overlayElement(at:): the gauge first (the smallest), then the title, then the alerts.
-    static constexpr std::array<Element, 3> hitOrder{Element::sanity, Element::title, Element::alerts};
+    static constexpr std::array<Element, 2> hitOrder{Element::title, Element::alerts};
     // The title's and the gauge's top-left corners, and the alert column's
     // top-right corner (it grows down and to the left from it).
     static Point anchor(Element) noexcept;

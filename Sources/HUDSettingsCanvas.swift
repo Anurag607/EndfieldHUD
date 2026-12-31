@@ -589,7 +589,6 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
                                    \.overlayLayout.titleText, page))
         rows.append(overlayTextRow("overlaySubtitleText", L10n.text("Subtitle text"), HUDOverlayLayout.defaultSubtitle,
                                    \.overlayLayout.subtitleText, page))
-        rows.append(toggleRow("overlaySanity", L10n.text("Show Sanity"), \.overlayLayout.showsSanity, page))
         // The former Display > Facility alerts switch: off also stops the monitor.
         rows.append(toggleRow("facility", L10n.text("Show facility alerts"), \.facilityAlerts, page,
                               confirmOff: { [weak self] commit in self?.confirmFacilityOff(commit) }))

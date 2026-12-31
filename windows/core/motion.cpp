@@ -66,6 +66,7 @@ std::string_view moduleIdentifier(Module module) {
     return identifiers.at(static_cast<std::size_t>(module));
 }
 std::optional<Module> moduleNamed(std::string_view identifier) noexcept {
+    if (identifier == "account") return std::nullopt; // Retired module, including saved/CLI routes.
     for (unsigned n = 0; n <= static_cast<unsigned>(Module::profile); ++n)
         if (moduleIdentifier(static_cast<Module>(n)) == identifier) return static_cast<Module>(n);
     return std::nullopt;

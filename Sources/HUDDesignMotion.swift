@@ -262,7 +262,6 @@ enum HUDShellPosition {
         case .map: return CGPoint(x: 1290, y: 1050)
         case .eventLog: return CGPoint(x: 1400, y: 1050)
         case .profile: return CGPoint(x: 540, y: 900)
-        case .account: return CGPoint(x: 1360, y: 1150)
         case .power: return CGPoint(x: 960, y: 805)
         case .addApp: return CGPoint(x: 1320, y: 1250)
         case .storage: return CGPoint(x: 837, y: 906)

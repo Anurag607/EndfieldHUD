@@ -462,7 +462,7 @@ final class HUDSourceWatchView: NSView {
             actionsByID[button.nodeID] = ButtonAction(source: button, module: module)
             let element = HUDSourceWatchAccessibilityButton()
             element.setAccessibilityRole(.button)
-            element.setAccessibilityLabel(button.label?.literal ?? node.name)
+            element.setAccessibilityLabel(desktopMode ? module.title : (button.label?.literal ?? node.name))
             element.setAccessibilityHelp(module.title)
             element.setAccessibilityParent(self)
             element.performPress = { [weak self] in
@@ -2815,7 +2815,12 @@ final class HUDSourceWatchView: NSView {
 
     override func accessibilityChildren() -> [Any]? {
         prepareCurrentAccessibilityGeometry()
-        return super.accessibilityChildren()
+        // Recycled/offscreen source slots are implementation details, not
+        // controls. Some accessibility clients enumerate hidden elements.
+        return super.accessibilityChildren()?.filter {
+            guard let element = $0 as? NSAccessibilityElement else { return true }
+            return !element.isAccessibilityHidden()
+        }
     }
 
     override func accessibilityHitTest(_ point: NSPoint) -> Any? {

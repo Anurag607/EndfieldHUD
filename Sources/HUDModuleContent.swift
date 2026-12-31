@@ -624,8 +624,6 @@ private struct HUDPlaceholderContentFactory: HUDModuleContentFactory {
         case .activityMonitor:
             rect(9, 19, 162, 107)
             line([CGPoint(x:24,y:78),CGPoint(x:49,y:78),CGPoint(x:64,y:48),CGPoint(x:84,y:105),CGPoint(x:107,y:35),CGPoint(x:129,y:78),CGPoint(x:157,y:78)])
-        case .account:
-            circle(90, 40, 24); rect(48, 82, 84, 44)
         case .minigame:
             circle(65,65,35); circle(110,95,25); circle(120,35,18)
         case .profile:

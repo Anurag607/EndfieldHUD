@@ -1,9 +1,14 @@
-# Account linking
+# Account Linking removed
 
-Account linking is unavailable in this local-only build. No embedded browser,
-credential bridge, profile request, credential refresh or avatar download runs.
-You can still edit the local personal profile manually. Existing cached data and
-OS credential-store entries are preserved; this change does not erase user data.
+Aster has no Account Linking module, Connect control, credential reader, account
+synchronization, Sanity gauge or recovery popover on macOS. Personal Profile
+remains an editable, local-only card. Game-related fields are cosmetic values
+entered by the user and are never locked by a sync provider.
 
-See the [removed-feature record](../REMOVED_FEATURES.md) for affected components
-and requirements before restoring online account integration.
+Existing caches and Keychain entries are preserved and unused. Windows excludes
+the Account Linking owner from application registration/navigation; its historical
+libraries and isolated fixtures remain in the repository. Native Windows testing
+was skipped at the user’s request.
+
+See [removed features](../REMOVED_FEATURES.md) for restoration requirements and
+[feature catalog](feature-catalog.md) for retained local functions.

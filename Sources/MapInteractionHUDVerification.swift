@@ -189,28 +189,8 @@ enum MapInteractionHUDVerification {
             check(same(map.viewport, back), "- and the opposite arrows reverse the zoom and pans")
             wait("key gesture release", until: { [self] in !map.isInputLocked }) { [self] in
                 check(same(stored().viewport, back), "Arrow panning is saved once input pauses")
-                settled("keyboard raster") { [self] in checkRecoveryMenu() }
+                settled("keyboard raster") { [self] in checkPins() }
             }
-        }
-        func checkRecoveryMenu() {
-            let gauge = view.accountGaugeForVerification, date = Date(), camera = map.viewport, recentered = events(.mapRecentered)
-            gauge.update(value: "42 / 360", accessibilityLabel: "Fixture sanity", visible: true, accent: .systemYellow, scale: 2,
-                sanity: HypergryphSanityPresentation(game: .endfield, current: 42, maximum: 360, observedAt: date,
-                    nextRecoveryAt: date.addingTimeInterval(49), fullRecoveryAt: date.addingTimeInterval(136993),
-                    isRefreshing: false, refreshAvailable: true), at: date)
-            let wallet = view.accountGaugePointForVerification(CGPoint(x: 90, y: 20))
-            post(.leftMouseDown, at: wallet); post(.leftMouseUp, at: wallet)
-            check(gauge.isPopoverOpen, "A native press on the sanity wallet opens its recovery menu")
-            rightClick(centre)
-            scroll(-40, at: view.designBoxViewPointForVerification(centre))
-            key(24, "=")
-            check(gauge.isPopoverOpen && map.pins.isEmpty && same(map.viewport, camera) && !map.isInputLocked,
-                  "The recovery menu blocks right-click pins, wheel zoom and key zoom behind it")
-            click(centre)
-            check(!gauge.isPopoverOpen && same(map.viewport, camera) && events(.mapRecentered) == recentered,
-                  "The first press outside the recovery menu only closes it")
-            view.accountControllerForVerification.perform(.selectHeaderMode(.workMode), window: nil)
-            checkPins()
         }
         func checkPins() {
             rightClick(centre)

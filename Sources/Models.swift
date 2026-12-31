@@ -379,21 +379,6 @@ final class ConfigurationStore {
         Array(observers.values).forEach { $0(next) }
     }
 
-    /// Set once the hidden-gauge migration below has run.
-    static let sanityMigrationKey = "hudOverlaySanityMigrated"
-
-    /// Runs once: a Sanity gauge hidden through Account > Header display
-    /// (1.3.0 and earlier, `headerHidden`) starts 1.3.1 with its Show switch
-    /// off. The account cache, which v1.2.0 also reads, is left as it is.
-    func migrateHiddenSanity(headerHidden: () -> Bool) {
-        guard defaults.object(forKey: Self.sanityMigrationKey) == nil else { return }
-        defaults.set(true, forKey: Self.sanityMigrationKey)
-        guard headerHidden() else { return }
-        var next = configuration
-        next.overlayLayout.showsSanity = false
-        update(next)
-    }
-
     @discardableResult
     func addObserver(_ observer: @escaping (AppConfiguration) -> Void) -> UUID {
         let token = UUID()

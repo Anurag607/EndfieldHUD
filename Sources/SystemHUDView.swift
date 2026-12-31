@@ -3873,6 +3873,10 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             // cancel, so its settle is not stripped (beginClosingExits).
             overlayEditor?.cancelPointer()
             designCanvases.values.forEach { $0.suspendInput() }
+            // Keep the rendered pages for retraction, but end foreground
+            // readers and cancel on-demand filesystem analysis immediately.
+            designCanvases[.storage]?.willLeave()
+            designCanvases[.activityMonitor]?.willLeave()
             designContext.overlay.suspendInput()
             facilityBannerRouter.cancel(); facilityTagRouter.cancel()
         } else {

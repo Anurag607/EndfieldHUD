@@ -63,7 +63,7 @@ enum TelemetryCaption {
 
 /// Storage (spec §3.24): the chosen disk's total, used and available space.
 /// StorageController reads, remembers the disk and refreshes; this canvas
-/// presents it and updates the readings in place. No per-category breakdown.
+/// presents readings in place and opens manual optimization subpages.
 final class StorageCanvas: HUDDesignCanvas {
     /// Closes the HUD and opens macOS's storage settings (OverlayController).
     var onOpenSystemStorage: (() -> Void)?
@@ -71,6 +71,8 @@ final class StorageCanvas: HUDDesignCanvas {
     /// diagnostics still ask (SystemHUDView.telemetryAnimationCount).
     var animationCount: Int { 0 }
     private let controller: StorageController
+    private let optimization: StorageOptimizationView
+    private var showsOptimization = false
     private var observer: UUID?
     /// Every reading, the disk's name and the counter update in place; the
     /// volume menu lists the disks when it opens.
@@ -91,7 +93,12 @@ final class StorageCanvas: HUDDesignCanvas {
 
     init(context: HUDDesignContext, controller: StorageController) {
         self.controller = controller
+        self.optimization = StorageOptimizationView(controller: controller.optimization, env: context.env)
         super.init(module: .storage, context: context)
+        optimization.onExit = { [weak self] in
+            guard let self else { return }; self.showsOptimization = false; self.optimization.isPresented = false; self.navigate(dx: -1)
+        }
+        optimization.onNeedsRender = { [weak self] in guard let self, self.isActive else { return }; self.rerender() }
     }
 
     deinit {
@@ -102,6 +109,7 @@ final class StorageCanvas: HUDDesignCanvas {
     // MARK: Lifecycle
 
     override func didActivate() {
+        optimization.isPresented = showsOptimization
         if observer == nil { observer = controller.observe { [weak self] in self?.controllerChanged() } }
         lastError = controller.snapshot.error
         controller.activate()
@@ -112,6 +120,7 @@ final class StorageCanvas: HUDDesignCanvas {
     override func willLeave() { stopReading() }
 
     private func stopReading() {
+        optimization.isPresented = false; optimization.controller.cancelAnalysis()
         if let observer { controller.removeObserver(observer) }
         observer = nil; pendingRefreshToast = false
         controller.deactivate()
@@ -141,6 +150,7 @@ final class StorageCanvas: HUDDesignCanvas {
         switch actionID {
         case "storage:settings": openSettings()
         case "storage:refresh": refresh()
+        case "storage:optimize": openOptimization()
         default: break
         }
     }
@@ -148,6 +158,16 @@ final class StorageCanvas: HUDDesignCanvas {
     private func openSettings() {
         toast(icon: .ext, "Storage settings", "Storage settings")
         onOpenSystemStorage?()
+    }
+
+    private func openOptimization() {
+        guard isActive else { return }
+        showsOptimization = true; optimization.isPresented = true; live = nil; navigate(dx: 1)
+    }
+
+    override func recordingModeChanged() {
+        if context.recordingMode { optimization.controller.cancelAnalysis(); context.overlay.dismissConfirm() }
+        super.recordingModeChanged()
     }
 
     private func refresh() {
@@ -180,6 +200,7 @@ final class StorageCanvas: HUDDesignCanvas {
     }
 
     override func buildPage(_ page: HUDDesignPage) {
+        if showsOptimization { live = nil; optimization.build(page, canvas: self); return }
         let volume = HUDDropdown(id: "volume", label: L10n.text("Disk", "DISK"), value: volumeTitle, env: env)
         volume.onActivate = { [weak self, weak volume] in if let volume { self?.openVolumeMenu(volume) } }
         let refresh = HUDIconButton(id: "refresh", label: L10n.text("Refresh storage"), icon: .refresh, env: env)
@@ -221,6 +242,11 @@ final class StorageCanvas: HUDDesignCanvas {
         page.stagger(readoutRow); page.stagger(cells.layer)
         plates.forEach { page.stagger($0.layer) }
         page.stagger(settings.layer)
+        let optimize = HUDButton(id: "optimize", title: "Optimize Storage", icon: .folder,
+                                 kind: .secondary, size: .large, env: env)
+        optimize.place(at: CGPoint(x: ((width - optimize.preferredWidth) / 2).rounded(), y: 366))
+        optimize.onActivate = { [weak self] in self?.openOptimization() }
+        page.layer.addSublayer(optimize.layer); page.add(optimize); page.stagger(optimize.layer)
         self.live = live
         applyReadings(animated: false)
         env.applyScale(to: page.layer)

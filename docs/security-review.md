@@ -85,3 +85,28 @@ the configured dimming remains; the system setting is never changed.
 
 See [the follow-up review](english-local-review.md) for current source-removal,
 map-migration, English-preference and portable-suite results.
+
+## Storage Optimization
+
+This macOS-only feature follows CodeGuard file-handling-and-uploads,
+privacy-data-protection, input-validation-injection, xml-and-serialization and
+write-memory-safe-systems-code guidance. No dependencies or outbound capability
+were added. See [the feature guide](storage-and-activity.md) for removal/recovery
+semantics and [verification evidence](storage-optimization-review.md).
+
+| Risk | Severity | Status | Controls and remaining limits |
+| --- | --- | --- | --- |
+| Wrong-path or raced cleanup (CWE-22/CWE-367) | High | Mitigated | Trusted scopes, component validation, no-follow descriptor walks, local-mount checks, inode/owner checks before and after exclusive staging; native Trash only. Concurrent edits by another process under the same user remain possible; close related apps. |
+| Mistaking valuable data for stale app data | High | Mitigated | No preselection; eight buckets; only complete supported cache/possible-leftover candidates; complete fresh inventory, conservative vendor matching, running-app checks, review and separate confirmation. Missing-app detection is heuristic, never proof of disposability. |
+| Overwrite or loss during failed removal/undo | High | Mitigated | Exclusive renames, durable private staging, original-path record before moving, rollback without overwrite, targeted Trash restore and visible Recovery folder. No automatic permanent deletion. A user emptying Trash or deleting recovery data can prevent restoration. |
+| Local filename/path disclosure | Low | Mitigated | No scan history/log upload; reports in RAM, private recovery records with 0700/0600 permissions; Recording mode redacts details/actions. Processes running as the same user can access ordinary local files; records persist until manually removed. |
+| Malformed metadata or excessive scan work | Medium | Mitigated | Bounded app property lists, nonblocking file opens, regular-file verification, entry/depth/time budgets, cancellation and partial-result protection. Time limits are cooperative between OS calls; filesystem or parser delays can still extend them. |
+
+The installed follow-up passes 15 Storage Optimization, 29 telemetry and 144
+lifecycle assertions. Real folder browsing was also checked without selecting or
+removing user data; see the scoped review for signature/hash and permission limits.
+
+No real user caches or app data are removed during verification. Synthetic tests
+cannot prove the absence of every race or app-specific data dependency. Aster
+neither requests Full Disk Access nor bypasses macOS Trash privacy restrictions;
+it addresses only the specific item URL returned by its own Trash transaction.

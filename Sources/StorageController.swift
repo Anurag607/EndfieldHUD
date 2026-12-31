@@ -248,6 +248,10 @@ final class StorageScanCancellation {
 /// under `volumeSelectionKey`. While that disk is not mounted the startup disk
 /// is shown and the choice is kept, so it returns when the disk does.
 final class StorageController {
+    /// Diagnostic readers must never gain access to the production optimizer.
+    let isSynthetic: Bool
+    /// Session reports and undo receipts outlive individual HUD windows.
+    lazy var optimization = isSynthetic ? StorageOptimizationController.fixture() : StorageOptimizationController()
     typealias ScheduleTimer = (TimeInterval, @escaping () -> Void) -> StorageRefreshTimer
     private(set) var snapshot = StorageSnapshot(capacity: nil, isLoading: false, error: nil)
     private(set) var details = StorageDetailsSnapshot(categories: [], isLoading: false,
@@ -299,6 +303,7 @@ final class StorageController {
          volumeEvents: NotificationCenter? = nil) {
         precondition(Thread.isMainThread)
         let production = readCapacity == nil && readVolumes == nil
+        self.isSynthetic = !production
         self.clock = clock
         if let readCapacity { self.readCapacity = { _ in readCapacity() } }
         else { self.readCapacity = { Self.readStartupCapacity(date: clock(), language: $0) } }

@@ -9,6 +9,12 @@
 | `Sources/HUDWallpaperBackdrop.swift` | Bounded local wallpaper decode and Gaussian blur; native fallback |
 | `Sources/OfflineMapLocation.swift` | Approximate map origin from the OS time-zone table and region |
 | `Sources/HUDPeripheralInstruments.swift` | Passive screen-margin instruments using existing snapshots |
+| `Sources/StorageOptimizationModel.swift` | Scan scopes, category model, identities and cancellation |
+| `Sources/StorageOptimizationFileSystem.swift` | Local-only, descriptor-relative path checks and private recovery records |
+| `Sources/StorageOptimizationScanner.swift` | Bounded metadata scan, app inventory and conservative categorization |
+| `Sources/StorageOptimizationTrash.swift` | Rechecked eligibility, exclusive staging, native Trash and conflict-safe restore |
+| `Sources/StorageOptimizationController.swift` | One worker, explicit selection, running-app checks and in-memory session state |
+| `Sources/StorageOptimizationView.swift` | Storage subpages, category lists, item review and confirmation |
 | `Sources/Localization.swift` | English presentation and safe interpolation |
 | `windows/app/` | Windows host, module ownership and UI lifecycle |
 | `windows/modules/`, `windows/core/` | Local models, presentation and storage |
@@ -86,3 +92,29 @@ remaining native Windows/interactive validation limits.
 The [English-only follow-up](english-local-review.md) records the later portable
 build, nine focused CTest passes and the 52 failures in the broad inherited suite.
 Use that report for the current validation boundary.
+
+## Storage Optimization validation
+
+`make test` also runs `tools/verify_storage_optimization.swift` against owned,
+disposable fixtures under the kernel network-deny policy. It covers category and
+sparse/hard-link accounting, partial/incomplete scans, FIFO metadata, symlink and
+inode replacement, fresh app inventory, rollback, recovery permissions, restore
+and controller cancellation/selection. It does not scan or clean real user data.
+
+After `make test`, the optional
+`build/aster/verify-storage-optimization --native-trash` exercises native macOS
+Trash and targeted restore using only a disposable fixture. It neither enumerates
+nor empties the user's Trash. A failed native test can leave that dummy item in
+Trash or its owned temporary recovery folder; inspect before rerunning.
+
+After building, run the fixture-only graphical diagnostic:
+
+```sh
+build/aster/release/Aster.app/Contents/MacOS/Aster --ui-test --storage-optimization-smoke-test
+```
+
+This opens categories, selects a synthetic item, reviews confirmation and checks
+Recording mode privacy and clean exit. It never confirms a real removal. Quit any
+normal instance first. `--ui-test` uses isolated stores and synthetic identity;
+launch normally afterward to return to your actual profile. See
+[the storage review](storage-optimization-review.md) for verification evidence.

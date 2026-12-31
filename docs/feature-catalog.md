@@ -22,6 +22,7 @@ runtime behavior must be validated on Windows before distribution.
 | Work Mode | Timer settings | Local timers and Focus controls | Accessibility or configured system shortcuts |
 | Volume | Audio devices and selected apps | Local volume routing | Optional system audio capture; no recording or transmission |
 | Calendar | Manually entered events | Local event store, timer, stopwatch and reminders | Optional notifications; no cloud calendar sync |
+| Storage Optimization (macOS) | User-initiated local metadata scan and bounded installed-app inventory | Eight category buckets, recommendations, explicit selection/review, recoverable Trash and in-session restore; reports in RAM, private recovery records on disk | No automatic cleanup, permanent deletion, elevated access or outbound request; [scope and recovery](storage-and-activity.md) |
 | Battery and activity | OS battery, disk, process and activity counters | Local live display | OS information access; no telemetry upload |
 | Map | Bundled terrain, OS time-zone table/region (Mac), configured OS geographic region (Windows) and user pins | Offline map, approximate country default and local pin store | No tile server, geolocation service or location history |
 | Minigame | Bundled scripts and player input | Local game state | Embedded JavaScript engine; no web browser |

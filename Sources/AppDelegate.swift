@@ -131,6 +131,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppShortcutHUDVerification.run(overlay: overlay)
             return
         }
+        if args.contains("--ui-test") && args.contains("--storage-optimization-smoke-test") {
+            StorageOptimizationHUDVerification.run(overlay: overlay)
+            return
+        }
         if args.contains("--ui-test") && args.contains("--telemetry-smoke-test") {
             TelemetryHUDVerification.run(overlay: overlay)
             return

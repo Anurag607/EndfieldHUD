@@ -3,10 +3,6 @@
 namespace endfield::modules {
 std::string readerTranslation(const core::TranslationEntry& e, core::Language language) {
     switch (language) {
-    case core::Language::simplifiedChinese: return std::string(e.simplifiedChinese);
-    case core::Language::traditionalChinese: return std::string(e.traditionalChinese);
-    case core::Language::japanese: return std::string(e.japanese);
-    case core::Language::korean: return std::string(e.korean);
     default: return std::string(e.english);
     }
 }

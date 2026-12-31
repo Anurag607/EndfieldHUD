@@ -96,8 +96,8 @@ void layoutRules() {
 void artworkOracle(const Json& data, const m::AppShortcutArtwork& art, const char* root) {
     const auto& presets = data["presets"].array();
     check(presets.size() == art.presets().size(), "One packaged preset per AppShortcutIcon case");
-    static constexpr std::array<std::pair<Language, std::string_view>, 5> languages{{{Language::english, "en"}, {Language::simplifiedChinese, "zh-Hans"},
-        {Language::traditionalChinese, "zh-Hant"}, {Language::japanese, "ja"}, {Language::korean, "ko"}}};
+    static constexpr std::array<std::pair<Language, std::string_view>, 5> languages{{{Language::english, "en"}, {Language::english, "zh-Hans"},
+        {Language::english, "zh-Hant"}, {Language::english, "ja"}, {Language::english, "ko"}}};
     for (std::size_t i = 0; i < presets.size(); ++i) {
         const auto& mac = presets[i]; const auto& ours = art.presets()[i];
         check(mac["id"].string() == ours.id && mac["file"].string() == ours.file && unsigned(mac["size"].array()[0].integer()) == ours.width &&
@@ -548,7 +548,7 @@ void canvasOracle(Oracle& o, const m::AppShortcutArtwork& art) {
     w.context.overlay().dismissConfirm();
     w.appearance(Language::english, true); w.show(canvas); o.scene("list", canvas, w, "en", true);
     w.appearance(Language::english); w.show(canvas);
-    w.appearance(Language::simplifiedChinese); canvas.setActive(false, w.now); w.show(canvas); o.scene("list", canvas, w, "zh-Hans");
+    w.appearance(Language::english); canvas.setActive(false, w.now); w.show(canvas); o.scene("list", canvas, w, "zh-Hans");
     w.appearance(Language::english); canvas.setActive(false, w.now); w.show(canvas);
     canvas.reload(o.file("long", owner)); o.scene("long", canvas, w);
     const std::array foxtrot{std::string("C:\\Applications\\Foxtrot.exe")};

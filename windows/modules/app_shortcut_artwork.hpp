@@ -73,7 +73,7 @@ std::optional<std::array<double, 3>> shortcutTileColor(unsigned width, unsigned 
 
 // resources/app-shortcut/artwork.json (version 2).
 struct ShortcutPresetArtwork {
-    std::string id, english, simplifiedChinese; // AppShortcutIcon raw value and title pair
+    std::string id, english, alternate; // AppShortcutIcon raw value and title pair
     std::string file, sha256;                   // presets/<id>.png under the asset root
     unsigned width{}, height{};                 // the trimmed raster's pixels
     core::Rect frame;                           // its frame in the 40 x 40 tile (placedImage in (5, 5, 30, 30))

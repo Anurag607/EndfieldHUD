@@ -129,10 +129,9 @@ final class WorldMapStore {
                 // custom zooms and pins survive the offline region default.
                 let legacyCenter = abs(viewport.centerX - (114.0579 + 180) / 360) < 0.00000001
                     && abs(viewport.centerY - (90 - 22.5431) / 180) < 0.00000001
-                let oldDefault = legacyCenter && (
-                    (archive.version == 2 && viewport.zoom == 24)
-                    || (archive.version == 3 && viewport.zoom == 72)
-                    || (archive.version == 4 && viewport.zoom == 3))
+                // Older exporters also wrote the starter at 24x/72x into
+                // version-4 archives. Zoom is not evidence of a custom origin.
+                let oldDefault = legacyCenter
                 if archive.version < 4 || oldDefault {
                     let next = archive.version == 1 || oldDefault ? WorldMapViewport() : viewport
                     try commit(pins: pins, viewport: next)

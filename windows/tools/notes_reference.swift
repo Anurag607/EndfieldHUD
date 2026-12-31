@@ -4,7 +4,7 @@ import QuartzCore
 // Actual-source oracle of the redesigned Notes centre (Mac 1.3.0 Sources/NotesCanvas.swift with its real
 // NotesCentreStore and NotesFormatBar over synthetic documents). The unchanged Mac canvas is built in scripted
 // states (an empty TODO list, three tasks with a checked one and an orange dot, the task menu, Hide, the TEXT note
-// with its format bar, the storage notice, Recording mode; English, Simplified Chinese, Light) and exported as its
+// with its format bar, the storage notice, Recording mode; English, Simplified legacy UI, Light) and exported as its
 // model layer tree with the design recorder (tools/hud_design_reference_support.swift), its page controls and
 // accessibility items, and the scenario's INPUT (the centre.json bytes the canvas read), so the Windows suite
 // rebuilds the same state. Also exported: the format bar's statics (sizes, swatches, the demo families).
@@ -73,7 +73,7 @@ private let env = HUDDesignEnvironment(renderScale: 2, reduceMotion: { reduce })
         }
         try scene("todoEmpty") { _ in }
         try scene("todo", three)
-        try scene("todo", language: .simplifiedChinese, three)
+        try scene("todo", language: .english, three)
         try scene("todo", light: true, three)
         try scene("taskMenu", three) { $0.openTaskMenuForTesting(ids[1]) }
         try scene("folded") { d in three(&d); d.isFolded = true }

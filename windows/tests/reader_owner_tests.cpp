@@ -71,7 +71,7 @@ void relinkLedger(const gpu::LayerFontResources&sc){
     check(!fs::exists(plain.root/"Migration"),"Without a Mac import the Reader creates no relink ledger");
 }
 }
-int main(int argc,char**argv){const auto hr=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);try{check(SUCCEEDED(hr)&&argc==2,"Pass existing bundled font directory to isolated Reader owner fixture");gpu::LayerFontResources sc,kr;{gpu::LayerRasterizer raster(fs::path(std::u8string(reinterpret_cast<const char8_t*>(argv[1]))));sc=raster.retainedFontResources();raster.setDefaultFontLanguage(gpu::LayerFontLanguage::korean);kr=raster.retainedFontResources();}run(sc,kr);relinkLedger(sc);CoUninitialize();std::cout<<"PASS "<<checks<<" Reader owner checks\n";return 0;}catch(const std::exception&e){if(SUCCEEDED(hr))CoUninitialize();std::cerr<<"FAIL after "<<checks<<": "<<e.what()<<'\n';return 1;}}
+int main(int argc,char**argv){const auto hr=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);try{check(SUCCEEDED(hr)&&argc==2,"Pass existing bundled font directory to isolated Reader owner fixture");gpu::LayerFontResources sc,kr;{gpu::LayerRasterizer raster(fs::path(std::u8string(reinterpret_cast<const char8_t*>(argv[1]))));sc=raster.retainedFontResources();raster.setDefaultFontLanguage(gpu::LayerFontLanguage::hangul);kr=raster.retainedFontResources();}run(sc,kr);relinkLedger(sc);CoUninitialize();std::cout<<"PASS "<<checks<<" Reader owner checks\n";return 0;}catch(const std::exception&e){if(SUCCEEDED(hr))CoUninitialize();std::cerr<<"FAIL after "<<checks<<": "<<e.what()<<'\n';return 1;}}
 #else
 int main(){return 0;}
 #endif

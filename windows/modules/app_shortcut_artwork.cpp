@@ -72,8 +72,8 @@ AppShortcutArtwork::AppShortcutArtwork(const Json& j) {
         ShortcutPresetArtwork p;
         need(row["id"].isString() && row["id"].string() == presetOrder[n], "presets in AppShortcutIcon.allCases order");
         p.id = row["id"].string();
-        need(row["english"].isString() && row["simplifiedChinese"].isString() && !row["english"].string().empty(), "title pairs");
-        p.english = row["english"].string(); p.simplifiedChinese = row["simplifiedChinese"].string();
+        need(row["english"].isString() && row["alternate"].isString() && !row["english"].string().empty(), "title pairs");
+        p.english = row["english"].string(); p.alternate = row["alternate"].string();
         need(row["file"].isString() && row["file"].string() == "presets/" + p.id + ".png" && files.insert(row["file"].string()).second, "one presets/<id>.png file");
         p.file = row["file"].string();
         need(row["sha256"].isString() && hex64(row["sha256"].string()), "a lowercase SHA-256");
@@ -97,6 +97,6 @@ const ShortcutPresetArtwork* AppShortcutArtwork::preset(std::string_view id) con
 }
 std::string AppShortcutArtwork::title(std::string_view id, core::Language language) const {
     const auto* p = preset(id);
-    return p ? core::localized(p->english, p->simplifiedChinese, language) : std::string(id);
+    return p ? core::localized(p->english, p->alternate, language) : std::string(id);
 }
 } // namespace endfield::modules

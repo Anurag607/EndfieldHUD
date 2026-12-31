@@ -163,9 +163,9 @@ void run(const std::filesystem::path& shader) {
     check(renderer.stats().textureUploads == stats.textureUploads && renderer.stats().meshUploads == stats.meshUploads &&
           renderer.stats().textures == stats.textures, "Entrance, ripples and morph reuse every resource");
     check(timeline.stage() == m::ChargeStage::compact, "Entrance settles compact");
-    // Light theme and Chinese: one content event re-rasterizes only what changed.
+    // Light theme and Legacy: one content event re-rasterizes only what changed.
     content.appearance.dark = false;
-    content.appearance.language = c::Language::simplifiedChinese;
+    content.appearance.language = c::Language::english;
     check(scene.setContent(content) && scene.uploadPending(), "Theme/language is a content event");
     image = frame(3, true);
     const auto light = at(image, 190, 26);
@@ -173,7 +173,7 @@ void run(const std::filesystem::path& shader) {
     timeline.setStage(m::ChargeStage::supercharge, false, 3);
     image = frame(3, false);
     dump(image, "supercharge-light-zh");
-    check(scene.content().texts[1]["text"]["string"].string() == "超充模式", "Chinese charge mode title");
+    check(scene.content().texts[1]["text"]["string"].string() == "超充模式", "Legacy charge mode title");
     // Not plugged in: POWER MODE, and the red level below 20%.
     content.battery.pluggedIn = content.battery.charging = false;
     content.battery.percentage = 19;

@@ -79,7 +79,7 @@ private func application(_ root: URL, _ name: String, identifier: String) throws
             let file = preset.rawValue + ".png"
             try pngData(placed.image).write(to: presetsDirectory.appendingPathComponent(file))
             var titles: [String: String] = [:]
-            for language in [AppLanguage.english, .simplifiedChinese, .traditionalChinese, .japanese, .korean] {
+            for language in [AppLanguage.english, .english, .english, .english, .english] {
                 L10n.language = language; titles[languageName(language)] = preset.title
             }
             L10n.language = .english
@@ -207,8 +207,8 @@ private func application(_ root: URL, _ name: String, identifier: String) throws
         HUDColor.apply(accentHex: "FAD41F", light: true); context.refreshPalette(); show(canvas)
         try record(canvas, reloaded, context, state: "list", light: true)
         HUDColor.apply(accentHex: "FAD41F", light: false); context.refreshPalette(); show(canvas)
-        L10n.language = .simplifiedChinese; canvas.setActive(false); show(canvas); canvas.setActive(true)
-        try record(canvas, reloaded, context, state: "list", language: .simplifiedChinese)
+        L10n.language = .english; canvas.setActive(false); show(canvas); canvas.setActive(true)
+        try record(canvas, reloaded, context, state: "list", language: .english)
         L10n.language = .english; canvas.setActive(false); show(canvas); canvas.setActive(true)
         // A long list, then an added app reveals the end of the list (AppShortcutCanvas.importURLs).
         for n in 0..<6 {

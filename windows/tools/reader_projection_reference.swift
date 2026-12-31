@@ -8,7 +8,7 @@ import QuartzCore
 // bookmark was made so it is MISSING) is written as library.json into a temporary CFFIXED_USER_HOME with fixed book UUIDs
 // and read by an unchanged ReaderStore; the canvas is built by the unchanged Mac code in scripted states (empty library,
 // Open / Library / Reading / Marks, the book menu, remove confirmation and a right-click's book menu, the column and paged reading, the settings
-// pop-over, bookmarks, the PDF, dark / Light, English / Simplified Chinese) and exported as its model layer tree with the
+// pop-over, bookmarks, the PDF, dark / Light, English / Simplified legacy UI) and exported as its model layer tree with the
 // design recorder (tools/hud_design_reference_support.swift), its controls, accessibility items, the toast / confirm it
 // raised, its page layers and the scenario's INPUT (the books, the missing set, every page the controller rendered, the
 // bookmark ids), so the Windows suite (tests/reader_projection_canvas_tests.cpp) rebuilds the same state over its own
@@ -184,9 +184,9 @@ private func makePDF(_ url: URL, pages: Int) {
             try capture(canvas, context, controller, library: "empty", state: "reading")
             canvas.page.tabs!.tabs[3].activate()
             try capture(canvas, context, controller, library: "empty", state: "marks")
-            L10n.language = .simplifiedChinese; canvas.setActive(false); show(); canvas.setActive(true); settle()
+            L10n.language = .english; canvas.setActive(false); show(); canvas.setActive(true); settle()
             canvas.page.tabs!.tabs[0].activate()
-            try capture(canvas, context, controller, library: "empty", state: "openShelf", language: .simplifiedChinese)
+            try capture(canvas, context, controller, library: "empty", state: "openShelf", language: .english)
             L10n.language = .english
             canvas.setActive(false)
             shelfShown = []
@@ -258,16 +258,16 @@ private func makePDF(_ url: URL, pages: Int) {
             spin { controller.current != nil && controller.book?.id == bookID(2) && canvas.page.controls.contains { $0.id == "bookmark" } }
             settle()
             try capture(canvas, context, controller, library: "books", state: "readingPdf")
-            L10n.language = .simplifiedChinese; canvas.setActive(false); show(); canvas.setActive(true)
+            L10n.language = .english; canvas.setActive(false); show(); canvas.setActive(true)
             spin { controller.current != nil && canvas.page.controls.contains { $0.id == "bookmark" } }
             settle()
-            try capture(canvas, context, controller, library: "books", state: "readingPdf", language: .simplifiedChinese)
+            try capture(canvas, context, controller, library: "books", state: "readingPdf", language: .english)
             canvas.page.tabs!.tabs[1].activate()
             // The reading flag's write lands before the next tab change: ReaderController.setReading compares with the
             // last CONFIRMED snapshot, so a switch back while the write is in flight is dropped (a Mac race; Windows
             // compares with the pending intent).
             settle()
-            try capture(canvas, context, controller, library: "books", state: "librarySelected", language: .simplifiedChinese)
+            try capture(canvas, context, controller, library: "books", state: "librarySelected", language: .english)
             L10n.language = .english; canvas.setActive(false); show(); canvas.setActive(true)
             spin { canvas.missing == [bookID(3)] }
             themed(true); context.refreshPalette(); show()
@@ -368,8 +368,8 @@ private func makePDF(_ url: URL, pages: Int) {
             control(canvas, "open").activate()
             try capture("open")
             context.overlay.reset()
-            L10n.language = .simplifiedChinese; canvas.setActive(false); show(); canvas.setActive(true)
-            try capture("custom", language: .simplifiedChinese)
+            L10n.language = .english; canvas.setActive(false); show(); canvas.setActive(true)
+            try capture("custom", language: .english)
             L10n.language = .english; canvas.setActive(false); show(); canvas.setActive(true)
             themed(true); context.refreshPalette(); show()
             try capture("custom", light: true)

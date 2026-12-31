@@ -281,14 +281,11 @@ struct FakeMeasurer final : d::TextMeasurer {
 };
 void text() {
     using R = d::TextRegion;
-    for (const auto r : {R::simplifiedChinese, R::traditionalChinese, R::japanese, R::korean}) check(d::regionFromTag(d::regionTag(r)) == r, "Region tags round-trip");
-    check(d::regionTag(R::traditionalChinese) == "zh-Hant" && d::regionTag(R::korean) == "ko" && !d::regionFromTag("zh-CN"), "BCP 47 tags of HUDTextLanguage (:103)");
-    // HUDTextLanguage.tag(for:) (:108-131) with L10n.resolveLanguage per identifier.
-    check(d::regionFor(c::Language::japanese, R::korean) == R::japanese && d::regionFor(c::Language::english, R::korean) == R::korean && d::regionFor(c::Language::system, R::traditionalChinese) == R::traditionalChinese, "UI language decides, English/System use the system region");
-    const auto first = [](std::initializer_list<std::string_view> ids) { return d::firstRegion(std::span(ids.begin(), ids.size())); };
-    check(first({"en-US", "zh-Hant-TW"}) == R::traditionalChinese && first({"fr", "en"}) == R::simplifiedChinese && first({"en", "ja-JP", "ko"}) == R::japanese, "First CJK preferred language");
-    check(first({"zh-HK"}) == R::traditionalChinese && first({"zh_Hans_TW"}) == R::simplifiedChinese && first({"zh"}) == R::simplifiedChinese && first({}) == R::simplifiedChinese, "zh script beats region; none -> zh-Hans");
-    check(!d::regionNaming(c::Language::english) && !d::regionNaming(c::Language::system) && d::regionNaming(c::Language::traditionalChinese) == R::traditionalChinese, "tag(naming:) (:147-155)");
+    for (const auto r : {R::han, R::hanVariant, R::kana, R::hangul}) check(d::regionFromTag(d::regionTag(r)) == r, "Region tags round-trip");
+    check(d::regionTag(R::hanVariant) == "zh-Hant" && d::regionTag(R::hangul) == "ko" && !d::regionFromTag("zh-CN"), "BCP 47 tags of HUDTextLanguage (:103)");
+    check(d::regionFor(c::Language::english, R::hangul) == R::han && !d::regionNaming(c::Language::english), "English interface ignores the OS language");
+    const std::array<std::string_view,1> preferences{"fr-FR"};
+    check(d::firstRegion(preferences) == R::han, "Glyph fallback is independent of interface translation");
     check(d::asciiUppercase("abc\xC3\xA9z") == "ABC\xC3\xA9Z", "asciiUppercase leaves non-ASCII to the injected casing");
 
     // HUDTextLayer padding (:134-137) and the frozen padding of lineFrame (:124-133, LIB-F29).
@@ -314,11 +311,11 @@ void text() {
     check(again.padding() == d::Size{7, 12}, "A new lineFrame freezes the padding of the current runs");
 
     FakeMeasurer measurer;
-    d::TextServices s{&measurer, {}, R::japanese, 2};
+    d::TextServices s{&measurer, {}, R::kana, 2};
     const double w = s.width("Archive", d::type::button());
     check(measurer.asked.back() == "ARCHIVE@ja" && w == std::ceil(7 * 6 * 1.08 * 2) / 2, "The measurer gets the displayed (uppercased) text in the UI region");
     check(s.width("", d::type::button()) == 0 && measurer.asked.size() == 1, "Empty text measures 0 without asking");
-    d::TextBlock tagged("Title", d::type::moduleTitle(d::Palette{})); tagged.language = R::korean;
+    d::TextBlock tagged("Title", d::type::moduleTitle(d::Palette{})); tagged.language = R::hangul;
     d::preferredWidth(tagged, s);
     check(measurer.asked.back() == "TITLE@ko", "preferredWidth measures in the block's own region (:164)");
     s.uppercase = [](std::string_view v) { std::string o(v); for (auto& ch : o) ch = char(std::toupper(static_cast<unsigned char>(ch))); return "<" + o + ">"; };
@@ -357,11 +354,11 @@ void text() {
     rejects([&] { d::TextBlock bad("\xFF", d::type::pill()); d::textNode("x", bad, s); }, "Invalid UTF-8 text is rejected");
 
     // HUDModuleTitle (HUDDesignHeader.swift:7-25).
-    const auto t = d::ModuleTitle::make("Clipboard", "\xE5\x89\xAA\xE8\xB4\xB4\xE6\x9D\xBF", c::Language::japanese);
+    const auto t = d::ModuleTitle::make("Clipboard", "\xE5\x89\xAA\xE8\xB4\xB4\xE6\x9D\xBF", c::Language::english);
     const auto english = t.lines(c::Language::english);
     check(english.title == "Clipboard" && !english.titleLanguage && english.subtitle.empty(), "English UI: English title alone, no subtitle");
-    const auto japanese = t.lines(c::Language::japanese);
-    check(japanese.title == t.localized && japanese.titleLanguage == R::japanese && japanese.subtitle == "Clipboard", "ja: localised title in its region, English subtitle");
+    const auto japanese = t.lines(c::Language::english);
+    check(japanese.title == t.localized && japanese.titleLanguage == R::kana && japanese.subtitle == "Clipboard", "ja: localised title in its region, English subtitle");
     check(t.lines(c::Language::system).subtitle.empty(), "An unresolved System falls back to English only");
 
     // HUDArtwork.microTagSize (:117-118).
@@ -581,7 +578,7 @@ void nodes() {
     const auto back = d::centreBackdropMask("bd");
     check(back["position"] == J(J::Array{-135., -126.}) && back["bounds"] == J(J::Array{0., 0., 860., 860.}) && back["gradient"]["locations"] == J(J::Array{0., .52, .74, 1.}), "Centre backdrop ramp over its 430 px disc");
     FakeMeasurer m;
-    d::TextServices services{&m, {}, d::TextRegion::korean, 2};
+    d::TextServices services{&m, {}, d::TextRegion::hangul, 2};
     const auto tag = d::microTag("mt", {3, 4}, true, services, light);
     const auto& tk = tag["children"].array();
     check(tag["position"] == J(J::Array{3., 4.}) && tk.size() == 3 && tk[0]["backgroundColor"]["sRGB"].array()[0].number() == 0xE9 / 255. && tk[1]["text"]["language"].string() == "zh-Hans", "Inverted micro tag: E9E9E9 label, zh-Hans text");

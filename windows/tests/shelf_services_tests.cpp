@@ -190,17 +190,17 @@ void text() {
     using T = mod::ShelfText; using L = core::Language;
     const auto error = [](data::StoreErrorCode code, const char* what, Failure failure, L language) { return tools::shelfErrorText(data::StoreError(code, what), failure, language); };
     check(error(data::StoreErrorCode::unavailable, "Item is no longer on the shelf", Failure::action, L::english) == "This item is no longer on the shelf", "Missing items use the source text");
-    check(error(data::StoreErrorCode::unavailable, "Original shelf item is unavailable; a different item occupies its former location", Failure::action, L::simplifiedChinese) == "原始项目不可用，其他项目已占用了原来的位置",
+    check(error(data::StoreErrorCode::unavailable, "Original shelf item is unavailable; a different item occupies its former location", Failure::action, L::english) == "原始项目不可用，其他项目已占用了原来的位置",
           "A replaced original uses the source text");
     check(error(data::StoreErrorCode::unavailable, "Cannot acquire shelf file metadata (Windows error 5)", Failure::importing, L::english) == "Choose a file or folder that is available on this PC", "Import failures ask for an available item");
     check(error(data::StoreErrorCode::unavailable, "Cannot acquire shelf file metadata (Windows error 2)", Failure::action, L::english) == "This item is unavailable: the original may have been deleted, or it is not accessible",
           "Action failures explain the missing original");
-    check(error(data::StoreErrorCode::changedOnDisk, "Saved data changed in another instance", Failure::changing, L::japanese) == mod::shelfText(T::changedOnDisk, L::japanese), "External changes use the Windows wording");
-    check(error(data::StoreErrorCode::tooLarge, "Shelf metadata exceeds the explicit archive byte bound", Failure::importing, L::korean) == mod::shelfText(T::tooManyReferences, L::korean), "An oversized archive is explained");
+    check(error(data::StoreErrorCode::changedOnDisk, "Saved data changed in another instance", Failure::changing, L::english) == mod::shelfText(T::changedOnDisk, L::english), "External changes use the Windows wording");
+    check(error(data::StoreErrorCode::tooLarge, "Shelf metadata exceeds the explicit archive byte bound", Failure::importing, L::english) == mod::shelfText(T::tooManyReferences, L::english), "An oversized archive is explained");
     check(tools::shelfErrorText(std::runtime_error("disk full"), Failure::changing, L::english) == "The file shelf could not be saved or opened: disk full", "Other persistence failures keep the source prefix");
     check(tools::shelfKnownMessage("Drop source did not provide filesystem paths", L::english) == std::optional<std::string>(""), "A clipboard without files stays silent, as on the Mac");
     check(!tools::shelfKnownMessage("Unable to show the file in File Explorer", L::english), "Host messages pass through unchanged");
-    check(mod::shelfText(T::revealFailed, L::simplifiedChinese) == "无法在文件资源管理器中显示文件", "Reveal failures name File Explorer");
+    check(mod::shelfText(T::revealFailed, L::english) == "无法在文件资源管理器中显示文件", "Reveal failures name File Explorer");
 }
 
 // Imports, drops, stale paths, the properties reads, the UIA tree, Open /

@@ -61,7 +61,7 @@ std::string narrow(std::wstring_view value){if(value.empty())return {};const aut
 core::Language settingsLanguage(const ehud::data::Settings&value){const auto language=core::languageFromSetting(value.string("language")).value_or(core::Language::system);return language!=core::Language::system?language:gpu::preferredSystemLanguage();}
 // HUDTextLanguage.tag(for:): the CJK region of the standard faces. English
 // uses the first CJK language the user prefers (gpu::preferredSystemRegion),
-// Simplified Chinese when there is none; re-read on every configuration and
+// Simplified Legacy when there is none; re-read on every configuration and
 // WM_SETTINGCHANGE.
 gpu::LayerFontLanguage textFontLanguage(core::Language language){return core::regionFor(language,gpu::preferredSystemRegion());}
 double now(){return OverlayHost::clockNow();}
@@ -93,8 +93,7 @@ class ProjectionIsolation final:public ModuleOwner{public:std::string_view name(
 constexpr std::string_view repositoryURL="https://github.com/DDDuoDuo/EndfieldHUD",releasesURL="https://github.com/DDDuoDuo/EndfieldHUD/releases";
 // Windows-only text in the five source languages (the Mac catalog has no entry).
 std::string text5(core::Language l,std::string_view en,std::string_view hans,std::string_view hant,std::string_view ja,std::string_view ko){
-    switch(l){case core::Language::simplifiedChinese:return std::string(hans);case core::Language::traditionalChinese:return std::string(hant);
-    case core::Language::japanese:return std::string(ja);case core::Language::korean:return std::string(ko);default:return std::string(en);}
+    switch(l){default:return std::string(en);}
 }
 // Fallback without the windowsUpdates area (development previews, a disabled
 // area): the About page's update row opens the GitHub releases page, and

@@ -29,7 +29,7 @@ d::TextStyle style(double size, d::FontWeight weight = d::FontWeight::regular, d
     d::TextStyle s; s.size = size; s.weight = weight; s.tracking = tracking; s.uppercase = uppercase; s.lineHeight = 1.2; s.color = d::white(1);
     return s;
 }
-double width(NativeDesignTextMeasurer& m, std::string text, const d::TextStyle& s, d::TextRegion r = d::TextRegion::simplifiedChinese) {
+double width(NativeDesignTextMeasurer& m, std::string text, const d::TextStyle& s, d::TextRegion r = d::TextRegion::han) {
     const d::TextRun run{std::move(text), s};
     return m.width(std::span<const d::TextRun>(&run, 1), r);
 }
@@ -56,7 +56,7 @@ void oracle(NativeDesignTextMeasurer& m, const Json& node, std::size_t& compared
         }
         const auto region = record["resolvedLanguage"].isString() ? d::regionFromTag(record["resolvedLanguage"].string()) : std::nullopt;
         if (!runs.empty()) {
-            const auto measured = m.width(runs, region.value_or(d::TextRegion::simplifiedChinese));
+            const auto measured = m.width(runs, region.value_or(d::TextRegion::han));
             const auto expected = record["preferredWidth"].number();
             worst = std::max(worst, std::abs(measured - expected) / std::max(1., expected));
             ++compared;
@@ -88,19 +88,19 @@ void run(const std::filesystem::path& fixture) {
     const auto plain = width(m, "ABCD", style(20)), tracked = width(m, "ABCD", style(20, d::FontWeight::regular, .1));
     check(std::abs((tracked - plain) - 4 * 2.) <= 1, "Tracking adds size x em after every character, the trailing one included");
     // CJK and regions.
-    check(width(m, "剪贴板缓存", style(13), d::TextRegion::simplifiedChinese) > 0 && width(m, "クリップボード", style(13), d::TextRegion::japanese) > 0, "CJK text measures in its region's face");
+    check(width(m, "剪贴板缓存", style(13), d::TextRegion::han) > 0 && width(m, "クリップボード", style(13), d::TextRegion::kana) > 0, "CJK text measures in its region's face");
     // The cache: equal requests hit; a font event flushes.
     const auto before = m.stats();
     (void)width(m, "Clipboard", style(13));
     check(m.stats().cacheHits == before.cacheHits + 1 && m.stats().measurements == before.measurements, "Equal requests come from the cache");
     // HUDText.metrics: the CSS line box with the primary face's strut.
-    const auto lines = m.metrics(style(15.5, d::FontWeight::medium), d::TextRegion::simplifiedChinese);
+    const auto lines = m.metrics(style(15.5, d::FontWeight::medium), d::TextRegion::han);
     check(lines.height == 15.5 * 1.2 && lines.ascent > 0 && lines.descent > 0 && lines.ascent + lines.descent < lines.height * 1.2, "Line metrics are the strut of the primary face");
-    const auto scaled = m.metrics(style(15.5, d::FontWeight::medium), d::TextRegion::simplifiedChinese, 2);
+    const auto scaled = m.metrics(style(15.5, d::FontWeight::medium), d::TextRegion::han, 2);
     check(std::abs(scaled.ascent - 2 * lines.ascent) < .01 && scaled.height == 2 * lines.height, "Metrics scale with the render scale");
-    const auto korean = m.metrics(style(15.5, d::FontWeight::medium), d::TextRegion::korean);
+    const auto korean = m.metrics(style(15.5, d::FontWeight::medium), d::TextRegion::hangul);
     check(korean.ascent == lines.ascent && korean.descent == lines.descent, "A CJK fallback never changes the strut");
-    check(raster.setDefaultFontLanguage(raster.fontLanguage() == LayerFontLanguage::korean ? LayerFontLanguage::simplifiedChinese : LayerFontLanguage::korean), "A font event");
+    check(raster.setDefaultFontLanguage(raster.fontLanguage() == LayerFontLanguage::hangul ? LayerFontLanguage::han : LayerFontLanguage::hangul), "A font event");
     (void)width(m, "Clipboard", style(13));
     check(m.stats().flushes == 1 && m.stats().entries == 1, "A font revision flushes the cache");
     check(raster.stats().entries == 0, "Measuring creates no raster entry");
@@ -114,7 +114,7 @@ void run(const std::filesystem::path& fixture) {
     check(characters.count(longText) == 40001 && characters.prefix(longText, 40000) == std::string(40000, 'x') && characters.dropFirst(longText, 40000) == "e\u0301",
         "Long text (beyond Profile's 32 KiB payload) keeps grapheme semantics");
     const auto region = preferredSystemRegion();
-    check(region == d::TextRegion::simplifiedChinese || region == d::TextRegion::traditionalChinese || region == d::TextRegion::japanese || region == d::TextRegion::korean, "A CJK region always");
+    check(region == d::TextRegion::han || region == d::TextRegion::hanVariant || region == d::TextRegion::kana || region == d::TextRegion::hangul, "A CJK region always");
     // The Mac oracle, when present.
     if (std::filesystem::exists(fixture)) {
         std::ifstream in(fixture, std::ios::binary);

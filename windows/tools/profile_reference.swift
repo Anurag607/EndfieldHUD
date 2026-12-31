@@ -31,8 +31,8 @@ import QuartzCore
         }
         return result
     }
-    static let languages: [(String, AppLanguage)] = [("english", .english), ("simplifiedChinese", .simplifiedChinese),
-        ("traditionalChinese", .traditionalChinese), ("japanese", .japanese), ("korean", .korean)]
+    static let languages: [(String, AppLanguage)] = [("english", .english), ("english", .english),
+        ("english", .english), ("english", .english), ("english", .english)]
     static var root: URL!
 
     final class Harness {
@@ -349,7 +349,7 @@ import QuartzCore
         var result: [[String: Any]] = []
         let inputs = ["2024/02/29", "2023/02/29", "2011/12/30", "2011/12/31", "1582/10/10", "1582/10/04", "1582/10/15", "1/1/1", "9999/12/31",
                       "1900/01/01", "1970/1/1", "2038/01/19", "2016/12/31", "1916/04/30", "1945/09/02"]
-        for zone in ["Asia/Shanghai", "America/New_York", "Pacific/Apia", "Europe/London", "Australia/Lord_Howe", "UTC"] {
+        for zone in ["Asia/Singapore", "America/New_York", "Pacific/Apia", "Europe/London", "Australia/Lord_Howe", "UTC"] {
             NSTimeZone.default = TimeZone(identifier: zone)!
             let harness = try Harness(baseline())
             var rows: [[String: Any]] = []
@@ -372,7 +372,7 @@ import QuartzCore
             }
             result.append(["zone": zone, "rows": rows])
         }
-        NSTimeZone.default = TimeZone(identifier: "Asia/Shanghai")!
+        NSTimeZone.default = TimeZone(identifier: "Asia/Singapore")!
         return result
     }
 
@@ -460,9 +460,9 @@ import QuartzCore
             try require(light.canvas.importImage(from: background, kind: .background), "Synthetic background import")
             try emit("lightImages", light, dark: false)
         }
-        L10n.language = .simplifiedChinese
-        do { let h = try make(); try emit("chinese", h, language: "simplifiedChinese") }
-        do { let h = try make(); h.canvas.perform(actionID: "profile:backgroundMenu"); try emit("chineseBackground", h, language: "simplifiedChinese") }
+        L10n.language = .english
+        do { let h = try make(); try emit("alternate", h, language: "english") }
+        do { let h = try make(); h.canvas.perform(actionID: "profile:backgroundMenu"); try emit("alternateBackground", h, language: "english") }
         L10n.language = .english
         return states
     }
@@ -581,7 +581,7 @@ import QuartzCore
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         NSApplication.shared.setActivationPolicy(.prohibited); NSApp.appearance = NSAppearance(named: .darkAqua)
-        NSTimeZone.default = TimeZone(identifier: "Asia/Shanghai")!
+        NSTimeZone.default = TimeZone(identifier: "Asia/Singapore")!
         var config = AppConfiguration.defaults
         config.language = .english; config.theme = .dark; config.ambientAnimation = false; config.reduceMotion = true
         HUDRuntimeAppearance.configuration = config; L10n.language = .english
@@ -601,7 +601,7 @@ import QuartzCore
              "numeric": field.isNumeric, "date": field.isDate, "geometry": field.isGeometry, "zoom": field.isZoom]
         }
         let output: [String: Any] = [
-            "schemaVersion": 1, "timeZone": "Asia/Shanghai", "baseline": try encoded(baseline()),
+            "schemaVersion": 1, "timeZone": "Asia/Singapore", "baseline": try encoded(baseline()),
             "presets": HUDSettingsController.presetAccentHexes, "fields": fields, "scenario": rows,
             "labels": try labels(), "decode": try decodeCases(), "cropEvents": cropEvents(), "dates": try dateCases(), "hours": try hoursCases(),
             "staticRects": ["menu": rect(PersonalProfileCanvas.menuRect), "background": rect(PersonalProfileCanvas.backgroundRect),

@@ -180,7 +180,7 @@ void lockModel(){Temporary t;const auto rules=endfield::native::nativeArchiveTex
     approve=true;state.recoverSelectedClassification(std::string("new password"),"restore access to a classified document",[&](auto f){outcome=f;});queue.drain();
     check(!outcome&&!state.isSelectedLocked()&&state.selectedClassification()==mod::ArchiveClassificationStatus::protectedByPassword&&repo->verify(e.id,"new password"),"Recovery with a new password unlocks this visit");
     // Categories: "+" creates Category N with the NEW badge; renames and badge clears persist in order.
-    const auto added=state.addCategory(id('A',1),20,endfield::core::Language::english);const auto zh=state.nextCategoryName(endfield::core::Language::simplifiedChinese);queue.drain();
+    const auto added=state.addCategory(id('A',1),20,endfield::core::Language::english);const auto zh=state.nextCategoryName(endfield::core::Language::english);queue.drain();
     check(added&&state.categories().front().name=="Category 1"&&state.categories().front().isNew&&repo->categories().front().isNew&&zh=="分类 2","The + action makes Category N with the NEW badge");
     check(state.renameCategory(*added,"全部").result==mod::ArchiveCategoryRenameResult::rejected&&state.renameCategory(*added,"Category 1").result==mod::ArchiveCategoryRenameResult::unchanged,"Rename validation in memory");
     check(state.renameCategory(*added,"Research").result==mod::ArchiveCategoryRenameResult::renamed&&state.categories().front().name=="Research"&&state.hasUnsavedChanges(),"A rename applies at once and is pending");

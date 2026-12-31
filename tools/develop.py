@@ -62,6 +62,11 @@ def macos(mode):
         run(command + ['-typecheck', '-whole-module-optimization'] + sources)
         return
     app = OUTPUT / mode / 'Aster.app'
+    # Recreate this managed output so removed resources cannot survive an update.
+    if app.is_symlink() or app.parent.is_symlink() or OUTPUT.is_symlink():
+        raise SystemExit('Refusing a symlinked build output.')
+    if app.exists():
+        shutil.rmtree(app)
     executable = app / 'Contents' / 'MacOS' / 'Aster'
     executable.parent.mkdir(parents=True, exist_ok=True)
     options = ['-O', '-whole-module-optimization'] if mode == 'release' else ['-Onone', '-g']
@@ -77,7 +82,7 @@ def macos(mode):
     with (app / 'Contents' / 'Info.plist').open('wb') as destination:
         plistlib.dump(info, destination, sort_keys=False)
     shutil.copy2(ROOT / 'LICENSE', resources / 'LICENSE.txt')
-    shutil.copy2(ROOT / 'CREDITS.md', resources / 'CREDITS.md')
+    shutil.copy2(ROOT / 'NOTICE.md', resources / 'NOTICE.md')
     stage_music_helper(app)
     # Local ad-hoc signature, never notarization, upload or installation.
     run(['codesign', '--force', '--sign', '-', '--entitlements',

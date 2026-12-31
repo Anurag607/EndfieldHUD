@@ -27,7 +27,7 @@ devops-ci-cd-containers, write-memory-safe-systems-code, logging and api-web-ser
 
 ## Verification record
 
-- Static source guard: passed across 966 runtime files.
+- Static source guard: passed across 927 runtime files in the follow-up.
 - Focused network-guard regression cases: passed.
 - macOS kernel policy: networking denied; ordinary local file access passed.
 - Local video metadata and bounded frame decoding: passed under that policy.
@@ -66,8 +66,9 @@ avatar loader, header recovery gauge and their isolated UI fixture have been
 deleted. No account service is instantiated or credential cache read at startup.
 The local profile has no sync locks. Saved credentials/caches are not erased.
 Windows no longer registers the account owner, exposes its tile, accepts its
-saved/CLI module route, or reads its hidden-header cache during startup; historical
-account libraries remain only as source/test material. Their native Windows
+saved/CLI module route, or reads its hidden-header cache during startup. Dedicated
+account libraries and fixtures are deleted. Shared Archive protections were extracted
+without changing owner-only file handling or DPAPI operations. Native Windows
 behavior has not been executed on this host.
 
 ## Current validation boundary
@@ -76,6 +77,11 @@ The installed Mac bundle passes strict signature/hash checks and the network-den
 probes. Graphical suites and the normal installed interface have been checked; see [review.md](review.md) for results and the intermittent clock-check observation.
 No current claim of complete runtime or cross-platform verification is made.
 
-Missing wallpaper files use an original vector-generated geometric image,
-blurred in memory with the same bounded pipeline. No directory search, cached
+Missing wallpaper files leave the live desktop visible through the native
+behind-window blur. No generated opaque wallpaper, directory search, cached
 lock-screen photo, replacement download or screen capture is used at runtime.
+If Reduce Transparency would make the native material opaque, it is hidden and
+the configured dimming remains; the system setting is never changed.
+
+See [the follow-up review](english-local-review.md) for current source-removal,
+map-migration, English-preference and portable-suite results.

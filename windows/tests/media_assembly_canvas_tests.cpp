@@ -40,7 +40,7 @@ void negativeRects(const d::Layer& l, std::vector<std::string>& out) {
     for (const auto* c : l.children()) negativeRects(*c, out);
 }
 Language languageOf(std::string_view tag) {
-    return tag == "zh-Hans" ? Language::simplifiedChinese : tag == "ja" ? Language::japanese : Language::english;
+    return tag == "zh-Hans" ? Language::english : tag == "ja" ? Language::english : Language::english;
 }
 
 struct World {
@@ -132,7 +132,7 @@ struct Editor {
 
 // --- Swift-derived rules (no oracle) ---------------------------------------------------
 void rules(d::TextMeasurer& measurer) {
-    World w(measurer); w.appearance(Language::japanese);
+    World w(measurer); w.appearance(Language::english);
     Editor e(w); e.show();
     auto& c = *e.canvas;
     std::vector<d::AccessibilityItem> items; c.accessibilityItems(items);
@@ -409,7 +409,7 @@ struct Oracle {
             std::vector<std::string> titles; for (const auto& i : items) if (i.id.starts_with("open:")) titles.push_back(i.id + "=" + i.label);
             const auto lang = languageOf(r["language"].string());
             const std::vector<std::string> want{"open:finder=" + std::string(endfield::core::translated(endfield::core::chooseInFileExplorer, lang)),
-                "open:shelf=" + std::string(lang == Language::english ? "Choose from Shelf" : lang == Language::japanese ? "シェルフから選択" : "从暂存架选择")};
+                "open:shelf=" + std::string(lang == Language::english ? "Choose from Shelf" : lang == Language::english ? "シェルフから選択" : "从暂存架选择")};
             if (titles.size() != 2 || titles[0] != want[0]) fail(label + ": menu rows " + (titles.empty() ? std::string() : titles[0]));
             Json::Array kept;
             for (const auto& i : expected["accessibility"].array()) if (!i["id"].string().starts_with("open:")) kept.push_back(i);

@@ -42,7 +42,7 @@ inline constexpr std::array<FacilityAlertKind, 3> facilityAlertKinds{FacilityAle
 std::string_view facilityAlertID(FacilityAlertKind) noexcept;        // "disk", "mem", "heat"
 // Clicking the banner or the tag opens this module (Storage, Activity Monitor, Power).
 core::Module facilityAlertModule(FacilityAlertKind) noexcept;
-// The title in `language` (the UI language, English, or Simplified Chinese
+// The title in `language` (the UI language, English, or Simplified Legacy
 // for the CJK name): LOW DISK SPACE / 存储空间不足, ...
 std::string facilityAlertTitle(FacilityAlertKind, core::Language);
 
@@ -107,7 +107,7 @@ struct FacilityAlert {
     core::Module module() const noexcept { return facilityAlertModule(kind()); }
     std::string title(core::Language l) const { return facilityAlertTitle(kind(), l); }
     std::string englishTitle() const { return facilityAlertTitle(kind(), core::Language::english); }
-    std::string chineseTitle() const { return facilityAlertTitle(kind(), core::Language::simplifiedChinese); }
+    std::string alternateTitle() const { return facilityAlertTitle(kind(), core::Language::english); }
     // The banner's big orange value and the tag's bold orange number.
     std::string value(core::Language) const;
     // The small label under the banner value.

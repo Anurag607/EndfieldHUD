@@ -44,7 +44,7 @@ void portable(const Json& times) {
     check(!n::eventLogTimestampSeconds(1e18) && !n::eventLogTimestampSeconds(-1e18), "Dates outside the Windows calendar range have no timestamp");
     // UTC and the fixed-offset zones need no daylight rules: every case,
     // including the 1970 and pre-2001 instants, follows from the seconds.
-    const std::map<std::string, std::int64_t> fixed{{"UTC", 0}, {"Asia/Shanghai", 8 * 3600}, {"Asia/Kolkata", 5 * 3600 + 1800}};
+    const std::map<std::string, std::int64_t> fixed{{"UTC", 0}, {"Asia/Singapore", 8 * 3600}, {"Asia/Kolkata", 5 * 3600 + 1800}};
     std::size_t compared{};
     for (const auto& item : times.array()) {
         const auto zone = fixed.find(item["zone"].string());
@@ -85,7 +85,7 @@ void windows(const Json& times) {
         check(bool(n::eventLogTimeInZone(reference, key)), "Windows time zone is installed: " + item["windowsZone"].string());
         const auto value = m::eventLogTime(reference, item["now"].number(), [&](double r) { return n::eventLogTimeInZone(r, key); });
         const auto& name = item["windowsZone"].string();
-        const bool fixedOffset = name == "UTC" || name == "China Standard Time" || name == "India Standard Time";
+        const bool fixedOffset = name == "UTC" || name == "Singapore Standard Time" || name == "India Standard Time";
         if (fixedOffset || (reference >= modernStart && reference < modernEnd)) {
             // Every DST switch of 2025...2027 (and the seconds around it) in
             // the nine zones, including 30- and 45-minute offsets.

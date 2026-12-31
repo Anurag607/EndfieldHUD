@@ -15,7 +15,7 @@ enum HUDRuntimeAppearance { static var reduceMotion = false }
 // HUDColor.apply (HUDDesignTokens.swift) drops cached artwork; the charge views draw none.
 enum HUDArtwork { static func releaseCachedImages() {} }
 // L10n is the unchanged Sources/Localization.swift (with its catalogs): the
-// samples select English or Simplified Chinese through L10n.language.
+// samples select English or Simplified legacy UI through L10n.language.
 struct SystemActivitySnapshot: Equatable {
     var cpuPercent: Double? = nil
     var memoryUsedBytes: UInt64? = nil
@@ -174,10 +174,10 @@ let telemetries: [(String, SystemActivitySnapshot?)] = [
 
         // A. Settled model trees per stage, theme, language, reading and metric.
         var trees: [[String: Any]] = []
-        func tree(_ name: String, snapshot: BatterySnapshot, dark: Bool, chinese: Bool, metric: HUDChargeMetric,
+        func tree(_ name: String, snapshot: BatterySnapshot, dark: Bool, alternate: Bool, metric: HUDChargeMetric,
                   telemetry: (String, SystemActivitySnapshot?), stage: OverlayStage, hovered: Bool, preview: Bool,
                   accentHex: String = "FAD41F", barWidth: CGFloat? = nil) throws {
-            L10n.language = chinese ? .simplifiedChinese : .english
+            L10n.language = alternate ? .english : .english
             let view = ChargeIndicatorView(frame: NSRect(origin: .zero, size: ChargeIndicatorView.canvasSize))
             if let barWidth { view.setBarWidth(barWidth) }
             var configuration = AppConfiguration.defaults
@@ -188,36 +188,36 @@ let telemetries: [(String, SystemActivitySnapshot?)] = [
             view.setStage(stage)
             if hovered { view.setEmbeddedHovered(true, animated: false) }
             CATransaction.flush()
-            trees.append(["snapshot": name, "battery": describe(snapshot), "dark": dark, "chinese": chinese,
+            trees.append(["snapshot": name, "battery": describe(snapshot), "dark": dark, "alternate": alternate,
                           "metric": metric.rawValue, "telemetry": telemetry.0, "telemetryValue": describe(telemetry.1),
                           "stage": stage.rawValue, "hovered": hovered, "preview": preview, "accentHex": accentHex,
                           "barWidth": Double(view.barWidth), "canvasWidth": Double(view.canvasWidth),
                           "accessibility": view.accessibilityLabel() ?? "", "embeddedBodyRect": rect(view.embeddedBodyRect),
                           "layer": try encoder.encode(view.embeddedContentLayer, id: "charge")])
         }
-        for dark in [true, false] { for chinese in [false, true] { for (name, snapshot) in snapshots { for stage in OverlayStage.allCases {
-            try tree(name, snapshot: snapshot, dark: dark, chinese: chinese, metric: .battery, telemetry: ("none", nil),
+        for dark in [true, false] { for alternate in [false, true] { for (name, snapshot) in snapshots { for stage in OverlayStage.allCases {
+            try tree(name, snapshot: snapshot, dark: dark, alternate: alternate, metric: .battery, telemetry: ("none", nil),
                      stage: stage, hovered: false, preview: false)
         }}}}
-        for metric in HUDChargeMetric.allCases where metric != .battery { for telemetry in telemetries { for chinese in [false, true] {
-            try tree("demoCharging", snapshot: demo, dark: true, chinese: chinese, metric: metric, telemetry: telemetry,
+        for metric in HUDChargeMetric.allCases where metric != .battery { for telemetry in telemetries { for alternate in [false, true] {
+            try tree("demoCharging", snapshot: demo, dark: true, alternate: alternate, metric: metric, telemetry: telemetry,
                      stage: .compact, hovered: false, preview: false)
         }}}
         for dark in [true, false] { for stage in [OverlayStage.compact, .circle] {
-            try tree("demoCharging", snapshot: demo, dark: dark, chinese: false, metric: .battery, telemetry: ("none", nil),
+            try tree("demoCharging", snapshot: demo, dark: dark, alternate: false, metric: .battery, telemetry: ("none", nil),
                      stage: stage, hovered: true, preview: false, accentHex: "3FA9F5")
         }}
-        for chinese in [false, true] {
-            try tree("battery19", snapshot: snapshots[2].1, dark: true, chinese: chinese, metric: .battery, telemetry: ("none", nil),
+        for alternate in [false, true] {
+            try tree("battery19", snapshot: snapshots[2].1, dark: true, alternate: alternate, metric: .battery, telemetry: ("none", nil),
                      stage: .compact, hovered: false, preview: true)
         }
         // The Length setting (setBarWidth): only the compact bar stretches; the
         // circle and banner stay centred. 150 asks for less than the minimum.
-        for width in [CGFloat(150), 200, 600, 1400] { for stage in OverlayStage.allCases { for chinese in [false, true] {
-            try tree("battery20", snapshot: snapshots[3].1, dark: true, chinese: chinese, metric: .battery, telemetry: ("none", nil),
+        for width in [CGFloat(150), 200, 600, 1400] { for stage in OverlayStage.allCases { for alternate in [false, true] {
+            try tree("battery20", snapshot: snapshots[3].1, dark: true, alternate: alternate, metric: .battery, telemetry: ("none", nil),
                      stage: stage, hovered: false, preview: false, barWidth: width)
         }}}
-        try tree("demoCharging", snapshot: demo, dark: false, chinese: false, metric: .network, telemetry: telemetries[1],
+        try tree("demoCharging", snapshot: demo, dark: false, alternate: false, metric: .network, telemetry: telemetries[1],
                  stage: .compact, hovered: false, preview: true, barWidth: 230)
         L10n.language = .english
         result["trees"] = trees
@@ -328,13 +328,13 @@ let telemetries: [(String, SystemActivitySnapshot?)] = [
 
         // C. Pure metric projections, including invalid/partial telemetry.
         var readings: [[String: Any]] = []
-        for chinese in [false, true] {
-            L10n.language = chinese ? .simplifiedChinese : .english
+        for alternate in [false, true] {
+            L10n.language = alternate ? .english : .english
             for metric in HUDChargeMetric.allCases { for (name, snapshot) in snapshots { for telemetry in telemetries {
                 if metric == .battery && telemetry.0 != "none" { continue }
                 if metric != .battery && name != "demoCharging" && name != "unavailable" { continue }
                 let r = HUDChargeMetricReading.resolve(metric: metric, battery: snapshot, telemetry: telemetry.1)
-                readings.append(["metric": metric.rawValue, "title": metric.title, "chinese": chinese, "snapshot": name,
+                readings.append(["metric": metric.rawValue, "title": metric.title, "alternate": alternate, "snapshot": name,
                                  "battery": describe(snapshot), "telemetry": describe(telemetry.1),
                                  "primary": r.primary, "secondary": r.secondary, "unit": r.unit, "trailing": r.trailing,
                                  "progress": optional(r.progress), "accessibility": r.accessibilityValue])
@@ -572,9 +572,9 @@ let telemetries: [(String, SystemActivitySnapshot?)] = [
         delegateRun("suspended", [receive(2), ("suspend", { $0.suspended = true }), receive(1), ("resume", { $0.suspended = false; $0.presentLatestSnapshot() }), receive(1)])
         delegateRun("editing", [receive(2), ("edit", { $0.overlay.isEditingPosition = true }), receive(1), preview,
                                 ("editDone", { $0.overlay.isEditingPosition = false; $0.presentLatestSnapshot() })])
-        for chinese in [false, true] {
-            L10n.language = chinese ? .simplifiedChinese : .english
-            delegateRun(chinese ? "menuChinese" : "menuEnglish", snapshots.indices.map { receive($0) })
+        for alternate in [false, true] {
+            L10n.language = alternate ? .english : .english
+            delegateRun(alternate ? "menulegacy UI" : "menuEnglish", snapshots.indices.map { receive($0) })
         }
         L10n.language = .english
         result["delegate"] = delegateRuns

@@ -251,7 +251,7 @@ const NotesState::EditRequest& NotesState::beginEditing(std::string_view id){
     writable();const auto* item=note(id);if(!item||!visible(id))throw std::invalid_argument("Cannot edit an unavailable note");
     if(item->kind!=ehud::data::NoteKind::text)throw std::logic_error("Checklist editing requires its row adapter");
     (void)decodeNotesRichText(item->text,item->richText);
-    const auto r=geometry(*item,workspace_);editing_=EditRequest{item->id,item->text,{r.x+9,r.y+29,r.width-18,std::max(1.,r.height-58)},12,true,item->richText};++revision_;return *editing_;
+    const auto r=geometry(*item,workspace_);editing_=EditRequest{item->id,item->text,{r.x+9,r.y+29,r.width-18,std::max(1.,r.height-58)},12,true,item->richText,{}};++revision_;return *editing_;
 }
 const NotesState::EditRequest& NotesState::beginEditingItem(std::string_view id,std::string_view childID,Rect local,double offset){
     writable();const auto*item=note(id);if(!item||!visible(id)||item->kind!=ehud::data::NoteKind::todo)throw std::invalid_argument("Cannot edit unavailable checklist");

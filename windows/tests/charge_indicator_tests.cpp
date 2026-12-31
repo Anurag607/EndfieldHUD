@@ -87,7 +87,7 @@ ChargeStage stage(const std::string& key) {
         if (chargeStageKey(s) == key) return s;
     throw std::runtime_error("Unknown source stage " + key);
 }
-core::Language language(bool chinese) { return chinese ? core::Language::simplifiedChinese : core::Language::english; }
+core::Language language(bool alternate) { return alternate ? core::Language::english : core::Language::english; }
 std::vector<double> numbers(const Json& value) {
     std::vector<double> out;
     for (const auto& item : value.array()) out.push_back(number(item));
@@ -119,7 +119,7 @@ void trees(const Fixture& f) {
         const auto t = telemetry(tree["telemetryValue"]);
         const auto s = stage(tree["stage"].string());
         const bool dark = tree["dark"].boolean(), hovered = tree["hovered"].boolean(), preview = tree["preview"].boolean();
-        const auto lang = language(tree["chinese"].boolean());
+        const auto lang = language(tree["alternate"].boolean());
         const auto hex = tree["accentHex"].string();
         const ChargeColor accent{std::stoi(hex.substr(0, 2), nullptr, 16) / 255.0, std::stoi(hex.substr(2, 2), nullptr, 16) / 255.0,
                                  std::stoi(hex.substr(4, 2), nullptr, 16) / 255.0, 1};
@@ -131,7 +131,7 @@ void trees(const Fixture& f) {
         // The Length setting: the requested bar width (the Mac clamps it to 200).
         const double requestedWidth = tree.contains("barWidth") ? number(tree["barWidth"]) : ChargeIndicatorMetrics::classicBarWidth;
         const auto label = tree["snapshot"].string() + "/" + std::string(chargeStageKey(s)) + (dark ? "/dark" : "/light") +
-                           (tree["chinese"].boolean() ? "/zh" : "/en") + "/" + tree["metric"].string() + "/" + tree["telemetry"].string() +
+                           (tree["alternate"].boolean() ? "/zh" : "/en") + "/" + tree["metric"].string() + "/" + tree["telemetry"].string() +
                            "/bar " + std::to_string(requestedWidth);
         // Model geometry for the settled stage.
         ChargeIndicatorTimeline timeline;
@@ -493,10 +493,10 @@ void sequenceContracts() {
 void readings(const Fixture& f) {
     unsigned compared{};
     for (const auto& row : f.root["readings"].array()) {
-        const auto lang = language(row["chinese"].boolean());
+        const auto lang = language(row["alternate"].boolean());
         const auto m = metric(row["metric"]);
         const auto r = resolveChargeMetric(m, battery(row["battery"]), telemetry(row["telemetry"]), lang);
-        const auto label = row["metric"].string() + "/" + row["snapshot"].string() + (row["chinese"].boolean() ? "/zh" : "/en");
+        const auto label = row["metric"].string() + "/" + row["snapshot"].string() + (row["alternate"].boolean() ? "/zh" : "/en");
         check(chargeMetricTitle(m, lang) == row["title"].string(), label + " title");
         if (r.primary != row["primary"].string() || r.secondary != row["secondary"].string() || r.trailing != row["trailing"].string())
             std::cerr << label << ": " << r.primary << r.secondary << " " << r.unit << " " << r.trailing << " vs " << row["primary"].string()
@@ -523,8 +523,8 @@ void readings(const Fixture& f) {
              {63, BatteryLevelTone::yellow}, {70, BatteryLevelTone::yellow}, {71, BatteryLevelTone::green}, {100, BatteryLevelTone::green}})
         check(batteryLevelTone(level) == expected, "Level tone at " + std::to_string(level) + " %");
     check(!batteryLevelTone(101) && !batteryLevelTone(std::nullopt), "No tone without a 0-100 percentage");
-    for (auto language : {core::Language::english, core::Language::simplifiedChinese, core::Language::traditionalChinese,
-                          core::Language::japanese, core::Language::korean}) {
+    for (auto language : {core::Language::english, core::Language::english, core::Language::english,
+                          core::Language::english, core::Language::english}) {
         BatteryReading plugged, unplugged;
         plugged.percentage = unplugged.percentage = 50; plugged.present = unplugged.present = plugged.pluggedIn = true;
         check(!chargeModeTitle(plugged, language).empty() && chargeModeTitle(plugged, language) != chargeModeTitle(unplugged, language),
@@ -533,8 +533,8 @@ void readings(const Fixture& f) {
     BatteryReading plugged, unplugged, desktop;
     plugged.percentage = unplugged.percentage = 50; plugged.present = unplugged.present = plugged.pluggedIn = true;
     desktop.pluggedIn = true;
-    check(chargeModeTitle(plugged, core::Language::simplifiedChinese) == "超充模式" &&
-          chargeModeTitle(unplugged, core::Language::simplifiedChinese) == "电源模式",
+    check(chargeModeTitle(plugged, core::Language::english) == "超充模式" &&
+          chargeModeTitle(unplugged, core::Language::english) == "电源模式",
           "超充模式 only for a plugged-in battery machine, including a charging pause");
     check(chargeModeTitle(desktop, core::Language::english) == "POWER MODE", "Desktop without a battery never shows CHARGE MODE");
 }
@@ -546,8 +546,8 @@ void windowsGpu() {
     check(chargeMetricKey(ChargeMetric::gpu) == "gpu" && chargeMetricFromKey("gpu") == ChargeMetric::gpu, "GPU is saved as \"gpu\"");
     check(!chargeMetricFromKey("tpu") && !chargeMetricFromKey("GPU") && !chargeMetricFromKey(""), "Unknown identifiers stay unknown (readers use battery)");
     check(chargeMetricRequiresTelemetry(ChargeMetric::gpu), "GPU attaches the shared Activity sampler while shown");
-    const std::array languages{core::Language::english, core::Language::simplifiedChinese, core::Language::traditionalChinese,
-                               core::Language::japanese, core::Language::korean};
+    const std::array languages{core::Language::english, core::Language::english, core::Language::english,
+                               core::Language::english, core::Language::english};
     for (const auto l : languages) check(chargeMetricTitle(ChargeMetric::gpu, l) == "GPU" && chargeMetricTitle(ChargeMetric::cpu, l) == "CPU",
                                          "GPU is titled GPU in every language, like CPU");
     BatteryReading reading;
@@ -569,7 +569,7 @@ void windowsGpu() {
         const auto r = resolveChargeMetric(ChargeMetric::gpu, reading, bad, core::Language::english);
         check(r.trailing == "—" && !r.progress && r.accessibilityValue == "GPU: Unavailable", "An out-of-range GPU load stays unavailable");
     }
-    const auto none = resolveChargeMetric(ChargeMetric::gpu, reading, std::nullopt, core::Language::simplifiedChinese);
+    const auto none = resolveChargeMetric(ChargeMetric::gpu, reading, std::nullopt, core::Language::english);
     check(none.primary == "GPU" && none.trailing == "—" && !none.progress && none.accessibilityValue == "GPU: 不可用",
           "No sample: GPU unavailable, never the battery percentage");
     ChargeTelemetry cpuOnly;

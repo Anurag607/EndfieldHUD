@@ -18,7 +18,7 @@ public:explicit CalendarError(CalendarErrorCode);CalendarErrorCode code()const n
 private:CalendarErrorCode code_;
 };
 // Mac HUDCalendarError.errorDescription L10n.text pair (English, Simplified
-// Chinese). what() is the English text; owners localize the code at display
+// Legacy). what() is the English text; owners localize the code at display
 // time through the shared five-language catalog rows of this pair.
 struct CalendarSourceText {std::string_view english,simplified;};
 CalendarSourceText calendarErrorText(CalendarErrorCode)noexcept;

@@ -708,10 +708,10 @@ class HUDDesignCanvas: NSObject, HUDModuleContentFactory, HUDDirectionalContent 
     /// bilingual pattern: the UI-language title over the English caption.
     /// English UIs show the English title alone (no other language appears in
     /// English). `detail` (a key combination, a file name) is the caption.
-    func toast(icon: HUDIcon, _ english: L10n.Text, _ chinese: L10n.Text, detail: String? = nil) {
+    func toast(icon: HUDIcon, _ english: L10n.Text, _ alternate: L10n.Text, detail: String? = nil) {
         let isEnglish = L10n.resolvedLanguage == .english
         let caption = detail ?? (isEnglish ? "" : english.value)
-        context.toast(HUDToastRequest(icon: icon, title: L10n.text(english, chinese), caption: caption))
+        context.toast(HUDToastRequest(icon: icon, title: L10n.text(english, alternate), caption: caption))
     }
 
     // MARK: Helpers for subclasses
@@ -728,9 +728,9 @@ class HUDDesignCanvas: NSObject, HUDModuleContentFactory, HUDDirectionalContent 
 
 extension HUDModuleTitle {
     /// A title from its source pair, localised for the current UI language.
-    init(_ english: L10n.Text, _ simplifiedChinese: L10n.Text) {
-        self.init(english: english.value, simplifiedChinese: simplifiedChinese.value,
-                  localized: L10n.text(english, simplifiedChinese))
+    init(_ english: L10n.Text, _ legacyText: L10n.Text) {
+        self.init(english: english.value, legacyText: legacyText.value,
+                  localized: L10n.text(english, legacyText))
     }
 }
 

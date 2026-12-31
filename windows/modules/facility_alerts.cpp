@@ -11,8 +11,8 @@
 namespace endfield::modules {
 namespace {
 void need(bool v, const char* s) { if (!v) throw std::invalid_argument(s); }
-std::string text(std::string_view english, std::string_view chinese, core::Language l, std::span<const std::string_view> arguments = {}) {
-    return core::localized(english, chinese, l, arguments);
+std::string text(std::string_view english, std::string_view alternate, core::Language l, std::span<const std::string_view> arguments = {}) {
+    return core::localized(english, alternate, l, arguments);
 }
 std::string format(const char* pattern, double value) {
     char out[64]{};

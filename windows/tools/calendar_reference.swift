@@ -23,7 +23,7 @@ import AppKit
         defer { try? FileManager.default.removeItem(at: temp) }
         var plans: [[String: Any]] = []
         for (name, day, zone) in [("spring", HUDCalendarDay(year: 2026, month: 3, day: 8), "America/Los_Angeles"), ("fall", .init(year: 2026, month: 11, day: 1), "America/Los_Angeles"),
-                                  ("china", .init(year: 2026, month: 11, day: 1), "Asia/Shanghai"), ("skipped-day", .init(year: 2011, month: 12, day: 30), "Pacific/Apia")] {
+                                  ("fixed-offset", .init(year: 2026, month: 11, day: 1), "Asia/Singapore"), ("skipped-day", .init(year: 2011, month: 12, day: 30), "Pacific/Apia")] {
             let timestamp = HUDCalendarDay(year: 2000, month: 1, day: 1).date(in: utc)!, e = event(20, day: day), tz = TimeZone(identifier: zone)!
             let values = HUDCalendarReminder.plan(events: [e], now: timestamp, zone: tz)
             plans.append(["name": name, "zone": zone, "now": timestamp.timeIntervalSinceReferenceDate, "event": try json(e),

@@ -210,7 +210,7 @@ void calendar(Harness& h, const std::filesystem::path&) {
     check(state.loaded() && state.events().size() == 4 && cal.eventsForSelectedDay().size() == 2, "The Calendar loads through its FIFO and shows the day's events");
     std::vector<d::AccessibilityItem> items; cal.accessibilityItems(items);
     const auto title = std::find_if(items.begin(), items.end(), [](const auto& i) { return i.id == "calendar.monthPicker"; });
-    check(title != items.end() && title->label == "October 2026" && civil.format({2026, 10, 4}, "yMMMMd", core::Language::japanese) == "2026年10月4日",
+    check(title != items.end() && title->label == "October 2026" && civil.format({2026, 10, 4}, "yMMMMd", core::Language::english) == "2026年10月4日",
         "The month title and day labels come from the native ICU formats (DateFormatter templates)");
     const auto shownRaster = h.raster.stats();
     double idle{};

@@ -5,7 +5,7 @@
 // declassify/missing-verifier path through it. Temporary folders only; no
 // Credential Manager, no user data root.
 #include "native/archive_password_vault.hpp"
-#include "native/hypergryph_account_vault.hpp"
+#include "native/protected_storage.hpp"
 #include "native/archive_text_rules.hpp"
 #include "modules/archive_repository.hpp"
 #include <windows.h>

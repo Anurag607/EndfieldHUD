@@ -4,7 +4,7 @@
 
 namespace endfield::modules {
 namespace {
-struct Title {std::string_view id,english,simplifiedChinese;};
+struct Title {std::string_view id,english,alternate;};
 constexpr std::array<Title,24> titles{{
     {"notes","Notes","Notes"},{"fileShelf","Temporary File Shelf","File Shelf"},{"clipboard","Clipboard Cache","Clipboard Cache"},
     {"volume","Volume","Volume"},{"account","Account Linking","Account"},{"nowPlaying","Now Playing","Now Playing"},
@@ -15,7 +15,7 @@ constexpr std::array<Title,24> titles{{
     {"storage","Storage","Storage"},{"activityMonitor","Activity Monitor","Activity"},{"power","Power","Source"},{"profile","Personal Profile","PERSONAL PROFILE"}}};
 }
 std::optional<std::string> moduleTitle(std::string_view rawValue,core::Language language){
-    for(const auto&t:titles)if(t.id==rawValue)return core::localized(t.english,t.simplifiedChinese,language);
+    for(const auto&t:titles)if(t.id==rawValue)return core::localized(t.english,t.alternate,language);
     return std::nullopt;
 }
 }

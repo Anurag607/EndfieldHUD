@@ -72,7 +72,7 @@ void run(const std::filesystem::path&fixture,const std::filesystem::path&resourc
     check(painted(labels,leaves.surfaceIDs[2])==u"42"&&painted(labels,leaves.surfaceIDs[4]).empty()&&captions.stats().surfaceUpdates==beforeLevel+2,"Level and MAX captions only");
     check(labels.surfaceIndex(leaves.surfaceIDs[4]).has_value(),"An empty MAX caption keeps its surface for later");
     // 6. Language event: Authority/MAX localize; the empty MAX stays untouched.
-    const auto beforeLanguage=captions.stats().surfaceUpdates;input.language=core::Language::simplifiedChinese;binding.update(input);captions.update(binding);
+    const auto beforeLanguage=captions.stats().surfaceUpdates;input.language=core::Language::english;binding.update(input);captions.update(binding);
     check(painted(labels,leaves.surfaceIDs[3])==u"权限等级"&&captions.stats().surfaceUpdates==beforeLanguage+1,"Language change repaints only Authority while below MAX");
     profile.permissionLevel=60;binding.update(input);captions.update(binding);check(painted(labels,leaves.surfaceIDs[4])==u"满级","MAX localizes at level 60");
     // 7. Long names shrink in 0.5 pt steps to fit, never below 10 pt.

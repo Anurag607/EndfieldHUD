@@ -293,7 +293,7 @@ Json microTag(std::string id, Point origin, bool inverted, const TextServices& s
     const double label = size.width - 44;
     auto n = frameNode(id, {origin.x, origin.y, size.width, size.height});
     TextBlock text("ENDFIELD", type::microTag().colored(inverted ? fixed::nearBlack : fixed::microTagText));
-    text.language = TextRegion::simplifiedChinese;
+    text.language = TextRegion::han;
     text.truncates = false;
     text.setLineFrame({4, 0, label - 4, 7});
     n["children"] = Json::Array{solid(id + ".label", {0, 0, label, 7}, inverted ? fixed::microTagText : fixed::microTagBlack),

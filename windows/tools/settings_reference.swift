@@ -6,7 +6,7 @@ import QuartzCore
 //  - the controller's preference transactions at fixed checkpoints (`controller`, unchanged since
 //    v1.2.0: tests/settings_tests.cpp);
 //  - the four redesigned canvases (System, Display, Hotkeys, About) built by the unchanged Mac code in
-//    scripted states (`pages`: sub-pages, menus, dark / Light, English / Simplified Chinese, a module
+//    scripted states (`pages`: sub-pages, menus, dark / Light, English / Simplified legacy UI, a module
 //    layout, alerts switched off, shortcut recording, the update strip, Display > Modules and
 //    Display > HUD elements, each scoped Restore asked and the System and Display ones confirmed)
 //    exported as their model layer trees
@@ -144,7 +144,7 @@ private func toast(_ t: HUDToastRequest?) -> Any {
         control(.system, "restore").activate(); ask("restore", .system); clear()
         controller.setStatus("Synthetic status"); ask("notice", .system); controller.setStatus(nil); clear()
         hide(.system)
-        L10n.language = .simplifiedChinese; language = .simplifiedChinese
+        L10n.language = .english; language = .english
         show(.system); try row(.system, "main"); hide(.system)
         L10n.language = .english; language = .english
         light = true; HUDColor.apply(accentHex: "FAD41F", light: true); context.refreshPalette()
@@ -210,7 +210,7 @@ private func toast(_ t: HUDToastRequest?) -> Any {
         light = true; HUDColor.apply(accentHex: "FAD41F", light: true); context.refreshPalette()
         show(.display); try row(.display, "main"); hide(.display)
         light = false; HUDColor.apply(accentHex: "FAD41F", light: false); context.refreshPalette()
-        L10n.language = .simplifiedChinese; language = .simplifiedChinese
+        L10n.language = .english; language = .english
         show(.display); try row(.display, "main"); hide(.display)
         L10n.language = .english; language = .english
 
@@ -259,10 +259,10 @@ private func toast(_ t: HUDToastRequest?) -> Any {
                       "repository": about.repositoryURL?.absoluteString as Any? ?? NSNull(),
                       "credits": about.credits.map { ["name": $0.name, "role": $0.role, "url": $0.url?.absoluteString as Any? ?? NSNull()] }],
             "icons": HUDApplicationIcon.pickerCases.map { icon -> [String: Any] in
-                L10n.language = .simplifiedChinese; defer { L10n.language = .english }
-                let chinese = icon.title
+                L10n.language = .english; defer { L10n.language = .english }
+                let alternate = icon.title
                 L10n.language = .english
-                return ["id": icon.rawValue, "title": icon.title, "titleZh": chinese]
+                return ["id": icon.rawValue, "title": icon.title, "titleZh": alternate]
             },
             "text": ["widths": Array(recorder.widths.values), "metrics": Array(recorder.metrics.values)],
             "layerDefaults": recorder.layerDefaults,

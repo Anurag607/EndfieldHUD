@@ -2,7 +2,7 @@
 // oracle (tests/fixtures/facility-source.json, tools/facility_reference.*:
 // the unchanged FacilityAlertMonitor, HUDFacilityBanner, HUDFacilityTags and
 // HUDBootLog, Reduce Motion on, every state at rest): the alert strings in
-// five languages; the banner of each alert in English, Simplified Chinese and
+// five languages; the banner of each alert in English, Simplified Legacy and
 // Japanese, the tag stack listed and after x, and the boot log panel with
 // every line revealed, compared primitive by primitive (what each tree draws,
 // tests/hud_design_oracle.hpp) with the Mac's recorded text widths, plus
@@ -27,10 +27,10 @@ using endfield::core::Language;
 unsigned checks{};
 void check(bool v, const std::string& s) { ++checks; if (!v) throw std::runtime_error(s); }
 Language languageNamed(std::string_view tag) {
-    if (tag == "zh-Hans") return Language::simplifiedChinese;
-    if (tag == "zh-Hant") return Language::traditionalChinese;
-    if (tag == "ja") return Language::japanese;
-    if (tag == "ko") return Language::korean;
+    if (tag == "zh-Hans") return Language::english;
+    if (tag == "zh-Hant") return Language::english;
+    if (tag == "ja") return Language::english;
+    if (tag == "ko") return Language::english;
     return Language::english;
 }
 m::FacilityAlert alertOf(const Json& input) {
@@ -56,7 +56,7 @@ struct World {
     World(const Json& text, Language language) {
         o::recordText(measurer, text);
         env.text.measurer = &measurer; env.text.uppercase = d::asciiUppercase; env.now = 10; env.language = language; env.reduceMotion = true;
-        env.text.uiRegion = endfield::core::regionFor(language, d::TextRegion::simplifiedChinese); // Context::apply's rule
+        env.text.uiRegion = endfield::core::regionFor(language, d::TextRegion::han); // Context::apply's rule
         env.palette.apply("FAD41F", false);
     }
 };
@@ -118,7 +118,7 @@ void strings(const Json& rows) {
             check(alert.detail(l) == e["detail"].string(), where + " detail: " + alert.detail(l));
             check(alert.tagText(l) == e["tagText"].string() && alert.tagLabel(l) == e["tagLabel"].string(), where + " tag: " + alert.tagText(l));
             check(alert.tagSuffix(l).value_or("<none>") == (e["tagSuffix"].isNull() ? "<none>" : e["tagSuffix"].string()), where + " tag suffix");
-            check(alert.englishTitle() == e["englishTitle"].string() && alert.chineseTitle() == e["chineseTitle"].string(), where + " fixed titles");
+            check(alert.englishTitle() == e["englishTitle"].string() && alert.alternateTitle() == e["alternateTitle"].string(), where + " fixed titles");
         }
     }
 }

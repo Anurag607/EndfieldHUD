@@ -431,7 +431,7 @@ void projectionContracts() {
 }
 
 // --- The Mac oracle -------------------------------------------------------------------------------
-Language languageOf(std::string_view name) { return name == "zh-Hans" ? Language::simplifiedChinese : Language::english; }
+Language languageOf(std::string_view name) { return name == "zh-Hans" ? Language::english : Language::english; }
 std::optional<m::ReaderLocation> locationOf(const Json& j) {
     if (!j.isArray()) return std::nullopt;
     const auto& a = j.array();
@@ -564,7 +564,7 @@ void readerOracle(Oracle& o) {
         o.reader("empty", "reading", r);
         tab(*r.canvas, 3);
         o.reader("empty", "marks", r);
-        w.appearance(Language::simplifiedChinese); r.activate(false); r.show(); r.activate(true);
+        w.appearance(Language::english); r.activate(false); r.show(); r.activate(true);
         tab(*r.canvas, 0);
         o.reader("empty", "openShelf", r, "zh-Hans");
         w.appearance(Language::english);
@@ -615,7 +615,7 @@ void readerOracle(Oracle& o) {
         o.reader("books", "librarySelected", r);
         tile(2).activate(); r.sync();
         o.reader("books", "readingPdf", r);
-        w.appearance(Language::simplifiedChinese); r.activate(false); r.show(); r.activate(true);
+        w.appearance(Language::english); r.activate(false); r.show(); r.activate(true);
         o.reader("books", "readingPdf", r, "zh-Hans");
         tab(*r.canvas, 1);
         o.reader("books", "librarySelected", r, "zh-Hans");
@@ -692,7 +692,7 @@ void projectionOracle(Oracle& o) {
     (void)pen.settings.takeMediaInsertRequest();
     need(canvas, "open").activate(); scene("open");
     w.context.overlay().reset();
-    w.appearance(Language::simplifiedChinese); canvas.setActive(false, w.now); canvas.show(w.now); canvas.setActive(true, w.now);
+    w.appearance(Language::english); canvas.setActive(false, w.now); canvas.show(w.now); canvas.setActive(true, w.now);
     scene("custom", "zh-Hans");
     w.appearance(Language::english); canvas.setActive(false, w.now); canvas.show(w.now); canvas.setActive(true, w.now);
     w.appearance(Language::english, true); canvas.show(w.now);

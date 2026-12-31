@@ -61,10 +61,6 @@ std::string mediaAssemblyErrorMessage(MediaAssemblyError e,core::Language l){
         // Source sentence with this platform's name and Windows' writable
         // formats; MOV is absent because Media Foundation has no MOV sink.
         switch(l){
-        case core::Language::simplifiedChinese:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
-        case core::Language::traditionalChinese:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
-        case core::Language::japanese:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
-        case core::Language::korean:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
         default:return "This PC cannot export the selected format. Choose PNG, JPEG, TIFF, HEIC or MP4";
         }
     }
@@ -80,8 +76,8 @@ const Item&mediaAssemblyFilterItem(MediaAssemblyFilter f){return item(filterRows
 const Item&mediaAssemblyStickerItem(MediaAssemblyStickerKind k){return item(stickerRows,k);}
 std::optional<MediaAssemblyFilter>mediaAssemblyFilter(std::string_view id)noexcept{return kind(filterRows,id);}
 std::optional<MediaAssemblyStickerKind>mediaAssemblySticker(std::string_view id)noexcept{return kind(stickerRows,id);}
-std::string mediaAssemblyFilterTitle(MediaAssemblyFilter f,core::Language l){const auto&i=item(filterRows,f);return core::localized(i.english,i.chinese,l);}
-std::string mediaAssemblyStickerTitle(MediaAssemblyStickerKind k,core::Language l){const auto&i=item(stickerRows,k);return core::localized(i.english,i.chinese,l);}
+std::string mediaAssemblyFilterTitle(MediaAssemblyFilter f,core::Language l){const auto&i=item(filterRows,f);return core::localized(i.english,i.alternate,l);}
+std::string mediaAssemblyStickerTitle(MediaAssemblyStickerKind k,core::Language l){const auto&i=item(stickerRows,k);return core::localized(i.english,i.alternate,l);}
 P mediaAssemblyStickerPixelSize(MediaAssemblyStickerKind k){
     item(stickerRows,k);double edge=320;
     switch(k){case St::sticker21:edge=324;break;case St::sticker29:case St::sticker30:case St::sticker31:case St::sticker32:case St::sticker33:case St::sticker34:edge=640;break;default:break;}

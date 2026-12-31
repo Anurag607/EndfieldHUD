@@ -6,7 +6,6 @@
 #include "core/data/data_store.hpp"
 #include "core/data/file_io.hpp"
 #include "core/data/json.hpp"
-#include "modules/hypergryph_account_identity_sync.hpp"
 #include "native/hud_design_text_metrics.hpp"
 #include "native/id_card_presenter.hpp"
 #include "native/layer_scene.hpp"
@@ -29,13 +28,7 @@
 #include <uiautomation.h>
 #include <wincodec.h>
 #include <wrl/client.h>
-// Account Linking publishes its profile link (app/areas/account_profile_link.hpp,
-// key "account.profileLink"); this area attaches the AccountProfileSink over
-// the single profile owner when that area is part of the build.
-#if __has_include("app/areas/account_profile_link.hpp")
-#include "app/areas/account_profile_link.hpp"
-#define EHUD_PROFILE_ACCOUNT_LINK 1
-#endif
+
 
 namespace endfield::areas {
 namespace {
@@ -148,23 +141,6 @@ void writeCoveragePNG(const fs::path& path, UINT width, UINT height) {
     ok(encoder->Commit(), "PNG commit");
 }
 
-// HypergryphAccountController's profile side over the single profile owner
-// (never a second ProfileStore writer): official game fields are applied to
-// the current record as an account write, the lock mirrors gameSyncedFields and
-// the game avatar becomes the managed avatar synchronously.
-class ProfileAccountSink final : public modules::hypergryph::AccountProfileSink {
-public:
-    ProfileAccountSink(tools::ProfileOwner& owner, app::ApplicationHost& host) : owner_(owner), host_(host) {}
-    void applyGameProfile(const modules::hypergryph::GameProfileUpdate& update) override {
-        owner_.acceptFromGame([update](m::PersonalProfile& p) { modules::hypergryph::applyGameProfileUpdate(p, update, gpu::nativeCharacterRules()); }, host_.now());
-    }
-    void setProfileSyncLocked(ehud::data::ProfileSyncFields locked) override { owner_.setSyncLocked(locked, host_.now()); }
-    std::optional<std::string> importGameAvatar(const std::vector<std::uint8_t>& png) override { return owner_.importGameAvatar(png, host_.now()); }
-private:
-    tools::ProfileOwner& owner_;
-    app::ApplicationHost& host_;
-};
-
 class ProfileArea final : public app::ModuleOwner {
 public:
     ProfileArea(const app::ApplicationModuleContext& c, fs::path resources, modules::design::Context& context, tools::DesignOwnerOptions design)
@@ -199,10 +175,6 @@ public:
             ++cropEvents_; lastCrop_ = target;
             host_.recordEvent(modules::EventKind::profileCropChanged, {{"target", std::string(target)}});
         };
-#ifdef EHUD_PROFILE_ACCOUNT_LINK
-        o.loaded = [this](const m::PersonalProfile& p) { if (account_) account_->profileLoaded(p.avatarFilename); };
-        o.avatarChanged = [this](const std::optional<std::string>& name) { if (account_) account_->profileAvatarChanged(name); };
-#endif
         o.cardChanged = [this] { publishCard(); };
         // Issue #17: only Aster.exe reads the Windows account; previews
         // and hidden coverage keep Endministrator and the stored UID.
@@ -219,20 +191,9 @@ public:
         owner_->core().resize(c.metrics);
         owner_->setRecordingMode(host_.settings().recordingMode(), host_.now());
         host_.publish<gpu::IdCardFeed>(gpu::IdCardFeed::serviceKey, feed_);
-        sink_ = std::make_unique<ProfileAccountSink>(*owner_, host_);
-#ifdef EHUD_PROFILE_ACCOUNT_LINK
-        // Account Linking registers first and is destroyed after this area,
-        // so its link stays valid for this owner's lifetime. Attaching replays
-        // the account's latest lock and game profile update.
-        account_ = host_.find<app::areas::AccountProfileLink>(app::areas::AccountProfileLink::key);
-        if (account_) account_->attachProfile(sink_.get());
-#endif
         owner_->start(host_.now());
     }
     ~ProfileArea() override {
-#ifdef EHUD_PROFILE_ACCOUNT_LINK
-        if (account_) account_->attachProfile(nullptr);
-#endif
         host_.withdraw(gpu::IdCardFeed::serviceKey);
         work_->unlistenCheckpoints(listener_);
         if (fileChoiceOpen_) { fileChoiceOpen_ = false; host_.cancelFileChoice(); }
@@ -327,9 +288,6 @@ private:
     bool fileChoiceOpen_{};
     std::optional<std::string> imageFilter_;
     gpu::IdCardFeed feed_;
-#ifdef EHUD_PROFILE_ACCOUNT_LINK
-    app::areas::AccountProfileLink* account_{};
-#endif
     // Hidden coverage choosers and the synthetic minigame best.
     tools::ProfileOwnerOptions::ImageCompletion coverageChooser_;
     std::optional<app::ApplicationFileRequest> coverageRequest_; // the request production would queue
@@ -338,7 +296,6 @@ private:
     std::int64_t coverageBest_{3262};
     std::string lastCrop_;
     std::unique_ptr<tools::ProfileOwner> owner_;
-    std::unique_ptr<ProfileAccountSink> sink_; // borrows the owner; detached and destroyed before it
 
     tools::DesignOwnerCore& core() const { return owner_->core(); }
     bool hiddenCoverage() const noexcept { return mode_ == app::ApplicationAreaMode::hiddenCoverage; }
@@ -594,23 +551,7 @@ void ProfileArea::coverageModule(app::ModuleCoverage& step) {
             (void)core().key({app::KeyKind::down, VK_ESCAPE}, 0, t);
             step.check(!canvas().editingField() && owner_->state()->profile().name == "Endministrator", "Esc discards the edit and keeps the stored name");
         }
-        // 5. Official sync: the card shows the synced UID, never a # tag; the synced fields lock.
-        sink_->setProfileSyncLocked(ehud::data::ProfileSyncFields::all());
-        modules::hypergryph::GameProfileUpdate update;
-        update.gamePlayerID = "1234567890123";
-        update.permissionLevel = 42;
-        sink_->applyGameProfile(update);
-        const auto* card = owner_->card();
-        step.check(card && card->captions()[1].text == "UID: 1234567890123" && card->captions()[2].text == "42" && card->captions()[4].text.empty(),
-                   "Account sync updates the card at once");
-        for (const auto& caption : card->captions()) step.check(caption.text.find('#') == std::string::npos, "No ID card caption shows the # tag");
-        step.check(!canvas().canEdit(m::ProfileField::playerID) && canvas().canEdit(m::ProfileField::introduction) && owner_->state()->profile().gamePlayerID == "1234567890123" &&
-                   owner_->state()->profile().name == "Endministrator", "Synced identity fields are read-only; the game update keeps unsent fields");
-        sink_->setProfileSyncLocked(ehud::data::ProfileSyncFields{}.with(ehud::data::ProfileSyncField::uid).with(ehud::data::ProfileSyncField::levels));
-        step.check(!canvas().canEdit(m::ProfileField::playerID) && !canvas().canEdit(m::ProfileField::permissionLevel) && canvas().canEdit(m::ProfileField::name),
-                   "Per-field locks follow the account's synced fields");
-        drainUntil(step, [&] { const auto* s = owner_->serviceStatus(); return s && !s->busy && !s->dirty; });
-        step.check(ehud::data::ProfileStore(coverageRoot_).value().gamePlayerID == "1234567890123", "The single profile service persisted the account write");
+
     }
     // Projected input on every cycle: the eye hides the card text and shows it again.
     t += .05; step.present(t);
@@ -711,16 +652,7 @@ void ProfileArea::coverageCard(app::ModuleCoverage& step) {
     const auto lifetime = 3600 + work_->trackedWorkSeconds(now);
     step.check(std::abs(ehud::data::ProfileStore(coverageRoot_).value().accumulatedWorkSeconds - lifetime) < 1e-6 && owner_->serviceStatus() && !owner_->serviceStatus()->dirty,
                "The flushed lifetime is the stored hours plus the live Work Mode total");
-    // A language event relocalizes Authority/MAX on the card (content event
-    // only); the host's own appearance is restored before the next frame.
-    auto other = appearance_;
-    other.language = resolved(appearance_.language) == core::Language::simplifiedChinese ? core::Language::english : core::Language::simplifiedChinese;
-    const auto before = feed_.revision();
-    const auto host = appearance_;
-    setAppearance(other, now);
-    step.check(feed_.revision() > before && owner_->card()->captions()[3].text == core::localized("Authority", "Authority", other.language), "A language change republishes the localized card");
-    setAppearance(host, now);
-    step.check(owner_->card()->captions()[3].text == core::localized("Authority", "Authority", resolved(appearance_.language)), "The host language returns");
+    step.check(owner_->card()->captions()[3].text == "Authority", "The local profile card uses English labels");
     const auto fixture = fixture_ ? fixture_("profile.idCardCaptions") : fs::path{};
     step.check(!fixture.empty(), "The exported caption fixture is declared");
     const auto bytes = ehud::data::detail::readFile(fixture, 8 * 1024 * 1024);

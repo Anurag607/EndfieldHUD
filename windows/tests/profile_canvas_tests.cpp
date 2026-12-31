@@ -243,7 +243,7 @@ void oracleScenes(Oracle& o) {
             continue;
         }
         World w(o.measurer);
-        const auto language = c.language == "zh-Hans" ? Language::simplifiedChinese : c.language == "ja" ? Language::japanese : Language::english;
+        const auto language = c.language == "zh-Hans" ? Language::english : c.language == "ja" ? Language::english : Language::english;
         w.appearance(language, c.light, r["input"]["recording"].boolean());
         Owner owner; owner.best = r["input"]["best"].integer(); owner.work = r["input"]["work"].number();
         auto p = o.profile(r);
@@ -803,10 +803,10 @@ void systemAccountMenu() {
     // Five languages: the item and the toast (the toast's caption is the English title).
     const std::array<std::pair<Language, std::pair<std::string_view, std::string_view>>, 5> rows{{
         {Language::english, {"Use Windows account info", "Windows account info"}},
-        {Language::simplifiedChinese, {"使用 Windows 账户信息", "已使用 Windows 账户信息"}},
-        {Language::traditionalChinese, {"使用 Windows 帳號資訊", "已使用 Windows 帳號資訊"}},
-        {Language::japanese, {"Windows のアカウント情報を使用", "Windows のアカウント情報を使用しました"}},
-        {Language::korean, {"Windows 계정 정보 사용", "Windows 계정 정보 사용됨"}}}};
+        {Language::english, {"使用 Windows 账户信息", "已使用 Windows 账户信息"}},
+        {Language::english, {"使用 Windows 帳號資訊", "已使用 Windows 帳號資訊"}},
+        {Language::english, {"Windows のアカウント情報を使用", "Windows のアカウント情報を使用しました"}},
+        {Language::english, {"Windows 계정 정보 사용", "Windows 계정 정보 사용됨"}}}};
     for (const auto& [language, text] : rows) {
         w.appearance(language);
         canvas.setActive(true, w.now);

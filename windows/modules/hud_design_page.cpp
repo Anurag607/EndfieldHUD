@@ -113,8 +113,8 @@ void Context::confirm(ConfirmRequest request, std::function<void()> onConfirm, s
     if (onInputStateChange) onInputStateChange();
 }
 void Context::toast(ToastRequest request, std::function<void()> completion) { overlay_->showToast(std::move(request), std::move(completion)); }
-std::string Context::text(std::string_view english, std::string_view simplifiedChinese, std::span<const std::string_view> arguments) const {
-    return core::localized(english, simplifiedChinese, env_.language, arguments);
+std::string Context::text(std::string_view english, std::string_view alternate, std::span<const std::string_view> arguments) const {
+    return core::localized(english, alternate, env_.language, arguments);
 }
 std::optional<double> Context::nextWakeTime() const noexcept { return env_.deadlines.next(); }
 bool Context::advance(double now) { env_.now = now; return env_.deadlines.advance(now); }
@@ -229,11 +229,11 @@ void Canvas::setShowsHeader(bool shows) {
     showsHeader_ = shows;
     for (auto& header : headers_) if (header) header->layer().setHidden(!shows);
 }
-std::string Canvas::text(std::string_view english, std::string_view simplifiedChinese, std::span<const std::string_view> arguments) const {
-    return core::localized(english, simplifiedChinese, env().language, arguments);
+std::string Canvas::text(std::string_view english, std::string_view alternate, std::span<const std::string_view> arguments) const {
+    return core::localized(english, alternate, env().language, arguments);
 }
-ModuleTitle Canvas::title(std::string_view english, std::string_view simplifiedChinese) const {
-    return ModuleTitle::make(english, simplifiedChinese, env().language);
+ModuleTitle Canvas::title(std::string_view english, std::string_view alternate) const {
+    return ModuleTitle::make(english, alternate, env().language);
 }
 bool Canvas::stale() const noexcept {
     return !renderedLanguage_ || *renderedLanguage_ != env().language || renderedPalette_ != env().palette.generation() || deferredStale_;
@@ -593,10 +593,10 @@ void Canvas::confirm(ConfirmRequest request, std::function<void()> onConfirm, st
 }
 void Canvas::toast(ToastRequest request, std::function<void()> completion) { context_->toast(std::move(request), std::move(completion)); }
 // The result toast (:637-641): English UIs show the English title alone.
-void Canvas::toast(Icon icon, std::string_view english, std::string_view simplifiedChinese, std::optional<std::string> detail) {
+void Canvas::toast(Icon icon, std::string_view english, std::string_view alternate, std::optional<std::string> detail) {
     const bool isEnglish = env().language == core::Language::english;
     std::string caption = detail ? std::move(*detail) : (isEnglish ? std::string() : std::string(english));
-    context_->toast(ToastRequest{icon, text(english, simplifiedChinese), std::move(caption), std::nullopt});
+    context_->toast(ToastRequest{icon, text(english, alternate), std::move(caption), std::nullopt});
 }
 void Canvas::wireBack(Page& page, std::function<void()> action) {
     if (Control* back = header().back()) back->onActivate = action;

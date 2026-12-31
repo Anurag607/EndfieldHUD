@@ -412,7 +412,7 @@ final class OrbiPomCanvas: HUDDesignCanvas {
         }
         for (index, skill) in OrbiPomSkill.allCases.enumerated() {
             let name = Self.skillName(skill)
-            let button = OrbiPomSkillButton(id: skill.rawValue, title: L10n.text(name.english, name.chinese),
+            let button = OrbiPomSkillButton(id: skill.rawValue, title: L10n.text(name.english, name.alternate),
                                             icon: OrbiPomArtwork.skill(skill, points: 22, scale: env.renderScale),
                                             size: CGSize(width: width, height: skillHeight), env: env)
             button.onActivate = { [weak self] in self?.perform(skill.rawValue) }
@@ -488,7 +488,7 @@ final class OrbiPomCanvas: HUDDesignCanvas {
         if let skill = s.skill { lastSkill = skill }
         if s.skillUseCount > lastSkillUses, let skill = lastSkill {
             let name = Self.skillName(skill)
-            toast(icon: Self.skillIcon(skill), name.english, name.chinese, detail: L10n.text("Skill activated"))
+            toast(icon: Self.skillIcon(skill), name.english, name.alternate, detail: L10n.text("Skill activated"))
         }
         lastSkillUses = s.skillUseCount
         if s.state == "over", lastState == "playing" {
@@ -497,7 +497,7 @@ final class OrbiPomCanvas: HUDDesignCanvas {
         lastState = s.state
     }
 
-    static func skillName(_ skill: OrbiPomSkill) -> (english: L10n.Text, chinese: L10n.Text) {
+    static func skillName(_ skill: OrbiPomSkill) -> (english: L10n.Text, alternate: L10n.Text) {
         switch skill {
         case .clear: return ("Eliminate", "Eliminate")
         case .wind: return ("Wind", "Wind")
@@ -690,7 +690,7 @@ private enum OrbiPomGuide {
                 icon.contentsGravity = .resizeAspect
                 layer.addSublayer(icon)
             }
-            add(L10n.text(name.english, name.chinese), HUDTextStyle(size: 12, weight: .medium, color: HUDColor.textOnDark),
+            add(L10n.text(name.english, name.alternate), HUDTextStyle(size: 12, weight: .medium, color: HUDColor.textOnDark),
                 frame: CGRect(x: left, y: top + 1, width: textWidth - 80, height: 12))
             add(cost.uppercased(), HUDTextStyle(size: 10, weight: .bold, color: HUDColor.accentInk, tabular: true),
                 frame: CGRect(x: width - 80, y: top + 2, width: 80, height: 10), alignment: .right)

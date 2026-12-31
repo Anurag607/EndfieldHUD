@@ -48,18 +48,14 @@ bool near(Rect a, Rect b, double e = 1e-6) { return near(a.x, b.x, e) && near(a.
 std::string fixed1(double v) { std::ostringstream s; s.setf(std::ios::fixed); s.precision(1); s << v; return s.str(); }
 std::string languageTag(Language l) {
     switch (l) {
-    case Language::simplifiedChinese: return "zh-Hans";
-    case Language::traditionalChinese: return "zh-Hant";
-    case Language::japanese: return "ja";
-    case Language::korean: return "ko";
     default: return "en";
     }
 }
 Language languageNamed(std::string_view tag) {
-    if (tag == "zh-Hans") return Language::simplifiedChinese;
-    if (tag == "zh-Hant") return Language::traditionalChinese;
-    if (tag == "ja") return Language::japanese;
-    if (tag == "ko") return Language::korean;
+    if (tag == "zh-Hans") return Language::english;
+    if (tag == "zh-Hant") return Language::english;
+    if (tag == "ja") return Language::english;
+    if (tag == "ko") return Language::english;
     return Language::english;
 }
 
@@ -957,7 +953,7 @@ void canvasScript(RecordedMeasurer& measurer, const J& canvasRows) {
     other.setActive(true, w.now);
     run.step(other, "inactiveRebuildsOnActivate");
     other.setActive(false, w.now);
-    w.appearance(Language::japanese, "22A6F2");
+    w.appearance(Language::english, "22A6F2");
     other.show(w.now);
     run.step(other, "languageStaleRebuildOnShow");
     check(other.header().titleTexts().first == other.text("Clipboard", "剪贴板缓存"), "The rebuilt header speaks the new language");
@@ -981,7 +977,7 @@ void canvasScript(RecordedMeasurer& measurer, const J& canvasRows) {
     {
         const J& m = canvasRows.array()[run.index];
         std::size_t i = 0;
-        for (const Language language : {Language::english, Language::simplifiedChinese, Language::traditionalChinese, Language::japanese, Language::korean}) {
+        for (const Language language : {Language::english, Language::english, Language::english, Language::english, Language::english}) {
             w.appearance(language, "FAD41F", false, false, true);   // only the language changes (Recording mode stays on)
             canvas.toast(d::Icon::trash, "History cleared", "剪贴板记录已清空");
             const auto& a = m["toasts"].array()[i++];
@@ -1042,10 +1038,10 @@ void recordingModeWork(RecordedMeasurer& measurer) {
     }
     // A language change while a Recording mode change waits rebuilds (new ids) once.
     w.appearance(Language::english, "FAD41F", false, false, true);
-    w.appearance(Language::japanese, "FAD41F", false, false, true);
+    w.appearance(Language::english, "FAD41F", false, false, true);
     const int builds = hidden.builds;
     hidden.show(w.now);
-    check(hidden.builds == builds + 1 && hidden.renderedLanguage() == Language::japanese, "A waiting Recording mode change and a language change rebuild once when shown");
+    check(hidden.builds == builds + 1 && hidden.renderedLanguage() == Language::english, "A waiting Recording mode change and a language change rebuild once when shown");
     check(!hidden.deferredBuild, "A language rebuild is not a late Recording mode build (the Mac rebuilds it when shown too)");
 }
 

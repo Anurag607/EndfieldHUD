@@ -421,13 +421,13 @@ void CalendarCanvas::didInstall(d::Page& page) {
     }
     fieldSlot_ = {};
 }
-d::TextField& CalendarCanvas::field(d::TextField*& slot, std::string_view id, std::string_view english, std::string_view chinese, std::size_t limit) {
+d::TextField& CalendarCanvas::field(d::TextField*& slot, std::string_view id, std::string_view english, std::string_view alternate, std::size_t limit) {
     if (!slot) {
         d::TextFieldOptions options;
         options.maximumLength = limit;
-        slot = &canvasBuilder().make<d::TextField>(std::string(id), text(english, chinese), "", "", d::Size{254, 32}, options);
+        slot = &canvasBuilder().make<d::TextField>(std::string(id), text(english, alternate), "", "", d::Size{254, 32}, options);
     } else if (!slot->editing()) {
-        slot->label = text(english, chinese);
+        slot->label = text(english, alternate);
         slot->frame().setState(slot->frame().state());   // the current palette (the Mac's lazy fields keep their first theme: not copied)
     }
     return *slot;

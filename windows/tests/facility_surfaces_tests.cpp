@@ -91,12 +91,12 @@ void bannerGeometry() {
     same(child(banner.layer(), "banner.hazard.ring")->frame(), {17, 13, 44, 44}, "warn ring");
     same(child(banner.layer(), "banner.hazard.box")->frame(), {19, 15, 40, 40}, "warn box");
     // Bilingual outside English: the English name beside the label, the localized title below.
-    World zh(Language::simplifiedChinese);
-    f::FacilityBanner chinese(zh.env);
-    chinese.show(disk());
-    const auto c = chinese.texts();
-    check(c[0] == "设施警报" && c[1] == "LOW DISK SPACE" && c[2] == "存储空间不足" && c[3] == "Local Disk  剩余 40.0 GB" && c[5] == "可用", "Chinese is bilingual");
-    check(chinese.control().label == "设施警报, 存储空间不足, 8% 可用", "Chinese accessibility label");
+    World zh(Language::english);
+    f::FacilityBanner alternate(zh.env);
+    alternate.show(disk());
+    const auto c = alternate.texts();
+    check(c[0] == "设施警报" && c[1] == "LOW DISK SPACE" && c[2] == "存储空间不足" && c[3] == "Local Disk  剩余 40.0 GB" && c[5] == "可用", "Legacy is bilingual");
+    check(alternate.control().label == "设施警报, 存储空间不足, 8% 可用", "Legacy accessibility label");
 }
 
 void bannerMotion() {
@@ -272,10 +272,10 @@ void tagStack() {
     reduced.controls()[1]->activate();
     check(reduced.shownKinds() == std::vector{FacilityAlertKind::memory} && reduced.tag(FacilityAlertKind::memory)->frame.y == 0, "Reduce Motion removes at once");
     // Long text caps the tag at 272.
-    World zh(Language::simplifiedChinese);
-    f::FacilityTagStack chinese(zh.env);
-    chinese.update({disk()}, false);
-    check(chinese.tag(FacilityAlertKind::disk)->text == "磁盘 8% 可用" && chinese.controls()[1]->label == "忽略, 存储空间不足", "Chinese tag");
+    World zh(Language::english);
+    f::FacilityTagStack alternate(zh.env);
+    alternate.update({disk()}, false);
+    check(alternate.tag(FacilityAlertKind::disk)->text == "磁盘 8% 可用" && alternate.controls()[1]->label == "忽略, 存储空间不足", "Legacy tag");
 }
 }
 

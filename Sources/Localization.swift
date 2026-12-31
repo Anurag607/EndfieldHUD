@@ -1,6 +1,6 @@
 import Foundation
 
-/// English-only presentation with compatible saved language identifiers.
+/// English-only interface strings and safe interpolation.
 enum SystemLanguages {
     struct Reading {
         let identifiers = ["en"]
@@ -18,7 +18,6 @@ enum L10n {
         resolve(language)
     }
 
-    static var isChinese: Bool { false }
     static var isCJK: Bool { false }
 
     static func resolveLanguage(preferredLanguages: [String]) -> AppLanguage {

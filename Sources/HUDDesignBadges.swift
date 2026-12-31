@@ -243,9 +243,9 @@ enum HUDEmptyState {
     /// The bilingual hint: the English title always sits in the brackets;
     /// other UIs add their own language as the small grey line below.
     /// English UIs show the English title alone.
-    static func bilingual(_ english: L10n.Text, _ chinese: L10n.Text, size: CGSize = CGSize(width: HUDMetric.box.width, height: 250),
+    static func bilingual(_ english: L10n.Text, _ alternate: L10n.Text, size: CGSize = CGSize(width: HUDMetric.box.width, height: 250),
                           reserving: CGFloat = 0, env: HUDDesignEnvironment) -> CALayer {
-        make(title: english.value, subtitle: bilingualHasSubtitle ? L10n.text(english, chinese) : nil,
+        make(title: english.value, subtitle: bilingualHasSubtitle ? L10n.text(english, alternate) : nil,
              size: size, reserving: reserving, env: env)
     }
 

@@ -27,7 +27,7 @@ int main(int argc,char**argv){try{
     model::EventNameCompactor callback=[&](std::string_view value){return names.compact(value);};
     std::string longName;for(unsigned n=0;n<80;++n)longName+="扬声器";
     const auto safe=model::sanitizedEventMetadata(model::EventKind::audioDeviceConnected,{{"device",longName},{"path","PRIVATE"}},callback);
-    check(safe.size()==1&&safe.at("device")==names.compact(longName),"Real metadata injector accepts bounded whole Chinese characters");
+    check(safe.size()==1&&safe.at("device")==names.compact(longName),"Real metadata injector accepts bounded whole Legacy characters");
     const auto file=model::sanitizedEventMetadata(model::EventKind::shelfAdded,{{"filename","C:\\private\\"+longName}},callback);
     check(file.size()==1&&file.at("filename")==names.compact(longName),"Native compaction occurs only after private filename path removal");
     const auto blocked=model::sanitizedEventMetadata(model::EventKind::appShortcutOpened,{{"app","file:///PRIVATE"}},callback);check(blocked.empty(),"Unicode implementation does not weaken URL/path privacy rules");

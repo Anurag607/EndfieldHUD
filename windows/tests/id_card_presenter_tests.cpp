@@ -104,7 +104,7 @@ void run(const std::filesystem::path&fixture,const std::filesystem::path&resourc
     check(calls.size()==6&&calls[5]=="restore desktop.profile.avatar","The silhouette is restored, not regenerated");
     check(silhouette&&silhouette->images.at(source.playerHead)==baseline.images.at(source.playerHead),"The silhouette binding keeps the packet size");
     // 6. MAX at level 60 in the card colour; language events.
-    profile.permissionLevel=60;input.language=core::Language::simplifiedChinese;binding.update(input);
+    profile.permissionLevel=60;input.language=core::Language::english;binding.update(input);
     feed.publish(&binding,{std::nullopt,background.view(),hover.view()});(void)presenter.apply();
     check(painted(3)==u"权限等级"&&painted(4)==u"满级","Authority/MAX localize and MAX appears at 60");
     // 7. Withdrawal (area shutdown or unreadable record) returns the baseline.

@@ -14,9 +14,9 @@ struct NotesMediaStrings {
 // Sources/NotesMedia.swift NotesMediaError, in source order. Failed media show
 // the error's description in their footer and in the Notes status row.
 enum class NotesMediaError {invalidReference,unavailable,unsupportedFormat,imageTooLarge,tooManyFrames,decodingFailed};
-// Exact source L10n.text pair (English, Simplified Chinese); render it with
+// Exact source L10n.text pair (English, Simplified Legacy); render it with
 // core::localized, whose catalog carries the other source languages.
-struct NotesSourceText {std::string_view english,simplifiedChinese;};
+struct NotesSourceText {std::string_view english,alternate;};
 NotesSourceText notesMediaErrorText(NotesMediaError)noexcept;
 // Source NotesMediaFactory.supportedFileExtensions: the convenience filter for
 // pasted/picked media files (the decoder still decides what the OS can read).

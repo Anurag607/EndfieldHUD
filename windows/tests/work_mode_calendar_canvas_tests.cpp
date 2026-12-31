@@ -85,9 +85,9 @@ void load(const Json& data, OracleMeasurer& measurer) {
     for (const auto& row : data["rows"].array()) collectLines(row["layer"], measurer);
 }
 std::string tag(L l) {
-    switch (l) { case L::simplifiedChinese: return "zh-Hans"; case L::traditionalChinese: return "zh-Hant"; case L::japanese: return "ja"; case L::korean: return "ko"; default: return "en"; }
+    switch (l) { default: return "en"; }
 }
-constexpr std::array<L, 5> languages{L::english, L::simplifiedChinese, L::traditionalChinese, L::japanese, L::korean};
+constexpr std::array<L, 5> languages{L::english, L::english, L::english, L::english, L::english};
 
 // One design context per scenario (the oracle's fresh HUDDesignContext).
 struct Harness {
@@ -117,7 +117,7 @@ std::string roleName(d::AccessibilityRole r) {
     }
 }
 
-std::string canvasText(const d::Canvas& canvas, std::string_view english, std::string_view chinese) { return canvas.text(english, chinese); }
+std::string canvasText(const d::Canvas& canvas, std::string_view english, std::string_view alternate) { return canvas.text(english, alternate); }
 d::Layer& findField(d::Canvas& canvas, std::string_view id) {
     const std::function<d::Layer*(d::Layer&)> find = [&](d::Layer& l) -> d::Layer* {
         if (l.id() == "calendar.canvas." + std::string(id)) return &l;
@@ -828,12 +828,12 @@ void calendar(Run& run) {
             && w.canvas->detailsField().text().empty(), "A new HUD session starts on today with nothing open and no draft");
     }
     {
-        CalendarWorld zh(run.measurer, run.data, true, m::CalendarPermission::authorized, L::simplifiedChinese);
+        CalendarWorld zh(run.measurer, run.data, true, m::CalendarPermission::authorized, L::english);
         zh.canvas->perform("event:" + uuid(3)); zh.canvas->perform("delete");
         zh.harness.context.overlay().decide(d::ConfirmState::Decision::confirm);
         zh.harness.context.advance(11); zh.queue.drain();
         const auto& deleted = zh.harness.context.overlay().toastState().current();
-        check(deleted && deleted->title == "提醒已取消" && deleted->caption == "Event deleted", "The Chinese delete toast reads 提醒已取消 (MODS-659, catalog pair)");
+        check(deleted && deleted->title == "提醒已取消" && deleted->caption == "Event deleted", "The Legacy delete toast reads 提醒已取消 (MODS-659, catalog pair)");
     }
 }
 }

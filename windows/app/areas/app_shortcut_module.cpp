@@ -60,15 +60,11 @@ constexpr std::array<WindowsText, 7> windowsTexts{{
     {"File picker is unavailable", "File picker is unavailable", "File picker is unavailable", "File picker is unavailable", "File picker is unavailable"},
     {"Applications", "Applications", "Applications", "Applications", "Applications"},
 }};
-std::string text(core::Language l, std::string_view english, std::string_view chinese) {
+std::string text(core::Language l, std::string_view english, std::string_view alternate) {
     for (const auto& t : windowsTexts) if (t.english == english) switch (l) {
-        case core::Language::simplifiedChinese: return std::string(t.simplified);
-        case core::Language::traditionalChinese: return std::string(t.traditional);
-        case core::Language::japanese: return std::string(t.japanese);
-        case core::Language::korean: return std::string(t.korean);
         default: return std::string(t.english);
     }
-    return core::localized(english, chinese, l);
+    return core::localized(english, alternate, l);
 }
 // AppShortcutStoreError.invalidApplication for Windows targets.
 std::string invalidApplicationText(core::Language l) {

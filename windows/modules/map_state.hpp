@@ -15,13 +15,15 @@ struct MapPin {
     std::string id;double x{},y{},createdAt{};MapPinStyle style{MapPinStyle::yellow};
     bool operator==(const MapPin&)const=default;
 };
+// Offline configured OS region, cached once; neutral world origin if unavailable.
+core::Point offlineMapOrigin() noexcept;
 struct MapViewport {
     // Mac 1.3.0 WorldMapViewport (WorldMapStore.swift:35-44): the map zooms
     // out to the whole world (1x); 2.1 is v1.2.0's floor, which that release
     // still requires in a saved viewport (core/data/map_store keeps it there
     // and stores a wider camera beside it as wideZoom).
     static constexpr double minimumZoom=1,legacyMinimumZoom=2.1,maximumZoom=128,defaultZoom=3;
-    double centerX{(114.0579+180)/360},centerY{(90-22.5431)/180},zoom{defaultZoom};
+    double centerX{offlineMapOrigin().x},centerY{offlineMapOrigin().y},zoom{defaultZoom};
     bool operator==(const MapViewport&)const=default;
 };
 double mapWrappedX(double)noexcept;
@@ -68,8 +70,7 @@ struct MapSurfaceGeometry {
 
 struct MapSnapshot {std::vector<MapPin>pins;MapViewport viewport;bool operator==(const MapSnapshot&)const=default;};
 void validateMapSnapshot(const MapSnapshot&);
-// Version-1 cameras always migrate. Only the old untouched2/3 starting cameras
-// migrate; custom cameras and all version4 values remain intact.
+// Migrate former starter coordinates at any historical zoom; retain pins and custom centers.
 MapSnapshot migrateMapSnapshot(MapSnapshot,unsigned version);
 struct MapPersistence {
     // Atomic replacement/CAS belongs to the caller. Throw on failure; pin and

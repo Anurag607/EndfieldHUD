@@ -278,7 +278,7 @@ void verbs() {
 
 void emission() {
     Measurer measurer;
-    d::TextServices text{&measurer, {}, d::TextRegion::simplifiedChinese, 2};
+    d::TextServices text{&measurer, {}, d::TextRegion::han, 2};
     d::LayerArena arena("clip");
     auto& root = arena.make("root");
     root.setAnchorPoint({0, 0}); root.setFrame({0, 0, 590, 510});
@@ -375,7 +375,7 @@ void emission() {
     check(ids.size() == 3 && ids[0].id == "t.card.static.0" && ids[1].id == "t.card.static.1" && ids[2].id == "t.card.static.2", "Plate, the two labels, then the rule with the hidden label");
     const auto& textRun = split.parts[0].layers["children"].array()[1]["children"].array();
     check(textRun.size() == 2 && textRun[0]["id"].string() == "t.title" && textRun[1]["id"].string() == "t.value", "The labels share one run");
-    d::TextServices densest{&measurer, {}, d::TextRegion::simplifiedChinese, 4};
+    d::TextServices densest{&measurer, {}, d::TextRegion::han, 4};
     check(d::emit(card, {&densest, ""}).parts[0].surfaces.size() == 1, "No split where text and box densities agree");
     // Text without services, and the node budget.
     rejects([&] { d::emit(root, {}); }, "Text emission needs TextServices");

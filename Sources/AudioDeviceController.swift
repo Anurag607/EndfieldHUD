@@ -166,7 +166,7 @@ enum AudioDeviceError: LocalizedError {
     case unavailable, unsupported, deviceChanged, invalidValue, readback, hal(OSStatus), rollback
     var errorDescription: String? { message(language: L10n.resolvedLanguage) }
     func message(language: AppLanguage) -> String {
-        func localized(_ english: L10n.Text, _ chineseText: L10n.Text) -> String { L10n.text(english, chineseText, language: language) }
+        func localized(_ english: L10n.Text, _ legacyText: L10n.Text) -> String { L10n.text(english, legacyText, language: language) }
         switch self {
         case .unavailable: return localized("Audio device information is unavailable", "Audio device information is unavailable")
         case .unsupported: return localized("This device does not support this control", "This device does not support this control")
@@ -878,8 +878,8 @@ private final class AudioDeviceStateEngine {
         if let executionQueue { dispatchPrecondition(condition: .onQueue(executionQueue)) }
         else { precondition(Thread.isMainThread, "Synchronous audio fixtures require the main thread") }
     }
-    private func localized(_ english: L10n.Text, _ chineseText: L10n.Text) -> String {
-        L10n.text(english, chineseText, language: language ?? L10n.resolvedLanguage)
+    private func localized(_ english: L10n.Text, _ legacyText: L10n.Text) -> String {
+        L10n.text(english, legacyText, language: language ?? L10n.resolvedLanguage)
     }
     private func errorMessage(_ error: Error) -> String {
         if let value = error as? AudioDeviceError { return value.message(language: language ?? L10n.resolvedLanguage) }

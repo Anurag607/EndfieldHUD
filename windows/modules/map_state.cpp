@@ -6,6 +6,12 @@
 #include <locale>
 #include <sstream>
 #include <stdexcept>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 // Preserve the original Swift multiply/add boundaries at exact map hit edges.
 #if defined(_MSC_VER)
@@ -34,6 +40,30 @@ void validatePins(std::span<const MapPin>pins){
     }
 }
 }
+core::Point offlineMapOrigin() noexcept {
+    static const core::Point origin=[]() noexcept -> core::Point {
+#ifdef _WIN32
+        // Configured region metadata only: no location permission or network.
+        const auto region=GetUserGeoID(GEOCLASS_NATION);
+        auto coordinate=[region](GEOTYPE kind)->std::optional<double> {
+            wchar_t value[64]{};
+            if(region==GEOID_NOT_AVAILABLE||GetGeoInfoW(region,kind,value,64,0)<=1) return {};
+            // OS geographic coordinates use an invariant decimal separator.
+            std::wistringstream input(value);input.imbue(std::locale::classic());
+            double result{};if(!(input>>result)||!std::isfinite(result))return {};
+            input>>std::ws;if(!input.eof())return {};
+            return result;
+        };
+        try {
+            const auto lat=coordinate(GEO_LATITUDE),lon=coordinate(GEO_LONGITUDE);
+            if(lat&&lon&&std::abs(*lat)<=90&&std::abs(*lon)<=180)
+                return {mapWrappedX((*lon+180)/360),(90-*lat)/180};
+        } catch(...) { /* Preserve a usable neutral map if metadata is unavailable. */ }
+#endif
+        return {.5,.5};
+    }();
+    return origin;
+}
 MapPinStyle nextMapPinStyle(MapPinStyle s)noexcept{return s==MapPinStyle::yellow?MapPinStyle::green:s==MapPinStyle::green?MapPinStyle::player:MapPinStyle::yellow;}
 double mapWrappedX(double x)noexcept{const auto r=std::fmod(x,1.);const auto v=r<0?r+1:r;return v>=1?0:v;}
 MapViewport mapNormalized(MapViewport v){need(std::isfinite(v.centerX)&&std::isfinite(v.centerY)&&std::isfinite(v.zoom),"The map position is invalid");return {mapWrappedX(v.centerX),std::clamp(v.centerY,0.,1.),std::clamp(v.zoom,MapViewport::minimumZoom,MapViewport::maximumZoom)};}
@@ -61,7 +91,21 @@ bool G::contains(P point)noexcept{return contains(point,radius);}
 bool G::contains(P point,double limit)noexcept{return finite(point)&&std::hypot(point.x-center.x,point.y-center.y)<=limit;}
 
 void validateMapSnapshot(const MapSnapshot&s){validatePins(s.pins);need(mapNormalized(s.viewport)==s.viewport,"The saved map could not be read. The original data has been preserved");}
-MapSnapshot migrateMapSnapshot(MapSnapshot s,unsigned version){need(version>=1&&version<=4,version>4?"This map was saved by a newer version of Aster":"Invalid map archive version");validatePins(s.pins);if(version==1){const auto&v=s.viewport;need(std::isfinite(v.centerX)&&v.centerX>=0&&v.centerX<1&&std::isfinite(v.centerY)&&v.centerY>=0&&v.centerY<=1&&std::isfinite(v.zoom)&&v.zoom>=1&&v.zoom<=16,"Invalid legacy map camera");s.viewport={};}else{validateMapSnapshot(s);auto old=MapViewport{};old.zoom=version==2?24:72;if(version<4&&s.viewport==old)s.viewport={};}for(auto&p:s.pins)p.id=canonical(std::move(p.id));return s;}
+MapSnapshot migrateMapSnapshot(MapSnapshot s,unsigned version) {
+    need(version>=1&&version<=4,version>4?"This map was saved by a newer version of Aster":"Invalid map archive version");
+    validatePins(s.pins);
+    if(version==1) {
+        const auto&v=s.viewport;
+        need(std::isfinite(v.centerX)&&v.centerX>=0&&v.centerX<1&&std::isfinite(v.centerY)&&v.centerY>=0&&v.centerY<=1&&std::isfinite(v.zoom)&&v.zoom>=1&&v.zoom<=16,"Invalid legacy map camera");
+        s.viewport={};
+    } else {
+        validateMapSnapshot(s);
+        constexpr double oldX=(114.0579+180)/360,oldY=(90-22.5431)/180;
+        if(std::abs(s.viewport.centerX-oldX)<1e-8&&std::abs(s.viewport.centerY-oldY)<1e-8) s.viewport={};
+    }
+    for(auto&p:s.pins)p.id=canonical(std::move(p.id));
+    return s;
+}
 
 MapState::MapState(MapSnapshot s,MapPersistence p):persisted_(std::move(s)),persistence_(std::move(p)){validateMapSnapshot(persisted_);for(auto&pin:persisted_.pins)pin.id=canonical(std::move(pin.id));need(!persistence_.commit||(persistence_.newID&&persistence_.foundationNow),"Editable map needs injected UUID/date factories");camera_=G::constrained(persisted_.viewport);}
 const MapPin*MapState::selectedPin()const noexcept{if(!selected_)return nullptr;for(const auto&p:persisted_.pins)if(p.id==*selected_)return &p;return nullptr;}

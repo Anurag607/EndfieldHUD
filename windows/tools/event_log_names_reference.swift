@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 
-enum L10n {static func text(_ english:String,_ chinese:String)->String{english}}
+enum L10n {static func text(_ english:String,_ alternate:String)->String{english}}
 @main enum Main {
     static func main() throws {
         precondition(CommandLine.arguments.count==2)

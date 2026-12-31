@@ -96,75 +96,12 @@ enum HUDFontWeight: Int, CaseIterable {
     }
 }
 
-/// The CJK region of text. Latin glyphs always come from HarmonyOS Sans; Han,
-/// Kana and Hangul come from the Noto family of this region, and the tag is
-/// attached to the string (kCTLanguageAttributeName) so shapes follow it.
+/// English interface tags; Unicode document glyphs use the bundled fallback cascade.
 enum HUDTextLanguage {
-    static let simplifiedChinese = "zh-Hans", traditionalChinese = "zh-Hant", japanese = "ja", korean = "ko"
-    static let regions = [simplifiedChinese, traditionalChinese, japanese, korean]
-
-    /// The UI language decides; English and System use the first CJK language
-    /// the user prefers (Simplified Chinese when there is none).
-    static func tag(for language: AppLanguage = L10n.resolvedLanguage, preferredLanguages: [String]? = nil) -> String {
-        switch language {
-        case .simplifiedChinese: return simplifiedChinese
-        case .traditionalChinese: return traditionalChinese
-        case .japanese: return japanese
-        case .korean: return korean
-        case .english, .system:
-            guard let preferredLanguages else { return systemTag }
-            return firstRegion(in: preferredLanguages)
-        }
-    }
-
-    private static func firstRegion(in preferredLanguages: [String]) -> String {
-        for identifier in preferredLanguages {
-            switch L10n.resolveLanguage(preferredLanguages: [identifier]) {
-            case .simplifiedChinese: return simplifiedChinese
-            case .traditionalChinese: return traditionalChinese
-            case .japanese: return japanese
-            case .korean: return korean
-            default: continue
-            }
-        }
-        return simplifiedChinese
-    }
-
-    /// The region of the user's preferred languages, kept with its reading
-    /// (`SystemLanguages`): fonts resolve it for every text layer.
-    private static let systemTagLock = NSLock()
-    private static var systemTagCache: (identifiers: [String], tag: String)?
-    private static var systemTag: String {
-        let identifiers = SystemLanguages.current.identifiers
-        systemTagLock.lock(); defer { systemTagLock.unlock() }
-        if let cached = systemTagCache, cached.identifiers == identifiers { return cached.tag }
-        let tag = firstRegion(in: identifiers)
-        systemTagCache = (identifiers, tag)
-        return tag
-    }
-
-    /// A language's own name (e.g. Japanese in the Language menu) is set in its own face.
-    static func tag(naming language: AppLanguage) -> String? {
-        switch language {
-        case .simplifiedChinese: return simplifiedChinese
-        case .traditionalChinese: return traditionalChinese
-        case .japanese: return japanese
-        case .korean: return korean
-        case .english, .system: return nil
-        }
-    }
-
-    /// Used only when a region's Noto file is absent from Resources/Fonts. The
-    /// shared folder ships SC, TC, JP and KR, so this is a safety net for a
-    /// development tree or a future region, never the normal path.
-    static func systemFamily(for tag: String) -> String {
-        switch tag {
-        case traditionalChinese: return "PingFang TC"
-        case japanese: return "Hiragino Sans"
-        case korean: return "Apple SD Gothic Neo"
-        default: return "PingFang SC"
-        }
-    }
+    static let english = "en"
+    static func tag(for language: AppLanguage = .english, preferredLanguages: [String]? = nil) -> String { english }
+    static func tag(naming language: AppLanguage) -> String? { nil }
+    static func systemFamily(for tag: String) -> String { NSFont.systemFont(ofSize: 12).familyName ?? "Helvetica Neue" }
 }
 
 /// One cached CTFont per (size, weight, region, figures, slant). Fonts are
@@ -192,9 +129,9 @@ enum HUDFontResolver {
 
     /// Family names in fallback order after HarmonyOS Sans, for tests and diagnostics.
     static func cascadeFamilies(language: String) -> [String] {
-        let regional = HUDFontRegistry.family(role: .cjk, language: language)?.name ?? HUDTextLanguage.systemFamily(for: language)
-        let others = HUDTextLanguage.regions.filter { $0 != language }.compactMap { HUDFontRegistry.family(role: .cjk, language: $0)?.name }
-        return [regional] + others.filter { $0 != regional }
+        // Unicode user content keeps the bundled glyph fallbacks independently
+        // of the single interface language.
+        HUDFontRegistry.families.filter { $0.role == .cjk }.map(\.name)
     }
 
     static var latinFamily: String? { HUDFontRegistry.family(role: .latin)?.name }

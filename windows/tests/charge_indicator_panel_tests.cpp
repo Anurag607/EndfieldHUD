@@ -257,9 +257,9 @@ void run(const std::filesystem::path& shader) {
     // A UI Automation press runs the pill's action from the window procedure,
     // in the current language; a press queued for a finished edit is dropped.
     check(panel.beginPositionEditing(m::chargeDemoReading(), 18) && panel.automationChildren() == 5, "The editor relists its strip");
-    auto chinese = appearance;
-    chinese.language = c::Language::simplifiedChinese;
-    panel.setAppearance(chinese);
+    auto alternate = appearance;
+    alternate.language = c::Language::english;
+    panel.setAppearance(alternate);
     panel.advance(18.1);
     {
         ComPtr<IRawElementProviderFragmentRoot> root;

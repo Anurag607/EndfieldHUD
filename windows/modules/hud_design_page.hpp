@@ -56,7 +56,7 @@ class Context final {
 public:
     struct Appearance {
         core::Language language{core::Language::english}; // resolved
-        TextRegion systemRegion{TextRegion::simplifiedChinese}; // first CJK of the preferred UI languages
+        TextRegion systemRegion{TextRegion::han}; // first CJK of the preferred UI languages
         std::string accentHex{"FAD41F"};
         bool light{}, reduceMotion{}, recordingMode{};
         bool operator==(const Appearance&) const = default;
@@ -106,7 +106,7 @@ public:
     void closeMenus();
     void toast(ToastRequest, std::function<void()> completion = {});
     // L10n.text / core::localized in the context language.
-    std::string text(std::string_view english, std::string_view simplifiedChinese,
+    std::string text(std::string_view english, std::string_view alternate,
         std::span<const std::string_view> arguments = {}) const;
     // The host clock (OPEN-B5-1, the overlay owner sets it from the host's
     // area clock): data that reaches a canvas outside a frame (an executor
@@ -285,8 +285,8 @@ public:
     // owner gives (Media Assembly). Neither moves it back.
     void catchUpClock();
     void catchUpClock(double hostTime);
-    std::string text(std::string_view english, std::string_view simplifiedChinese, std::span<const std::string_view> arguments = {}) const;
-    ModuleTitle title(std::string_view english, std::string_view simplifiedChinese) const;
+    std::string text(std::string_view english, std::string_view alternate, std::span<const std::string_view> arguments = {}) const;
+    ModuleTitle title(std::string_view english, std::string_view alternate) const;
     // In-place re-render (LIB-75): no entrance of its own, every scroll area
     // keeps its offset by id, except for a module that was left
     // (showsFromTop), which comes back at the top; during a sub-page swap the
@@ -387,7 +387,7 @@ public:
     // The result toast (LIB-82): title = the UI-language string of the pair;
     // caption = `detail` when given, else EMPTY in English and the English
     // string in every other language. Uppercase comes from the toast style.
-    void toast(Icon, std::string_view english, std::string_view simplifiedChinese, std::optional<std::string> detail = {});
+    void toast(Icon, std::string_view english, std::string_view alternate, std::optional<std::string> detail = {});
     void wireBack(Page&, std::function<void()> action); // header back button + Esc
     void hostBubble(Slider&);                  // the slider's bubble in the top layer
     // A module timer (age refresh, countdown): runs at now + delay unless the

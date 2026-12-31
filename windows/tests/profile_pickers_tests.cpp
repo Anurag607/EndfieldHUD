@@ -15,10 +15,10 @@ void run(){
     const auto avatar=n::profileImagePickerText(m::ProfileImageKind::avatar,Language::english);
     check(avatar.title==L"Choose profile picture"&&avatar.okLabel==L"Choose","Avatar chooser strings");
     check(n::profileImagePickerText(m::ProfileImageKind::background,Language::english).title==L"Choose profile background","Background chooser title");
-    const auto chinese=n::profileImagePickerText(m::ProfileImageKind::avatar,Language::simplifiedChinese);
-    check(chinese.title==L"选择头像"&&chinese.okLabel==L"选择","Chinese chooser strings");
-    check(n::profileImagePickerText(m::ProfileImageKind::background,Language::simplifiedChinese).title==L"选择名片背景","Chinese background title");
-    check(n::profileColorPickerTitle(Language::english)==L"Card color"&&n::profileColorPickerTitle(Language::simplifiedChinese)==L"名片颜色","NSColorPanel title");
+    const auto alternate=n::profileImagePickerText(m::ProfileImageKind::avatar,Language::english);
+    check(alternate.title==L"选择头像"&&alternate.okLabel==L"选择","Legacy chooser strings");
+    check(n::profileImagePickerText(m::ProfileImageKind::background,Language::english).title==L"选择名片背景","Legacy background title");
+    check(n::profileColorPickerTitle(Language::english)==L"Card color"&&n::profileColorPickerTitle(Language::english)==L"名片颜色","NSColorPanel title");
     // The caller-titled variant (Settings > Theme color, HUDSettingsInteraction.
     // chooseColor) validates its title before any dialog exists.
     check(n::profileColorPickerTitle(std::string_view("Theme color"))==L"Theme color"&&n::profileColorPickerTitle(std::string_view("主题颜色"))==L"主题颜色",

@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 // Actual-source oracle of the redesigned File Shelf (Mac 1.3.1 Sources/FileShelfCanvas.swift with its real
 // FileShelfStore over synthetic files). The unchanged Mac canvas is built in scripted states (dark / Light,
-// English / Simplified Chinese, empty, the 4-column grid, hover, the properties card of a file and of a folder,
+// English / Simplified legacy UI, empty, the 4-column grid, hover, the properties card of a file and of a folder,
 // a multi-selection, a scrolled grid, the context menu, a tile's ⋯ (hover and its menu), an unavailable reference, Recording mode, the drop
 // target) and exported as its model layer tree with the design recorder (tools/hud_design_reference_support.swift),
 // its page controls and accessibility items, and the scenario's INPUT (the store's items, the selection, the
@@ -131,8 +131,8 @@ private func pump() { RunLoop.main.run(until: Date().addingTimeInterval(0.25)) }
         rows.append(try row("recordingCard"))
         context.setRecordingMode(false)
         rows.append(try row("cardVideo"))
-        L10n.language = .simplifiedChinese; canvas.setActive(false); show(); canvas.setActive(true)
-        rows.append(try row("cardVideo", language: .simplifiedChinese))
+        L10n.language = .english; canvas.setActive(false); show(); canvas.setActive(true)
+        rows.append(try row("cardVideo", language: .english))
         L10n.language = .english
         themed(true); context.refreshPalette(); show(); pump()
         rows.append(try row("cardVideo", light: true))
@@ -173,11 +173,11 @@ private func pump() { RunLoop.main.run(until: Date().addingTimeInterval(0.25)) }
         step("up arrow") { _ = canvas.keyDown(key(126)) }
         step("left arrow at the start") { canvas.select([]); _ = canvas.keyDown(key(123)) }
         payload["rules"] = rules
-        // The empty shelf (English: the bracketed title alone; Simplified Chinese adds its line).
+        // The empty shelf (English: the bracketed title alone; Simplified legacy UI adds its line).
         try store.clear(); canvas.setActive(false); show(); canvas.setActive(true)
         rows.append(try row("empty"))
-        L10n.language = .simplifiedChinese; canvas.setActive(false); show(); canvas.setActive(true)
-        rows.append(try row("empty", language: .simplifiedChinese))
+        L10n.language = .english; canvas.setActive(false); show(); canvas.setActive(true)
+        rows.append(try row("empty", language: .english))
         L10n.language = .english
         payload["shelf"] = rows
 

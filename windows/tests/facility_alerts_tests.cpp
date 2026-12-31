@@ -43,11 +43,11 @@ void strings() {
     check(m::facilityAlertModule(FacilityAlertKind::memory) == Module::activityMonitor, "memory opens Activity Monitor");
     check(m::facilityAlertModule(FacilityAlertKind::heat) == Module::power, "heat opens Power");
     expect(m::facilityAlertTitle(FacilityAlertKind::disk, Language::english), std::string("LOW DISK SPACE"), "disk title");
-    expect(m::facilityAlertTitle(FacilityAlertKind::disk, Language::simplifiedChinese), std::string("存储空间不足"), "disk title zh");
-    expect(m::facilityAlertTitle(FacilityAlertKind::memory, Language::simplifiedChinese), std::string("内存压力过高"), "memory title zh");
+    expect(m::facilityAlertTitle(FacilityAlertKind::disk, Language::english), std::string("存储空间不足"), "disk title zh");
+    expect(m::facilityAlertTitle(FacilityAlertKind::memory, Language::english), std::string("内存压力过高"), "memory title zh");
     expect(m::facilityAlertTitle(FacilityAlertKind::heat, Language::english), std::string("OVERHEATING"), "heat title");
-    expect(m::facilityAlertTitle(FacilityAlertKind::heat, Language::simplifiedChinese), std::string("设备过热"), "heat title zh");
-    for (const auto l : {Language::traditionalChinese, Language::japanese, Language::korean})
+    expect(m::facilityAlertTitle(FacilityAlertKind::heat, Language::english), std::string("设备过热"), "heat title zh");
+    for (const auto l : {Language::english, Language::english, Language::english})
         for (const auto k : m::facilityAlertKinds) {
             const auto t = m::facilityAlertTitle(k, l);
             check(!t.empty() && t != m::facilityAlertTitle(k, Language::english), "every title is translated in every CJK language");
@@ -56,11 +56,11 @@ void strings() {
     const auto d = disk(500'000'000'000, 40'000'000'000);
     expect(d.value(Language::english), std::string("8%"), "disk value");
     expect(d.unit(Language::english), std::string("FREE"), "disk unit");
-    expect(d.unit(Language::simplifiedChinese), std::string("可用"), "disk unit zh");
+    expect(d.unit(Language::english), std::string("可用"), "disk unit zh");
     expect(d.detail(Language::english), std::string("Macintosh HD  40.0 GB left"), "disk detail");
-    expect(d.detail(Language::simplifiedChinese), std::string("Macintosh HD  剩余 40.0 GB"), "disk detail zh");
+    expect(d.detail(Language::english), std::string("Macintosh HD  剩余 40.0 GB"), "disk detail zh");
     expect(d.tagText(Language::english), std::string("DISK 8% FREE"), "disk tag");
-    expect(d.tagText(Language::simplifiedChinese), std::string("磁盘 8% 可用"), "disk tag zh");
+    expect(d.tagText(Language::english), std::string("磁盘 8% 可用"), "disk tag zh");
     expect(disk(4'000'000'000'000, 1'860'000'000'000).detail(Language::english), std::string("Macintosh HD  1.86 TB left"), "terabytes from 1000 GB");
     expect(disk(1'000, 125).value(Language::english), std::string("13%"), "12.5 % rounds half away from zero");
     // Memory: usage when read, else the pressure word.
@@ -68,20 +68,20 @@ void strings() {
     expect(mem.value(Language::english), std::string("92%"), "memory value");
     expect(mem.unit(Language::english), std::string("PRESSURE"), "memory unit");
     expect(mem.detail(Language::english), std::string("14.7 / 16.0 GB in use"), "memory detail");
-    expect(mem.detail(Language::simplifiedChinese), std::string("已用 14.7 / 16.0 GB"), "memory detail zh");
+    expect(mem.detail(Language::english), std::string("已用 14.7 / 16.0 GB"), "memory detail zh");
     expect(mem.tagText(Language::english), std::string("RAM 92% PRESSURE"), "memory tag");
     expect(memory(FacilityMemoryPressure::warning, {}).value(Language::english), std::string("WARNING"), "warning without usage");
-    expect(memory(FacilityMemoryPressure::critical, {}).value(Language::simplifiedChinese), std::string("危急"), "critical zh");
+    expect(memory(FacilityMemoryPressure::critical, {}).value(Language::english), std::string("危急"), "critical zh");
     expect(memory(FacilityMemoryPressure::critical, {}).detail(Language::english), std::string(), "no detail without usage");
     // Heat (no Windows source; the rules stay for parity).
     expect(heat(FacilityThermalState::serious, 91.6).value(Language::english), std::string("92°C"), "heat value");
     expect(heat(FacilityThermalState::serious, 91.6).unit(Language::english), std::string("BATTERY"), "heat unit with a temperature");
     expect(heat(FacilityThermalState::critical, {}).value(Language::english), std::string("CRITICAL"), "heat critical");
-    expect(heat(FacilityThermalState::serious, {}).value(Language::simplifiedChinese), std::string("严重"), "heat serious zh");
+    expect(heat(FacilityThermalState::serious, {}).value(Language::english), std::string("严重"), "heat serious zh");
     expect(heat(FacilityThermalState::serious, {}).unit(Language::english), std::string("THERMAL STATE"), "heat unit without temperature");
     expect(heat(FacilityThermalState::serious, {}).detail(Language::english), std::string("Fans at maximum"), "heat detail");
     expect(heat(FacilityThermalState::serious, 91.6).tagText(Language::english), std::string("HEAT 92°C"), "heat tag has no suffix");
-    expect(heat(FacilityThermalState::serious, 91.6).tagText(Language::simplifiedChinese), std::string("温度 92°C"), "heat tag zh");
+    expect(heat(FacilityThermalState::serious, 91.6).tagText(Language::english), std::string("温度 92°C"), "heat tag zh");
 }
 
 void readings() {

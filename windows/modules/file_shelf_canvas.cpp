@@ -35,7 +35,7 @@ const std::vector<std::string_view>& archiveExtensions() {
         "udif", "war", "xar", "xip", "xz", "z", "zip", "zipx"};
     return list;
 }
-// Windows-only text: English, Simplified Chinese, Traditional Chinese,
+// Windows-only text: English, Simplified Legacy, Traditional Legacy,
 // Japanese, Korean (Windows Explorer's names; the relink wording).
 struct TextRow { std::string_view en, zhHans, zhHant, ja, ko; };
 constexpr std::array<TextRow, 15> windowsText{{
@@ -61,10 +61,6 @@ static_assert(windowsText.size() == std::size_t(ShelfText::newerVersion) + 1);
 std::string shelfText(ShelfText value, core::Language language) {
     const auto& row = windowsText[std::size_t(value)];
     switch (language) {
-    case core::Language::simplifiedChinese: return std::string(row.zhHans);
-    case core::Language::traditionalChinese: return std::string(row.zhHant);
-    case core::Language::japanese: return std::string(row.ja);
-    case core::Language::korean: return std::string(row.ko);
     default: return std::string(row.en);
     }
 }

@@ -24,7 +24,7 @@ enum BatchSixHUDVerification {
         func start() {
             monitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .mouseEntered, .mouseExited, .cursorUpdate, .leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .rightMouseUp, .scrollWheel, .keyDown, .keyUp]) { _ in nil }
             try! FileManager.default.createDirectory(at: fixture, withIntermediateDirectories: true)
-            try! String(repeating: "Reader fixture: long-form text. 中文読書테스트.\n", count: 400).write(to: fixture.appendingPathComponent("reader.txt"), atomically: true, encoding: .utf8)
+            try! String(repeating: "Reader fixture: long-form text. \u{03B1}\u{03B2}\u{1F331}.\n", count: 400).write(to: fixture.appendingPathComponent("reader.txt"), atomically: true, encoding: .utf8)
             let context = CGContext(data: nil, width: 96, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
             context.setFillColor(NSColor.systemTeal.cgColor); context.fill(CGRect(x: 0, y: 0, width: 96, height: 64))
@@ -169,7 +169,7 @@ enum BatchSixHUDVerification {
                 (view.window?.firstResponder as? NSTextView)?.keyDown(with: key(48, "\t"))
                 guard !title.isEditing, let body = view.window?.firstResponder as? ArchiveBodyTextView,
                       let editor = view.subviews.compactMap({ $0 as? HUDProjectedTextEditor }).first(where: { $0.textView === body }) else { fail("Tab moves from the title to the body") }
-                type("Batch six fixture\n中文・Japanese・한국어\n" + String(repeating: "Persistent journal body.\n", count: 100))
+                type("Batch six fixture\nUnicode: \u{03B1}\u{03B2}\u{1F331}\n" + String(repeating: "Persistent journal body.\n", count: 100))
                 check(archive.controller.selected?.body.hasPrefix("Batch six fixture") == true, "Typing updates the document body")
                 check(editor.scrollView.alphaValue == 0 && sequence(first: editor.artwork, next: { $0.superlayer }).contains { $0 === archive.root },
                       "Body text is drawn only on the module's tilted plane")

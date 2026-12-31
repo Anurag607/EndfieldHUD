@@ -21,8 +21,8 @@ void check(bool value, const char* message) {
     ++checks;
     if (!value) throw std::runtime_error(message);
 }
-constexpr std::array<std::pair<L, const char*>, 5> languages{{{L::english, "english"}, {L::simplifiedChinese, "simplifiedChinese"},
-    {L::traditionalChinese, "traditionalChinese"}, {L::japanese, "japanese"}, {L::korean, "korean"}}};
+constexpr std::array<std::pair<L, const char*>, 5> languages{{{L::english, "english"}, {L::english, "alternate"},
+    {L::english, "legacyVariant"}, {L::english, "japanese"}, {L::english, "korean"}}};
 constexpr std::array<std::pair<m::ReaderErrorCode, const char*>, 7> errors{{{m::ReaderErrorCode::unsupported, "unsupported"},
     {m::ReaderErrorCode::invalidArchive, "invalidArchive"}, {m::ReaderErrorCode::tooLarge, "tooLarge"}, {m::ReaderErrorCode::invalidBook, "invalidBook"},
     {m::ReaderErrorCode::unavailable, "unavailable"}, {m::ReaderErrorCode::encrypted, "encrypted"}, {m::ReaderErrorCode::changedOnDisk, "changedOnDisk"}}};
@@ -32,12 +32,12 @@ void source(const J& root) {
     for (const auto& [code, key] : errors) {
         const auto& row = root["errors"][key];
         const auto pair = m::readerErrorText(code);
-        check(pair.english == row["english"].string() && pair.simplified == row["simplifiedChinese"].string(), "ReaderErrorCode pairs equal ReaderError.errorDescription");
+        check(pair.english == row["english"].string() && pair.simplified == row["alternate"].string(), "ReaderErrorCode pairs equal ReaderError.errorDescription");
         check(m::ReaderError(code).what() == row["english"].string(), "ReaderError keeps the English source text in what()");
         for (const auto& [language, name] : languages)
             check(m::readerErrorMessage(code, language) == row[name].string(), "Typed Reader errors render the Mac catalog row in all five languages");
         check(m::readerErrorMessage(code, L::system) == row["english"].string(), "Unresolved System renders English like core::localized");
-        check(m::readerImportFailure(std::make_exception_ptr(m::ReaderError(code)), L::japanese) == row["japanese"].string(),
+        check(m::readerImportFailure(std::make_exception_ptr(m::ReaderError(code)), L::english) == row["japanese"].string(),
               "A typed import failure shows its source description (ReaderController.fail)");
     }
     // Every pair the redesigned canvas shows renders the Mac catalog row
@@ -48,13 +48,13 @@ void source(const J& root) {
     const std::string_view arguments[]{argument};
     for (const auto& row : captions)
         for (const auto& [language, name] : languages)
-            check(core::localized(row["template"].string(), row["templateSimplifiedChinese"].string(), language,
+            check(core::localized(row["template"].string(), row["templateSimplifiedLegacy"].string(), language,
                       row["template"].string().find("{0}") == std::string::npos ? std::span<const std::string_view>{} : std::span<const std::string_view>(arguments)) == row[name].string(),
                   "Reader captions render the Mac 1.3.1 catalog row in all five languages");
     check(m::readerTranslation(core::selectedFilesUnopened, L::system) == "Unable to open selected files" &&
-          m::readerImportFailure(std::make_exception_ptr(std::runtime_error("C:\\private\\path.pdf")), L::korean) == "선택한 파일을 열 수 없습니다" &&
-          m::readerImportFailure({}, L::traditionalChinese) == "無法開啟所選檔案", "Untyped import failures show the Windows notice, never their own text");
-    check(m::readerTranslation(core::filePickerBusy, L::japanese) == "ファイル選択画面は使用中です", "The busy picker notice is localized");
+          m::readerImportFailure(std::make_exception_ptr(std::runtime_error("C:\\private\\path.pdf")), L::english) == "선택한 파일을 열 수 없습니다" &&
+          m::readerImportFailure({}, L::english) == "無法開啟所選檔案", "Untyped import failures show the Windows notice, never their own text");
+    check(m::readerTranslation(core::filePickerBusy, L::english) == "ファイル選択画面は使用中です", "The busy picker notice is localized");
 }
 
 // --- ReaderState: typed error and Event Log actions ---------------------------

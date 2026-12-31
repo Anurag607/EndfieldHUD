@@ -16,7 +16,7 @@ private var currentAccent: UInt32 = 0xFAD41F
 private final class Log { var items: [String] = []; func append(_ item: String) { items.append(item) } }
 private let env = HUDDesignEnvironment(renderScale: 2, reduceMotion: { reduce })
 
-private let languages: [AppLanguage] = [.english, .simplifiedChinese, .traditionalChinese, .japanese, .korean]
+private let languages: [AppLanguage] = [.english, .english, .english, .english, .english]
 private let accents = ["FAD41F", "22A6F2", "E5383B", "8CE03C"]
 
 private final class FakeCanvas: HUDDesignCanvas {
@@ -711,8 +711,8 @@ private final class FakeCanvas: HUDDesignCanvas {
                     let overlay = makeOverlay()
                     let isEnglish = L10n.resolvedLanguage == .english
                     for (name, detail) in [("pair", nil as String?), ("detail", "⌘⇧C")] where light == false || name == "pair" {
-                        let english: L10n.Text = "History cleared", chinese: L10n.Text = "剪贴板记录已清空"
-                        let request = HUDToastRequest(icon: .trash, title: L10n.text(english, chinese), caption: detail ?? (isEnglish ? "" : english.value))
+                        let english: L10n.Text = "History cleared", alternate: L10n.Text = "剪贴板记录已清空"
+                        let request = HUDToastRequest(icon: .trash, title: L10n.text(english, alternate), caption: detail ?? (isEnglish ? "" : english.value))
                         overlay.showToast(request)
                         overlayRows["toast.\(languageName(language)).\(light ? "light" : "dark").\(accent).\(name)"] = [
                             "texts": [overlay.toast.textsForTesting.0, overlay.toast.textsForTesting.1],
@@ -1053,7 +1053,7 @@ private final class FakeCanvas: HUDDesignCanvas {
         other.setActive(true)
         try record("inactiveRebuildsOnActivate", other)
         other.setActive(false)
-        setLanguage(.japanese)
+        setLanguage(.english)
         _ = other.makeContent(for: .eventLog, style: HUDModuleContentStyle(dark: true, accent: .yellow, contentsScale: 2))
         try record("languageStaleRebuildOnShow", other, extra: ["header": try recorder.tree(other.header.layer, id: "header")])
         try record("activeNotRebuiltUntilShown")

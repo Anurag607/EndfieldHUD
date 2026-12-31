@@ -6,7 +6,7 @@ import QuartzCore
 // maths in map px (constrained, screen, world, panned, zoomed, the input circle), the canvas geometry (the map
 // square, the input circle's square, v1.2.0's control places), and the canvas built by the unchanged Mac code
 // driven through its own pointer, wheel, key and accessibility entries in a scripted session (English and
-// Simplified Chinese): after each step the camera, the pins (index order; ids are random), the selection, the
+// Simplified legacy UI): after each step the camera, the pins (index order; ids are random), the selection, the
 // header counter, the readout and coordinates plates, the controls' rects and enabled states, the accessibility
 // items, the cursor at probe points and the toast, plus the widths CoreText measured for every shown text (the
 // Windows test's recorded-width measurer). Isolation: temporary CFFIXED_USER_HOME, the map store in its own
@@ -97,7 +97,7 @@ private func viewport(_ a: [Double]) -> WorldMapViewport { WorldMapViewport(cent
         var sessions: [[String: Any]] = []
         let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("ehud-map-oracle-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: temporary) }
-        for language in [AppLanguage.english, .simplifiedChinese] {
+        for language in [AppLanguage.english, .english] {
             L10n.language = language
             let directory = temporary.appendingPathComponent(languageName(language), isDirectory: true)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

@@ -95,7 +95,7 @@ private:
     void refresh();
     void buildMonth(design::Page&);
     void buildEvents(design::Page&);
-    design::TextField& field(design::TextField*&, std::string_view id, std::string_view english, std::string_view chinese, std::size_t limit);
+    design::TextField& field(design::TextField*&, std::string_view id, std::string_view english, std::string_view alternate, std::size_t limit);
     void changeMonth(int step);
     void goToday();
     void openMonthPicker(const design::Control& anchor);

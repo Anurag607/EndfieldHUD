@@ -8,7 +8,7 @@
 namespace endfield::modules {
 namespace {
 using Json = ehud::data::Json;
-std::string tr(const char* english, const char* chinese, core::Language language) { return core::localized(english, chinese, language); }
+std::string tr(const char* english, const char* alternate, core::Language language) { return core::localized(english, alternate, language); }
 double clamp(double value, double low, double high, double fallback) { return std::isfinite(value) ? std::min(high, std::max(low, value)) : fallback; }
 bool whitespace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; }
 } // namespace
@@ -260,10 +260,6 @@ BatteryReading chargeDemoReading() {
 
 std::string deviceHostName(core::Language language) {
     switch (language) {
-    case core::Language::simplifiedChinese: return "This PC";
-    case core::Language::traditionalChinese: return "This PC";
-    case core::Language::japanese: return "PC";
-    case core::Language::korean: return "This PC";
     default: return "This PC";
     }
 }

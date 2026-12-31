@@ -30,7 +30,7 @@ inline constexpr std::size_t mediaAssemblyFilterCount=16,mediaAssemblyStickerCou
 // rawValue and the source title pair. Assets resolve from id alone
 // (MediaAssemblyAssetCatalog: "luts/<id>.rgb8", "filter-icons/<id>.png",
 // "stickers/<id>.png"); the removed promotional stickers have no case.
-struct MediaAssemblyCatalogItem {std::string_view id,english,chinese;};
+struct MediaAssemblyCatalogItem {std::string_view id,english,alternate;};
 // Source MediaAssemblyError cases. Messages are the original localized strings;
 // unsupportedExport names this platform (no QuickTime MOV writer on Windows).
 // sourceUnavailable is the source NotesMediaFactory.resolve failure

@@ -33,7 +33,7 @@ final class NowPlayingAccessibility {
            let track = Self.track(heading: Self.label(cached.heading),
                 position: cached.position.flatMap { Self.clock(Self.label($0).replacingOccurrences(of: "/", with: "")) },
                 duration: cached.duration.flatMap { Self.clock(Self.label($0)) },
-                playing: cached.playback.map { ["Pause", "暂停", "暫停"].contains(Self.label($0)) } ?? false) {
+                playing: cached.playback.map { Self.label($0) == "Pause" } ?? false) {
             controls[app.pid] = Controls(app: app, track: track, volume: cached.volume, artwork: cached.artwork,
                 heading: cached.heading, position: cached.position, duration: cached.duration, playback: cached.playback)
             return track
@@ -42,7 +42,7 @@ final class NowPlayingAccessibility {
         AXUIElementSetMessagingTimeout(root, 0.15)
         let menus = Self.element(root, kAXMenuBarAttribute).map { Self.walk($0, limit: 180, cancelled: cancelled) } ?? []
         let menuTitles = menus.compactMap { Self.string($0, kAXTitleAttribute) }
-        let playing = menuTitles.contains { ["Pause", "暂停", "暫停"].contains($0) }
+        let playing = menuTitles.contains { $0 == "Pause" }
         let windows = Self.attribute(root, kAXWindowsAttribute) as? [AXUIElement] ?? []
         var heading: String?, position: Double?, duration: Double?, volume: AXUIElement?, art: URL?
         var watch: [AXUIElement] = []
@@ -68,11 +68,11 @@ final class NowPlayingAccessibility {
         }
         guard !cancelled() else { throw NowPlayingFailure.cancelled }
         guard let heading, let headingNode, let track = Self.track(heading: heading, position: position, duration: duration, playing: playing) else { return nil }
-        let playback = menus.first { ["Play", "Pause", "播放", "暂停", "暫停"].contains(Self.string($0, kAXTitleAttribute) ?? "") }
+        let playback = menus.first { ["Play", "Pause"].contains(Self.string($0, kAXTitleAttribute) ?? "") }
         controls[app.pid] = Controls(app: app, track: track, volume: volume, artwork: art,
             heading: headingNode, position: positionNode, duration: durationNode, playback: playback)
         if controls.count > 4 { controls = [app.pid: controls[app.pid]!] }
-        let targets = watch + menus.filter { ["Play", "Pause", "播放", "暂停", "暫停"].contains(Self.string($0, kAXTitleAttribute) ?? "") }
+        let targets = watch + menus.filter { ["Play", "Pause"].contains(Self.string($0, kAXTitleAttribute) ?? "") }
         DispatchQueue.main.async { [weak self] in self?.watch(app.pid, targets: targets) }
         return track
     }
@@ -110,9 +110,9 @@ final class NowPlayingAccessibility {
         try check(app, cancelled: cancelled)
         let names: Set<String>
         switch command {
-        case .playPause: names = ["Play", "Pause", "播放", "暂停", "暫停"]
-        case .previous: names = ["Previous", "上一首", "上一个"]
-        case .next: names = ["Next", "下一首", "下一个"]
+        case .playPause: names = ["Play", "Pause"]
+        case .previous: names = ["Previous"]
+        case .next: names = ["Next"]
         case .seek: throw NowPlayingFailure.unsupported
         }
         let root = AXUIElementCreateApplication(app.pid)
@@ -195,7 +195,7 @@ final class NowPlayingAccessibility {
         return numbers.reduce(0) { $0 * 60 + $1 }
     }
     static func isVolumeLabel(_ value: String) -> Bool {
-        let text = value.lowercased(); return text.contains("volume") || text.contains("音量")
+        let text = value.lowercased(); return text.contains("volume")
     }
     private static func walk(_ root: AXUIElement, limit: Int, cancelled: () -> Bool) -> [AXUIElement] {
         var pending = [(root, 0)], result: [AXUIElement] = []

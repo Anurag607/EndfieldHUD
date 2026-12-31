@@ -1,5 +1,9 @@
 # Verified macOS review: Aster
 
+For the later English-only, notice cleanup and map-migration changes, see
+[the follow-up review](english-local-review.md). The evidence and ratings below
+refer to the preceding installed build.
+
 ## Result and scope
 
 The reviewed optimized build is installed at `/Applications/Aster.app` and runs
@@ -35,7 +39,7 @@ This is verification of the connected Mac and reviewed changes, not a claim of
 | Local map origin | OS time-zone table, then region; parsing/fallback and production camera migration/reopen tests pass; country highlight observed |
 | Preserve user data | Former starter cameras alone migrate; custom cameras/pins pass preservation tests; saved profile remains byte-identical |
 | Remove Account Linking | Mac page, services, credential bridge, avatar loader, gauge/recovery menu and profile sync locks deleted; installed navigation/16-module settings catalog have no linking entry |
-| Windows account removal | Navigation/settings entry, saved/CLI route, application owner registration and startup account-cache read removed; historical test libraries retained |
+| Windows account removal | Navigation/settings entry, saved/CLI route, application owner registration and startup account-cache read removed; dedicated libraries and fixtures removed in the follow-up |
 | Responsive layout | Compact through 5K/ultrawide geometry probes pass; Retina layout observed; physical monitor changes explicitly skipped |
 | Compiler warnings | Zero warnings/errors in optimized ARM64 release and Intel whole-module source checks; warnings are errors |
 | Convenient builds | `make build`, `make typecheck`, `make check` and `make test` remain explicit; no Make target installs or launches the HUD |

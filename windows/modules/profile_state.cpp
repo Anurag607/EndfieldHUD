@@ -11,7 +11,7 @@ namespace endfield::modules {
 namespace {
 constexpr std::array<std::string_view,21>ids{"name","tag","playerID","introduction","awakeningDate","birthday","permissionLevel","explorationLevel","operatorsCount","weaponsCount","archivesCount",
     "backgroundWidth","backgroundZoom","backgroundOffsetX","backgroundOffsetY","thumbnailZoom","thumbnailOffsetX","thumbnailOffsetY","avatarZoom","avatarOffsetX","avatarOffsetY"};
-std::string L(const char*english,const char*chinese,core::Language language){return core::localized(english,chinese,language);}
+std::string L(const char*english,const char*alternate,core::Language language){return core::localized(english,alternate,language);}
 double bound(double v,double lo,double hi,double fallback)noexcept{return std::isfinite(v)?std::clamp(v,lo,hi):fallback;}
 // UserProfile.maximumBirthdayDay (Feb 29 allowed).
 int maximumBirthdayDay(int month)noexcept{constexpr int days[]{31,29,31,30,31,30,31,31,30,31,30,31};return days[std::clamp(month,1,12)-1];}

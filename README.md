@@ -54,7 +54,7 @@ preferences; existing appearance settings are not automatically migrated.
 - [Security review and remaining limits](docs/security-review.md)
 - [Development, architecture and quality rubric](docs/development.md)
 - [Verified results and final review ratings](docs/review.md)
-- [Credits and third-party licenses](CREDITS.md)
+- [Third-party notices](NOTICE.md)
 
 English-only refers to the interface and authored documentation. Original legal
 notices, third-party artwork/provenance, Unicode parser test vectors and foreign

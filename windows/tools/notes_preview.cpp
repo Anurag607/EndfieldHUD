@@ -34,8 +34,7 @@ struct TextManager {
 // Owner status texts. Source pairs render through the shared catalog in all
 // five languages; Windows-only conditions (no source text) carry their own.
 struct WindowsText {std::string_view english,simplified,traditional,japanese,korean;};
-std::string windowsText(const WindowsText& t,core::Language l){switch(l){case core::Language::simplifiedChinese:return std::string(t.simplified);case core::Language::traditionalChinese:return std::string(t.traditional);
-    case core::Language::japanese:return std::string(t.japanese);case core::Language::korean:return std::string(t.korean);default:return std::string(t.english);}}
+std::string windowsText(const WindowsText& t,core::Language l){switch(l){default:return std::string(t.english);}}
 // One paragraph exceeds the painted editor leaf (the record itself is valid).
 constexpr WindowsText paragraphCapacity{"A paragraph in this note is too long to edit. The note is unchanged and can still be viewed and scrolled",
     "这条便笺中有一段文字过长，无法编辑。内容已保留，仍可查看和滚动","這則便箋中有一段文字過長，無法編輯。內容已保留，仍可檢視和捲動",
@@ -52,7 +51,7 @@ std::optional<std::u16string> automationUTF16(std::string_view s){
 }
 // The Windows store's explicit record bound (NotesStore 10,000 records).
 constexpr WindowsText recordLimit{"Notes can hold at most 10,000 notes","便笺最多可保存 10,000 条","便箋最多可儲存 10,000 則","メモは最大10,000件まで保存できます","메모는 최대 10,000개까지 저장할 수 있습니다"};
-std::string sourceText(mod::NotesSourceText t,core::Language l){return core::localized(t.english,t.simplifiedChinese,l);}
+std::string sourceText(mod::NotesSourceText t,core::Language l){return core::localized(t.english,t.alternate,l);}
 // Source NotesCanvas media captions and NotesMediaError descriptions.
 void localizeMedia(gpu::NativeNotesWorkspaceStyle& s,core::Language l){
     const auto t=[l](std::string_view en,std::string_view zh){return core::localized(en,zh,l);};
@@ -67,11 +66,11 @@ std::optional<std::string> managedImagePath(const std::filesystem::path& root,st
     const auto path=(root/"Notes"/"Images"/std::filesystem::u8path(std::string(name))).u8string();return std::string(reinterpret_cast<const char*>(path.data()),path.size());
 }
 // The fixture's appearance until the host applies its own (dark, the
-// default theme colour's yellow): Simplified Chinese captions.
+// default theme colour's yellow): Simplified Legacy captions.
 gpu::NativeNotesWorkspaceStyle style(){gpu::NativeNotesWorkspaceStyle s;const auto yellow=modules::design::AccentPalette::make("FAD41F",false).yellow;
     s.palette=mod::NotesPalette::source(true,{yellow.r,yellow.g,yellow.b,1});s.editor={{29./255,29./255,29./255,1},s.palette.accent};s.caretColor=s.palette.accent;s.selectionColor={yellow.r,yellow.g,yellow.b,.35};
-    s.strings.textTitle="文字";s.strings.placeholder="开始书写";s.strings.pin="固定便笺";s.strings.unpin="取消固定";s.strings.remove="删除便笺";s.strings.edit="编辑文字";s.strings.todoTitle="待办";s.strings.itemPlaceholder="新事项…";s.strings.addItem="+ 添加事项";s.strings.checkItem="勾选";s.strings.uncheckItem="取消勾选";s.strings.editItem="编辑事项";s.strings.moveUp="上移";s.strings.moveDown="下移";s.strings.removeItem="删除事项";s.strings.addItemAction="添加事项";s.strings.drawingTitle="画画";s.strings.drawingColor="画笔颜色";localizeMedia(s,core::Language::simplifiedChinese);return s;}
-NotesPreviewPreferences fixturePreferences(){NotesPreviewPreferences p;p.workspace=style();p.language=core::Language::simplifiedChinese;p.chooseFile=std::string(core::chooseInFileExplorer.simplifiedChinese);return p;}
+    s.strings.textTitle="文字";s.strings.placeholder="开始书写";s.strings.pin="固定便笺";s.strings.unpin="取消固定";s.strings.remove="删除便笺";s.strings.edit="编辑文字";s.strings.todoTitle="待办";s.strings.itemPlaceholder="新事项…";s.strings.addItem="+ 添加事项";s.strings.checkItem="勾选";s.strings.uncheckItem="取消勾选";s.strings.editItem="编辑事项";s.strings.moveUp="上移";s.strings.moveDown="下移";s.strings.removeItem="删除事项";s.strings.addItemAction="添加事项";s.strings.drawingTitle="画画";s.strings.drawingColor="画笔颜色";localizeMedia(s,core::Language::english);return s;}
+NotesPreviewPreferences fixturePreferences(){NotesPreviewPreferences p;p.workspace=style();p.language=core::Language::english;p.chooseFile=std::string(core::chooseInFileExplorer.alternate);return p;}
 std::optional<std::uint32_t> notesHex(const std::optional<core::notes::RGBA>&c){if(!c)return std::nullopt;return modules::notesFormat::hex(*c);}
 }
 struct NotesPreview::Impl {

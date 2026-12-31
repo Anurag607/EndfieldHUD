@@ -185,7 +185,7 @@ void run(const std::filesystem::path& shader, const std::filesystem::path& resou
     std::filesystem::remove_all(data);
     check(!IsWindowVisible(window.hwnd) && renderer.stats().presents == 0, "The fixture never shows a window");
 }
-// The left group on the released 1.3.0 settings (Simplified Chinese, motion
+// The left group on the released 1.3.0 settings (Simplified Legacy, motion
 // on, update status "Up to date": the stamp) at a held design density: the
 // real switches (core::ModulePresentation, directional leave and entrance)
 // System -> Display -> Hotkeys -> About, the update check moving checking ->
@@ -200,7 +200,7 @@ void aboutTour(const std::filesystem::path& shader, const std::filesystem::path&
     gpu::Renderer renderer;
     renderer.initialize(window.hwnd, 1000, 640, {gpu::Driver::warpForTests, shader, gpu::RenderTarget::offscreenForTests});
     gpu::LayerRasterizer raster;
-    (void)raster.setDefaultFontLanguage(core::TextRegion::simplifiedChinese);
+    (void)raster.setDefaultFontLanguage(core::TextRegion::han);
     gpu::LayerComposition composition;
     tools::DesignOverlayOptions overlayOptions;
     overlayOptions.raster.pixelsPerPoint = 1; overlayOptions.window = window.hwnd;
@@ -225,8 +225,8 @@ void aboutTour(const std::filesystem::path& shader, const std::filesystem::path&
     std::vector<std::string> links;
     unsigned checksAsked{};
     tools::SettingsPreviewOptions options;
-    options.language = core::Language::simplifiedChinese;
-    options.initial.set("language", "simplifiedChinese"); options.initial.set("launchAtLogin", false); options.initial.set("reduceMotion", false);
+    options.language = core::Language::english;
+    options.initial.set("language", "alternate"); options.initial.set("launchAtLogin", false); options.initial.set("reduceMotion", false);
     options.initial.set("hudScale", 1.2);
     options.callbacks.persist = [](const ehud::data::Settings&) {};
     options.callbacks.registerShortcut = [](m::SettingsShortcut) -> std::optional<std::string> { return std::nullopt; };
@@ -250,7 +250,7 @@ void aboutTour(const std::filesystem::path& shader, const std::filesystem::path&
     auto& owner = *ownerPtr;
     const app::ClientMetrics metrics{1000, 640, 96, 1, 1000, 640};
     owner.resize(metrics); overlay.resize(metrics);
-    app::ModuleAppearance appearance; appearance.language = core::Language::simplifiedChinese;
+    app::ModuleAppearance appearance; appearance.language = core::Language::english;
     appearance.accentSRGB = {250. / 255, 212. / 255, 31. / 255}; appearance.reduceMotion = false;
     overlay.setAppearance(appearance, 0); owner.setAppearance(appearance, 0);
     overlay.holdDensity(density);
@@ -357,7 +357,7 @@ void aboutTour(const std::filesystem::path& shader, const std::filesystem::path&
     check(about.section() == "main", "Back returns to About");
     act(core::Module::about, "feedback:open", "Feedback link"); play(.6);
     act(core::Module::about, "github:open", "GitHub link"); play(.6);
-    check(links.size() == 3 && links[1].find("qq.com") != std::string::npos, "The links open (the questionnaire in Simplified Chinese)");
+    check(links.size() == 3 && links[1].find("qq.com") != std::string::npos, "The links open (the questionnaire in Simplified Legacy)");
     act(core::Module::about, "updates", "Check"); play(1.5);
     check(checksAsked == 1, "Check asks the area");
     where = "Check current"; settings.controller().setUpdateStatus(status(Phase::current)); play(1.5);

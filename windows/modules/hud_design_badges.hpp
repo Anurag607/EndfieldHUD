@@ -43,7 +43,7 @@ namespace emptyState {
 // English inside the brackets ALWAYS; a non-English UI adds the pair's own
 // translation (core::localized) as the small grey line; English shows the
 // English title alone (round 5 owner decision; LIB-L8 pairs).
-Layer& bilingual(Builder&, std::string_view id, std::string_view english, std::string_view simplifiedChinese,
+Layer& bilingual(Builder&, std::string_view id, std::string_view english, std::string_view alternate,
     Size size = {metric::boxWidth, 250}, double reserving = 0);
 bool bilingualHasSubtitle(core::Language) noexcept;
 Layer& make(Builder&, std::string_view id, std::string title, std::optional<std::string> subtitle = {},

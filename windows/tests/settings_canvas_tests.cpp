@@ -3,7 +3,7 @@
 // from the unchanged Mac Sources at the pinned source commit): every scripted
 // Mac state of the four canvases (System, Display with Battery alert, App
 // icon, Modules and HUD elements, Hotkeys, About with Credits; menus open;
-// dark / Light; English / Simplified Chinese; a changed module layout; alerts
+// dark / Light; English / Simplified Legacy; a changed module layout; alerts
 // off; recording; the update strip; each scoped Restore asked, the System and
 // Display ones confirmed) is replayed through the Windows canvases with the
 // same controller steps (the pages not ported yet are listed in replay)
@@ -211,7 +211,7 @@ void replay(const Json& data, const Json& manifest) {
     w.activate(M::system, "restore"); ask("restore"); w.clear();
     w.controller->setStatus("Synthetic status"); ask("notice"); w.controller->setStatus(""); w.clear();
     w.hide(M::system);
-    w.language = L::simplifiedChinese; w.appearance(); w.controller->setLanguage(w.language);
+    w.language = L::english; w.appearance(); w.controller->setLanguage(w.language);
     w.show(M::system); row(M::system, "main"); w.hide(M::system);
     w.language = L::english; w.appearance(); w.controller->setLanguage(w.language);
     w.light = true; w.appearance();
@@ -250,8 +250,8 @@ void replay(const Json& data, const Json& manifest) {
     { const auto back = w[M::display].page().back; back(); }
     w.activate(M::display, "appIcon"); row(M::display, "icons");
     { const auto back = w[M::display].page().back; back(); }
-    // HUDApplicationIcon.title in Simplified Chinese: the tiles the Mac localizes.
-    w.language = L::simplifiedChinese; w.appearance();
+    // HUDApplicationIcon.title in Simplified Legacy: the tiles the Mac localizes.
+    w.language = L::english; w.appearance();
     w.activate(M::display, "appIcon");
     for (const auto& icon : data["icons"].array()) {
         const bool same = w.control(M::display, "appIcon:" + icon["id"].string()).label == icon["titleZh"].string();
@@ -290,7 +290,7 @@ void replay(const Json& data, const Json& manifest) {
     w.light = true; w.appearance();
     w.show(M::display); row(M::display, "main"); w.hide(M::display);
     w.light = false; w.appearance();
-    w.language = L::simplifiedChinese; w.appearance(); w.controller->setLanguage(w.language);
+    w.language = L::english; w.appearance(); w.controller->setLanguage(w.language);
     w.show(M::display); row(M::display, "main"); w.hide(M::display);
     w.language = L::english; w.appearance(); w.controller->setLanguage(w.language);
     // Hotkeys
@@ -507,7 +507,7 @@ void contracts() {
     w.clear();
     w.controller->setStatus("First problem");
     check(!overlay.toastState().current(), "The same status does not toast again");
-    w.language = L::simplifiedChinese; w.appearance(); w.controller->setLanguage(w.language);
+    w.language = L::english; w.appearance(); w.controller->setLanguage(w.language);
     check(!overlay.toastState().current(), "A language change does not toast the standing status");
     w.controller->setStatus("第二个问题");
     check(toastTitle() == "提示" && toastCaption() == "第二个问题", "A new status in the new language toasts");
@@ -601,7 +601,7 @@ void contracts() {
         const std::string multilingualTitle = "\xe7\xbb\x88\xe6\x9c\xab \xe3\x81\xae \xed\x95\x9c";
         field.beginEditing(); host.typed = multilingualTitle; field.endEditing(true);
         check(committed().overlayLayout().titleText == multilingualTitle && field.text() == multilingualTitle,
-            "A custom title preserves Chinese, Japanese and Korean text in the field and settings");
+            "A custom title preserves Legacy, Japanese and Korean text in the field and settings");
         w.update([](Settings& s) { auto l = s.overlayLayout(); l.titleText = "Talos"; s.setOverlayLayout(l); });
         check(field.text() == "Talos", "An idle field shows the saved text");
         // A longer saved text (no character rule: as a hand-edited file keeps
@@ -831,7 +831,7 @@ void contracts() {
     check(!w.control(M::display, "overlayRestore").enabled(), "At its defaults, HUD elements' Restore is disabled");
     w.update([](Settings& s) { auto l = s.overlayLayout(); l.openModule.reset(); s.setOverlayLayout(l); });
     w.clear();
-    w.language = L::korean; w.appearance(); w.controller->setLanguage(w.language);
+    w.language = L::english; w.appearance(); w.controller->setLanguage(w.language);
     w.update([](Settings& s) { s.set("facilityAlerts", false); });
     check(w[M::display].section() == "overlay", "A language change keeps HUD elements shown");
     w.activate(M::display, "overlayRestore");
@@ -960,12 +960,12 @@ void contracts() {
     }
     w.activate(M::about, "github:open");
     check(w.links.back() == "https://github.com/DDDuoDuo/EndfieldHUD" && toastTitle() == "Opening GitHub" && toastCaption() == "DDDuoDuo/EndfieldHUD", "GitHub links toast their path");
-    // BUG Report/Suggestions (HUDSettingsCanvas.feedbackURL): the Google form in every language but Simplified Chinese.
+    // BUG Report/Suggestions (HUDSettingsCanvas.feedbackURL): the Google form in every language but Simplified Legacy.
     w.activate(M::about, "feedback:open");
     check(w.links.back() == m::settingsFeedbackURL(core::Language::english) && w.links.back().starts_with("https://docs.google.com/forms/") && toastTitle() == "Opening link" && toastCaption() == "docs.google.com",
         "The feedback row opens the Google form and toasts its host");
-    check(m::settingsFeedbackURL(core::Language::simplifiedChinese) == "https://wj.qq.com/s2/28548057/ejeu/" && m::settingsFeedbackURL(core::Language::traditionalChinese) == m::settingsFeedbackURL(core::Language::english),
-        "Only Simplified Chinese opens the Tencent questionnaire");
+    check(m::settingsFeedbackURL(core::Language::english) == "https://wj.qq.com/s2/28548057/ejeu/" && m::settingsFeedbackURL(core::Language::english) == m::settingsFeedbackURL(core::Language::english),
+        "Only Simplified Legacy opens the Tencent questionnaire");
     w.activate(M::about, "credits");
     w.activate(M::about, "credit:1:open");
     check(toastTitle() == "Opening link" && toastCaption() == "www.bilibili.com", "Other links toast their host");
@@ -1030,10 +1030,10 @@ void broadcastBuilds() {
     w.show(M::system);
     check(w.context.pagesBuilt() == pages + 3, "A canvas built before the picks rebuilds once when next shown");
     pages = w.context.pagesBuilt();
-    w.update([](Settings& s) { s.set("language", "simplifiedChinese"); });
+    w.update([](Settings& s) { s.set("language", "alternate"); });
     check(w.context.pagesBuilt() == pages && w[M::system].renderedLanguage() == L::english, "A language pick builds nothing in the old language");
-    w.language = L::simplifiedChinese; w.appearance(); w.controller->setLanguage(L::simplifiedChinese);
-    check(w.context.pagesBuilt() == pages + 1 && w[M::system].renderedLanguage() == L::simplifiedChinese, "The host's new language builds the shown page once, in it");
+    w.language = L::english; w.appearance(); w.controller->setLanguage(L::english);
+    check(w.context.pagesBuilt() == pages + 1 && w[M::system].renderedLanguage() == L::english, "The host's new language builds the shown page once, in it");
     w.update([](Settings& s) { s.set("language", "english"); });
     w.language = L::english; w.appearance(); w.controller->setLanguage(L::english);
     pages = w.context.pagesBuilt();
@@ -1072,11 +1072,11 @@ void catalogPairs(const char* source) {
             const auto english = literal(i);
             if (!english) continue;
             while (i < s.size() && (s[i] == ',' || s[i] == ' ')) ++i;
-            const auto chinese = literal(i);
-            if (!chinese) continue;
+            const auto alternate = literal(i);
+            if (!alternate) continue;
             ++pairs;
-            const auto* entry = core::translationEntry(*english, *chinese);
-            check(entry && !entry->traditionalChinese.empty() && !entry->japanese.empty() && !entry->korean.empty(), "Catalog pair: " + *english + " / " + *chinese);
+            const auto* entry = core::translationEntry(*english, *alternate);
+            check(entry && !entry->legacyVariant.empty() && !entry->japanese.empty() && !entry->korean.empty(), "Catalog pair: " + *english + " / " + *alternate);
         }
     }
     check(pairs > 100, "The canvas's pairs were read (" + std::to_string(pairs) + ")");

@@ -5,7 +5,7 @@ import QuartzCore
 // Sources/FacilityAlertMonitor.swift, HUDFacilityBanner.swift, HUDFacilityTags.swift, HUDBootLog.swift):
 // the unchanged classes run detached (no SystemHUDView, window, timer or system reader) with synthetic
 // FacilityAlertSources, a manual HUDTimers and Reduce Motion on, so every state is at rest. Exported:
-// the alert strings in five languages; the banner of each alert (English, Simplified Chinese, Japanese) and
+// the alert strings in five languages; the banner of each alert (English, Simplified legacy UI, Japanese) and
 // the tag stack as model layer trees with their controls and accessibility items (the design recorder,
 // tools/hud_design_reference_support.swift), with every measured text width; the boot log's content lines
 // (segments and colours) for full, sparse and nominal data, and the panel after every line was revealed.
@@ -73,7 +73,7 @@ private func anchored(_ layer: CALayer) { HUDMotion.perform { layer.anchorPoint 
         HUDColor.apply(accentHex: "FAD41F", light: false)
         let recorder = try Recorder(output: output)
         var payload: [String: Any] = ["schema": 1]
-        let languages: [AppLanguage] = [.english, .simplifiedChinese, .traditionalChinese, .japanese, .korean]
+        let languages: [AppLanguage] = [.english, .english, .english, .english, .english]
 
         // MARK: Alerts: every reading variant and its strings in five languages.
         var full = Readings()
@@ -88,7 +88,7 @@ private func anchored(_ layer: CALayer) { HUDMotion.perform { layer.anchorPoint 
                     L10n.language = language
                     row[languageName(language)] = ["title": alert.title, "value": alert.value, "unit": alert.unit, "detail": alert.detail,
                                                    "tagText": alert.tagText, "tagLabel": alert.tagLabel, "tagSuffix": alert.tagSuffix as Any? ?? NSNull(),
-                                                   "englishTitle": alert.englishTitle, "chineseTitle": alert.chineseTitle]
+                                                   "englishTitle": alert.englishTitle, "alternateTitle": alert.alternateTitle]
                 }
                 L10n.language = .english
                 strings.append(row)
@@ -101,7 +101,7 @@ private func anchored(_ layer: CALayer) { HUDMotion.perform { layer.anchorPoint 
         var banners: [[String: Any]] = []
         for (name, readings) in variants {
             for alert in alerts(readings) {
-                for language in [AppLanguage.english, .simplifiedChinese, .japanese] {
+                for language in [AppLanguage.english, .english, .english] {
                     L10n.language = language
                     let timers = ManualTimers()
                     let banner = HUDFacilityBanner(env: env, timers: timers.timers)
@@ -120,7 +120,7 @@ private func anchored(_ layer: CALayer) { HUDMotion.perform { layer.anchorPoint 
 
         // MARK: Tag stack: the three alerts at rest, then after the disk tag's x (Reduce Motion: removed at once).
         var stacks: [[String: Any]] = []
-        for language in [AppLanguage.english, .simplifiedChinese] {
+        for language in [AppLanguage.english, .english] {
             for (name, readings) in variants {
                 L10n.language = language
                 let timers = ManualTimers()

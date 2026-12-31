@@ -244,7 +244,7 @@ std::optional<Point> PlacementDrag::anchor(Point pointer) const noexcept {
 }
 TextStyle PlacementEditor::titleStyle(const Palette& p) { return TextStyle{13, FontWeight::medium, p.token(ThemeToken::titleText)}; }
 PlacementEditor::PlacementEditor(Environment& env, std::string id, std::vector<SliderSpec> specs)
-    : env_(&env), arena_("placement", &env.deadlines), builder_{env, arena_, controls_} {
+    : arena_("placement", &env.deadlines), builder_{env, arena_, controls_} {
     const auto& p = env.palette;
     layer_ = &builder_.layer("editor");
     cancel_ = &builder_.make<Pill>(id + ":cancel", core::localized("Cancel", "Cancel", env.language), Icon::x, Pill::Kind::cancel);

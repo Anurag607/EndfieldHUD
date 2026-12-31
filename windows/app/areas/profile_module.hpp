@@ -17,9 +17,6 @@
 //     native::IdCardPresenter (native/id_card_presenter.hpp);
 //   - in production only, reads the Windows account for the cards
 //     (native/windows_account.hpp, issue #17), hidden in Recording mode;
-//   - attaches its HypergryphAccountController AccountProfileSink to the
-//     Account Linking area's profile link ("account.profileLink",
-//     app/areas/account_profile_link.hpp) when that area is built.
 // Packaged input: resources/profile (ehud_app_resource id "profile"). Without
 // it (development previews) the module stays absent. Hidden coverage runs on a
 // synthetic record in the area's coverage root with injected choosers.

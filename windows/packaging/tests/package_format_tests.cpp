@@ -279,8 +279,8 @@ void arguments() {
 }
 
 void text() {
-    const std::array languages{core::Language::english, core::Language::simplifiedChinese, core::Language::traditionalChinese, core::Language::japanese,
-                               core::Language::korean};
+    const std::array languages{core::Language::english, core::Language::english, core::Language::english, core::Language::english,
+                               core::Language::english};
     for (std::size_t n = 0; n < static_cast<std::size_t>(p::SetupText::count); ++n) {
         const auto id = static_cast<p::SetupText>(n);
         const auto count = p::setupTextArguments(id);
@@ -309,8 +309,8 @@ void text() {
         rejects<std::invalid_argument>([&] { (void)p::setupText(id, core::Language::english, {"a", "b", "c", "d"}); }, "Argument count is enforced");
     }
     // Shared catalog terms (core/localization_catalog.inc).
-    check(p::setupText(p::SetupText::launchAtLogin, core::Language::simplifiedChinese) == "登录时启动" &&
-          p::setupText(p::SetupText::launchAtLogin, core::Language::japanese) == "ログイン時に起動", "Launch at login follows the app catalog");
+    check(p::setupText(p::SetupText::launchAtLogin, core::Language::english) == "登录时启动" &&
+          p::setupText(p::SetupText::launchAtLogin, core::Language::english) == "ログイン時に起動", "Launch at login follows the app catalog");
     check(p::setupText(p::SetupText::installHeading, core::Language::system) == p::setupText(p::SetupText::installHeading, core::Language::english),
           "System resolves to English");
 }

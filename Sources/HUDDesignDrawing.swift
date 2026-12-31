@@ -183,9 +183,9 @@ enum HUDArtwork {
     }
 
     private static func draw(_ text: String, style: HUDTextStyle, in rect: CGRect, ctx: CGContext) {
-        let string = HUDText.attributed([HUDText.Run(text, style)], language: HUDTextLanguage.simplifiedChinese)
+        let string = HUDText.attributed([HUDText.Run(text, style)], language: HUDTextLanguage.english)
         let line = CTLineCreateWithAttributedString(string)
-        let metrics = HUDText.metrics(style, language: HUDTextLanguage.simplifiedChinese)
+        let metrics = HUDText.metrics(style, language: HUDTextLanguage.english)
         ctx.saveGState()
         ctx.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
         ctx.textPosition = CGPoint(x: rect.minX, y: rect.minY + (rect.height - metrics.height) / 2 + metrics.baseline)

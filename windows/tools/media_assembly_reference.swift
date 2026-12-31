@@ -7,7 +7,7 @@ import QuartzCore
 // MediaAssemblyController and engine) for windows/tests/media_assembly_canvas_tests.cpp: the viewport's
 // new geometry (zoom(by:), dragCrop, the crop L-handles, the sticker handles and their hit test, the picture
 // transform's delta / nearest), the parameter tables (ranges, defaults, clamps), and the canvas built by the
-// unchanged Mac code in scripted states (dark / Light, English / Simplified Chinese / Japanese): its model
+// unchanged Mac code in scripted states (dark / Light, English / Simplified legacy UI / Japanese): its model
 // layer tree through the design recorder (tools/hud_design_reference_support.swift), page controls,
 // accessibility items, header counter, chips, the confirm requests and toasts, and the scenario's inputs so
 // the Windows suite rebuilds the same state. Isolation: temporary CFFIXED_USER_HOME, a synthetic still and
@@ -231,8 +231,8 @@ private func png(width: Int, height: Int) -> Data {
             _ = counter
         }
         try session(language: .english, light: false)
-        try session(language: .simplifiedChinese, light: false)
-        try session(language: .japanese, light: false)
+        try session(language: .english, light: false)
+        try session(language: .english, light: false)
         try session(language: .english, light: true)
         L10n.language = .english; HUDColor.apply(accentHex: "FAD41F", light: false)
         payload["canvas"] = rows

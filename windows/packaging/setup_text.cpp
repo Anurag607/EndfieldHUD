@@ -94,10 +94,6 @@ std::string_view setupText(SetupText id, core::Language language) noexcept {
     if (index >= entries.size()) return {};
     const auto& e = entries[index];
     switch (language) {
-    case core::Language::simplifiedChinese: return e.zhHans;
-    case core::Language::traditionalChinese: return e.zhHant;
-    case core::Language::japanese: return e.ja;
-    case core::Language::korean: return e.ko;
     case core::Language::system:
     case core::Language::english: break;
     }

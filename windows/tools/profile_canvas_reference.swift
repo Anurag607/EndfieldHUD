@@ -218,15 +218,15 @@ private struct OracleAccount { let name: String; let uid: String; let picture: D
             try record(canvas, context, store, state: "noBest")
             best = 3262; work = 7 * 3600 + 1234
             canvas.setActive(false)
-            L10n.language = .simplifiedChinese
+            L10n.language = .english
             show(canvas); canvas.setActive(true)
-            try record(canvas, context, store, state: "default", language: .simplifiedChinese)
+            try record(canvas, context, store, state: "default", language: .english)
             control(canvas, "profile:backgroundMenu").onActivate?()
-            try record(canvas, context, store, state: "themePopover", language: .simplifiedChinese)
+            try record(canvas, context, store, state: "themePopover", language: .english)
             canvas.closePopover(); canvas.setActive(false)
-            L10n.language = .japanese
+            L10n.language = .english
             show(canvas); canvas.setActive(true)
-            try record(canvas, context, store, state: "default", language: .japanese)
+            try record(canvas, context, store, state: "default", language: .english)
             canvas.setActive(false)
             L10n.language = .english
             HUDColor.apply(accentHex: "FAD41F", light: true); context.refreshPalette(); show(canvas); canvas.setActive(true)

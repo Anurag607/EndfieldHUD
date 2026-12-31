@@ -220,7 +220,7 @@ struct LayerRasterizer::Impl {
     BCRYPT_ALG_HANDLE sha{};
     std::map<std::string,Entry,std::less<>> entries;
     std::map<std::string,DecodedImage,std::less<>> images;
-    LayerRasterStats counts;LayerFontLanguage language{LayerFontLanguage::simplifiedChinese};std::uint64_t fontRevision{1};
+    LayerRasterStats counts;LayerFontLanguage language{LayerFontLanguage::han};std::uint64_t fontRevision{1};
     // Of counts.resourceBytes: the pixels of cached entries given back to
     // their GPU textures (releasePixels). The budget bounds what the cache
     // holds, so they leave it; the texels are counted where they live (the

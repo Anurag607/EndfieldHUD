@@ -31,7 +31,7 @@ void run(HWND hwnd,gpu::Renderer&renderer,const std::filesystem::path&formats){F
     // The centre add bar (NotesCanvas "tool:todo") creates the desktop TODO.
     f.tick();check(f.preview->tool("tool:todo",f.time),"The centre TODO tool creates a TODO");f.tick(.22);
     auto note=f.todo();check(note.width==228&&note.height==154&&note.items.size()==1&&f.draw("projected-editor-glyphs"),"The TODO tool creates a source-sized TODO and enters its first plain row");
-    check(f.key(app::KeyKind::unicodeCharacter,0x4e2d)&&f.key(app::KeyKind::unicodeCharacter,0x1f600),"Actual row routes Chinese/non-BMP input");
+    check(f.key(app::KeyKind::unicodeCharacter,0x4e2d)&&f.key(app::KeyKind::unicodeCharacter,0x1f600),"Actual row routes Legacy/non-BMP input");
     check(f.key(app::KeyKind::down,VK_RETURN)&&!f.draw("projected-editor-glyphs"),"Unconsumed Return finishes TODO without adding newline or closing HUD");note=f.todo();check(note.items[0].text=="中😀"&&!note.richText&&f.preview->selected()==core::Module::notes,"Checklist item text persists without rich payload/module change");const auto first=note.items[0].id;
     f.click(f.cardPoint(note,{15,38}));note=f.todo();check(note.items[0].isChecked,"Actual checkbox toggles saved row");
     f.click(f.cardPoint(note,{60,note.height-16}));check(f.draw("projected-editor-glyphs"),"Actual add footer opens a second plain row");f.key(app::KeyKind::character,'B');f.key(app::KeyKind::down,VK_RETURN);note=f.todo();check(note.items.size()==2&&note.items[1].text=="B","Add creates exactly one persisted row and preserves first text");const auto second=note.items[1].id;

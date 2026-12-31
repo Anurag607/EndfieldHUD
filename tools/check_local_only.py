@@ -48,6 +48,15 @@ def check():
         failures.append('Retired Account Linking module must not be available')
     if list((ROOT / 'Sources').glob('Hypergryph*.swift')) or list((ROOT / 'Sources').glob('HUDAccount*.swift')):
         failures.append('Retired account services must not be compiled into the macOS app')
+    # Saved compatibility choices must not grow back into a translated UI.
+    models = (ROOT / 'Sources/Models.swift').read_text()
+    choices = re.search(r'enum AppLanguage[^\{]*\{(.*?)\n\}', models, re.S)
+    if not choices or set(re.findall(r'\bcase (\w+)', choices[1])) != {'system', 'english'}:
+        failures.append('macOS interface language choices must remain English-only')
+    windows = (ROOT / 'windows/core/localization.hpp').read_text()
+    choices = re.search(r'enum class Language\s*\{([^}]+)\}', windows)
+    if not choices or set(re.findall(r'\w+', choices[1])) != {'system', 'english'}:
+        failures.append('Windows interface language choices must remain English-only')
     for name in ('REMOVED_FEATURES.md', 'docs/feature-catalog.md', 'docs/security-review.md'):
         if not (ROOT / name).is_file():
             failures.append(f'Missing required documentation: {name}')

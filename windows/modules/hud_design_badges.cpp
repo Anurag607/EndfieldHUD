@@ -97,9 +97,9 @@ Layer& diamond(Builder& b, std::string_view id, double size) {
 namespace emptyState {
 // bilingual (:246-250, round 5 owner decision): English inside the brackets
 // always; other UI languages add their own translation as the small line.
-Layer& bilingual(Builder& b, std::string_view id, std::string_view english, std::string_view simplifiedChinese, Size size, double reserving) {
+Layer& bilingual(Builder& b, std::string_view id, std::string_view english, std::string_view alternate, Size size, double reserving) {
     const bool subtitle = bilingualHasSubtitle(b.env.language);
-    return make(b, id, std::string(english), subtitle ? std::optional<std::string>(core::localized(english, simplifiedChinese, b.env.language)) : std::nullopt,
+    return make(b, id, std::string(english), subtitle ? std::optional<std::string>(core::localized(english, alternate, b.env.language)) : std::nullopt,
         std::nullopt, size, reserving);
 }
 bool bilingualHasSubtitle(core::Language language) noexcept { return language != core::Language::english; }

@@ -472,8 +472,8 @@ if(RESOURCE_SPECS AND EXISTS "${RESOURCE_SPECS}")
 endif()
 
 # The country data's notices cite every source its provenance manifest names:
-# Natural Earth, and for China's boundary WGII and AMap with the permission
-# and the GCJ-02 to WGS84 conversion (CREDITS.md, Map data). The manifest is
+# Natural Earth, and for the regional boundary WGII and AMap with the permission
+# and the GCJ-02 to WGS84 conversion (NOTICE.md, Map data). The manifest is
 # the one the package ships: the folder staged into resources/map
 # (EHUD_MAP_RESOURCE_DIR) when the build stages resources, else the source
 # tree's Resources/WorldMap, its default.
@@ -486,10 +486,10 @@ if(NOT EXISTS "${country_manifest}")
 else()
   file(READ "${country_manifest}" country_sources)
   set(country_citations "Made with Natural Earth")
-  string(JSON china_page ERROR_VARIABLE china_error GET "${country_sources}" china_boundary source_page)
-  if(NOT china_error)
-    string(JSON china_origin GET "${country_sources}" china_boundary original_source_page)
-    list(APPEND country_citations "${china_page}" "${china_origin}" "used with the WGII author's permission" "converted from GCJ-02 to WGS84")
+  string(JSON regional_page ERROR_VARIABLE regional_error GET "${country_sources}" regional_boundary source_page)
+  if(NOT regional_error)
+    string(JSON regional_origin GET "${country_sources}" regional_boundary original_source_page)
+    list(APPEND country_citations "${regional_page}" "${regional_origin}" "used with the WGII author's permission" "converted from GCJ-02 to WGS84")
   endif()
   foreach(citation IN LISTS country_citations)
     string(FIND "${notices}" "${citation}" found)

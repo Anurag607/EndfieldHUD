@@ -467,7 +467,7 @@ void run(const fs::path& shader) {
             // activateNavigationButton: the press runs on the private notice.
             check(invoke->Invoke() == S_OK && host.selected == c::Module::about, "A press waits for the notice");
             check(owner->message({window.h, notice, 0, 0}, h) && host.selected == c::Module::power, "The notice selects Power");
-            host.look.language = c::Language::simplifiedChinese;
+            host.look.language = c::Language::english;
             owner->setAppearance(host.look, h);
             check(property(UIA_NamePropertyId) == L"电源 / 设备电量" && SUCCEEDED(value->get_Value(&raw)) && bstr(raw) == L"已选择" &&
                   property(UIA_HelpTextPropertyId) == wideUtf8(service->powerAccessibilityLabel()), "The entry follows the language");

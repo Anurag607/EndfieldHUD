@@ -15,9 +15,7 @@ struct IDWriteFontFallback;
 struct IDWriteTextFormat;
 namespace endfield::native {
 class LayerRasterizer;
-// The CJK region of text (Mac HUDTextLanguage): core::TextRegion, whose rules
-// (tags, the UI-language decision, the first CJK preferred language, names)
-// live once in core/localization.hpp for the rasterizer and the design library.
+// Unicode glyph fallback metadata, shared with the design library.
 using LayerFontLanguage=core::TextRegion;
 // The user's preferred UI languages in order (GetUserPreferredUILanguages
 // MUI_LANGUAGE_NAME, the counterpart of Locale.preferredLanguages): the one
@@ -26,17 +24,16 @@ using LayerFontLanguage=core::TextRegion;
 // keep GetUserDefaultLocaleName (native/calendar_civil.cpp).
 #ifdef _WIN32
 std::vector<std::string> preferredUILanguages();
-// -> the first CJK region (core::firstRegion), zh-Hans when none (LIB-F14).
+// Stable glyph fallback, independent of the interface language.
 core::TextRegion preferredSystemRegion();
-// -> the System UI language (core::resolveLanguage, L10n.resolveLanguage of
-// Locale.preferredLanguages): the first en/ja/ko/zh entry, English when none (LIB-L1).
+// The interface always resolves to English.
 core::Language preferredSystemLanguage();
 #endif
 // HUDTextLanguage.systemFamily(for:): only when a region's Noto file is absent
 // from fonts/ (a damaged install; the package ships all four). Windows
 // counterparts of PingFang TC, Hiragino Sans, Apple SD Gothic Neo, PingFang SC.
 constexpr std::string_view layerSystemFontFamily(LayerFontLanguage l)noexcept{
-    return l==LayerFontLanguage::traditionalChinese?"Microsoft JhengHei UI":l==LayerFontLanguage::japanese?"Yu Gothic UI":l==LayerFontLanguage::korean?"Malgun Gothic":"Microsoft YaHei UI";}
+    return l==LayerFontLanguage::hanVariant?"Microsoft JhengHei UI":l==LayerFontLanguage::kana?"Yu Gothic UI":l==LayerFontLanguage::hangul?"Malgun Gothic":"Microsoft YaHei UI";}
 
 // Immutable configuration-event snapshot of the application's existing font
 // resources. COM references are owned, so layouts on the borrowed MTA worker

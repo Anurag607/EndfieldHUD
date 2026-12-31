@@ -15,10 +15,6 @@ enum AppLanguage: String, CaseIterable {
     static let allCases: [AppLanguage] = [.english]
     case system
     case english
-    case simplifiedChinese
-    case traditionalChinese
-    case japanese
-    case korean
 }
 
 enum HUDClockFormat: String, CaseIterable {

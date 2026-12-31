@@ -1,12 +1,10 @@
 import AppKit
 import QuartzCore
 
-/// A module's title. English UIs show the English title alone (no other
-/// language appears in English); zh, ja and ko show their title with the
-/// English subtitle, as the game does (spec §1.1, guide §4).
+/// An English module title, with compatibility fields for existing call sites.
 struct HUDModuleTitle: Equatable {
     let english: String
-    let simplifiedChinese: String
+    let legacyText: String
     /// The UI-language title (L10n of the pair); equal to `english` in English.
     let localized: String
 
@@ -15,12 +13,8 @@ struct HUDModuleTitle: Equatable {
         let subtitle: String, subtitleLanguage: String?
     }
 
-    func lines(for language: AppLanguage = L10n.resolvedLanguage) -> Lines {
-        let resolved = language == .system ? L10n.resolvedLanguage : language
-        guard resolved != .english, resolved != .system else {
-            return Lines(title: english, titleLanguage: nil, subtitle: "", subtitleLanguage: nil)
-        }
-        return Lines(title: localized, titleLanguage: HUDTextLanguage.tag(for: resolved), subtitle: english, subtitleLanguage: nil)
+    func lines(for language: AppLanguage = .english) -> Lines {
+        Lines(title: english, titleLanguage: nil, subtitle: "", subtitleLanguage: nil)
     }
 }
 

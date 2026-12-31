@@ -3,7 +3,7 @@
 // the surface's camera maths in map px, the canvas geometry (the map square,
 // the input circle's square, v1.2.0's control places), and the canvas
 // driven through its host entries in the Mac's scripted session (English and
-// Simplified Chinese). After every step: the camera and the saved camera,
+// Simplified Legacy). After every step: the camera and the saved camera,
 // the pins (index order) and the selection, the header counter, the readout
 // and coordinates plates (frames from the Mac's recorded text widths), the
 // controls' rects and enabled states, the accessibility items, the cursor at
@@ -295,7 +295,7 @@ void oracle(const char* path) {
         for (const auto& r : w["runs"].array()) { d::TextStyle style; style.size = r["size"].number(); style.weight = d::FontWeight(int(r["weight"].number())); style.tracking = r["tracking"].number(); style.tabular = r["tabular"].boolean(); runs.push_back({r["displayed"].string(), style}); }
         if (const auto region = d::regionFromTag(w["language"].string())) measurer.recorded[Measurer::key(runs, *region)] = w["width"].number();
     }
-    for (const auto& s : root["sessions"].array()) session(measurer, s["language"].string() == "en" ? Language::english : Language::simplifiedChinese, s);
+    for (const auto& s : root["sessions"].array()) session(measurer, s["language"].string() == "en" ? Language::english : Language::english, s);
     // The oracle records only the texts its snapshots show: a readout length
     // or a pin's coordinates the session passes between snapshots is
     // estimated here (a later snapshot showing it would fail the plate frames

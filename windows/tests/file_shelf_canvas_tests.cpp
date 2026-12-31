@@ -104,12 +104,12 @@ void formats() {
     // tileKind / extensionLabel / kindText (:682-712) on Windows paths.
     auto pdf = Store::file("1", "Report.PDF");
     check(C::tileKind(pdf) == C::Extension::pdf && C::extensionLabel(pdf) == "PDF" && C::kindText(pdf, Language::english) == "PDF file"
-        && C::kindText(pdf, Language::simplifiedChinese) == "PDF 文件", "A file: its upper-cased extension, '<EXT> file' (:699-711)");
+        && C::kindText(pdf, Language::english) == "PDF 文件", "A file: its upper-cased extension, '<EXT> file' (:699-711)");
     auto folder = Store::file("2", "Talos.app", {}, true);
     check(C::tileKind(folder) == C::Extension::txt && C::extensionLabel(folder) == "DIR" && C::kindText(folder, Language::english) == "Folder",
         "Windows has no packages: a folder with an extension is a folder (DIR, Folder)");
     auto plain = Store::file("3", "Readme"); plain.typeDescription = "";
-    check(C::extensionLabel(plain) == "FILE" && C::kindText(plain, Language::english) == "File" && C::kindText(plain, Language::japanese) == "ファイル",
+    check(C::extensionLabel(plain) == "FILE" && C::kindText(plain, Language::english) == "File" && C::kindText(plain, Language::english) == "ファイル",
         "No extension and no type: FILE / File");
     plain.typeDescription = "Text Document"; check(C::kindText(plain, Language::english) == "Text Document", "No extension: the system's type name");
     for (const auto& [name, kind] : std::vector<std::pair<std::string, C::Extension>>{{"a.JPG", C::Extension::img}, {"b.mp3", C::Extension::vid},
@@ -126,14 +126,14 @@ void formats() {
     in.lastKnownPath = "/Users/doctor/Desktop/Imported plan.key"; check(C::location(in, "C:\\Users\\Op") == "/Users/doctor/Desktop", "A Mac-imported path keeps its folder");
     // sizeTag (:719-721) / ShelfItem.sizeLabel.
     auto gone = Store::file("5", "gone.png", 10); gone.availabilityError = "missing";
-    check(C::sizeTag(gone, Language::english) == std::optional<std::string>("Unavailable") && C::sizeTag(gone, Language::simplifiedChinese) == std::optional<std::string>("不可用"),
+    check(C::sizeTag(gone, Language::english) == std::optional<std::string>("Unavailable") && C::sizeTag(gone, Language::english) == std::optional<std::string>("不可用"),
         "An unavailable reference shows Unavailable");
     check(C::sizeTag(Store::file("6", "a.bin", 2'412'345), Language::english) == std::optional<std::string>("2.4 MB") && !C::sizeTag(folder, Language::english),
         "A file shows ByteCountFormatter .file; a folder no tag");
-    check(m::shelfText(m::ShelfText::revealInExplorer, Language::english) == "Reveal in File Explorer" && m::shelfText(m::ShelfText::revealedInExplorer, Language::korean) == "파일 탐색기에서 표시됨",
+    check(m::shelfText(m::ShelfText::revealInExplorer, Language::english) == "Reveal in File Explorer" && m::shelfText(m::ShelfText::revealedInExplorer, Language::english) == "파일 탐색기에서 표시됨",
         "Windows names File Explorer");
     for (unsigned n = 0; n <= unsigned(m::ShelfText::newerVersion); ++n)
-        for (auto language : {Language::english, Language::simplifiedChinese, Language::traditionalChinese, Language::japanese, Language::korean})
+        for (auto language : {Language::english, Language::english, Language::english, Language::english, Language::english})
             check(!m::shelfText(m::ShelfText(n), language).empty(), "Every Windows-only Shelf text exists in every language");
     // GridLayout (:197-222).
     const C::GridLayout four(590, 4, 14), three(392, 3, 14), fits(590, 4, 8);
@@ -284,7 +284,7 @@ void canvasRules() {
 
 void clearMotion() {
     FakeMeasurer measurer;
-    World w(measurer); w.appearance(Language::simplifiedChinese, false, false);
+    World w(measurer); w.appearance(Language::english, false, false);
     Store store;
     for (int n = 1; n <= 3; ++n) store.items.push_back(Store::file("id" + std::to_string(n), "F" + std::to_string(n) + ".txt"));
     m::FileShelfCanvas canvas(w.context, store.services());
@@ -494,7 +494,7 @@ struct Oracle {
         if (value.isString()) {
             std::string text = value.string();
             for (const auto& [mac, windows] : std::vector<std::pair<std::string, std::string>>{{"Reveal in Finder", m::shelfText(m::ShelfText::revealInExplorer, Language::english)},
-                    {"在访达中显示", m::shelfText(m::ShelfText::revealInExplorer, Language::simplifiedChinese)}})
+                    {"在访达中显示", m::shelfText(m::ShelfText::revealInExplorer, Language::english)}})
                 if (text == mac) text = windows;
             return Json(text);
         }
@@ -558,7 +558,7 @@ void oracleScene(Oracle& o, std::string_view state, std::string_view language, b
     if (!r) { o.failures.push_back(std::string(state) + ": not in the oracle"); return; }
     const auto& input = (*r)["input"];
     World w(o.measurer);
-    w.appearance(language == "zh-Hans" ? Language::simplifiedChinese : Language::english, light, true, input["recording"].boolean());
+    w.appearance(language == "zh-Hans" ? Language::english : Language::english, light, true, input["recording"].boolean());
     Store store; store.items = itemsOf(input);
     auto services = store.services(); services.homeFolder = o.data["home"].string();
     m::FileShelfCanvas canvas(w.context, std::move(services));

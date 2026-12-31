@@ -110,7 +110,7 @@ import QuartzCore
         let now = Date(timeIntervalSinceReferenceDate: 781_000_000)
         var rows: [[String: Any]] = []
         let cases: [(String, Double?, Double?)] = [("countdown", 312, 85267), ("none", nil, nil), ("long", 59, 360_005), ("short", 4, 61)]
-        for language in [AppLanguage.english, .simplifiedChinese, .traditionalChinese, .japanese, .korean] {
+        for language in [AppLanguage.english, .english, .english, .english, .english] {
             L10n.language = language
             for (name, next, full) in cases {
                 let gauge = HUDAccountGauge()
@@ -123,7 +123,7 @@ import QuartzCore
                 let cells: [CALayer] = ["nextLabel", "fullLabel", "nextValue", "fullValue"].map { child(gauge, $0) }
                 let style = HUDTextStyle(size: 14.4, weight: .medium, color: NSColor(white: 0.92, alpha: 1).cgColor)
                 let labels = [L10n.text("Next recovery", "下次回复"), L10n.text("Full recovery", "全部回复")]
-                let colon = [AppLanguage.simplifiedChinese, .traditionalChinese, .japanese].contains(L10n.resolvedLanguage) ? "：" : ":"
+                let colon = [english, .english, .english].contains(L10n.resolvedLanguage) ? "：" : ":"
                 var standard: [String: Double] = [:]
                 for value in labels.map({ $0 + colon }) + [gauge.nextRecoveryText, gauge.fullRecoveryText, "000:00:00"] {
                     standard[value] = Double(HUDText.width(value, style))

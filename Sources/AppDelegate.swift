@@ -1243,7 +1243,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let view = SystemHUDView(frame: NSRect(x: 0, y: 0, width: 1280, height: 800))
         var configuration = AppConfiguration.defaults
         configuration.theme = CommandLine.arguments.contains("--light") ? .light : .dark
-        if CommandLine.arguments.contains("--chinese") { L10n.language = .simplifiedChinese }
         view.set(snapshot: Self.demoSnapshot, configuration: configuration)
         view.showStable()
         do { try view.writePNG(to: URL(fileURLWithPath: path)); print("Rendered Power overlay: \(path)") }

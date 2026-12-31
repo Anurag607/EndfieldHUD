@@ -1,6 +1,6 @@
 #include "native/archive_password_vault.hpp"
 #ifdef _WIN32
-#include "native/hypergryph_account_vault.hpp"
+#include "native/protected_storage.hpp"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif

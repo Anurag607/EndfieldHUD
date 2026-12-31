@@ -44,8 +44,8 @@ void run(){
     check(footer(workspace,brokenID)==std::string(m::notesMediaErrorText(m::NotesMediaError::invalidReference).english)&&!action(workspace,brokenID,"relinkMedia"),"A damaged payload is a visible invalid reference, not a relink or a failure");
     check(!action(workspace,legacyID,"relinkMedia")&&workspace.card(legacyID)!=nullptr,"Legacy managed copies are never offered as references to relink");
     // A language event relabels the retained failure without reopening it.
-    auto chinese=style;chinese.mediaErrors[1]=std::string(m::notesMediaErrorText(m::NotesMediaError::unavailable).simplifiedChinese);chinese.mediaErrors[0]=std::string(m::notesMediaErrorText(m::NotesMediaError::invalidReference).simplifiedChinese);
-    check(workspace.setStyle(chinese),"Localized media texts are a style change");workspace.updatePose(pose);
+    auto alternate=style;alternate.mediaErrors[1]=std::string(m::notesMediaErrorText(m::NotesMediaError::unavailable).alternate);alternate.mediaErrors[0]=std::string(m::notesMediaErrorText(m::NotesMediaError::invalidReference).alternate);
+    check(workspace.setStyle(alternate),"Localized media texts are a style change");workspace.updatePose(pose);
     check(footer(workspace,macID)=="原始媒体文件不可用，请重新选择以恢复访问"&&action(workspace,macID,"relinkMedia")->label=="原始媒体文件不可用，请重新选择以恢复访问","Relabelled unavailable text and relink label follow the language");
     check(footer(workspace,brokenID)=="保存的媒体引用无效","Invalid reference text follows the language");
     // Explicit relink: a chosen, inspected Windows file replaces only the reference.

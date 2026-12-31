@@ -63,7 +63,7 @@ void NativeWatchAppearance::setEntries(std::span<const WatchAppearanceEntry>entr
   next.push_back({e,caption,icon});}
  i.entries.swap(next);i.entriesRevision=revision;
 }
-bool NativeWatchAppearance::expandsFileShelfCaption(std::uint64_t action,core::Language language)const{const auto&e=impl_->entry(action).value;return e.module&&e.target=="fileShelf"&&core::isCJK(language)&&!core::isChinese(language);}
+bool NativeWatchAppearance::expandsFileShelfCaption(std::uint64_t action,core::Language language)const{const auto&e=impl_->entry(action).value;return e.module&&e.target=="fileShelf"&&core::isCJK(language)&&!core::isLegacyScript(language);}
 bool NativeWatchAppearance::update(const WatchContentCatalog::Actions&actions,const WatchAppearance&a,std::span<const NativeLabelPlacement>placements){
  auto&i=*impl_;need(i.structureRevision==i.layers.contentRevision(),"Runtime source label scene was structurally replaced");need(a.language!=core::Language::system,"Runtime caption language must already be resolved");for(auto c:a.accentSRGB)need(std::isfinite(c)&&c>=0&&c<=1,"Invalid runtime caption accent");i.pending.clear();
  for(std::size_t n=0;n<i.surfaces.size();++n){auto&s=i.surfaces[n];const auto action=actions.find(s.binding.buttonID);if(action==actions.end())continue;const auto&item=i.entry(action->second);const auto&e=item.value;const auto place=std::find_if(placements.begin(),placements.end(),[&](const auto&p){return p.surfaceID==s.binding.surfaceID;});need(place!=placements.end(),"Missing current evaluated source label placement");const DesktopTextSize size{place->contentBounds.width,place->contentBounds.height};if(size.width<=0||size.height<=0){need(!place->visible,"Visible source label has empty bounds");continue;}

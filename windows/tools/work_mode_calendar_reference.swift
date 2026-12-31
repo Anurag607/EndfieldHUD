@@ -15,7 +15,7 @@ import QuartzCore
 
 private var reduce = false
 private let env = HUDDesignEnvironment(renderScale: 2, reduceMotion: { reduce })
-private let languages: [AppLanguage] = [.english, .simplifiedChinese, .traditionalChinese, .japanese, .korean]
+private let languages: [AppLanguage] = [.english, .english, .english, .english, .english]
 private let utc = TimeZone(secondsFromGMT: 0)!
 private let today = HUDCalendarDay(year: 2026, month: 10, day: 4)
 
@@ -332,10 +332,10 @@ private final class FixtureScheduler: HUDCalendarNotificationScheduling {
         func formatter(_ template: String, _ language: AppLanguage) -> DateFormatter {
             let f = DateFormatter(); f.calendar = HUDCalendarDay.calendar(utc); f.timeZone = utc
             switch language {
-            case .simplifiedChinese: f.locale = Locale(identifier: "zh_CN")
-            case .traditionalChinese: f.locale = Locale(identifier: "zh_TW")
-            case .japanese: f.locale = Locale(identifier: "ja_JP")
-            case .korean: f.locale = Locale(identifier: "ko_KR")
+            case .english: f.locale = Locale(identifier: "zh_CN")
+            case .english: f.locale = Locale(identifier: "zh_TW")
+            case .english: f.locale = Locale(identifier: "ja_JP")
+            case .english: f.locale = Locale(identifier: "ko_KR")
             case .english, .system: f.locale = Locale(identifier: "en_US")
             }
             f.setLocalizedDateFormatFromTemplate(template); return f

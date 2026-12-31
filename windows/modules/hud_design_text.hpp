@@ -34,15 +34,7 @@ struct TextRun {
     bool operator==(const TextRun&) const = default;
 };
 
-// CJK region of a text (HUDTextLanguage): core::TextRegion and its rules
-// (core/localization.hpp), shared with the rasterizer's LayerFontLanguage.
-// The UI language decides; English and System use the system region: the
-// first entry of the user's preferred UI languages that resolves to a CJK
-// language (Windows: native::preferredSystemRegion, re-read on
-// WM_SETTINGCHANGE "intl"; LIB-F14/F15), zh-Hans when there is none.
-// regionNaming: a language's own name is set in its own face (简体中文
-// zh-Hans, 繁體中文 zh-Hant, 日本語 ja, 한국어 ko); English and System are
-// untagged (LIB-F16).
+// Unicode glyph-script metadata is separate from the English-only interface.
 using core::TextRegion;
 using core::regionTag;
 using core::regionFromTag;
@@ -121,7 +113,7 @@ struct TextBlock {
 struct TextServices {
     TextMeasurer* measurer{};
     TextCasing uppercase;
-    TextRegion uiRegion{TextRegion::simplifiedChinese};
+    TextRegion uiRegion{TextRegion::han};
     double boxScale{2};
     // HUDDesignEnvironment.applyScale(to:magnification:): a layer transform
     // above the whole tree that enlarges (or shrinks) it on screen, such as
@@ -169,8 +161,8 @@ Json textNode(std::string id, const TextBlock&, const TextServices&);
 // title as the untagged subtitle. Built from the source pair once per
 // language event (core::localized).
 struct ModuleTitle {
-    std::string english, simplifiedChinese, localized;
-    static ModuleTitle make(std::string_view english, std::string_view simplifiedChinese, core::Language);
+    std::string english, alternate, localized;
+    static ModuleTitle make(std::string_view english, std::string_view alternate, core::Language);
     struct Lines { std::string title; std::optional<TextRegion> titleLanguage; std::string subtitle; };
     Lines lines(core::Language resolved) const;
     bool operator==(const ModuleTitle&) const = default;

@@ -159,9 +159,9 @@ void releasable(){
     }
     // A default-font event after the release: the repaint keeps the
     // typography the pixels were painted with; a new raster takes the new one.
-    check(raster.setDefaultFontLanguage(LayerFontLanguage::korean),"The default font changes");
+    check(raster.setDefaultFontLanguage(LayerFontLanguage::hangul),"The default font changes");
     {std::vector<std::uint8_t> again;raster.repaint(*images[0],again);check(again==painted[0],"A repaint after a font event keeps the original typography");}
-    check(raster.setDefaultFontLanguage(LayerFontLanguage::simplifiedChinese),"The default font changes back");
+    check(raster.setDefaultFontLanguage(LayerFontLanguage::han),"The default font changes back");
     // A cache hit on a released revision gives the caller its pixels back.
     {const auto before=raster.stats();auto hit=raster.rasterize("release.card",1,card,options,LayerRasterRetention::releasable);
      check(hit==images[1]&&!hit->pixelsReleased()&&hit->straightRGBA==painted[1]&&raster.stats().cacheHits==before.cacheHits+1&&raster.stats().rasterizations==before.rasterizations&&raster.stats().releasedPixelBytes+painted[1].size()==before.releasedPixelBytes,

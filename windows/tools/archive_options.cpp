@@ -4,6 +4,6 @@
 
 namespace endfield::tools {
 std::string notesMediaErrorDescription(HRESULT result,core::Language language){
-    const auto text=modules::notesMediaErrorText(native::notesMediaError(result));return core::localized(text.english,text.simplifiedChinese,language);
+    const auto text=modules::notesMediaErrorText(native::notesMediaError(result));return core::localized(text.english,text.alternate,language);
 }
 }

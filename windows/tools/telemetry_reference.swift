@@ -7,7 +7,7 @@ import QuartzCore
 // AppActivityMonitor.swift, SystemActivityMonitor.swift) for windows/tests/telemetry_canvas_tests.cpp:
 // the number formats, the Overview graph paths, the level tone and diagnostics rules, the app derivation's
 // threads, the StorageController's disk choice script, and each canvas built by the unchanged Mac code in
-// scripted states (English and Simplified Chinese): its accessibility items, its visible text layers (runs,
+// scripted states (English and Simplified legacy UI): its accessibility items, its visible text layers (runs,
 // styles, colours, line boxes in the content box) and the widths CoreText measured for them (the Windows test's
 // recorded-width measurer). Isolation: temporary CFFIXED_USER_HOME, no window, no input, no timer outliving a
 // step, no store, no disk/battery/process of this Mac read (every reader is injected).
@@ -262,7 +262,7 @@ private func state(_ name: String, _ canvas: HUDDesignCanvas, _ extra: [String: 
         let context = HUDDesignContext(env: env, overlay: overlay)
         let style = HUDModuleContentStyle(dark: true, accent: .yellow, contentsScale: 2)
         var canvases: [[String: Any]] = []
-        for language in [AppLanguage.english, .simplifiedChinese] {
+        for language in [AppLanguage.english, .english] {
             L10n.language = language
             // Battery
             let battery = BatteryCanvas(context: context)

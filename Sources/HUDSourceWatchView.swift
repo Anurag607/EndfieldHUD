@@ -2077,11 +2077,9 @@ final class HUDSourceWatchView: NSView {
                 case .profile: caption = "Personal\nProfile"
                 default: break
                 }
-            } else if L10n.resolvedLanguage == .japanese && entry.target.module == .fileShelf {
-                caption = "Temporary File\nShelf"
             }
             layers.text.string = caption
-            layers.text.isWrapped = entry.target.module != nil && !(L10n.isChinese && entry.target.module == .fileShelf)
+            layers.text.isWrapped = entry.target.module != nil
             layers.text.truncationMode = entry.target.module == nil ? .end : .none
             desktopLabelButtons[label.nodeID] = button.nodeID
         }
@@ -2251,13 +2249,6 @@ final class HUDSourceWatchView: NSView {
         }
     }
 
-    private func desktopCaptionSize(_ original: CGSize, target: HUDNavigationTarget?) -> CGSize {
-        guard target?.module == .fileShelf, L10n.isCJK, !L10n.isChinese else { return original }
-        // Match the widest authored caption instead of shrinking the longer
-        // Japanese/Korean shelf name into a single narrow source line.
-        return CGSize(width: max(original.width, 124), height: max(original.height, 56))
-    }
-
     var desktopDark = true { didSet { if desktopDark != oldValue { updateDesktopSelection() } } }
 
     private func updateDesktopSelection(previousModule: HUDModule? = nil) {
@@ -2284,10 +2275,9 @@ final class HUDSourceWatchView: NSView {
             let right = desktopLabelButtons[labelID].flatMap { actionsByID[$0]?.source.path.contains("/RightBottomNode/") } ?? false
             var size: CGFloat = bottom ? 20 : right ? 22 : 26
             let weight: HUDFontWeight = selected ? .bold : .medium
-            if target?.module == .fileShelf && L10n.isChinese { size = min(size, 20) }
             if let rect = document.scene.node(labelID)?.transform.rect,
                let caption = layers.text.string as? String {
-                let area = desktopCaptionSize(CGSize(width: rect.sizeDelta.x, height: rect.sizeDelta.y), target: target)
+                let area = CGSize(width: rect.sizeDelta.x, height: rect.sizeDelta.y)
                 let width = max(1, area.width - 2), height = max(1, area.height - 2)
                 while size > 10 {
                     let font = HUDFontResolver.nsFont(size: size, weight: weight)
@@ -2565,7 +2555,7 @@ final class HUDSourceWatchView: NSView {
                 continue
             }
             let world = simd_mul(camera.worldRoot, node.worldMatrix)
-            let area = desktopCaptionSize(CGSize(width: rect.size.x, height: rect.size.y), target: actionsByID[button]?.target)
+            let area = CGSize(width: rect.size.x, height: rect.size.y)
             let width = Double(area.width), height = Double(area.height)
             let x = rect.origin.x + (rect.size.x - width) / 2, y = rect.origin.y + (rect.size.y - height) / 2
             let corners = [SIMD3(x, y + height, 0), SIMD3(x + width, y + height, 0),

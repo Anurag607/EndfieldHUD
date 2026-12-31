@@ -81,7 +81,7 @@ void cascade(LayerRasterizer&raster){
     const auto bundled=raster.bundledFontFamilies();
     check(std::vector<std::string>(bundled.begin(),bundled.end())==std::vector<std::string>{"HarmonyOS Sans","Noto Sans SC","Noto Sans TC","Noto Sans JP","Noto Sans KR"},"Every Windows family of the manifest loads, in manifest order");
     const auto&installed=raster.installedFontFamilies();for(const auto&f:bundled)check(std::count(installed.begin(),installed.end(),f)==1,"Font menus list each bundled family once");
-    check(raster.regionFontFamily(LayerFontLanguage::traditionalChinese)=="Noto Sans TC"&&raster.regionFontFamily(LayerFontLanguage::japanese)=="Noto Sans JP","Regions name their Noto family");
+    check(raster.regionFontFamily(LayerFontLanguage::hanVariant)=="Noto Sans TC"&&raster.regionFontFamily(LayerFontLanguage::kana)=="Noto Sans JP","Regions name their Noto family");
     // "Ab12 直骨 かな 한글 🙂": Latin and digits HarmonyOS, Han/Kana/Hangul by run locale.
     const std::wstring text=L"Ab12\x76f4\x9aa8\x304b\x306a\xd55c\xae00\xd83d\xde42";
     const std::array<std::pair<const wchar_t*,const char*>,4> regions{{{L"zh-Hans","Noto Sans SC"},{L"zh-Hant","Noto Sans TC"},{L"ja","Noto Sans JP"},{L"ko","Noto Sans KR"}}};
@@ -105,7 +105,7 @@ void cascade(LayerRasterizer&raster){
         // A face the user chose keeps the system fallback (the mappings name the standard face).
         const auto arial=probe.draw(text,L"Arial",L"zh-Hans");check(arial.at(0).family=="Arial"&&!arial.at(4).family.starts_with("Noto"),"A user face keeps the system CJK fallback ("+arial.at(4).family+")");
     }
-    raster.setDefaultFontLanguage(LayerFontLanguage::simplifiedChinese);const auto fonts=raster.retainedFontResources();const Probe probe{fonts};
+    raster.setDefaultFontLanguage(LayerFontLanguage::han);const auto fonts=raster.retainedFontResources();const Probe probe{fonts};
     // The five embedded weights, and the CJK cascade at the same weight.
     for(const auto w:{300u,400u,500u,700u,900u}){const auto runs=probe.draw(text,L"HarmonyOS Sans",L"zh-Hans",static_cast<DWRITE_FONT_WEIGHT>(w));
         check(runs.at(0).weight==w&&runs.at(4).weight==w,"HarmonyOS Sans and Noto both draw weight "+std::to_string(w)+" (got "+std::to_string(runs.at(0).weight)+"/"+std::to_string(runs.at(4).weight)+")");}
@@ -132,7 +132,7 @@ std::array<int,4> pixel(const LayerRasterImage&i,double x,double y){const auto p
     check(px<i.width&&py<i.height,"Sample inside the raster");const auto o=(std::size_t(py)*i.width+px)*4;return {i.straightRGBA[o],i.straightRGBA[o+1],i.straightRGBA[o+2],i.straightRGBA[o+3]};}
 
 void paint(LayerRasterizer&raster){
-    raster.setDefaultFontLanguage(LayerFontLanguage::simplifiedChinese);
+    raster.setDefaultFontLanguage(LayerFontLanguage::han);
     LayerRasterOptions options;options.pixelsPerPoint=1;options.paddingPoints=0;unsigned id{};
     const auto draw=[&](const Json&node){return raster.rasterize("cascade."+std::to_string(++id),1,node,options);};
     // Han by the descriptor's language equals the region's Noto face drawn directly.
@@ -144,8 +144,8 @@ void paint(LayerRasterizer&raster){
         han[tag]=standard->straightRGBA;}
     check(han["zh-Hans"]!=han["ja"]&&han["zh-Hans"]!=han["zh-Hant"],"Simplified, Traditional and Japanese Han glyph forms differ");
     check(draw(textNode("han","\xe7\x9b\xb4\xe9\xaa\xa8",120,60))->straightRGBA==han["zh-Hans"],"Untagged text follows the UI region");
-    raster.setDefaultFontLanguage(LayerFontLanguage::japanese);check(draw(textNode("han","\xe7\x9b\xb4\xe9\xaa\xa8",120,60))->straightRGBA==han["ja"],"A Japanese UI draws untagged Han in JP forms");
-    raster.setDefaultFontLanguage(LayerFontLanguage::simplifiedChinese);
+    raster.setDefaultFontLanguage(LayerFontLanguage::kana);check(draw(textNode("han","\xe7\x9b\xb4\xe9\xaa\xa8",120,60))->straightRGBA==han["ja"],"A Japanese UI draws untagged Han in JP forms");
+    raster.setDefaultFontLanguage(LayerFontLanguage::han);
     // A run's NSLanguage inside zh-Hans text.
     auto mixed=textNode("mixed","\xe7\x9b\xb4\xe7\x9b\xb4",120,60,{{"runs",Json::Array{Json::Object{{"utf16Range",Json::Array{1,1}},{"attributes",Json::Object{{"NSLanguage","ja"}}}}}}});
     auto twoFaces=textNode("mixed","\xe7\x9b\xb4\xe7\x9b\xb4",120,60,{{"font",font("Noto Sans SC","NotoSansSC-Regular")},{"runs",Json::Array{Json::Object{{"utf16Range",Json::Array{1,1}},{"attributes",Json::Object{{"NSFont",font("Noto Sans JP","NotoSansJP-Regular")},{"NSLanguage","ja"}}}}}}});
@@ -174,7 +174,7 @@ void paint(LayerRasterizer&raster){
 }
 
 void lineBox(LayerRasterizer&raster){
-    raster.setDefaultFontLanguage(LayerFontLanguage::simplifiedChinese);
+    raster.setDefaultFontLanguage(LayerFontLanguage::han);
     LayerRasterOptions options;options.pixelsPerPoint=2;options.paddingPoints=0;
     const auto box=[](std::string text,double width,double height,Json::Object extra){Json::Object d{{"string",std::move(text)},{"fontSize",20},{"fontWeight",500},{"foregroundColor",rgba(1,1,1)},{"lineHeight",1.2}};
         for(auto&[k,v]:extra)d[k]=std::move(v);return Json::Object{{"id","box"},{"kind","text"},{"bounds",Json::Array{0,0,width,height}},{"anchorPoint",Json::Array{0,0}},{"position",Json::Array{0,0}},{"text",std::move(d)}};};
@@ -252,7 +252,7 @@ void manifest(const fs::path&source,const fs::path&target,const std::vector<std:
 void degraded(const fs::path&fonts){
     {Folder f;manifest(fonts,f.root,{"HarmonyOS Sans","Noto Sans SC","Noto Sans JP"},{"HarmonyOS_Sans_Light.ttf","HarmonyOS_Sans_Regular.ttf","HarmonyOS_Sans_Medium.ttf","HarmonyOS_Sans_Bold.ttf","HarmonyOS_Sans_Black.ttf","NotoSansJP.ttf"});
         LayerRasterizer raster(f.root);const auto b=raster.bundledFontFamilies();check(std::vector<std::string>(b.begin(),b.end())==std::vector<std::string>{"HarmonyOS Sans","Noto Sans JP"},"A family whose file is absent is left out");
-        check(raster.regionFontFamily(LayerFontLanguage::simplifiedChinese)=="Microsoft YaHei UI"&&raster.regionFontFamily(LayerFontLanguage::japanese)=="Noto Sans JP","Its region cascades to the Windows system family");
+        check(raster.regionFontFamily(LayerFontLanguage::han)=="Microsoft YaHei UI"&&raster.regionFontFamily(LayerFontLanguage::kana)=="Noto Sans JP","Its region cascades to the Windows system family");
         LayerRasterOptions options;options.pixelsPerPoint=1;options.paddingPoints=0;check(ink(*raster.rasterize("degraded",1,textNode("d","Ag\xe7\x9b\xb4",160,60),options))>100,"Degraded fonts still draw");}
     {Folder f;manifest(fonts,f.root,{"Noto Sans KR"},{"NotoSansKR.ttf"});LayerRasterizer raster(f.root);check(raster.defaultFontFamily()=="Segoe UI","Without HarmonyOS Sans the system UI face stands in");}
     {Folder f;manifest(fonts,f.root,{"HarmonyOS Sans"},{"HarmonyOS_Sans_Light.ttf","HarmonyOS_Sans_Regular.ttf","HarmonyOS_Sans_Medium.ttf","HarmonyOS_Sans_Bold.ttf"});

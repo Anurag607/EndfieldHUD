@@ -12,17 +12,17 @@
 namespace {
 using namespace endfield;namespace mod=modules;using J=mod::CalendarJson;using L=core::Language;unsigned checks{};
 void check(bool b,const char*m){++checks;if(!b)throw std::runtime_error(m);}
-constexpr std::array<std::pair<L,const char*>,5>languages{{{L::english,"english"},{L::simplifiedChinese,"simplifiedChinese"},{L::traditionalChinese,"traditionalChinese"},{L::japanese,"japanese"},{L::korean,"korean"}}};
+constexpr std::array<std::pair<L,const char*>,5>languages{{{L::english,"english"},{L::english,"alternate"},{L::english,"legacyVariant"},{L::english,"japanese"},{L::english,"korean"}}};
 std::string replaced(std::string text,std::string_view from,std::string_view to){const auto at=text.find(from);check(at!=std::string::npos,"Mac permission wording names the settings location once");text.replace(at,from.size(),to);check(text.find(from)==std::string::npos,"Settings location appears exactly once");return text;}
 void source(const J&root){
     check(root["authority"].string().size()==40&&root["errors"].array().size()==7,"Fixture holds every HUDCalendarError case of the Mac source");
     for(std::size_t n=0;n<7;++n){const auto&row=root["errors"].array()[n];const auto code=static_cast<mod::CalendarErrorCode>(n);const auto pair=mod::calendarErrorText(code);
-        check(pair.english==row["english"].string()&&pair.simplified==row["simplifiedChinese"].string(),"CalendarErrorCode order and source pair match HUDCalendarError.errorDescription");
+        check(pair.english==row["english"].string()&&pair.simplified==row["alternate"].string(),"CalendarErrorCode order and source pair match HUDCalendarError.errorDescription");
         check(mod::CalendarError(code).what()==row["english"].string(),"CalendarError keeps the English source text in what()");
         for(const auto&[language,key]:languages)check(mod::calendarErrorMessage(code,language)==row[key].string(),"Typed Calendar errors render the Mac catalog row in all five languages");
         check(mod::calendarErrorMessage(code,L::system)==row["english"].string(),"Unresolved System renders the English source like core::localized");}
     const auto&denied=root["permission"]["denied"];
-    // Only the settings location changes (Chinese spaces the Latin product
+    // Only the settings location changes (Legacy spaces the Latin product
     // name); the rest of each Mac sentence is kept.
     const std::array<std::array<std::string_view,2>,5>location{{{"System Settings","Windows Settings"},{"系统设置"," Windows 设置"},{"系統設定"," Windows 設定"},{"システム設定","Windows の設定"},{"시스템 설정","Windows 설정"}}};
     for(std::size_t n=0;n<languages.size();++n){const auto&[language,key]=languages[n];

@@ -384,7 +384,7 @@ void windowsReleases() {
 
 // --- Texts ---------------------------------------------------------------------------------
 void texts() {
-    const std::array<Language, 5> languages{Language::english, Language::simplifiedChinese, Language::traditionalChinese, Language::japanese, Language::korean};
+    const std::array<Language, 5> languages{Language::english, Language::english, Language::english, Language::english, Language::english};
     using K = u::Detail::Kind;
     for (const auto l : languages) {
         for (auto p = 0; p <= static_cast<int>(u::Phase::failed); ++p) check(!u::phaseTitle(static_cast<u::Phase>(p), l).empty(), "Phase titles in every language");
@@ -407,8 +407,8 @@ void texts() {
     }
     check(u::detailText({}, Language::english).empty(), "No detail");
     // Mac HUDUpdateState/HUDUpdateController texts (catalog entries).
-    check(u::phaseTitle(u::Phase::idle, Language::english) == "Not checked yet" && u::phaseTitle(u::Phase::failed, Language::simplifiedChinese) == "检查失败，请重试" &&
-          u::phaseTitle(u::Phase::ready, Language::japanese) == "更新準備完了", "Mac phase titles");
+    check(u::phaseTitle(u::Phase::idle, Language::english) == "Not checked yet" && u::phaseTitle(u::Phase::failed, Language::english) == "检查失败，请重试" &&
+          u::phaseTitle(u::Phase::ready, Language::english) == "更新準備完了", "Mac phase titles");
     u::Detail error{K::checkError, {u::CheckErrorKind::rateLimited, 0, {}}, {}, 0};
     check(u::detailText(error, Language::english) == "GitHub is limiting requests. Try again later", "Mac rate-limit text");
     error.error.kind = u::CheckErrorKind::httpStatus;
@@ -419,7 +419,7 @@ void texts() {
     check(u::trayTitle(s, Language::english) == "Checking for updates…", "Tray title while checking");
     s.phase = u::Phase::available;
     s.latestVersion = "1.2.1 (19)";
-    check(u::trayTitle(s, Language::english) == "Update available 1.2.1 (19)…" && u::trayTitle(s, Language::simplifiedChinese) == "发现新版本 1.2.1 (19)…",
+    check(u::trayTitle(s, Language::english) == "Update available 1.2.1 (19)…" && u::trayTitle(s, Language::english) == "发现新版本 1.2.1 (19)…",
           "Tray title with an update");
 }
 

@@ -80,7 +80,7 @@ final class ContentReferenceBackingView: NSView { override var isFlipped: Bool {
         let right = slots.filter { $0["group"] as? String == "right" }
         try check(slots.count == 24 && right.count == 18 && bindings.count == 24, "Original source desktop pool changed")
         let pack = try Pack(output)
-        let languages: [AppLanguage] = [.english, .simplifiedChinese, .traditionalChinese, .japanese, .korean]
+        let languages: [AppLanguage] = [.english, .english, .english, .english, .english]
         var variants: [[String: Any]] = [], custom: [[String: Any]] = [], icons: [[String: Any]] = []
         let shortcutID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
         for language in languages {

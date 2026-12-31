@@ -23,7 +23,7 @@ runtime behavior must be validated on Windows before distribution.
 | Volume | Audio devices and selected apps | Local volume routing | Optional system audio capture; no recording or transmission |
 | Calendar | Manually entered events | Local event store, timer, stopwatch and reminders | Optional notifications; no cloud calendar sync |
 | Battery and activity | OS battery, disk, process and activity counters | Local live display | OS information access; no telemetry upload |
-| Map (macOS origin refinement) | Bundled terrain, OS time-zone table/region and user pins | Offline map, approximate country default and local pin store | No tile server, geolocation service or location history |
+| Map | Bundled terrain, OS time-zone table/region (Mac), configured OS geographic region (Windows) and user pins | Offline map, approximate country default and local pin store | No tile server, geolocation service or location history |
 | Minigame | Bundled scripts and player input | Local game state | Embedded JavaScript engine; no web browser |
 | Event log | Local application events | Local event history | Logs may reveal usage; no upload |
 | Launch at login | Explicit setting | OS login registration | Review the toggle in Settings |
@@ -47,3 +47,12 @@ See [removed features](../REMOVED_FEATURES.md) for disabled functionality and
 [security review](security-review.md) for verification scope and remaining limits.
 
 Account Linking, its header gauge and profile sync locks have been removed; see [the removal record](account-linking.md). The local Personal Profile remains editable.
+
+The interface is English-only. Former language preferences safely resolve to English;
+there is no language menu. Unicode documents and original asset/license metadata
+remain supported. Required third-party terms are in [NOTICE.md](../NOTICE.md).
+
+Unreadable wallpaper originals use native behind-window blur while preserving the
+live desktop. Its radius is controlled by macOS. If Reduce Transparency would make
+that material opaque, dimming remains without the fallback blur. The HUD never
+substitutes an invented wallpaper or changes the system wallpaper.

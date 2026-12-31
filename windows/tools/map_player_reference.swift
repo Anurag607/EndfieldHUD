@@ -7,7 +7,7 @@ enum HUDResources {
     static func url(for name:String)->URL? { URL(fileURLWithPath:CommandLine.arguments[1]).appendingPathComponent(name) }
 }
 enum MapPinStyle {case yellow,green,player}
-enum L10n {static func text(_ english:String,_ chinese:String)->String {english}}
+enum L10n {static func text(_ english:String,_ alternate:String)->String {english}}
 
 @main struct MapPlayerReference {
  static func main() throws {

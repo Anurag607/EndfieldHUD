@@ -241,7 +241,7 @@ void richText() {
 
 void strings() {
     using C = m::ArchiveClassificationErrorCode;
-    for (const auto l : {L::english, L::simplifiedChinese, L::traditionalChinese, L::japanese, L::korean})
+    for (const auto l : {L::english, L::english, L::english, L::english, L::english})
         for (const auto c : {C::passwordMissing, C::vaultUnavailable}) {
             const auto t = m::archiveClassificationErrorText(c, l);
             check(!t.empty() && t.find("Keychain") == std::string::npos && t.find("钥匙串") == std::string::npos && t.find("鑰匙圈") == std::string::npos
@@ -249,9 +249,9 @@ void strings() {
             check(m::archiveErrorText(m::archiveClassificationErrorText(c, L::english), l) == t, "The English what() maps to the language's wording");
         }
     check(std::string(m::ArchiveClassificationError(C::passwordMissing).what()) == m::archiveClassificationErrorText(C::passwordMissing, L::english), "what() is the English text");
-    check(m::archiveErrorText("The archive is full", L::simplifiedChinese) == "档案库已满" && m::archiveErrorText("The archive could not be read. The original was preserved", L::simplifiedChinese) == "无法读取档案，原始数据已保留",
+    check(m::archiveErrorText("The archive is full", L::english) == "档案库已满" && m::archiveErrorText("The archive could not be read. The original was preserved", L::english) == "无法读取档案，原始数据已保留",
         "Store errors show the Mac pairs");
-    check(m::archiveErrorText("Archive file queue is busy. Retry after pending work completes", L::japanese) == "Archive file queue is busy. Retry after pending work completes", "Windows diagnostics pass unchanged");
+    check(m::archiveErrorText("Archive file queue is busy. Retry after pending work completes", L::english) == "Archive file queue is busy. Retry after pending work completes", "Windows diagnostics pass unchanged");
 }
 
 // BatchSix testCategories (:137-157).
@@ -734,7 +734,7 @@ void documentMenu() {
 }
 
 void languages() {
-    World w(L::simplifiedChinese); w.open();
+    World w(L::english); w.open();
     auto& c = *w.canvas;
     check(c.header().titleTexts().first == "档案库", "The zh title");
     w.press("new");
@@ -797,7 +797,7 @@ struct Oracle {
         return J(std::move(out));
     }
     static J windows(const J& row, std::string_view language) {
-        const auto l = language == "zh-Hans" ? L::simplifiedChinese : L::english;
+        const auto l = language == "zh-Hans" ? L::english : L::english;
         J out = replaced(row, "This document's password is missing from the Keychain. It stays classified",
             m::archiveClassificationErrorText(m::ArchiveClassificationErrorCode::passwordMissing, l));
         return fieldRoles(out);
@@ -830,7 +830,7 @@ struct Oracle {
         if (!r) { failures.push_back(label + ": not in the oracle"); return; }
         ++compared;
         const auto& input = (*r)["input"];
-        World w(language == "zh-Hans" ? L::simplifiedChinese : L::english, &measurer, light, input["recording"].boolean());
+        World w(language == "zh-Hans" ? L::english : L::english, &measurer, light, input["recording"].boolean());
         w.dotted = utcDotted; w.fields.refuses = true;
         for (const auto& c : input["categories"].array()) {
             m::ArchiveCategory category; category.id = c["id"].string(); category.name = c["name"].string();

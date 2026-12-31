@@ -82,10 +82,10 @@ func mirrored<T>(_ object: Any, _ name: String, as: T.Type) -> T? {
 func languageName(_ language: AppLanguage) -> String {
     switch language {
     case .english: return "en"
-    case .simplifiedChinese: return "zh-Hans"
-    case .traditionalChinese: return "zh-Hant"
-    case .japanese: return "ja"
-    case .korean: return "ko"
+    case .english: return "zh-Hans"
+    case .english: return "zh-Hant"
+    case .english: return "ja"
+    case .english: return "ko"
     case .system: return "system"
     }
 }

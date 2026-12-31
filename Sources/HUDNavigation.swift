@@ -1204,31 +1204,24 @@ final class HUDNavigationEntry {
     private func updateTitle() {
         var text = shortcut?.name ?? module?.title ?? ""
         var size: CGFloat = module == .power ? 14 : labelSize
-        let japanese = L10n.resolvedLanguage == .japanese
-        let hasTwoLines = (!L10n.isCJK && (module == .fileShelf || module == .clipboard))
-            || (L10n.isCJK && !L10n.isChinese && module == .fileShelf)
+        let hasTwoLines = module == .fileShelf || module == .clipboard
         if hasTwoLines {
-            if japanese { text = "Temporary File\nShelf" }
-            else if !L10n.isCJK { text = module == .fileShelf ? "Temporary\nFile Shelf" : "Clipboard\nCache" }
+            text = module == .fileShelf ? "Temporary\nFile Shelf" : "Clipboard\nCache"
             size = 9.5
             title.frame = CGRect(x: 7, y: 39, width: rect.width - 14, height: 29)
         } else if group == .right {
             title.frame = CGRect(x: 7, y: 43, width: rect.width - 14, height: 22)
         }
-        let bottomWrapped = module == .activityMonitor && (!L10n.isCJK || japanese)
+        let bottomWrapped = module == .activityMonitor
         if bottomWrapped {
-            if japanese { size = 9 }
-            else { text = "Activity\nMonitor" }
+            text = "Activity\nMonitor"
         }
         if group == .bottom {
             title.frame.origin.y = bottomWrapped ? 8 : 15
             title.frame.size.height = bottomWrapped ? 29 : 22
         }
         if shortcut != nil { title.frame = CGRect(x: 7, y: 39, width: rect.width - 14, height: 30) }
-        if japanese && group == .right && !hasTwoLines && shortcut == nil {
-            let width = (text as NSString).size(withAttributes: [.font: HUDFontResolver.nsFont(size: size, weight: .bold)]).width
-            if width > title.frame.width { size *= title.frame.width / width }
-        }
+
         title.truncationMode = shortcut == nil ? .none : .end
         title.isWrapped = hasTwoLines || bottomWrapped || shortcut != nil
         title.string = text

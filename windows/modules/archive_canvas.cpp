@@ -1461,7 +1461,7 @@ bool ArchiveCanvas::receiveMedia(const ArchiveMediaRequest& request, std::vector
             || (entry.media[request.index]["kind"] == ArchiveJson("video")) != (references.front()["kind"] == ArchiveJson("video"))) {
             if (error || !references.empty()) {
                 const auto unsupported = notesMediaErrorText(NotesMediaError::unsupportedFormat);
-                toast(d::Icon::warn, "Media not added", "Media not added", references.empty() ? *error : core::localized(unsupported.english, unsupported.simplifiedChinese, env().language));
+                toast(d::Icon::warn, "Media not added", "Media not added", references.empty() ? *error : core::localized(unsupported.english, unsupported.alternate, env().language));
             }
             return true;
         }
@@ -1725,14 +1725,14 @@ std::optional<std::string> ArchiveCanvas::formattingField() const {
 std::string archiveErrorText(std::string_view message, core::Language language) {
     // ArchiveError (ArchiveStore.swift:99-111); the Windows store words its
     // unreadable archive "The archive ..." where the Mac says "This archive ...".
-    struct Pair { std::string_view windows, english, chinese; };
+    struct Pair { std::string_view windows, english, alternate; };
     static constexpr std::array<Pair, 5> pairs{{
         {"The archive could not be read. The original was preserved", "This archive could not be read. The original was preserved", "This archive could not be read. The original was preserved"},
         {"This archive could not be read. The original was preserved", "This archive could not be read. The original was preserved", "This archive could not be read. The original was preserved"},
         {"The archive could not be saved", "The archive could not be saved", "The archive could not be saved"},
         {"This archive needs a newer app version", "This archive needs a newer app version", "This archive needs a newer app version"},
         {"The archive is full", "The archive is full", "The archive is full"}}};
-    for (const auto& p : pairs) if (message == p.windows) return core::localized(p.english, p.chinese, language);
+    for (const auto& p : pairs) if (message == p.windows) return core::localized(p.english, p.alternate, language);
     for (const auto code : {ArchiveClassificationErrorCode::passwordMissing, ArchiveClassificationErrorCode::vaultUnavailable})
         if (message == archiveClassificationErrorText(code, core::Language::english)) return archiveClassificationErrorText(code, language);
     return std::string(message);

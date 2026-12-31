@@ -206,7 +206,7 @@ void behaviour() {
 
 void nothingPlaying() {
     FakeMeasurer measurer;
-    World w(measurer); w.appearance(Language::simplifiedChinese);
+    World w(measurer); w.appearance(Language::english);
     Controller ctl;
     C canvas(w.context, ctl.services());
     canvas.setPresented(true, w.now);
@@ -431,7 +431,7 @@ void oracleScenes(Oracle& o) {
         const auto& in = r["input"];
         World w(o.measurer);
         w.now = in["now"].number();
-        w.appearance(r["language"].string() == "zh-Hans" ? Language::simplifiedChinese : Language::english, r["light"].boolean());
+        w.appearance(r["language"].string() == "zh-Hans" ? Language::english : Language::english, r["light"].boolean());
         Controller ctl;
         if (in["track"].isObject()) {
             const auto& t = in["track"];

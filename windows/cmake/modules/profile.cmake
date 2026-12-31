@@ -123,11 +123,11 @@ endif()
 # resources/profile. The host's bottom-left card presenter
 # (native/id_card_presenter.hpp) lives in hud_profile_native, linked into the
 # application owner so the host can bind the published ID card feed.
-if(WIN32 AND TARGET hud_profile_native AND TARGET hud_module_registry AND TARGET hud_hypergryph_account)
+if(WIN32 AND TARGET hud_profile_native AND TARGET hud_module_registry)
   add_library(hud_profile_area STATIC app/areas/profile_module.cpp)
   target_include_directories(hud_profile_area PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_definitions(hud_profile_area PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00 UNICODE _UNICODE NOMINMAX)
-  target_link_libraries(hud_profile_area PUBLIC hud_module_registry hud_profile_native hud_utility PRIVATE hud_hypergryph_account hud_design_native windowscodecs ole32 oleaut32 user32 uiautomationcore)
+  target_link_libraries(hud_profile_area PUBLIC hud_module_registry hud_profile_native hud_utility PRIVATE hud_design_native windowscodecs ole32 oleaut32 user32 uiautomationcore)
   if(MSVC)
     target_compile_options(hud_profile_area PRIVATE /W4 /permissive- /EHsc)
   endif()

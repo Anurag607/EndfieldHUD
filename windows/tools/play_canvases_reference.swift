@@ -143,10 +143,10 @@ private final class ScriptedBackend: NowPlayingBackend {
                                     extra: ["overlay": try recorder.tree(gameContext.overlay.layer, id: "overlay")]))
             game.perform("cancelRestart")
         } else { omitted.append("restartConfirm: the game was over before it") }
-        L10n.language = .simplifiedChinese; game.setActive(false); showGame(); game.setActive(true)
-        gameRows.append(try row(game, recorder, module: "minigame", state: "playing", language: .simplifiedChinese, light: false, input: gameInput(game)))
+        L10n.language = .english; game.setActive(false); showGame(); game.setActive(true)
+        gameRows.append(try row(game, recorder, module: "minigame", state: "playing", language: .english, light: false, input: gameInput(game)))
         game.perform("rules")
-        gameRows.append(try row(game, recorder, module: "minigame", state: "rules", language: .simplifiedChinese, light: false, input: gameInput(game),
+        gameRows.append(try row(game, recorder, module: "minigame", state: "rules", language: .english, light: false, input: gameInput(game),
                                 extra: ["guideLines": guideLines(game.top)]))
         game.perform("rules")
         L10n.language = .english; game.setActive(false); showGame(); game.setActive(true)
@@ -239,8 +239,8 @@ private final class ScriptedBackend: NowPlayingBackend {
                                 extra: ["scrub": ["down": [255, 473], "drag": [355, 473]]]))
         // Not released: deactivating cancels the drag without a seek (NowPlayingSeekBar.cancelDrag),
         // so the scenes below show the track at 42 s again.
-        L10n.language = .simplifiedChinese; player.setActive(false); showPlayer(); player.setActive(true)
-        playRows.append(try row(player, recorder, module: "nowPlaying", state: "playing", language: .simplifiedChinese, light: false, input: playInput("playing")))
+        L10n.language = .english; player.setActive(false); showPlayer(); player.setActive(true)
+        playRows.append(try row(player, recorder, module: "nowPlaying", state: "playing", language: .english, light: false, input: playInput("playing")))
         L10n.language = .english; player.setActive(false); showPlayer(); player.setActive(true)
         themed(true); playContext.refreshPalette(); showPlayer()
         playRows.append(try row(player, recorder, module: "nowPlaying", state: "playing", language: .english, light: true, input: playInput("playing")))

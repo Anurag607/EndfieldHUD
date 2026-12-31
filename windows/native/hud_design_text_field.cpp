@@ -612,8 +612,8 @@ DesignEditMenu nativeEditMenu(void* window, std::function<core::Language()> lang
         HMENU menu = CreatePopupMenu();
         if (!menu) return std::nullopt;
         const std::array<std::tuple<UINT, const char*, const char*, bool>, 4> items{{{1, "Cut", "Cut", canCut}, {2, "Copy", "Copy", canCopy}, {3, "Paste", "Paste", canPaste}, {4, "Select All", "Select All", true}}};
-        for (const auto& [id, english, chinese, enabled] : items) {
-            const auto title = utf16(core::localized(english, chinese, lang));
+        for (const auto& [id, english, alternate, enabled] : items) {
+            const auto title = utf16(core::localized(english, alternate, lang));
             AppendMenuW(menu, MF_STRING | (enabled ? MF_ENABLED : MF_GRAYED), id, reinterpret_cast<const wchar_t*>(title.c_str()));
         }
         const double scale = double(GetDpiForWindow(hwnd)) / 96;

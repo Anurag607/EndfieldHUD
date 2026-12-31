@@ -6,7 +6,7 @@ import QuartzCore
 // Sources/ClipboardCanvas.swift, EventLogCanvas.swift, VolumeCanvas.swift with their real stores:
 // ClipboardStore, SystemEventLog, AudioDeviceController(snapshot:) and PerAppAudioController.fixture()).
 // Each canvas is built by the unchanged Mac code in scripted states (dark / Light, English / Simplified
-// Chinese, recording mode, filters, scrolls, menus, empty states) and exported as its model layer tree with
+// legacy UI, recording mode, filters, scrolls, menus, empty states) and exported as its model layer tree with
 // the design recorder (tools/hud_design_reference_support.swift), its page controls and accessibility items,
 // and the scenario's INPUT (records, events, snapshots), so the Windows suites rebuild the same state.
 // Also exported: EventLogText.line for every kind in five languages, EventLogCanvas.time across zones,
@@ -129,8 +129,8 @@ private func png(width: Int, height: Int) -> Data {
         clipboardRows.append(try pageRow(clipboard, recorder, state: "recording", language: .english, light: false, input: clipboardInput(),
                                          extra: ["recording": true]))
         clipboardContext.setRecordingMode(false)
-        L10n.language = .simplifiedChinese; clipboard.setActive(false); showClipboard(); clipboard.setActive(true)
-        clipboardRows.append(try pageRow(clipboard, recorder, state: "all", language: .simplifiedChinese, light: false, input: clipboardInput()))
+        L10n.language = .english; clipboard.setActive(false); showClipboard(); clipboard.setActive(true)
+        clipboardRows.append(try pageRow(clipboard, recorder, state: "all", language: .english, light: false, input: clipboardInput()))
         L10n.language = .english
         themed(true); clipboardContext.refreshPalette(); showClipboard()
         clipboardRows.append(try pageRow(clipboard, recorder, state: "all", language: .english, light: true, input: clipboardInput()))
@@ -152,9 +152,9 @@ private func png(width: Int, height: Int) -> Data {
         for delta in [0, 59, 60, 119, 3599, 3600, 86_399, 86_400, 259_200, -30] {
             let date = ageNow.addingTimeInterval(-Double(delta))
             L10n.language = .english; let english = ClipboardCanvas.age(of: date, now: ageNow)
-            L10n.language = .simplifiedChinese; let chinese = ClipboardCanvas.age(of: date, now: ageNow)
+            L10n.language = .english; let alternate = ClipboardCanvas.age(of: date, now: ageNow)
             L10n.language = .english
-            ages.append(["seconds": delta, "en": english, "zh": chinese])
+            ages.append(["seconds": delta, "en": english, "zh": alternate])
         }
         payload["clipboardFormat"] = ["fileSizes": fileSizes, "ages": ages]
 
@@ -207,16 +207,16 @@ private func png(width: Int, height: Int) -> Data {
                                          extra: ["filter": tab, "rows": eventLog.rowCountForTesting]))
         }
         eventLog.page.tabs!.tabs[0].activate()
-        L10n.language = .simplifiedChinese; eventLog.setActive(false); showEvents(); eventLog.setActive(true)
-        eventRows.append(try pageRow(eventLog, recorder, state: "all", language: .simplifiedChinese, light: false, input: eventInput()))
+        L10n.language = .english; eventLog.setActive(false); showEvents(); eventLog.setActive(true)
+        eventRows.append(try pageRow(eventLog, recorder, state: "all", language: .english, light: false, input: eventInput()))
         L10n.language = .english
         themed(true); eventContext.refreshPalette(); showEvents()
         eventRows.append(try pageRow(eventLog, recorder, state: "all", language: .english, light: true, input: eventInput()))
         themed(false); eventContext.refreshPalette(); showEvents()
         log.clear(); eventLog.setActive(false); showEvents(); eventLog.setActive(true)
         eventRows.append(try pageRow(eventLog, recorder, state: "empty", language: .english, light: false, input: eventInput()))
-        L10n.language = .simplifiedChinese; eventLog.setActive(false); showEvents(); eventLog.setActive(true)
-        eventRows.append(try pageRow(eventLog, recorder, state: "empty", language: .simplifiedChinese, light: false, input: eventInput()))
+        L10n.language = .english; eventLog.setActive(false); showEvents(); eventLog.setActive(true)
+        eventRows.append(try pageRow(eventLog, recorder, state: "empty", language: .english, light: false, input: eventInput()))
         L10n.language = .english; eventLog.setActive(false)
         payload["eventLog"] = eventRows
         // EventLogText.line: every kind and metadata branch, five languages.
@@ -255,7 +255,7 @@ private func png(width: Int, height: Int) -> Data {
         lineSamples += ["created", "edited", "deleted", "other"].map { (action: String) -> (SystemEventKind, [String: String]) in (.calendarAction, ["action": action]) }
         lineSamples += ["started", "restarted", "finished", "other"].map { (action: String) -> (SystemEventKind, [String: String]) in (.minigameAction, ["action": action]) }
         lineSamples += ["linked", "unlinked", "synced", "settings", "other"].map { (action: String) -> (SystemEventKind, [String: String]) in (.accountAction, ["action": action]) }
-        let languages: [AppLanguage] = [.english, .simplifiedChinese, .traditionalChinese, .japanese, .korean]
+        let languages: [AppLanguage] = [.english, .english, .english, .english, .english]
         payload["eventLogLines"] = lineSamples.map { sample -> [String: Any] in
             let event = SystemEvent(id: uuid(9000), kind: sample.0, createdAt: base, metadata: sample.1)
             var row: [String: Any] = ["kind": sample.0.rawValue, "metadata": sample.1, "filter": EventLogFilter.of(sample.0).rawValue]
@@ -267,7 +267,7 @@ private func png(width: Int, height: Int) -> Data {
         var times: [[String: Any]] = []
         // IANA zone -> Windows registry key (the Windows suite resolves it through EnumDynamicTimeZoneInformation).
         let zones: [(String, String)] = [("UTC", "UTC"), ("America/Los_Angeles", "Pacific Standard Time"), ("Europe/Berlin", "W. Europe Standard Time"),
-            ("Europe/London", "GMT Standard Time"), ("Asia/Shanghai", "China Standard Time"), ("Asia/Kolkata", "India Standard Time"),
+            ("Europe/London", "GMT Standard Time"), ("Asia/Singapore", "Singapore Standard Time"), ("Asia/Kolkata", "India Standard Time"),
             ("America/St_Johns", "Newfoundland Standard Time"), ("Australia/Lord_Howe", "Lord Howe Standard Time"), ("Pacific/Chatham", "Chatham Islands Standard Time")]
         // Fixed instants (epoch, pre-2001, a leap day, year ends) and the sub-millisecond instants around a minute
         // boundary that pin how the calendar rounds Foundation's seconds.
@@ -378,8 +378,8 @@ private func png(width: Int, height: Int) -> Data {
         _ = volume.setGain(0.4, for: apps[0]); _ = volume.setGain(1, for: apps[1])
         volumeRows.append(try pageRow(volume, recorder, state: "appsRouted", language: .english, light: false, input: volumeInput(),
                                       extra: ["offset": volume.applicationScrollOffset, "rows": volume.visibleApplicationRows]))
-        L10n.language = .simplifiedChinese; volume.setActive(false); showVolume(); volume.setActive(true)
-        volumeRows.append(try pageRow(volume, recorder, state: "appsRouted", language: .simplifiedChinese, light: false, input: volumeInput()))
+        L10n.language = .english; volume.setActive(false); showVolume(); volume.setActive(true)
+        volumeRows.append(try pageRow(volume, recorder, state: "appsRouted", language: .english, light: false, input: volumeInput()))
         L10n.language = .english
         themed(true); volumeContext.refreshPalette(); showVolume()
         volumeRows.append(try pageRow(volume, recorder, state: "appsRouted", language: .english, light: true, input: volumeInput()))

@@ -41,8 +41,8 @@ int main(int argc,char**argv){
         p.tag="9999";check(!card.update(input),"The # tag is never on the card");
         p.permissionLevel=42;card.update(input);check(card.captions()[2].text=="42"&&card.captions()[4].text.empty()&&card.level()==42,"MAX only at level 60");
         p.permissionLevel=99;card.update(input);check(card.level()==60,"Level clamps to 1...60");
-        input.language=Language::simplifiedChinese;card.update(input);check(card.captions()[3].text=="权限等级"&&card.captions()[4].text=="满级","Language change refreshes Authority/MAX");
-        input.language=Language::japanese;card.update(input);check(card.captions()[3].text==endfield::core::localized("Authority","权限等级",Language::japanese),"Catalog languages");
+        input.language=Language::english;card.update(input);check(card.captions()[3].text=="权限等级"&&card.captions()[4].text=="满级","Language change refreshes Authority/MAX");
+        input.language=Language::english;card.update(input);check(card.captions()[3].text==endfield::core::localized("Authority","权限等级",Language::english),"Catalog languages");
         const auto hover=card.hoverRevision(),background=card.backgroundRevision(),avatar=card.avatarRevision();
         p.themeColorHex="6EDFE8";card.update(input);
         check(std::abs(card.accent()[0]-0x6E/255.)<1e-12&&card.captions()[4].color[2]==0xE8/255.,"Card theme tints MAX");
@@ -55,7 +55,7 @@ int main(int argc,char**argv){
         check(settings.sprites[source.background]==source.defaultBackgroundSprite,"Default business card sprite");
         const auto leaf=Json::parse(R"({"id":"desktop.profile.managerName/0","kind":"text","bounds":[0,0,243.11239624023438,36],"text":{"string":"Endministrator","fontSize":22,"font":{"postScriptName":".AppleSystemUIFontMedium","familyName":".AppleSystemUIFont","pointSize":22},"foregroundColor":{"sRGB":[1,1,1,1]},"alignment":"left","truncation":"end","wrapped":false,"runs":[]}})");
         const auto updated=card.captionLayer(leaf,4);
-        check(updated["text"]["string"].string()=="满级"||updated["text"]["string"].string()==endfield::core::localized("MAX","满级",Language::japanese),"MAX caption content");
+        check(updated["text"]["string"].string()=="满级"||updated["text"]["string"].string()==endfield::core::localized("MAX","满级",Language::english),"MAX caption content");
         check(updated["text"]["alignment"].string()=="right"&&updated["bounds"]==leaf["bounds"]&&updated["text"]["font"]["familyName"].string()=="HarmonyOS Sans"&&updated["text"]["fontWeight"].integer()==500,"Geometry retained; the label is HarmonyOS Sans medium (SHELL-43)");
         // Recording mode (SHELL-44): "UID:" and a hatched bar after the measured prefix.
         {endfield::modules::IdCardBinding redacted(source,[](std::string_view text,double size){return double(text.size())*size*.5;});

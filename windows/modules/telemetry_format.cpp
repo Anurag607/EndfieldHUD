@@ -41,7 +41,7 @@ std::string duration(std::optional<int>minutes){
     return std::to_string(*minutes/60)+":"+design::format::pad2(*minutes%60);
 }
 // TelemetryCaption.text (:58-62).
-std::string caption(std::string_view english,std::string_view chinese,core::Language resolved){
-    return resolved==core::Language::english?std::string{}:core::localized(english,chinese,resolved);
+std::string caption(std::string_view english,std::string_view alternate,core::Language resolved){
+    return resolved==core::Language::english?std::string{}:core::localized(english,alternate,resolved);
 }
 }

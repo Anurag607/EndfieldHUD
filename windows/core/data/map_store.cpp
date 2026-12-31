@@ -13,7 +13,7 @@ std::string canonical(std::string value){for(auto&c:value)if(c>='a'&&c<='f')c=ch
 double number(const Json&j){need(j.isNumber());const auto value=j.number();need(std::isfinite(value));return value;}
 m::MapPinStyle style(const Json&j){if(j.isNull())return m::MapPinStyle::yellow;need(j.isString());const auto key=j.string();if(key=="yellow")return m::MapPinStyle::yellow;if(key=="green")return m::MapPinStyle::green;if(key=="player")return m::MapPinStyle::player;throw StoreError(StoreErrorCode::invalid,invalid);}
 const char*styleName(m::MapPinStyle value){switch(value){case m::MapPinStyle::yellow:return "yellow";case m::MapPinStyle::green:return "green";case m::MapPinStyle::player:return "player";}throw StoreError(StoreErrorCode::invalid,invalid);}
-m::MapSnapshot canonicalSnapshot(m::MapSnapshot value){try{return m::migrateMapSnapshot(std::move(value),4);}catch(const StoreError&){throw;}catch(...){throw StoreError(StoreErrorCode::invalid,invalid);}}
+m::MapSnapshot canonicalSnapshot(m::MapSnapshot value){try{m::validateMapSnapshot(value);for(auto&pin:value.pins)pin.id=canonical(std::move(pin.id));return value;}catch(const StoreError&){throw;}catch(...){throw StoreError(StoreErrorCode::invalid,invalid);}}
 void setNumber(Json&j,const char*key,double value){if(!j[key].isNumber()||j[key].number()!=value)j[key]=value;}
 Json document(const m::MapSnapshot&value,const Json&preserved){
     need(preserved.isObject());if(preserved.contains("version")){need(preserved["version"].isNumber());const auto v=preserved["version"].integer();if(v>4)throw StoreError(StoreErrorCode::newerVersion,"This map was saved by a newer version of Aster");need(v>=1);}
@@ -42,7 +42,7 @@ MapArchive decodeMapArchive(std::string_view bytes){try{
     value=m::migrateMapSnapshot(std::move(value),static_cast<unsigned>(version));return {std::move(value),std::move(raw),static_cast<unsigned>(version)};
 }catch(const StoreError&){throw;}catch(...){throw StoreError(StoreErrorCode::invalid,invalid);}}
 std::string encodeMapArchive(const m::MapSnapshot&value,const Json&preserved){return document(canonicalSnapshot(value),preserved).encode(MapStore::maximumArchiveBytes);}
-MapStore::MapStore(std::filesystem::path root){detail::validateRoot(root);path_=std::move(root)/"WorldMap"/"map.json";persisted_=detail::readFile(path_,maximumArchiveBytes);if(!persisted_)return;auto archive=decodeMapArchive(*persisted_);document_=std::move(archive.preserved);value_=std::move(archive.snapshot);if(archive.sourceVersion<4)commit(value_);}
+MapStore::MapStore(std::filesystem::path root){detail::validateRoot(root);path_=std::move(root)/"WorldMap"/"map.json";persisted_=detail::readFile(path_,maximumArchiveBytes);if(!persisted_)return;auto archive=decodeMapArchive(*persisted_);document_=std::move(archive.preserved);value_=std::move(archive.snapshot);if(archive.sourceVersion<4||value_.viewport.centerX!=document_["viewport"]["centerX"].number()||value_.viewport.centerY!=document_["viewport"]["centerY"].number())commit(value_);}
 void MapStore::commit(m::MapSnapshot next){auto nextDocument=document(next,document_);auto bytes=nextDocument.encode(maximumArchiveBytes);std::optional<std::string>expected(bytes);
     if(writer_){++writes_.handed;writer_(std::move(bytes));}else{++writes_.atOnce;detail::replaceFile(path_,persisted_,bytes,maximumArchiveBytes);}
     value_=std::move(next);document_=std::move(nextDocument);persisted_.swap(expected);}

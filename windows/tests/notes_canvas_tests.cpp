@@ -214,7 +214,7 @@ void noteEditorPart(const char* body) {
     composed("after a tab round trip");
     canvas.setFolded(true); canvas.setFolded(false);
     composed("after folding and unfolding");
-    w.appearance(Language::simplifiedChinese);
+    w.appearance(Language::english);
     composed("after a language rerender");
     w.appearance(Language::english, true);
     composed("in Light");
@@ -374,7 +374,7 @@ struct Oracle {
         };
         for (const auto& r : d["notes"].array()) if (const auto w = tag(r["layer"])) {
             const d::TextRun run{"ENDFIELD", d::type::microTag()};
-            measurer.widths[RecordedMeasurer::key(std::span(&run, 1), d::TextRegion::simplifiedChinese)] = *w;
+            measurer.widths[RecordedMeasurer::key(std::span(&run, 1), d::TextRegion::han)] = *w;
             break;
         }
     }
@@ -399,7 +399,7 @@ struct Oracle {
         ++compared;
         const auto& input = (*r)["input"];
         World w(measurer);
-        w.appearance(language == "zh-Hans" ? Language::simplifiedChinese : Language::english, light, input["recording"].boolean());
+        w.appearance(language == "zh-Hans" ? Language::english : Language::english, light, input["recording"].boolean());
         auto store = storeOf(data::decodeNotesCentre(input["document"].string()));
         m::NotesCanvasOptions options; options.storageAvailable = (*r)["storage"].boolean();
         // The Mac lists the demo families this Mac can draw.

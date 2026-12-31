@@ -30,5 +30,5 @@ std::string memory(std::optional<std::uint64_t>);
 std::string duration(std::optional<int> minutes);
 // TelemetryCaption.text: the game's CJK caption under an English chip; other
 // UIs show the pair in their own language, an English UI shows nothing.
-std::string caption(std::string_view english, std::string_view simplifiedChinese, core::Language resolved);
+std::string caption(std::string_view english, std::string_view alternate, core::Language resolved);
 }

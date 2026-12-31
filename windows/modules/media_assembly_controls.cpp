@@ -57,10 +57,10 @@ d::Icon mediaAssemblyToolIcon(MediaAssemblyTool tool) noexcept {
 // MARK: MediaAssemblyParameter (:31-89)
 std::vector<MediaAssemblyParameter> MediaAssemblyParameter::parameters(MediaAssemblyTool tool, double duration, core::Language l) {
     using A = MediaAssemblyAdjustments;
-    const auto make = [&](std::string id, std::string_view english, std::string_view chinese, double minimum, double maximum, double step, double value,
+    const auto make = [&](std::string id, std::string_view english, std::string_view alternate, double minimum, double maximum, double step, double value,
                           std::function<double(const A&)> read, std::function<void(A&, double)> write) {
         MediaAssemblyParameter p;
-        p.id = std::move(id); p.title = core::localized(english, chinese, l);
+        p.id = std::move(id); p.title = core::localized(english, alternate, l);
         p.range = {minimum, maximum, step, minimum < 0 ? std::optional<double>(0) : std::nullopt};
         p.defaultValue = value; p.read = std::move(read); p.write = std::move(write);
         return p;
@@ -288,7 +288,7 @@ MediaAssemblyStage::MediaAssemblyStage(d::Environment& env, std::string prefix, 
     : arena_(std::move(prefix), &env.deadlines), builder_{env, arena_, set_}, palette_(env.palette.generation()), stickerImage_(std::move(stickerImage)) {
     auto& b = builder_;
     const auto& p = env.palette;
-    const auto text = [&](std::string_view english, std::string_view chinese) { return core::localized(english, chinese, env.language); };
+    const auto text = [&](std::string_view english, std::string_view alternate) { return core::localized(english, alternate, env.language); };
     zoomOut_ = &b.make<d::IconButton>("zoomOut", text("Zoom out", "Zoom out"), d::Icon::minus);
     zoomIn_ = &b.make<d::IconButton>("zoomIn", text("Zoom in", "Zoom in"), d::Icon::plus);
     zoomValue_ = &b.make<MediaAssemblyZoomValue>(text("Reset zoom", "Reset zoom"));

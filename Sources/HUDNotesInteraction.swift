@@ -620,7 +620,7 @@ private final class HUDNoteTextView: HUDProjectedTextView {
     var onFormatShortcut: ((NotesFormatChange) -> Void)?
     override func keyDown(with event: NSEvent) {
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        // Return/Escape belongs to the IME while it is composing Chinese text.
+        // Return/Escape belongs to the IME while it is composing marked text.
         if !hasMarkedText() {
             if event.keyCode == 53, onEscape?() == true { return }
             if event.keyCode == 53 || ((event.keyCode == 36 || event.keyCode == 76) && (!multiline || flags == [.command])) {

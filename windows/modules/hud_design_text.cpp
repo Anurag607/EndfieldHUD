@@ -143,8 +143,8 @@ Json textNode(std::string id, const TextBlock& b, const TextServices& s) {
 }
 
 // HUDModuleTitle (HUDDesignHeader.swift:7-25, HUDDesignScreen.swift:655-661).
-ModuleTitle ModuleTitle::make(std::string_view english, std::string_view chinese, core::Language language) {
-    return {std::string(english), std::string(chinese), core::localized(english, chinese, language)};
+ModuleTitle ModuleTitle::make(std::string_view english, std::string_view alternate, core::Language language) {
+    return {std::string(english), std::string(alternate), core::localized(english, alternate, language)};
 }
 ModuleTitle::Lines ModuleTitle::lines(core::Language resolved) const {
     const auto region = regionNaming(resolved);

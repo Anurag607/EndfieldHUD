@@ -303,7 +303,7 @@ inline bool recordMicroTag(RecordedMeasurer& recorded, const Json& layer) {
     const auto w = tagWidth(layer);
     if (!w) return false;
     const d::TextRun run{"ENDFIELD", d::type::microTag()};
-    recorded.widths[RecordedMeasurer::key(std::span(&run, 1), d::TextRegion::simplifiedChinese)] = *w;
+    recorded.widths[RecordedMeasurer::key(std::span(&run, 1), d::TextRegion::han)] = *w;
     return true;
 }
 // Accessibility items against the oracle's rows (id, label, role, value, rect, enabled, on).

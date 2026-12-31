@@ -253,7 +253,7 @@ void scrolling(Renderer&renderer,HWND hwnd){
     ProjectedEditorPose pose;pose.localToScreen=Matrix4::translation(30,40);pose.localToScreen.values[3]=.00007;pose.localToScreen.values[7]=-.00002;pose.screenToClip=layerViewportProjection(512,256);pose.pixelWidth=512;pose.pixelHeight=256;pose.ownerFocused=true;editor.setPose(pose);
     LayerComposition composition;const std::array scenes{&scene};composition.setScenes(renderer,scenes);renderer.setCamera(pose.screenToClip);
     auto sync=[&]{editor.syncContent();editor.setPose(pose);composition.upload(renderer);composition.present(renderer);};
-    const auto end=static_cast<std::uint32_t>(doc.text().size());check(editor.maximumScrollOffset()>3000&&editor.scrollOffset()==0,"Long Chinese document starts at preserved top offset");
+    const auto end=static_cast<std::uint32_t>(doc.text().size());check(editor.maximumScrollOffset()>3000&&editor.scrollOffset()==0,"Long Legacy document starts at preserved top offset");
     check(scene.report().pixelBytes<180*80*4+2048,"Empty adornments and caret retain only ink-sized pixels");
     editor.command(ProjectedEditorCommand::documentEnd);check(!editor.setScrollOffset(0),"Initial restore clears pending end reveal even at equal offset");sync();check(editor.scrollOffset()==0,"Session offset restore wins over initial selection-at-end");
     editor.command(ProjectedEditorCommand::documentEnd);sync();check(editor.scrollOffset()>0&&editor.placement().scroll.y==editor.scrollOffset(),"Keyboard navigation reveals caret and updates shared placement");

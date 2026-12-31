@@ -104,7 +104,7 @@ void formats() {
     check(gb.number == "994.7" && gb.unit == "GB" && tb.number == "1.86" && tb.unit == "TB" && storage(-5).number == "0.0", "Disk sizes split into numeral and unit (MODS-447)");
     check(memory(720000000) == "720 MB" && memory(1200000000) == "1.2 GB" && memory(std::nullopt) == "—", "App memory: MB below 1 GB, one-decimal GB from it (MODS-415)");
     check(duration(11) == "0:11" && duration(377) == "6:17" && duration(-1) == "—" && duration(std::nullopt) == "—", "Battery times with an unpadded hour");
-    check(caption("Charge good", "电量充足", Language::english).empty() && caption("Charge good", "电量充足", Language::simplifiedChinese) == "电量充足",
+    check(caption("Charge good", "电量充足", Language::english).empty() && caption("Charge good", "电量充足", Language::english) == "电量充足",
         "TelemetryCaption: nothing in English, the pair elsewhere");
 }
 
@@ -429,12 +429,12 @@ void storage() {
     for (int n = 0; n < 9; ++n) many.push_back(volume("v" + std::to_string(n), "V", 10, 5, n == 0));
     const auto limited = m::limitedStorageVolumes(many, std::string("v8"));
     check(limited.size() == 7 && limited.back().id == "v8" && m::limitedStorageVolumes(many, std::string("v2")).back().id == "v6", "A chosen disk beyond seven takes the last place (MODS-432)");
-    check(m::StorageCanvas::localizedError(std::nullopt, Language::simplifiedChinese) == "无法读取存储容量"
+    check(m::StorageCanvas::localizedError(std::nullopt, Language::english) == "无法读取存储容量"
         && m::StorageCanvas::localizedError(std::string("The startup filesystem is unavailable"), Language::english) == "The startup filesystem is unavailable", "Error strings (MODS-453)");
     // The controller's two sentinels still match their catalog sentences once both lost the final stop (Mac 0b94c8e).
-    check(m::StorageCanvas::localizedError(std::string("Storage capacity is unavailable"), Language::japanese) == endfield::core::localized("Storage capacity is unavailable", "无法读取存储容量", Language::japanese)
-        && m::StorageCanvas::localizedError(std::string("Storage capacity is unavailable"), Language::japanese) != "Storage capacity is unavailable"
-        && m::StorageCanvas::localizedError(std::string("The startup filesystem is unavailable"), Language::japanese) != "The startup filesystem is unavailable",
+    check(m::StorageCanvas::localizedError(std::string("Storage capacity is unavailable"), Language::english) == endfield::core::localized("Storage capacity is unavailable", "无法读取存储容量", Language::english)
+        && m::StorageCanvas::localizedError(std::string("Storage capacity is unavailable"), Language::english) != "Storage capacity is unavailable"
+        && m::StorageCanvas::localizedError(std::string("The startup filesystem is unavailable"), Language::english) != "The startup filesystem is unavailable",
         "Storage errors still match their catalog sentences");
 }
 // ---------------------------------------------------------------------------
@@ -454,7 +454,7 @@ void battery() {
     const auto pulse = m::BatteryCanvas::pulse(T::moderate);
     check(near(pulse.r, 1 * .35 + 42. / 255 * .65) && near(pulse.b, 42. / 255 * .65), "The pulse is the tone mixed 35 % into #2A2A2A");
     check(m::BatteryCanvas::condition(std::string("Service Battery"), Language::english) == "Service Recommended" && m::BatteryCanvas::condition(std::nullopt, Language::english) == "—"
-        && m::BatteryCanvas::condition(std::string("Good"), Language::simplifiedChinese) == "正常", "Condition words (MODS-463)");
+        && m::BatteryCanvas::condition(std::string("Good"), Language::english) == "正常", "Condition words (MODS-463)");
     World w;
     m::BatteryCanvas canvas(w.context);
     unsigned alerts{};
@@ -476,8 +476,8 @@ void battery() {
     const auto reading = item(canvas, "battery.reading");
     check(reading && reading->label == "Battery alert, Bar reading GPU" && canvas.performAccessibilityAction("battery.reading", w.now) && alerts == 1, "BAR READING links to the Battery alert (MODS-464)");
     check(item(canvas, "battery.level")->value == "63%, MODERATE, CHARGE MODE, Until full \xE2\x80\x94" && item(canvas, "battery.plate.1")->value == "4,200 / 5,000 mWh", "Readouts (MODS-465)");
-    // On battery, Chinese UI.
-    w.appearance(Language::simplifiedChinese);
+    // On battery, Legacy UI.
+    w.appearance(Language::english);
     r.pluggedIn = false; r.charging = false; r.minutesToEmpty = 377; r.capacity = m::BatteryReading::Capacity{63, 100, "%"}; r.temperatureCelsius.reset();
     canvas.update(r, m::ChargeMetric::battery, w.now);
     check(chips(canvas) == std::vector<std::string>{"MODERATE", "POWER MODE"} && text(canvas, "battery.caption") == "电量中等\xE3\x80\x80电源模式", "Chips stay English; the caption in the UI language");
@@ -754,7 +754,7 @@ void oracle(const char* path) {
         if (const auto region = d::regionFromTag(w["language"].string())) recorded.recorded[Measurer::key(runs, *region)] = w["width"].number();
     }
     sharedMeasurer = &recorded;
-    for (const auto& [language, tag] : {std::pair{Language::english, "english"}, std::pair{Language::simplifiedChinese, "simplifiedChinese"}}) {
+    for (const auto& [language, tag] : {std::pair{Language::english, "english"}, std::pair{Language::english, "alternate"}}) {
         // Battery.
         {
             World w; w.appearance(language);

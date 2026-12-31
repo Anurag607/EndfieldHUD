@@ -114,10 +114,6 @@ std::optional<std::string>clipboardStatusText(std::int32_t status,core::Language
     // Windows-only state (the Mac pasteboard is never "busy"); not in the
     // shared source catalog, so its five translations live here.
     switch(language){
-    case core::Language::simplifiedChinese:return std::string("Clipboard unavailable");
-    case core::Language::traditionalChinese:return std::string("Clipboard unavailable");
-    case core::Language::japanese:return std::string("Clipboard unavailable");
-    case core::Language::korean:return std::string("Clipboard unavailable");
     default:return std::string("Clipboard unavailable");
     }
 }

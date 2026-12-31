@@ -82,3 +82,7 @@ the release optimizer enabled. The finite callback construction boundaries use
 
 See [the final review](review.md) for the requirement matrix, evidence, ratings and
 remaining native Windows/interactive validation limits.
+
+The [English-only follow-up](english-local-review.md) records the later portable
+build, nine focused CTest passes and the 52 failures in the broad inherited suite.
+Use that report for the current validation boundary.

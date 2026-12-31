@@ -792,7 +792,7 @@ final class CorePerAppAudioRoute: PerAppAudioRoute {
         message("This experimental route requires matching Float32 stereo streams and sample rates. This audio device or format is not supported",
                 "This experimental route requires matching Float32 stereo streams and sample rates. This audio device or format is not supported")
     }
-    private func localized(_ english: L10n.Text, _ chinese: L10n.Text) -> String { L10n.text(english, chinese, language: language) }
+    private func localized(_ english: L10n.Text, _ alternate: L10n.Text) -> String { L10n.text(english, alternate, language: language) }
     private func describe(_ error: Error) -> String {
         // AudioDeviceError normally formats using the main-owned language.
         // Worker failures use this route's immutable language snapshot instead.
@@ -804,7 +804,7 @@ final class CorePerAppAudioRoute: PerAppAudioRoute {
         }
         return error.localizedDescription
     }
-    private func message(_ english: L10n.Text, _ chinese: L10n.Text) -> PerAppAudioEngineError { .message(localized(english, chinese)) }
+    private func message(_ english: L10n.Text, _ alternate: L10n.Text) -> PerAppAudioEngineError { .message(localized(english, alternate)) }
     private func check(_ status: OSStatus) throws {
         if status != noErr { throw message("macOS could not complete the audio route (\(status))", "macOS could not complete the audio route (\(status))") }
     }

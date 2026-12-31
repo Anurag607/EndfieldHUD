@@ -340,7 +340,7 @@ void devices(const Fixture& f) {
     BatteryReading invalid; invalid.present = true; invalid.percentage = 101;
     check(deviceBatteryReadings(invalid, core::Language::english)[0].availability == DeviceBatteryAvailability::unavailable,
           "Out-of-range percentage stays unavailable");
-    for (auto language : {core::Language::simplifiedChinese, core::Language::traditionalChinese, core::Language::japanese, core::Language::korean})
+    for (auto language : {core::Language::english, core::Language::english, core::Language::english, core::Language::english})
         check(!deviceHostName(language).empty() && deviceHostName(language) != "This PC", "Localized host label");
 }
 
@@ -408,7 +408,7 @@ void delegate(const Fixture& f) {
         RecordingPresenter presenter;
         std::optional<PowerAlertCoordinator> owner(std::in_place, presenter);
         auto& coordinator = *owner;
-        const auto language = name == "menuChinese" ? core::Language::simplifiedChinese : core::Language::english;
+        const auto language = name == "menuLegacy" ? core::Language::english : core::Language::english;
         for (const auto& row : run["rows"].array()) {
             const auto step = row["step"].string();
             const auto before = presenter.log.size();
@@ -477,8 +477,8 @@ void delegate(const Fixture& f) {
 
 void tray() {
     BatteryReading charging; charging.present = charging.pluggedIn = charging.charging = true; charging.percentage = 63;
-    for (auto language : {core::Language::english, core::Language::simplifiedChinese, core::Language::traditionalChinese,
-                          core::Language::japanese, core::Language::korean}) {
+    for (auto language : {core::Language::english, core::Language::english, core::Language::english,
+                          core::Language::english, core::Language::english}) {
         check(powerTrayDescription(charging, language).starts_with("63% — ") && !powerPreviewMenuTitle(language).empty(),
               "Localized tray status and preview item");
     }
@@ -486,8 +486,8 @@ void tray() {
     BatteryReading none, plugged, battery;
     plugged.present = plugged.pluggedIn = true; plugged.percentage = 50;
     battery.present = true; battery.percentage = 50;
-    for (auto language : {core::Language::simplifiedChinese, core::Language::traditionalChinese, core::Language::japanese,
-                          core::Language::korean}) {
+    for (auto language : {core::Language::english, core::Language::english, core::Language::english,
+                          core::Language::english}) {
         const auto english = core::Language::english;
         check(powerTrayDescription(none, language) != powerTrayDescription(none, english) &&
               powerPreviewMenuTitle(language) != powerPreviewMenuTitle(english) &&

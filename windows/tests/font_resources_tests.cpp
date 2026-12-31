@@ -15,10 +15,10 @@ int main(int argc,char**argv){try{
     hr(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED));struct End{~End(){CoUninitialize();}}end;
     LayerFontResources initial,korean;{LayerRasterizer raster(argc>1?std::filesystem::u8path(argv[1]):std::filesystem::path{});
         initial=raster.retainedFontResources();require(bool(initial)&&initial.revision()==1&&initial.fallbackFamily()=="HarmonyOS Sans"&&initial.locale()=="zh-Hans"&&initial.fontFallback(),"Initial standard face, region and cascade are retained");
-        require(raster.setDefaultFontLanguage(LayerFontLanguage::korean),"Language event changes font generation");korean=raster.retainedFontResources();
+        require(raster.setDefaultFontLanguage(LayerFontLanguage::hangul),"Language event changes font generation");korean=raster.retainedFontResources();
         require(korean.fallbackFamily()=="HarmonyOS Sans"&&korean.locale()=="ko"&&korean.revision()==2&&initial.revision()==1&&initial.locale()=="zh-Hans"&&korean.fontFallback()!=initial.fontFallback(),"Snapshots remain immutable across language event (one cascade per revision)");
         require(initial.factory()==korean.factory()&&initial.bundledCollection()==korean.bundledCollection(),"Retained snapshots reuse original factory and private collection");
-        require(!raster.setDefaultFontLanguage(LayerFontLanguage::korean),"Equal configuration creates no new generation");
+        require(!raster.setDefaultFontLanguage(LayerFontLanguage::hangul),"Equal configuration creates no new generation");
     }
     std::exception_ptr error;std::thread worker([&]{try{hr(CoInitializeEx(nullptr,COINIT_MULTITHREADED));End workerEnd;
         for(const auto&resources:{initial,korean}){UINT32 index{};BOOL exists{};const auto family=L"HarmonyOS Sans";const std::wstring locale(resources.locale().begin(),resources.locale().end());

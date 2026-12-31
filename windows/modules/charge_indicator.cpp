@@ -11,7 +11,7 @@
 namespace endfield::modules {
 namespace {
 using Json = ehud::data::Json;
-std::string tr(const char* english, const char* chinese, core::Language language) { return core::localized(english, chinese, language); }
+std::string tr(const char* english, const char* alternate, core::Language language) { return core::localized(english, alternate, language); }
 constexpr core::CubicTiming motionCurve{0.18, 0.78, 0.22, 1};
 constexpr core::CubicTiming easeInOutCurve{0.42, 0, 0.58, 1};
 constexpr core::CubicTiming easeOutCurve{0, 0, 0.58, 1};

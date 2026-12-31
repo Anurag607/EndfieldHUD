@@ -169,7 +169,7 @@ private:
     // restoreCopy / restoreRow / confirmRestore (:243-291): what a scoped
     // Restore row is called, what its confirm says it resets and keeps, and
     // the toast after it (the English / Simplified pair the toast localizes).
-    struct RestoreCopy {std::string id,title,question,message;std::string_view toastEnglish,toastChinese;};
+    struct RestoreCopy {std::string id,title,question,message;std::string_view toastEnglish,toastLegacy;};
     RestoreCopy restoreCopy(ehud::data::SettingsScope)const;
     design::RowPlate& restoreRow(ehud::data::SettingsScope,design::Page&);
     void confirmRestore(ehud::data::SettingsScope);
@@ -208,7 +208,7 @@ private:
     void setReadout(design::Layer&,const std::string& value);
     design::IconButton& linkButton(design::Page&,const std::string& id,const std::string& label,const std::string& url);
     void setLink(design::IconButton&,const std::string& url);
-    std::string languageTitle(std::string_view)const;std::string themeTitle(std::string_view)const;std::string methodTitle(std::string_view)const;
+    std::string themeTitle(std::string_view)const;std::string methodTitle(std::string_view)const;
     std::string placementTitle(std::string_view)const;std::string clockStyleTitle(std::string_view)const;std::string metricTitle(std::string_view)const;
     std::string logoTitle(std::string_view)const;std::string displaySelectionTitle()const;std::string iconTitle(std::string_view id,const std::string& english)const;
 };

@@ -18,15 +18,11 @@ constexpr std::size_t maximumStateBytes = 64 * 1024;
 constexpr int maximumRedirects = 5;
 constexpr double metadataTimeout = 20, sumsTimeout = 30, setupTimeout = 1800;
 
-// Windows-only text in the five source languages (the Mac catalog has no entry).
-std::string text5(core::Language l, std::string_view en, std::string_view hans, std::string_view hant, std::string_view ja, std::string_view ko,
+// English-only text; extra source slots remain for call-site compatibility.
+std::string text5(core::Language l, std::string_view en, std::string_view, std::string_view, std::string_view, std::string_view,
                   std::initializer_list<std::string_view> arguments = {}) {
     std::string_view value = en;
     switch (l) {
-    case core::Language::simplifiedChinese: value = hans; break;
-    case core::Language::traditionalChinese: value = hant; break;
-    case core::Language::japanese: value = ja; break;
-    case core::Language::korean: value = ko; break;
     default: break;
     }
     const std::vector<std::string_view> args(arguments);

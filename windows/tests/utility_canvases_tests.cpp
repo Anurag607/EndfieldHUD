@@ -82,7 +82,7 @@ void clipboardFormats() {
     check(C::age(1000, 1059.9, Language::english) == "NOW" && C::age(1000, 1060, Language::english) == "1 MIN" && C::age(1000, 1000 + 3599, Language::english) == "59 MIN"
         && C::age(1000, 1000 + 3600, Language::english) == "1 H" && C::age(1000, 1000 + 86400 * 3, Language::english) == "3 D" && C::age(1000, 900, Language::english) == "NOW",
         "Ages: NOW, n MIN, n H, n D; a future capture is NOW (:339-347)");
-    check(C::age(1000, 1120, Language::simplifiedChinese) == "2 分钟", "Ages are localised");
+    check(C::age(1000, 1120, Language::english) == "2 分钟", "Ages are localised");
     // meta (:319-336): parts joined by three spaces, empty parts dropped.
     m::ClipboardRecord r = ClipboardModel::text(1, "Some text"); r.details.source = "Notes"; r.details.characters = 28;
     check(C::meta(r, Language::english) == "Notes   28 chars", "Text meta: source + characters");
@@ -92,7 +92,7 @@ void clipboardFormats() {
     r.details.source = "Safari"; check(C::meta(r, Language::english) == "Safari", "A link with source shows the source");
     r.preview = "mailto:someone@example.com"; r.details = {}; check(C::meta(r, Language::english).empty(), "No host: no meta");
     r.kind = m::ClipboardRecordKind::image; r.details.format = "PNG"; r.details.pixelWidth = 2880; r.details.pixelHeight = 1872;
-    check(C::meta(r, Language::english) == "PNG   2880 × 1872" && C::recordTitle(r, Language::english) == "Image" && C::recordTitle(r, Language::simplifiedChinese) == "图片",
+    check(C::meta(r, Language::english) == "PNG   2880 × 1872" && C::recordTitle(r, Language::english) == "Image" && C::recordTitle(r, Language::english) == "图片",
         "Image meta and title (:315, :325-327)");
     r.kind = m::ClipboardRecordKind::files; r.details = {}; r.details.source = "Finder"; r.details.fileCount = 1; r.details.byteCount = 48'200'000;
     check(C::meta(r, Language::english) == "Finder   48.2 MB", "One file: its size");
@@ -213,7 +213,7 @@ void eventLogText() {
     check(m::eventLogFilterChip(m::EventLogFilter::timer) == d::Chip::Variant::yellow && m::eventLogFilterChip(m::EventLogFilter::devices) == d::Chip::Variant::cyan
         && m::eventLogFilterChip(m::EventLogFilter::other) == d::Chip::Variant::dark, "Chip colours (:33)");
     check(m::eventLogLine(event(1, K::workCompleted, 0, {{"kind", "countdown"}, {"seconds", "1800"}}), Language::english) == "Countdown finished, 30 min"
-        && m::eventLogLine(event(1, K::workPaused, 0, {{"kind", "countdown"}, {"seconds", "95"}}), Language::simplifiedChinese) == "倒计时暂停，01:35"
+        && m::eventLogLine(event(1, K::workPaused, 0, {{"kind", "countdown"}, {"seconds", "95"}}), Language::english) == "倒计时暂停，01:35"
         && m::eventLogLine(event(1, K::workStarted, 0, {{"kind", "stopwatch"}, {"seconds", "60"}}), Language::english) == "Stopwatch started",
         "Work sentences with the duration title (:45-79)");
     check(m::eventLogLine(event(1, K::displaySettingsChanged, 0, {{"field", "clockStyle"}, {"value", "rail"}}), Language::english) == "Clock style 04"
@@ -680,7 +680,7 @@ void clipboardOracle(Oracle& o) {
     w.appearance(Language::english, false, true, true);
     o.scene("clipboard", "recording", canvas);
     w.appearance(Language::english);
-    w.appearance(Language::simplifiedChinese); canvas.setActive(false, w.now); w.show(canvas);
+    w.appearance(Language::english); canvas.setActive(false, w.now); w.show(canvas);
     o.scene("clipboard", "all", canvas, "zh-Hans");
     w.appearance(Language::english); canvas.setActive(false, w.now); w.show(canvas);
     w.appearance(Language::english, true);
@@ -696,7 +696,7 @@ void clipboardOracle(Oracle& o) {
     for (const auto& s : o.data["clipboardFormat"]["ages"].array()) {
         const double now = 800000000 + 978307200.0;
         if (m::ClipboardCanvas::age(now - s["seconds"].number(), now, Language::english) != s["en"].string()
-            || m::ClipboardCanvas::age(now - s["seconds"].number(), now, Language::simplifiedChinese) != s["zh"].string()) o.failures.push_back("age " + s["en"].string());
+            || m::ClipboardCanvas::age(now - s["seconds"].number(), now, Language::english) != s["zh"].string()) o.failures.push_back("age " + s["en"].string());
     }
 }
 std::optional<m::EventKind> kindOf(std::string_view key) {
@@ -704,7 +704,7 @@ std::optional<m::EventKind> kindOf(std::string_view key) {
     return std::nullopt;
 }
 Language languageOf(std::string_view tag) {
-    return tag == "zh-Hans" ? Language::simplifiedChinese : tag == "zh-Hant" ? Language::traditionalChinese : tag == "ja" ? Language::japanese : tag == "ko" ? Language::korean : Language::english;
+    return tag == "zh-Hans" ? Language::english : tag == "zh-Hant" ? Language::english : tag == "ja" ? Language::english : tag == "ko" ? Language::english : Language::english;
 }
 void eventLogOracle(Oracle& o) {
     World w(o.measurer); w.appearance(Language::english);
@@ -731,7 +731,7 @@ void eventLogOracle(Oracle& o) {
         o.scene("eventLog", name, canvas);
     }
     canvas.page().tabs->controls()[0]->activate();
-    w.appearance(Language::simplifiedChinese); canvas.setActive(false, w.now); w.show(canvas);
+    w.appearance(Language::english); canvas.setActive(false, w.now); w.show(canvas);
     o.scene("eventLog", "all", canvas, "zh-Hans");
     w.appearance(Language::english); canvas.setActive(false, w.now); w.show(canvas);
     w.appearance(Language::english, true);
@@ -739,7 +739,7 @@ void eventLogOracle(Oracle& o) {
     w.appearance(Language::english);
     store.state.events.clear(); canvas.setActive(false, w.now); w.show(canvas);
     o.scene("eventLog", "empty", canvas);
-    w.appearance(Language::simplifiedChinese); canvas.setActive(false, w.now); w.show(canvas);
+    w.appearance(Language::english); canvas.setActive(false, w.now); w.show(canvas);
     o.scene("eventLog", "empty", canvas, "zh-Hans");
     // Sentences in five languages, filters, local times, the metadata allowlist.
     for (const auto& s : o.data["eventLogLines"].array()) {
@@ -822,7 +822,7 @@ void volumeOracle(Oracle& o) {
     canvas->receive(starting);
     canvas->receive(volumeOf((*o.row("volume", "appsRouted"))["input"]));
     o.scene("volume", "appsRouted", *canvas);
-    w.appearance(Language::simplifiedChinese); canvas->setActive(false, w.now); w.show(*canvas);
+    w.appearance(Language::english); canvas->setActive(false, w.now); w.show(*canvas);
     o.scene("volume", "appsRouted", *canvas, "zh-Hans");
     w.appearance(Language::english); canvas->setActive(false, w.now); w.show(*canvas);
     w.appearance(Language::english, true);

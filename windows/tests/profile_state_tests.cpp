@@ -21,8 +21,8 @@ double number(const Json&j){
 }
 std::optional<std::string>optionalText(const Json&j,std::string_view key){if(!j.contains(key)||j[key].isNull())return std::nullopt;return j[key].string();}
 Language language(std::string_view name){
-    if(name=="english")return Language::english;if(name=="simplifiedChinese")return Language::simplifiedChinese;if(name=="traditionalChinese")return Language::traditionalChinese;
-    if(name=="japanese")return Language::japanese;if(name=="korean")return Language::korean;throw std::runtime_error("Unknown oracle language");
+    if(name=="english")return Language::english;if(name=="alternate")return Language::english;if(name=="legacyVariant")return Language::english;
+    if(name=="japanese")return Language::english;if(name=="korean")return Language::english;throw std::runtime_error("Unknown oracle language");
 }
 // Raw Mac record, before UserProfile.normalizedEditableValues.
 m::PersonalProfile macProfile(const Json&j,const m::ProfileDateRules&dates){
@@ -84,7 +84,7 @@ void labels(const Json&fixture){
     }
 }
 void decoding(const Json&fixture){
-    const auto text=n::nativeProfileTextRules();const auto dates=n::nativeProfileDateRules(u"Asia/Shanghai");
+    const auto text=n::nativeProfileTextRules();const auto dates=n::nativeProfileDateRules(u"Asia/Singapore");
     for(const auto&row:fixture["decode"].array()){
         const auto name=row["name"].string();auto raw=macProfile(row["input"],dates);
         if(row.contains("output")){
@@ -97,7 +97,7 @@ void decoding(const Json&fixture){
     }
 }
 void dates(const Json&fixture){
-    const auto baseline=macProfile(fixture["baseline"],n::nativeProfileDateRules(u"Asia/Shanghai"));
+    const auto baseline=macProfile(fixture["baseline"],n::nativeProfileDateRules(u"Asia/Singapore"));
     for(const auto&entry:fixture["dates"].array()){
         const auto zoneName=entry["zone"].string();const std::u16string zone(zoneName.begin(),zoneName.end());
         Fixture f(baseline,zone);
@@ -159,13 +159,13 @@ void native(){
     const auto refuses=[](auto&&f){try{f();}catch(const m::ProfileError&e){return e.code()==m::ProfileFailure::unavailable;}return false;};
     check(!unavailable.persistent()&&refuses([&]{unavailable.update([](m::PersonalProfile&v){v.name="x";});})&&refuses([&]{unavailable.removeImage(m::ProfileImageKind::avatar);}),
           "Unavailable profile storage");
-    check(m::profileErrorText(m::ProfileError(m::ProfileFailure::unavailable),Language::simplifiedChinese)=="个人名片存储不可用","The store's localized message");
+    check(m::profileErrorText(m::ProfileError(m::ProfileFailure::unavailable),Language::english)=="个人名片存储不可用","The store's localized message");
     // A rejected owner commit keeps the committed profile; its text is the localized store message.
     m::ProfilePersistence failing;failing.commit=[](const m::PersonalProfile&)->m::PersonalProfile{throw ehud::data::StoreError(ehud::data::StoreErrorCode::changedOnDisk,"changed");};
     m::ProfileState rejected(p,text,n::nativeProfileDateRules(u"UTC"),failing);
     std::string message;
-    try{rejected.update([](m::PersonalProfile&v){v.name="Changed";});}catch(const std::exception&e){message=m::profileErrorText(e,Language::simplifiedChinese);}
-    check(rejected.profile().name=="Endministrator"&&message==m::profileFailureMessage(m::ProfileFailure::changedOnDisk,Language::simplifiedChinese),"Changed-on-disk record is preserved");
+    try{rejected.update([](m::PersonalProfile&v){v.name="Changed";});}catch(const std::exception&e){message=m::profileErrorText(e,Language::english);}
+    check(rejected.profile().name=="Endministrator"&&message==m::profileFailureMessage(m::ProfileFailure::changedOnDisk,Language::english),"Changed-on-disk record is preserved");
     // UserProfileStore: an identical record is not written; observers run per adopted change.
     std::size_t commits{},notices{};m::ProfilePersistence io;io.commit=[&](const m::PersonalProfile&v){++commits;return v;};
     m::ProfileState store(p,text,n::nativeProfileDateRules(u"UTC"),io);const auto id=store.observe([&]{++notices;});

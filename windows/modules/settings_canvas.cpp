@@ -11,7 +11,6 @@ namespace d = design;
 using ehud::data::Json;
 using ehud::data::Settings;
 namespace {
-constexpr std::array<std::string_view, 1> languages{"english"};
 constexpr std::array<std::string_view, 3> themes{"dark", "light", "system"};
 constexpr std::array<std::string_view, 2> clockFormats{"twentyFourHour", "twelveHour"};
 // The record's own choice lists, so a value the reader shows and the Restore
@@ -92,7 +91,7 @@ std::optional<Json> glyphNode(const std::string& id, const Json& tree, double si
 // HUDApplicationIcon.title (HUDApplicationIcon.swift:72-141): the icons whose
 // names the Mac localizes (the roster's titles are the English ones; the
 // game-menu icons and Endfield, D.D.D., S.W.E.E.P., Project Red stay English).
-struct IconName { std::string_view id, english, simplifiedChinese; };
+struct IconName { std::string_view id, english, alternate; };
 constexpr std::array<IconName, 32> localizedIcons{{
     {"watch", "Watch", "Watch"},
     {"originium", "Originium", "Originium"},
@@ -340,24 +339,7 @@ void SettingsCanvas::go(Section next, bool forward) {
 
 // buildSystem (:166-208).
 void SettingsCanvas::buildSystem(d::Page& page) {
-    const auto& c = config();
     std::vector<d::RowPlate*> rows;
-    const auto languageSetting = stringOr(c, "language");
-    auto& language = dropdown(page, "language", text("Language", "Language"), languageTitle(languageSetting),
-        core::regionNaming(core::languageFromSetting(languageSetting).value_or(core::Language::system)), [this](const d::Dropdown& anchor) {
-            std::vector<d::Menu::Item> items;
-            const auto current = stringOr(config(), "language");
-            for (const auto id : languages) {
-                auto item = menuItem(std::string(id), languageTitle(id));
-                item.language = core::regionNaming(*core::languageFromSetting(id)); item.selected = id == current;
-                items.push_back(std::move(item));
-            }
-            openMenu("language", std::move(items), anchor, std::nullopt, [this](const d::Menu::Item& item) {
-                if (std::find(languages.begin(), languages.end(), item.id) == languages.end()) return;
-                update([&](Settings& s) { s.set("language", item.id); });
-            });
-        });
-    rows.push_back(&row("language", text("Language", "Language"), language, page));
     rows.push_back(&toggleRow("login", text("Launch at login", "Launch at login"), "launchAtLogin", page));
     rows.push_back(&toggleRow("focus", text("Close when focus lost", "Close when focus lost"), "closeOnFocusLost", page));
     auto& screen = dropdown(page, "screen", text("Display", "Display"), displaySelectionTitle(), std::nullopt, [this](const d::Dropdown& anchor) { openDisplayMenu(anchor); });
@@ -444,11 +426,11 @@ void SettingsCanvas::confirmRestore(Settings::Scope scope) {
     d::ConfirmRequest request;
     request.id = copy.id; request.title = copy.question; request.message = copy.message;
     request.confirmTitle = text("Restore", "Restore"); request.icon = d::Icon::reset;
-    confirm(std::move(request), [this, scope, toastEnglish = copy.toastEnglish, toastChinese = copy.toastChinese] {
+    confirm(std::move(request), [this, scope, toastEnglish = copy.toastEnglish, toastLegacy = copy.toastLegacy] {
         // A slider mid-drag must not show its old value.
         if (scope == Settings::Scope::display) { stagedScale_.reset(); stagedX_.reset(); stagedY_.reset(); }
         controller_->restoreDefaults(scope);
-        toast(d::Icon::reset, toastEnglish, toastChinese);
+        toast(d::Icon::reset, toastEnglish, toastLegacy);
     });
 }
 
@@ -1378,14 +1360,6 @@ void SettingsCanvas::setLink(d::IconButton& button, const std::string& url) {
 }
 
 // MARK: Titles (:1089-1116)
-std::string SettingsCanvas::languageTitle(std::string_view value) const {
-    if (value == "english") return "English";
-    if (value == "simplifiedChinese") return "English";
-    if (value == "traditionalChinese") return "English";
-    if (value == "japanese") return "English";
-    if (value == "korean") return "English";
-    return text("System", "System");
-}
 std::string SettingsCanvas::themeTitle(std::string_view value) const {
     if (value == "light") return text("Light", "Light");
     if (value == "system") return text("System", "System");
@@ -1416,7 +1390,7 @@ std::string SettingsCanvas::logoTitle(std::string_view value) const {
 }
 // HUDApplicationIcon.title in the UI language.
 std::string SettingsCanvas::iconTitle(std::string_view id, const std::string& english) const {
-    for (const auto& name : localizedIcons) if (name.id == id) return text(name.english, name.simplifiedChinese);
+    for (const auto& name : localizedIcons) if (name.id == id) return text(name.english, name.alternate);
     return english;
 }
 

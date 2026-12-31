@@ -71,7 +71,7 @@ void run(n::Renderer&renderer,const std::filesystem::path&resources){n::LayerRas
      check(owner.perform("projection.toolbar:eraser",now)&&model.erasing(),"Invoking the eraser toggles erasing");check(owner.perform("projection.toolbar:eraser",now)&&!model.erasing(),"Invoking it again restores the brush");
      check(!owner.perform("projection.menu:popover.close",now)&&!owner.perform("projection.toolbar:unknown",now)&&!owner.perform("projection.media:999:remove",now)&&!owner.setAutomationValue("projection.menu:brush",10,now),"Unavailable ids are refused");}
     // The clear confirmation pop-over (Cancel / Clear all, not danger).
-    owner.setPreferences(c::Language::korean,{.2,.7,1,1},false,now);frame();check(model.drawing().strokes().size()==1&&model.media().size()==1,"Language/accent event preserves session data");
+    owner.setPreferences(c::Language::english,{.2,.7,1,1},false,now);frame();check(model.drawing().strokes().size()==1&&model.media().size()==1,"Language/accent event preserves session data");
     press("projection.toolbar:clear");check(owner.popupID()==std::optional<std::string>("clear")&&find("projection.menu:clear:cancel")&&find("projection.menu:clear:confirm"),"Clear all asks in its pop-over");press("projection.menu:clear:cancel");check(!owner.menuOpen()&&model.drawing().strokes().size()==1,"Cancel keeps the drawing");
     press("projection.toolbar:clear");press("projection.menu:clear:confirm");check(model.drawing().strokes().empty()&&model.media().empty()&&events.back().kind==t::ProjectionPreviewEvent::Kind::cleared,"Confirmed clear removes owned drawing/media only");check(*lease==7&&ref->encoded()==raw,"Clear never mutates external reference or lease");frame();escape();action=owner.takeAction();check(action&&action->kind==t::ProjectionPreviewAction::Kind::returnToHUD,"Canvas Escape delegates HUD handoff");
     // Live order (an RC died opening Projection with "Projection controls require a finite
@@ -85,7 +85,7 @@ void run(n::Renderer&renderer,const std::filesystem::path&resources){n::LayerRas
      check(owner.requiresFrames(sample),"Frame demand with the earlier host sample is the opening menu's demand at the latest time");
      owner.update(sample);owner.upload(renderer);composition.setEntries(renderer,owner.entries());composition.present(renderer);owner.collected(renderer);
      check(owner.pointer({a::PointerKind::move,a::PointerButton::none,bar.x,bar.y,0},sample)&&owner.wheel({bar.x,bar.y,1,false,0,3},sample)&&owner.key({a::KeyKind::down,VK_DOWN},sample),"Input with the earlier host sample is handled at the latest time");
-     owner.cancelInteraction(sample);owner.setPreferences(c::Language::korean,{.2,.7,1,1},false,sample);check(owner.menuOpen(),"The menu opened inside the callback stays open");
+     owner.cancelInteraction(sample);owner.setPreferences(c::Language::english,{.2,.7,1,1},false,sample);check(owner.menuOpen(),"The menu opened inside the callback stays open");
      check(owner.requiresFrames(sample+.7)&&!owner.requiresFrames(sample+.9),"The menu opening runs its .18 s wipe from the later time, not from the earlier sample");
      now=sample+.9;frame(0);check(owner.key({a::KeyKind::down,27},sample)&&!owner.menuOpen(),"An Esc with the earlier host sample closes the menu");frame(.3);}
     // The host's Projection route (app/application_events.cpp: capturePointer(

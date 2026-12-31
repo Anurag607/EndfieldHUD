@@ -188,17 +188,6 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
     private func buildSystem(_ page: HUDDesignPage) {
         let c = config
         var rows: [HUDRowPlate] = []
-        let language = dropdown("language", L10n.text("Language"), languageTitle(c.language),
-                                language: HUDTextLanguage.tag(naming: c.language)) { [weak self] anchor in
-            guard let self else { return }
-            let items = AppLanguage.allCases.map { HUDMenu.Item(id: $0.rawValue, title: self.languageTitle($0),
-                language: HUDTextLanguage.tag(naming: $0), selected: $0 == self.config.language) }
-            self.openMenu(id: "language", items: items, anchor: anchor) { item in
-                guard let value = AppLanguage(rawValue: item.id) else { return }
-                self.controller.update { $0.language = value }
-            }
-        }
-        rows.append(row("language", L10n.text("Language"), [language], page))
         rows.append(toggleRow("login", L10n.text("Launch at login"), \.launchAtLogin, page))
         rows.append(toggleRow("focus", L10n.text("Close when focus lost"), \.closeOnFocusLost, page))
         let screen = dropdown("screen", L10n.text("Display"),
@@ -251,7 +240,7 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
     /// and keeps, and the toast after it.
     private struct RestoreCopy {
         let id: String, title: String, question: String, message: String
-        let toast: (english: L10n.Text, chinese: L10n.Text)
+        let toast: (english: L10n.Text, alternate: L10n.Text)
     }
 
     private func restoreCopy(_ scope: HUDSettingsScope) -> RestoreCopy {
@@ -293,7 +282,7 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
             guard let self else { return }
             if scope == .display { self.stagedLayout = (nil, nil, nil) } // A slider mid-drag must not show its old value.
             self.controller.restoreDefaults(scope)
-            self.toast(icon: .reset, copy.toast.english, copy.toast.chinese)
+            self.toast(icon: .reset, copy.toast.english, copy.toast.alternate)
         }
     }
 
@@ -1213,11 +1202,7 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
         env.applyScale(to: layer)
     }
 
-    /// The feedback form: Tencent Questionnaire in Simplified Chinese, Google Forms otherwise.
-    private static var feedbackURL: URL {
-        URL(string: L10n.resolvedLanguage == .simplifiedChinese ? "https://wj.qq.com/s2/28548057/ejeu/"
-            : "https://docs.google.com/forms/d/e/1FAIpQLSeDwB4CzTp5kdT5ArjwIcQlvRS9UlVkQnMpGF3OHbYJ1_uBCg/viewform?usp=sharing&ouid=103818782106751591632")!
-    }
+
 
     private func linkButton(_ id: String, _ label: String, _ url: URL) -> HUDIconButton {
         let button = HUDIconButton(id: id + ":open", label: label, icon: .ext, style: .light, env: env)
@@ -1231,16 +1216,7 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
 
     // MARK: Titles
 
-    private func languageTitle(_ value: AppLanguage) -> String {
-        switch value {
-        case .system: return L10n.text("System")
-        case .english: return "English"
-        case .simplifiedChinese: return "English"
-        case .traditionalChinese: return "English"
-        case .japanese: return "English"
-        case .korean: return "English"
-        }
-    }
+
 
     private func themeTitle(_ value: OverlayTheme) -> String {
         switch value { case .dark: return L10n.text("Dark"); case .light: return L10n.text("Light"); case .system: return L10n.text("System") }

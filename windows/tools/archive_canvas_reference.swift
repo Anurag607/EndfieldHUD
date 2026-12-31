@@ -7,7 +7,7 @@ import QuartzCore
 // filter; the category rename; a gallery document's menu from its ⋯ or a right-click, its Move to… list and a move
 // from it; the editor of a written document, of a new document, its category menu and its Classify
 // pop-over; the locked page; the recovery page of a classified document whose password is gone; Recording mode;
-// English, Simplified Chinese, Light) and exported as its model layer tree with the design recorder
+// English, Simplified legacy UI, Light) and exported as its model layer tree with the design recorder
 // (tools/hud_design_reference_support.swift), its page controls and accessibility items, and the scenario's INPUT (the
 // store's categories with their NEW flags, its entries as the store's JSON payloads, the classified ids, the selection,
 // the filter), so the Windows suite rebuilds the same state. Also exported: the font menu's families and the widths of
@@ -124,9 +124,9 @@ private func pump() { RunLoop.main.run(until: Date().addingTimeInterval(0.15)) }
             context.setRecordingMode(false)
         }
         try scene("listEmpty", categories: [], entries: [], classified: [])
-        try scene("listEmpty", language: .simplifiedChinese, categories: [], entries: [], classified: [])
+        try scene("listEmpty", language: .english, categories: [], entries: [], classified: [])
         try scene("list")
-        try scene("list", language: .simplifiedChinese)
+        try scene("list", language: .english)
         try scene("list", light: true)
         try scene("recording", recording: true)
         try scene("filterCategory") { activate($0, "category:" + operations.id.uuidString) }
@@ -134,7 +134,7 @@ private func pump() { RunLoop.main.run(until: Date().addingTimeInterval(0.15)) }
         try scene("filterUncategorized") { activate($0, "category:uncategorized") }
         try scene("rename") { c in activate(c, "category:" + research.id.uuidString); c.beginRename(); pump() }
         try scene("editor") { activate($0, "doc:" + report.id.uuidString) }
-        try scene("editor", language: .simplifiedChinese) { activate($0, "doc:" + report.id.uuidString) }
+        try scene("editor", language: .english) { activate($0, "doc:" + report.id.uuidString) }
         try scene("editor", light: true) { activate($0, "doc:" + report.id.uuidString) }
         try scene("editorUntitled") { activate($0, "doc:" + untitled.id.uuidString) }
         try scene("editorNew") { activate($0, "new") }
@@ -144,7 +144,7 @@ private func pump() { RunLoop.main.run(until: Date().addingTimeInterval(0.15)) }
         // to Research through it, and a right-click.
         let more = { (entry: ArchiveEntry) in "doc:" + entry.id.uuidString + HUDTileMoreButton.suffix }
         try scene("documentMenu") { activate($0, more(report)) }
-        try scene("documentMenu", language: .simplifiedChinese) { activate($0, more(report)) }
+        try scene("documentMenu", language: .english) { activate($0, more(report)) }
         try scene("documentMenuClassified") { activate($0, more(sealed)) }
         try scene("documentMoveTo") { c in activate(c, more(report)); c.performAccessibilityAction("doc.menu:move"); pump() }
         try scene("documentMoved") { c in
@@ -158,14 +158,14 @@ private func pump() { RunLoop.main.run(until: Date().addingTimeInterval(0.15)) }
         }
         try scene("classifyPopover") { c in activate(c, "doc:" + patrol.id.uuidString); activate(c, "classify") }
         try scene("locked") { activate($0, "doc:" + sealed.id.uuidString) }
-        try scene("locked", language: .simplifiedChinese) { activate($0, "doc:" + sealed.id.uuidString) }
+        try scene("locked", language: .english) { activate($0, "doc:" + sealed.id.uuidString) }
         try scene("passwordMissing", forget: true) { activate($0, "doc:" + sealed.id.uuidString) }
         try scene("recoverPopover", forget: true) { c in activate(c, "doc:" + sealed.id.uuidString); activate(c, "recover") }
         L10n.language = .english
         HUDColor.apply(accentHex: "FAD41F", light: false); context.refreshPalette()
         payload["archive"] = rows
         // The locked page's redaction bars measure each line (ArchiveLockedPanel.init).
-        for language in [AppLanguage.english, .simplifiedChinese] {
+        for language in [AppLanguage.english, .english] {
             L10n.language = language
             let tag = HUDTextLanguage.tag()
             for title in [sealed.title, "Untitled", "未命名"] { recorder.width(title, ArchiveLockedPanel.titleStyle, language: tag) }

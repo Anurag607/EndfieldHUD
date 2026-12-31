@@ -1029,7 +1029,7 @@ void preferencesPreview(HWND hwnd,gpu::Renderer&renderer,const std::filesystem::
     check(f.preview->applyPreferences(p,f.time),"Event-only appearance changes accept caller-localized labels and source colors");f.frame();
     check(!f.draw("projected-editor-glyphs")&&savedNotes(f.root.path).front().text==original.text+"!","Appearance replacement saves the dirty editor without truncating its document");
     const auto before=raster.stats().rasterizations;check(f.preview->applyPreferences(p,f.time)&&raster.stats().rasterizations==before,"Unchanged preferences do not rebuild Notes artwork or save text again");
-    raster.setDefaultFontLanguage(gpu::LayerFontLanguage::korean);
+    raster.setDefaultFontLanguage(gpu::LayerFontLanguage::hangul);
     check(f.preview->applyPreferences(p,f.time),"A default-font change is applied even when all note preference values are equal");f.frame();
     bool koreanFont{};for(const auto&e:f.preview->entries())for(const auto&font:e.scene->report().fontSubstitutions)koreanFont|=font.cascadeFamily=="Noto Sans KR";
     check(koreanFont&&raster.stats().rasterizations>before&&savedNotes(f.root.path).front().text==original.text+"!","Existing Notes repaint with Korean glyphs while preserving saved content");

@@ -211,7 +211,7 @@ public:
     static Rect frame(Size, Rect target, Rect bounds, double gap) noexcept;
     std::uint64_t contentRevision() const noexcept { return arena_.revision(); }
 private:
-    Environment* env_; LayerArena arena_; ControlSet controls_; Builder builder_;
+    LayerArena arena_; ControlSet controls_; Builder builder_;
     std::unique_ptr<ConfirmBand> band_;
     Layer *layer_, *marker_;
     std::vector<Layer*> titles_;

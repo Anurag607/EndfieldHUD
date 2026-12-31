@@ -112,7 +112,7 @@ struct InterruptScope {
     }
 };
 // Titles and identities are UTF-8 (NetEase, QQ Music and Kugou titles are
-// often Chinese): an attached console shows them as UTF-8 during the run and
+// often Legacy): an attached console shows them as UTF-8 during the run and
 // gets its own code page back afterwards. Redirected output is UTF-8 anyway.
 struct ConsoleUtf8 {
     UINT previous{};

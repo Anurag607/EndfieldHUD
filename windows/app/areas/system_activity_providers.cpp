@@ -277,9 +277,9 @@ private:
         const auto overall = modules::activityGPUPercent(after, before), app = modules::activityGPUPercent(after, before, ten), other = modules::activityGPUPercent(after, before, twelve);
         step.check(overall && *overall >= 60 && *overall < 60.1 && app && std::abs(*app - 30) < 1e-9 && other && std::abs(*other - 40) < 1e-9,
                    "GPU: the total load (3D + Copy on the busier adapter), per app and overall");
-        const auto language = cycle % 2 ? core::Language::japanese : core::Language::simplifiedChinese;
+        const auto language = core::Language::english;
         step.check(gpu::activityGPUInstance("pid_4_luid_0x0_0x1_phys_0_eng_0_engtype_3D").has_value() && modules::telemetry::percent(37.5) == "37.5%" &&
-                   core::localized("TOTAL LOAD", "TOTAL LOAD", language) == (cycle % 2 ? "合計負荷" : "TOTAL LOAD"),
+                   core::localized("TOTAL LOAD", "TOTAL LOAD", language) == "TOTAL LOAD",
                    "Activity parses GPU engine instances; the GPU row reads its total load like CPU (Total Load in the HUD language)");
         // Storage: the startup disk first, internal before removable disks, then
         // by name; a chosen eighth disk keeps the menu's last place.

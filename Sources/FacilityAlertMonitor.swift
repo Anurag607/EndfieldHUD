@@ -20,7 +20,6 @@ enum FacilityAlertKind: String, CaseIterable {
     var title: String { title(language: nil) }
     var englishTitle: String { title(language: .english) }
     /// The CJK name the banner prints after `FACILITY ALERT`.
-    var chineseTitle: String { title(language: .simplifiedChinese) }
 
     private func title(language: AppLanguage?) -> String {
         switch self {
@@ -137,7 +136,6 @@ struct FacilityAlert: Equatable {
     var module: HUDModule { kind.module }
     var title: String { kind.title }
     var englishTitle: String { kind.englishTitle }
-    var chineseTitle: String { kind.chineseTitle }
 
     /// The banner's big orange value and the tag's bold orange number.
     var value: String {

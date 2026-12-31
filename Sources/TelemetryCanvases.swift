@@ -56,8 +56,8 @@ enum TelemetryFormat {
 /// language; an English UI shows nothing (the chip already says it, and no
 /// other language appears in English).
 enum TelemetryCaption {
-    static func text(_ english: L10n.Text, _ chinese: L10n.Text) -> (text: String, language: String?) {
-        (L10n.resolvedLanguage == .english ? "" : L10n.text(english, chinese), nil)
+    static func text(_ english: L10n.Text, _ alternate: L10n.Text) -> (text: String, language: String?) {
+        (L10n.resolvedLanguage == .english ? "" : L10n.text(english, alternate), nil)
     }
 }
 

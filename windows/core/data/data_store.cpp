@@ -195,7 +195,7 @@ void validateSettings(const Settings& value) {
     for(const auto key:{"hudOffsetX","hudOffsetY"}) require(between(f[key].number(),-.5,.5),"Invalid HUD offset");
     require(between(f["scale"].number(),.65,1.6)&&between(f["displayDuration"].number(),1,60),"Invalid battery display setting");
     auto choice=[&](const char* key,std::initializer_list<const char*> choices) {const auto current=f[key].string();require(std::any_of(choices.begin(),choices.end(),[&](const char* choice){return current==choice;}),"Invalid setting choice");};
-    choice("theme",{"dark","light","system"});choice("language",{"system","english","simplifiedChinese","traditionalChinese","japanese","korean"});
+    choice("theme",{"dark","light","system"}); // Legacy language strings resolve to English.
     choice("clockFormat",{"twentyFourHour","twelveHour"});choice("placement",{"topCenter","custom"});
     for(const auto key:{"hudDisplayUUID","hudDisplayName","centerLogoRevision"}) require(f[key].isNull() || (f[key].isString()&&clean(f[key].string(),1024)),"Invalid optional setting");
     if(!f["customScreenID"].isNull()) require(f["customScreenID"].isNumber()&&f["customScreenID"].integer()>=0&&f["customScreenID"].integer()<=4294967295LL,"Invalid legacy display identity");
@@ -225,6 +225,7 @@ std::optional<double> barLength(const Json& value) {return value.isNumber()?barL
 // showsCloseHint as the Boolean read. Both the file and the store's value
 // hold the result.
 Settings saved(Settings value,const CharacterPrefix& characters) {
+    value.set("language","english");
     // ConfigurationStore.update writes applicationIcon's raw value, so a
     // retired "battery" read as the watch is stored as "watch".
     if(std::as_const(value.fields)["applicationIcon"]==Json("battery")) value.set("applicationIcon",value.applicationIcon());
@@ -274,7 +275,7 @@ double foundationNow() {return std::chrono::duration<double>(std::chrono::system
 Settings Settings::defaults() {
     Settings result;result.fields=Json::Object{
         {"displayMode","whenChargingStarts"},{"displayDuration",3},{"accentHex","FAD41F"},{"theme","dark"},{"scale",1},
-        {"placement","topCenter"},{"customScreenID",nullptr},{"customPositionX",.5},{"customPositionY",.9},{"language","system"},
+        {"placement","topCenter"},{"customScreenID",nullptr},{"customPositionX",.5},{"customPositionY",.9},{"language","english"},
         {"hudScale",1},{"hudOffsetX",0},{"hudOffsetY",0},{"parallaxIntensity",1},{"perspectiveIntensity",1},
         {"backgroundDarkness",.60},{"blurAmount",.20},{"reduceMotion",false},{"ambientAnimation",true},{"closeOnFocusLost",true},
         {"openOnActiveDisplay",true},{"hudDisplayUUID",nullptr},{"hudDisplayName",nullptr},{"launchAtLogin",true},
@@ -530,6 +531,7 @@ SettingsStore::SettingsStore(const std::filesystem::path& root,CharacterPrefix c
                 value_.fields.erase("windowsSummonHotkeyDisabled");
             }
             validateSettings(value_);
+            value_.set("language","english");
             if(envelope_.contains("hasLaunched")){require(envelope_["hasLaunched"].isBool(),"Invalid first-launch marker");launched_=envelope_["hasLaunched"].boolean();}
         } catch(const StoreError&) {throw;} catch(const std::exception&) {throw StoreError(StoreErrorCode::invalid,"Saved settings are invalid; the original was preserved");}
     }

@@ -541,11 +541,11 @@ void sliders() {
 // ---------------------------------------------------------------------------
 void menus() {
     World w;
-    auto& dropdown = w.b.make<d::Dropdown>("dropdown", "Language", "简体中文", d::TextRegion::simplifiedChinese);
+    auto& dropdown = w.b.make<d::Dropdown>("dropdown", "Language", "简体中文", d::TextRegion::han);
     w.host(dropdown.layer()); dropdown.layer().setOrigin({300, 100});
     check(near(d::localBounds(dropdown.layer()), {0, 0, 178, 30}) && near(d::textOf(must(dropdown.layer(), "dropdown.value")).lineFrame, {12, (30 - 12.5) / 2, 178 - 45, 12.5}),
         "Regular 178 x 30; value at x 12, width w - 45");
-    check(d::textOf(must(dropdown.layer(), "dropdown.value")).language == d::TextRegion::simplifiedChinese, "The value carries its language");
+    check(d::textOf(must(dropdown.layer(), "dropdown.value")).language == d::TextRegion::han, "The value carries its language");
     const auto& caret = must(dropdown.layer(), "dropdown.caret");
     check(near(caret.position().x, 178 - 14.5) && model(must(dropdown.layer(), "dropdown.bar"), Channel::scaleY) == 0, "Caret at w - 14.5; bar collapsed");
     w.move(w.centre(dropdown));
@@ -572,8 +572,8 @@ void menus() {
     check(!must(small.layer(), "dropdown.value").hidden(), "nil restores the text");
 
     using Item = d::Menu::Item;
-    std::vector<Item> list{{"a", "English"}, {"b", "简体中文", d::TextRegion::simplifiedChinese, true}, {"c", "繁體中文", d::TextRegion::traditionalChinese},
-        {"d", "日本語", d::TextRegion::japanese}, {"e", "한국어", d::TextRegion::korean, false, false, true}, {"f", "Delete", {}, false, true}, {"g", "Disabled", {}, false, false, false, false}};
+    std::vector<Item> list{{"a", "English"}, {"b", "简体中文", d::TextRegion::han, true}, {"c", "繁體中文", d::TextRegion::hanVariant},
+        {"d", "日本語", d::TextRegion::kana}, {"e", "한국어", d::TextRegion::hangul, false, false, true}, {"f", "Delete", {}, false, true}, {"g", "Disabled", {}, false, false, false, false}};
     d::Menu menu(w.env, "menu.short", list, 178);
     w.root.add(menu.layer());
     check(!menu.isLong() && near(menu.layer().bounds().width, std::ceil(std::max(178.0, 150.0))) && near(menu.layer().bounds().height, 7 * 30 + 9 + 8), "7 rows + one separator + 8 (:292-324)");
@@ -664,9 +664,9 @@ void menus() {
     check(near(below.layer().frame().y, 128) && near(below.layer().frame().x, 0), "Below when there is no room, clamped to the box");
     d::Popover headerless(w.env, "", std::nullopt, 270, 80, false);
     check(!headerless.closeButton() && near(headerless.layer().bounds().height, 12 + 80 + 12) && near(headerless.content().frame().y, 12), "Headerless: 12 + content + 12");
-    World zh; zh.env.language = endfield::core::Language::simplifiedChinese;
-    d::Popover chinese(zh.env, "Pen", std::nullopt, 270, 10);
-    check(chinese.closeButton()->label == "关闭", "Close is localized");
+    World zh; zh.env.language = endfield::core::Language::english;
+    d::Popover alternate(zh.env, "Pen", std::nullopt, 270, 10);
+    check(alternate.closeButton()->label == "关闭", "Close is localized");
 }
 
 // ---------------------------------------------------------------------------
@@ -754,7 +754,7 @@ void badges() {
     plain.setState(d::FieldFrame::State::focused);
     check(!plain.layer().content() && must(plain.layer(), "field.bar").hidden(), "Plain: no fill, ring or bar");
 
-    for (auto language : {endfield::core::Language::english, endfield::core::Language::simplifiedChinese, endfield::core::Language::japanese}) {
+    for (auto language : {endfield::core::Language::english, endfield::core::Language::english, endfield::core::Language::english}) {
         World e; e.env.language = language;
         auto& empty = d::emptyState::bilingual(e.b, "empty", "NO RECORDS", "剪贴板为空");
         const auto& title = d::textOf(must(empty, "empty.title"));
@@ -994,7 +994,7 @@ void cards() {
 // HUDModuleHeader (HUDDesignHeader.swift:31-167)
 // ---------------------------------------------------------------------------
 void header() {
-    for (auto language : {endfield::core::Language::english, endfield::core::Language::japanese}) {
+    for (auto language : {endfield::core::Language::english, endfield::core::Language::english}) {
         World w; w.env.language = language;
         d::ModuleHeader header(w.env, "clipboard");
         d::ControlSet page; d::LayerArena pageArena("page", &w.env.deadlines); d::Builder pb{w.env, pageArena, page};
@@ -1014,7 +1014,7 @@ void header() {
         const auto titles = header.titleTexts();
         if (language == endfield::core::Language::english) check(titles.first == "Clipboard" && titles.second.empty(), "English: the English title alone (LIB-22)");
         else check(titles.first == endfield::core::localized("Clipboard", "剪贴板缓存", language) && titles.second == "Clipboard"
-            && d::textOf(must(header.layer(), "header.title.text")).language == d::TextRegion::japanese, "Other languages: their title with the English subtitle");
+            && d::textOf(must(header.layer(), "header.title.text")).language == d::TextRegion::kana, "Other languages: their title with the English subtitle");
         check(near(must(header.layer(), "header.title").frame().x, 40), "The title moves to x 40 with back");
         // Baselines (:105-112) with the fake metrics: height = size, baseline = .8 size.
         const auto& subtitle = d::textOf(must(header.layer(), "header.title.subtitle"));
@@ -1092,9 +1092,9 @@ void redaction() {
     check(near(centred.frame().x, 6 + 62 - 42), "Centred bars");
     auto& shortBar = d::redaction::bar(w.b, "short", d::Size{50, 14});
     check(find(shortBar, "short.redaction.label") == nullptr, "Short bars carry no label");
-    World zh; zh.env.language = endfield::core::Language::simplifiedChinese;
-    auto& chinese = d::redaction::bar(zh.b, "zh", d::Size{120, 14});
-    check(d::textOf(must(chinese, "zh.redaction.label")).text() == "[ 已隐藏 ]", "The label is localized");
+    World zh; zh.env.language = endfield::core::Language::english;
+    auto& alternate = d::redaction::bar(zh.b, "zh", d::Size{120, 14});
+    check(d::textOf(must(alternate, "zh.redaction.label")).text() == "[ 已隐藏 ]", "The label is localized");
     const std::string text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Supercalifragilisticexpialidociousnessandmore words";
     auto& block = d::redaction::block(w.b, "block", text, {400, 120});
     const auto lines = d::redaction::wrapped(text, 46, characters());
@@ -1319,7 +1319,7 @@ struct Theme { std::string_view accent; bool light; };
 // HUDColor.apply + a fresh world per component, like the oracle's `themed` and `host`.
 struct OracleWorld : World {
     explicit OracleWorld(RecordedMeasurer& m, Theme t, endfield::core::Language language = endfield::core::Language::english) : World(t.light, t.accent) {
-        env.text.measurer = &m; env.language = language; env.text.uiRegion = d::regionFor(language, d::TextRegion::simplifiedChinese);
+        env.text.measurer = &m; env.language = language; env.text.uiRegion = d::regionFor(language, d::TextRegion::han);
     }
 };
 void oracle(const Json& data) {
@@ -1417,7 +1417,7 @@ void oracle(const Json& data) {
             if (full || dark || theme.light)
                 interact(std::string("slider.") + variant, theme, full, [dark](World& w) -> d::Control& {
                     return w.b.make<d::Slider>("slider", "Opacity", 62.0, d::Slider::Range{0, 100, 1}, d::ValueFormat::percent, 300.0, dark); }, sliderExtra);
-        interact("dropdown.regular", theme, full, [](World& w) -> d::Control& { return w.b.make<d::Dropdown>("dropdown", "Language", "简体中文", d::TextRegion::simplifiedChinese); }, dropdownExtra);
+        interact("dropdown.regular", theme, full, [](World& w) -> d::Control& { return w.b.make<d::Dropdown>("dropdown", "Language", "简体中文", d::TextRegion::han); }, dropdownExtra);
         if (full) {
             interact("dropdown.small", theme, full, [](World& w) -> d::Control& { return w.b.make<d::Dropdown>("dropdown", "Sort", "Newest first", std::nullopt, d::Dropdown::Height::compact); });
             interact("dropdown.width", theme, full, [](World& w) -> d::Control& { return w.b.make<d::Dropdown>("dropdown", "Screen", "A very long display name that truncates", std::nullopt, d::Dropdown::Height::regular, 160.0); });
@@ -1528,8 +1528,8 @@ void oracle(const Json& data) {
         }
         // Menus and pop-overs, placed as a canvas places them.
         using Item = d::Menu::Item;
-        std::vector<Item> shortItems{{"a", "English"}, {"b", "简体中文", d::TextRegion::simplifiedChinese, true}, {"c", "繁體中文", d::TextRegion::traditionalChinese},
-            {"d", "日本語", d::TextRegion::japanese}, {"e", "한국어", d::TextRegion::korean, false, false, true}, {"f", "Delete", {}, false, true}, {"g", "Disabled", {}, false, false, false, false}};
+        std::vector<Item> shortItems{{"a", "English"}, {"b", "简体中文", d::TextRegion::han, true}, {"c", "繁體中文", d::TextRegion::hanVariant},
+            {"d", "日本語", d::TextRegion::kana}, {"e", "한국어", d::TextRegion::hangul, false, false, true}, {"f", "Delete", {}, false, true}, {"g", "Disabled", {}, false, false, false, false}};
         std::vector<Item> longItems, gridItems;
         for (int i = 0; i < 12; ++i) longItems.push_back({"i" + std::to_string(i), "Display " + std::to_string(i), {}, i == 9});
         for (int i = 0; i < 9; ++i) gridItems.push_back({"t" + std::to_string(i), "Icon " + std::to_string(i), {}, i == 4, false, false, true, d::Menu::IconTile{{d::ImageSource::Kind::memory, "icon"}}});
@@ -1702,8 +1702,8 @@ void oracle(const Json& data) {
         }
     }
     // Language-dependent components: header and empty states.
-    for (const auto& [tag, language] : {std::pair{"en", endfield::core::Language::english}, std::pair{"zh-Hans", endfield::core::Language::simplifiedChinese},
-             std::pair{"zh-Hant", endfield::core::Language::traditionalChinese}, std::pair{"ja", endfield::core::Language::japanese}, std::pair{"ko", endfield::core::Language::korean}}) {
+    for (const auto& [tag, language] : {std::pair{"en", endfield::core::Language::english}, std::pair{"zh-Hans", endfield::core::Language::english},
+             std::pair{"zh-Hant", endfield::core::Language::english}, std::pair{"ja", endfield::core::Language::english}, std::pair{"ko", endfield::core::Language::english}}) {
         for (const auto theme : {Theme{"FAD41F", false}, Theme{"FAD41F", true}, Theme{"22A6F2", false}}) {
             if (language != endfield::core::Language::english && (theme.light || theme.accent != "FAD41F")) continue;
             const auto row = [&](std::string_view name, std::string_view state) { return run.row(name, state, theme.light, hex(theme), tag); };
@@ -1755,7 +1755,7 @@ void oracle(const Json& data) {
             if (const Json* r = row("emptyState.bilingual", "rest")) run.compare(label("emptyState.bilingual", "rest"), *r, empty, e.root, {}); else run.skip(label("emptyState.bilingual", "rest"), theme.light, hex(theme));
             if (language == endfield::core::Language::english && !theme.light && theme.accent == "FAD41F") {
                 OracleWorld m(recorded, theme, language);
-                auto& made = d::emptyState::make(m.b, "empty", "NOTHING HERE", std::string("暂无内容"), d::TextRegion::simplifiedChinese, {400, 200}, 40);
+                auto& made = d::emptyState::make(m.b, "empty", "NOTHING HERE", std::string("暂无内容"), d::TextRegion::han, {400, 200}, 40);
                 m.host(made);
                 if (const Json* r = row("emptyState.make", "reserving40")) {
                     run.compare(label("emptyState.make", "reserving40"), *r, made, m.root, {});

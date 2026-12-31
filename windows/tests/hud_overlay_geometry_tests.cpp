@@ -51,13 +51,13 @@ void clamps() {
 }
 void hits() {
     const std::array<Rect, 3> frames{Rect{270, 2, 300, 49}, Rect{300, 10, 168, 42}, Rect{142, 52, 120, 30}};
-    check(OverlayGeometry::elementAt(frames, {350, 20}) == Element::sanity, "The gauge is hit first where it overlaps the title");
+    check(OverlayGeometry::elementAt(frames, {350, 20}) == Element::title, "Retired gauge is not a hit target");
     check(OverlayGeometry::elementAt(frames, {280, 5}) == Element::title, "The title is hit outside the gauge");
     check(OverlayGeometry::elementAt(frames, {265, 2}) == Element::title, "The hit frame grows by 6 (the title's left edge)");
     check(OverlayGeometry::elementAt(frames, {267, 87}) == Element::alerts, "The hit frame grows by 6 (the alerts' bottom-right)");
     check(!OverlayGeometry::elementAt(frames, {576, 20}), "The grown right edge is outside (CGRect.contains)");
     check(!OverlayGeometry::elementAt(frames, {900, 500}), "Nothing is hit away from the elements");
-    check(OverlayGeometry::hitOrder == std::array<Element, 3>{Element::sanity, Element::title, Element::alerts}, "Hit order: gauge, title, alerts");
+    check(OverlayGeometry::hitOrder == std::array<Element, 2>{Element::title, Element::alerts}, "Only retained elements can be hit");
 }
 } // namespace
 

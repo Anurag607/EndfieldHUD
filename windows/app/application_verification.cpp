@@ -2292,8 +2292,8 @@ int Application::Impl::runHiddenVerification(){
                         return false;};
                     // The laptop's system language may be the one picked: one pick the
                     // resolved language follows (the whole page re-localizes), one it may not.
-                    const std::string other=original=="simplifiedChinese"?"english":"simplifiedChinese";
-                    const std::string resolved=settingsLanguage(configuration)==core::Language::english?"simplifiedChinese":"english";
+                    const std::string other=original=="alternate"?"english":"alternate";
+                    const std::string resolved=settingsLanguage(configuration)==core::Language::english?"alternate":"english";
                     timeAction(M,"languagePick",[&](double t){return pick(other,t);});
                     timeAction(M,"languageBack",[&](double t){return pick(original,t);});
                     timeAction(M,"languageResolved",[&](double t){return pick(resolved,t);});

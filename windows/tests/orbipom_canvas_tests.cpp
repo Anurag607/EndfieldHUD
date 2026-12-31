@@ -272,7 +272,7 @@ void bootingVM() {
 
 void board() {
     FakeMeasurer measurer;
-    World w(measurer); w.appearance(Language::simplifiedChinese, false, false);
+    World w(measurer); w.appearance(Language::english, false, false);
     Game g;
     C canvas(w.context, g.session);
     w.show(canvas);
@@ -315,11 +315,11 @@ void board() {
     canvas.keyDown(keyOf(d::key::space), w.now);
     check(danger->tint() == d::fixed::red && textOf(canvas.root(), "orbipom.countdown") == "4.3", "Paused: the solid red line without the pulse (:536)");
     canvas.keyDown(keyOf(d::key::space), w.now);
-    w.appearance(Language::simplifiedChinese, false, true);
+    w.appearance(Language::english, false, true);
     s.dangerSeconds = 3.0;
     canvas.wake(w.now += .1);
     check(danger->tint() == d::fixed::red, "Reduce Motion: no pulse once the line renders again (:536)");
-    w.appearance(Language::simplifiedChinese, false, false);
+    w.appearance(Language::english, false, false);
     s.dangerSeconds = -0.2;
     canvas.wake(w.now += 1. / 60);
     check(textOf(canvas.root(), "orbipom.countdown") == "0.0", "max(0, seconds)");
@@ -421,7 +421,7 @@ void oracleScenes(Oracle& o) {
     for (const auto& r : o.data["minigame"].array()) {
         const auto& input = r["input"];
         World w(o.measurer);
-        w.appearance(r["language"].string() == "zh-Hans" ? Language::simplifiedChinese : Language::english, r["light"].boolean());
+        w.appearance(r["language"].string() == "zh-Hans" ? Language::english : Language::english, r["light"].boolean());
         m::OrbiPomSnapshot recorded = snapshotOf(input["snapshot"]);
         struct Scripted final : m::OrbiPomRuntimePort {
             m::OrbiPomSnapshot value, recorded; std::optional<std::string> failure;

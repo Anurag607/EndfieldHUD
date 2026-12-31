@@ -103,15 +103,7 @@ final class HUDCalendarCanvas: HUDDesignCanvas {
     private var zone: TimeZone { controller.zone }
     private var calendar: Calendar { HUDCalendarDay.calendar(controller.zone) }
 
-    private static var locale: Locale {
-        switch L10n.resolvedLanguage {
-        case .simplifiedChinese: return Locale(identifier: "zh_CN")
-        case .traditionalChinese: return Locale(identifier: "zh_TW")
-        case .japanese: return Locale(identifier: "ja_JP")
-        case .korean: return Locale(identifier: "ko_KR")
-        case .english, .system: return Locale(identifier: "en_US")
-        }
-    }
+    private static var locale: Locale { Locale(identifier: "en_US_POSIX") }
 
     private func formatter(_ template: String) -> DateFormatter {
         let formatter = DateFormatter()

@@ -204,7 +204,6 @@ private:
     double tileWidth_{132};
     struct Rename { std::string id; design::TextField* field{}; };
     std::optional<Rename> rename_;
-    design::TextField* renameField_{};
     // Gallery posters (ArchiveGalleryThumbnails, :1904-1956)
     struct Posters;
     std::unique_ptr<Posters> posters_;

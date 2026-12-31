@@ -18,7 +18,7 @@ namespace {
 constexpr double pi = 3.14159265358979323846;
 std::string sub(std::string_view base, std::string_view name) { std::string s(base); s += '.'; s += name; return s; }
 bool inRect(Rect r, Point p) noexcept { return r.width > 0 && r.height > 0 && p.x >= r.x && p.y >= r.y && p.x < r.x + r.width && p.y < r.y + r.height; }
-std::string tr(const Environment& env, std::string_view english, std::string_view chinese) { return core::localized(english, chinese, env.language); }
+std::string tr(const Environment& env, std::string_view english, std::string_view alternate) { return core::localized(english, alternate, env.language); }
 }
 
 // ---------------------------------------------------------------------------

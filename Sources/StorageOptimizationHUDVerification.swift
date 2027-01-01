@@ -34,6 +34,8 @@ enum StorageOptimizationHUDVerification {
                 let shell = overlay.systemShellIdentity
                 check(StorageOptimizationBucket.allCases.allSatisfy { ids().contains("optimization:bucket:" + $0.rawValue) }, "All eight categories are accessible")
                 check(canvas().accessibilityItems.first { $0.id == "optimization:review" }?.enabled == false, "Nothing is preselected")
+                verifyTools(overlay: overlay) { count in
+                    assertions += count
                 press("optimization:analyze")
                 check(canvas().accessibilityItems.contains { if case .text(let value) = $0.role { return value.contains("Analysis finished") }; return false }, "Fixture analysis completes without host scanning")
                 press("optimization:bucket:caches")
@@ -70,7 +72,51 @@ enum StorageOptimizationHUDVerification {
                         }
                     }
                 }
+                }
             }
+        }
+    }
+
+
+    private static func verifyTools(overlay: OverlayController, then action: @escaping (Int) -> Void) {
+        func ids() -> [String] { overlay.designControlIDsForVerification(.storage) }
+        func press(_ id: String) { overlay.performDesignActionForVerification(.storage, id) }
+        func wait(_ condition: @escaping () -> Bool, _ next: @escaping () -> Void) {
+            let deadline = ProcessInfo.processInfo.systemUptime + 10
+            func poll() {
+                if condition() { next(); return }
+                precondition(ProcessInfo.processInfo.systemUptime < deadline, "Storage tools route timed out")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: poll)
+            }
+            poll()
+        }
+        var checked = 0
+        press("optimization:tools")
+        wait({ ids().contains("optimization:tool:footprints") }) {
+            precondition(StorageOptimizationTool.allCases.allSatisfy { ids().contains("optimization:tool:" + $0.rawValue) }, "All six tools live within optimization")
+            checked += 1
+            func route(_ index: Int) {
+                guard index < StorageOptimizationTool.allCases.count else {
+                    press("back")
+                    wait({ ids().contains("optimization:tools") }) { action(checked) }
+                    return
+                }
+                let tool = StorageOptimizationTool.allCases[index]
+                press("optimization:tool:" + tool.rawValue)
+                let target = tool == .caches || tool == .leftovers ? "optimization:analyzeBucket"
+                    : (tool == .keepList ? "optimization:addKeptPath" : "optimization:scanTool")
+                wait({ ids().contains(target) }) {
+                    checked += 1
+                    if target == "optimization:scanTool" {
+                        press(target)
+                        precondition(!overlay.storage.optimization.busy, "Fixture scan completes without host reads")
+                        checked += 1
+                    }
+                    press("back")
+                    wait({ ids().contains("optimization:tool:footprints") }) { route(index + 1) }
+                }
+            }
+            route(0)
         }
     }
 

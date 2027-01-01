@@ -54,7 +54,7 @@ struct StorageOptimizationIdentity: Equatable, Hashable {
 }
 
 struct StorageOptimizationScope {
-    enum Rule { case caches, leftovers, libraryApps, developer, personal, shared, wholeCache }
+    enum Rule { case caches, leftovers, libraryApps, developer, personal, shared, wholeCache, reviewFiles, appBundles }
     let id: String
     let title: String
     let url: URL
@@ -119,6 +119,7 @@ struct StorageOptimizationEntry: Equatable {
     let removalAllowed: Bool
     let bundleIdentifier: String?
     var appDataFinding: StorageAppDataFinding? = nil
+    var fileReview: StorageFileReview? = nil
     var isDirectory: Bool { identity?.kind == S_IFDIR }
 }
 

@@ -132,3 +132,9 @@ added. The existing kernel network denial and Recording privacy continue to appl
 Guided by CodeGuard file-handling-and-uploads, privacy-data-protection and
 write-memory-safe-systems-code. See [the research comparison](orphan-data-research.md)
 for vendor documentation and [validation](game-data-review.md) for test scope.
+
+## Nested storage cleaner tools
+
+The follow-up adds bounded local file comparison and private keep rules inside
+Storage Optimization. See [the scoped security report and verification](storage-tools-review.md).
+The kernel network-deny policy and report-only game-data boundary remain in place.

@@ -65,3 +65,5 @@ application control selectors remain intact. User documents may use any language
 Original code is MIT licensed; see [LICENSE](LICENSE). Upstream copyright notices
 are preserved. Bundled game artwork, fonts and third-party components retain their
 own terms. This unofficial fork is not affiliated with the original game owners.
+
+Storage cleaner tools are under **Storage → Optimize Storage → Tools**: app footprints, possible leftovers, cache review, large files, exact duplicates and keep/ignore paths. See [storage behavior and limits](docs/storage-and-activity.md#tools-inside-storage-optimization-macos).

@@ -39,7 +39,7 @@ are also retained when reviewing possible leftovers.
 Caches may need rebuilding or downloading by their owning apps. Possible app
 leftovers can contain valuable preferences or documents, or belong to a helper,
 portable app or unrecognized installation. Keep anything uncertain. Aster does
-not uninstall applications, remove personal files, delete protected data, run a
+not uninstall applications, automatically remove personal files, delete protected data, run a
 shell cleanup command, request administrator access or empty Trash. Moving data
 to Trash does not release its disk space until you separately empty Trash.
 
@@ -77,8 +77,8 @@ can exceed a time budget. Closing Storage or enabling Recording mode cancels
 analysis. Recording mode also hides paths and removal controls and dismisses a
 pending confirmation. A file move already started finishes its recovery handling.
 
-The scan reads names, metadata and bounded app `Info.plist` files, not personal
-file contents. It does not follow symlinks, descend into other mounts, hydrate
+The category overview reads names, metadata and bounded app `Info.plist` files, not personal
+file contents. The separately invoked Exact duplicates tool reads file bytes locally. It does not follow symlinks, descend into other mounts, hydrate
 cloud-only files, bypass denied permissions or request Full Disk Access. Protected
 and partial entries cannot be selected. Shared vendor prefixes are retained when
 an installed app may still own the data. An incomplete app inventory disables
@@ -130,3 +130,65 @@ existing local-only protections remain in place.
 
 See [research and cleaner comparison](orphan-data-research.md) for sources,
 commercial-cleaner behavior, implemented signals and approaches considered.
+
+## Tools inside Storage Optimization (macOS)
+
+Open **Storage → Optimize Storage → Tools**. These are subpages of Storage
+Optimization, not additional desktop modules. Nothing runs until you press
+Analyze; each report uses real local files and shows partial results explicitly.
+The existing eight-category overview and review/Trash/Restore flow remain available.
+
+| Tool | What it reports | Removal behavior |
+| --- | --- | --- |
+| App footprints | Installed bundle names/identifiers and measured bundle sizes; exact-identifier data matches from the last overview, with separate data estimates and paths | Read-only. Inspect the actual bundle or Show in Finder; use its official uninstaller/Finder |
+| App leftovers | Existing possible-leftover category, including retained game/app download evidence | Only complete eligible small leftovers can enter the existing review flow; games, direct Library and large app-data findings stay report-only |
+| Cache review | Existing rebuildable-cache category with an Analyze action | Individual review, selection, confirmation and recoverable Trash |
+| Large files | Regular personal files of at least 100 MiB logical size in Downloads/Documents or one chosen local folder | Explicit review/Trash; nothing preselected |
+| Exact duplicates | Files 1 MiB–1 GiB each, grouped by size, full SHA-256 and full byte equality | A fixed retained copy cannot be selected. Each other copy requires review; the keeper and bytes are checked again before and after staging |
+| Keep / ignore list | Paths you have explicitly excluded, including descendants | Add from the picker or Item Details. Removing an exclusion never deletes files |
+
+Run the main **Analyze storage** first for app-data association in App footprints;
+its displayed data matches come from that overview and may need refreshing.
+Bundle totals exclude data totals. Shared vendor data is never automatically
+attributed to one app. App footprint inspection shows actual bundle children.
+A missing application never proves its remaining data is disposable.
+
+Large-file/duplicate scans skip hidden paths, application/system libraries,
+packages (including photo libraries and VMs), symbolic/hard links, other mounts
+within a traversal, non-local mounts, cloud-only files and unowned files. Folder
+selection cannot authorize system locations, whole-home scans or app libraries.
+A local external folder can be analyzed, but Aster will not copy/delete across
+volumes to remove its files: the recoverable move requires the home/recovery
+filesystem. Use Finder for those cases. Denied access is not bypassed.
+
+The personal-file walker has a shared 120,000-entry, depth-24, 20-second budget
+and at most 20,000 file candidates per root. Large-file output is capped at 700
+entries. Duplicate comparison has a separate 30-second, 2 GiB total-read budget
+(including byte verification), at most 700 displayed items, and bounded 256 KiB
+read buffers. File metadata is rechecked after reads. Limits are cooperative;
+a blocked OS call can take longer. Exact duplicates describe equal bytes, not
+whether either path is unnecessary. APFS clone/shared blocks mean deleting a
+copy may release less than the allocated estimate. No archive is unpacked.
+
+Unlike the metadata-only overview, **Exact duplicates reads the selected files'
+contents locally** to establish equality. No bytes, names, hashes, reports or
+keep rules leave Aster through the network. Hashes and reports remain in RAM.
+The app inventory reads bounded `Info.plist` metadata to protect installed app
+ownership even when associated storage is kept. Footprints are bounded to 200
+apps and 20 seconds of bundle traversal, plus the bounded metadata inventory.
+When the sizing budget expires, remaining inventoried apps stay visible with
+unmeasured sizes and individual inspection; unknown sizes are never shown as zero.
+
+Keep rules persist as a versioned, bounded JSON file at
+`~/Library/Application Support/EndfieldCharge/StorageOptimization/keep-list.json`
+(directory `0700`, file `0600`, up to 256 paths/64 KiB). Rules are path-based:
+renamed paths need a new rule. Exclusions match capitalization conservatively; on a case-sensitive volume this can also keep a distinct path with the same spelling in another case. A kept child also blocks removal of its ancestor.
+The rule list is read again immediately before a removal batch. Unreadable,
+linked or malformed state disables removal instead of silently treating it as
+an empty list. Repair the private file manually while Aster is closed if needed;
+Aster never resets a broken list automatically. Recording mode hides all tools'
+private text/actions, cancels scans and closes a pending folder picker.
+
+Only reviewed selections enter the durable Trash transaction described above.
+No app uninstaller, browser-history cleaner, startup manager, malware scanner,
+software updater, memory cleaner, automatic purge or commercial SDK is added.

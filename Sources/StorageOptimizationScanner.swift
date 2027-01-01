@@ -14,6 +14,7 @@ struct StorageOptimizationApps {
     var identifiers = Set<String>()
     var complete = true
     var gameIdentifiers = Set<String>()
+    var applications: [StorageInstalledApp] = []
 
     func mayOwn(_ identifier: String) -> Bool {
         let value = identifier.lowercased()
@@ -25,7 +26,7 @@ struct StorageOptimizationApps {
         }
     }
 
-    private static func bundleInfo(at url: URL) -> (identifier: String, isGame: Bool)? {
+    private static func bundleInfo(at url: URL) -> (identifier: String, isGame: Bool, name: String)? {
         guard let bundle = try? StorageOptimizationFileSystem.openDirectory(url.appendingPathComponent("Contents")) else { return nil }
         defer { close(bundle) }
         let file = openat(bundle, "Info.plist", O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
@@ -50,7 +51,8 @@ struct StorageOptimizationApps {
         let category = value["LSApplicationCategoryType"] as? String ?? ""
         let isGame = category == "public.app-category.games"
             || (category.hasPrefix("public.app-category.") && category.hasSuffix("-games"))
-        return (identifier, isGame)
+        let name = value["CFBundleDisplayName"] as? String ?? value["CFBundleName"] as? String ?? url.deletingPathExtension().lastPathComponent
+        return (identifier, isGame, String(name.prefix(200)))
     }
 
     static func read(roots: [URL], cancellation: StorageOptimizationCancellation) -> Self {
@@ -82,9 +84,10 @@ struct StorageOptimizationApps {
                 guard info.st_mode & S_IFMT == S_IFDIR, info.st_flags & UInt32(SF_DATALESS) == 0 else { continue }
                 let child = url.appendingPathComponent(name)
                 if child.pathExtension.lowercased() == "app" {
-                    if let info = bundleInfo(at: child) {
-                        result.identifiers.insert(info.identifier.lowercased())
-                        if info.isGame { result.gameIdentifiers.insert(info.identifier.lowercased()) }
+                    if let bundle = bundleInfo(at: child) {
+                        result.identifiers.insert(bundle.identifier.lowercased())
+                        if bundle.isGame { result.gameIdentifiers.insert(bundle.identifier.lowercased()) }
+                        result.applications.append(StorageInstalledApp(identifier: bundle.identifier.lowercased(), name: bundle.name, url: child, identity: StorageOptimizationIdentity(info)))
                     } else { result.complete = false }
                 } else if depth < 2 { walk(child, depth: depth + 1) }
             }
@@ -139,7 +142,8 @@ enum StorageOptimizationScanner {
         let isTopLevel = components.count == 1
         switch scope.rule {
         case .shared: return (.protected, "Shared data is retained.", false, identifier)
-        case .personal: return (.personal, "Personal data; inspect in Finder before deciding what to keep.", false, identifier)
+        case .appBundles: return (.applications, "Application bundle; manage in Finder or its official uninstaller.", false, identifier)
+        case .reviewFiles, .personal: return (.personal, "Personal data; inspect in Finder before deciding what to keep.", false, identifier)
         case .developer: return (.developer, "Toolchains, archives and SDKs are retained. Manage them in the owning tool.", false, identifier)
         case .wholeCache:
             return (.caches, "Known generated cache. Close build tools first; rebuilding may take time or require the owning tool to download dependencies again.", components.isEmpty, identifier)
@@ -166,7 +170,7 @@ enum StorageOptimizationScanner {
     /// mount points are followed, and dataless cloud entries are not hydrated.
     static func scan(environment: StorageOptimizationEnvironment, cancellation: StorageOptimizationCancellation,
                      limits: StorageOptimizationLimits = StorageOptimizationLimits(),
-                     inventory: StorageOptimizationApps? = nil, inspecting: (scope: String, components: [String])? = nil) -> StorageOptimizationReport {
+                     inventory: StorageOptimizationApps? = nil, keptPaths: [String] = [], inspecting: (scope: String, components: [String])? = nil) -> StorageOptimizationReport {
         let apps = inventory ?? StorageOptimizationApps.read(roots: environment.applicationRoots, cancellation: cancellation)
         let start = ProcessInfo.processInfo.systemUptime
         // Injected inventories stay isolated: tests never query host registrations.
@@ -214,6 +218,11 @@ enum StorageOptimizationScanner {
                     identity: info.map(StorageOptimizationIdentity.init), removalAllowed: finding == nil && available && classification.2 && info?.st_uid == getuid()
                         && size?.partial == false, bundleIdentifier: classification.3, appDataFinding: finding)
             }
+            if StorageFilePolicy.kept(root.path, paths: keptPaths) {
+                result.entries.append(entry(scope.title, relative: components, info: nil, size: nil,
+                    forced: "Kept by you; this path and its descendants were not scanned.", forcedBucket: .protected))
+                continue
+            }
             guard !exhausted(), let descriptor = try? StorageOptimizationFileSystem.openDirectory(root) else {
                 result.entries.append(entry(scope.title, relative: components, info: nil, size: nil,
                     forced: "Missing, inaccessible, linked, remote or outside the scan budget. No permissions were bypassed."))
@@ -222,8 +231,9 @@ enum StorageOptimizationScanner {
             var rootInfo = stat()
             guard fstat(descriptor, &rootInfo) == 0 else { close(descriptor); continue }
             var seen = Set<Object>()
-            func measure(_ parent: Int32, _ name: String, info: stat, depth: Int) -> Measurement {
+            func measure(_ parent: Int32, _ name: String, info: stat, depth: Int, path: URL) -> Measurement {
                 var value = Measurement()
+                if StorageFilePolicy.kept(path.path, paths: keptPaths) { value.partial = true; return value }
                 guard !scopeExpired(), info.st_dev == rootInfo.st_dev, info.st_flags & UInt32(SF_DATALESS) == 0 else { value.partial = true; return value }
                 let kind = info.st_mode & S_IFMT
                 guard kind == S_IFREG || kind == S_IFDIR else { value.partial = true; return value }
@@ -250,9 +260,10 @@ enum StorageOptimizationScanner {
                     let name = Self.name(item)
                     guard name != ".", name != ".." else { continue }
                     count += 1
+                    if StorageFilePolicy.kept(path.appendingPathComponent(name).path, paths: keptPaths) { value.partial = true; continue }
                     var next = stat()
                     guard fstatat(child, name, &next, AT_SYMLINK_NOFOLLOW) == 0 else { value.partial = true; continue }
-                    let part = measure(child, name, info: next, depth: depth + 1)
+                    let part = measure(child, name, info: next, depth: depth + 1, path: path.appendingPathComponent(name))
                     let bytes = value.allocated.addingReportingOverflow(part.allocated)
                     let logical = value.logical.addingReportingOverflow(part.logical)
                     if bytes.overflow || logical.overflow { value.partial = true }
@@ -267,7 +278,7 @@ enum StorageOptimizationScanner {
                 // of independently removable implementation files.
                 let parent = try? StorageOptimizationFileSystem.openDirectory(root.deletingLastPathComponent())
                 if let parent {
-                    let size = measure(parent, root.lastPathComponent, info: rootInfo, depth: 0)
+                    let size = measure(parent, root.lastPathComponent, info: rootInfo, depth: 0, path: root)
                     result.entries.append(entry(scope.title, relative: [], info: rootInfo, size: size))
                     close(parent)
                 }
@@ -282,6 +293,7 @@ enum StorageOptimizationScanner {
                 let name = Self.name(item)
                 guard name != ".", name != ".." else { continue }
                 count += 1
+                if StorageFilePolicy.kept(root.appendingPathComponent(name).path, paths: keptPaths) { continue }
                 var info = stat()
                 guard fstatat(descriptor, name, &info, AT_SYMLINK_NOFOLLOW) == 0 else { scopePartial = true; continue }
                 // This scope examines only direct reverse-domain app folders;
@@ -297,7 +309,7 @@ enum StorageOptimizationScanner {
                     result.entries.append(entry(name, relative: relative, info: info, size: nil,
                         forced: "Protected, shared, linked or cloud-only item; not opened or eligible for removal.", forcedBucket: .protected))
                 } else {
-                    let size = measure(descriptor, name, info: info, depth: 0)
+                    let size = measure(descriptor, name, info: info, depth: 0, path: root.appendingPathComponent(name))
                     result.entries.append(entry(name, relative: relative, info: info, size: size))
                 }
             }

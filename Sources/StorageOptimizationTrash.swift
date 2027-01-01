@@ -25,9 +25,12 @@ enum StorageOptimizationTrash {
     }
 
     static func eligible(_ entry: StorageOptimizationEntry, environment: StorageOptimizationEnvironment,
-                         apps: StorageOptimizationApps) -> Bool {
+                         apps: StorageOptimizationApps, kept: [String] = []) -> Bool {
         guard entry.removalAllowed, entry.appDataFinding == nil, !entry.isPartial, entry.identity != nil,
               let scope = environment.scope(entry.scopeID) else { return false }
+        guard let url = try? StorageOptimizationFileSystem.url(for: entry, in: environment),
+              !kept.contains(where: { StorageFilePolicy.contains($0, url.path) || StorageFilePolicy.contains(url.path, $0) }) else { return false }
+        if entry.fileReview != nil { return StorageFilePolicy.reviewable(entry, environment: environment, kept: kept) }
         let name = entry.components.last ?? scope.title
         let result = StorageOptimizationScanner.classification(scope: scope, name: name, components: entry.components, apps: apps)
         return result.2 && result.0 == entry.bucket && (entry.bucket == .caches || entry.bucket == .leftovers)
@@ -38,16 +41,27 @@ enum StorageOptimizationTrash {
     /// parent or replaced child therefore cannot redirect removal to other data.
     /// No recursive unlink, overwrite, cross-volume copy/delete or shell occurs.
     static func remove(_ entries: [StorageOptimizationEntry], environment: StorageOptimizationEnvironment,
-                       apps: StorageOptimizationApps, recycler: Recycler = recycle) -> StorageOptimizationRemovalResult {
+                       apps: StorageOptimizationApps, kept: [String] = [], recycler: Recycler = recycle) -> StorageOptimizationRemovalResult {
         var result = StorageOptimizationRemovalResult()
         guard !entries.isEmpty, entries.count <= 16, Set(entries.map(\.id)).count == entries.count else {
             result.failures = ["Select between 1 and 16 distinct items."]; return result
         }
         for entry in entries {
-            guard eligible(entry, environment: environment, apps: apps) else {
+            guard eligible(entry, environment: environment, apps: apps, kept: kept) else {
                 result.failures.append("Item is protected, changed or its app may still be installed."); continue
             }
             do {
+                let deadline = ProcessInfo.processInfo.systemUptime + 30
+                if let review = entry.fileReview {
+                    let file = try StorageFileAccess.openFile(entry, environment: environment)
+                    close(file)
+                    if review.purpose == .duplicate {
+                        guard let keeper = review.keeper?.entry(), let keeperURL = try? StorageOptimizationFileSystem.url(for: keeper, in: environment),
+                              !entries.contains(where: { ($0.identity?.device == keeper.identity?.device && $0.identity?.inode == keeper.identity?.inode)
+                                  || (try? StorageOptimizationFileSystem.url(for: $0, in: environment))?.path == keeperURL.path }),
+                              try StorageFileAccess.equal(entry, keeper, environment: environment, stopped: { ProcessInfo.processInfo.systemUptime >= deadline }) else { throw StorageOptimizationError.changed }
+                    }
+                }
                 let (parent, name) = try StorageOptimizationFileSystem.openParent(of: entry, in: environment)
                 defer { close(parent) }
                 // Durable recovery, not an OS-purgeable temporary directory.
@@ -61,6 +75,11 @@ enum StorageOptimizationTrash {
                 guard fstat(stage, &stageInfo) == 0, stageInfo.st_uid == getuid(), stageInfo.st_mode & 0o777 == 0o700 else {
                     throw StorageOptimizationError.unsafePath
                 }
+                if entry.fileReview != nil {
+                    var sourceInfo = stat()
+                    guard fstatat(parent, name, &sourceInfo, AT_SYMLINK_NOFOLLOW) == 0,
+                          sourceInfo.st_nlink == 1, sourceInfo.st_dev == stageInfo.st_dev else { throw StorageOptimizationError.unsafePath }
+                }
                 let original = try StorageOptimizationFileSystem.url(for: entry, in: environment)
                 try StorageOptimizationFileSystem.writeRecoveryRecord(["originalPath": original.path, "item": name,
                     "scope": entry.scopeID, "created": Date().timeIntervalSince1970], name: ".aster-original.json", in: stage)
@@ -70,6 +89,15 @@ enum StorageOptimizationTrash {
                     var moved = stat()
                     guard fstatat(stage, name, &moved, AT_SYMLINK_NOFOLLOW) == 0, entry.identity?.matches(moved) == true else {
                         throw StorageOptimizationError.changed
+                    }
+                    if let keeper = entry.fileReview?.keeper?.entry() {
+                        let scope = StorageOptimizationScope(id: "stage-" + UUID().uuidString, title: "Staged file", url: staging, rule: .reviewFiles)
+                        let staged = StorageOptimizationEntry(id: scope.id, scopeID: scope.id, components: [name], title: name,
+                            displayPath: stagedURL.path, bucket: .personal, reason: "Staged duplicate", allocatedBytes: entry.allocatedBytes,
+                            logicalBytes: entry.logicalBytes, isPartial: false, identity: entry.identity, removalAllowed: false, bundleIdentifier: nil)
+                        let checked = StorageOptimizationEnvironment(home: environment.home, scopes: environment.scopes + [scope], applicationRoots: [])
+                        guard try StorageFileAccess.equal(staged, keeper, environment: checked,
+                            stopped: { ProcessInfo.processInfo.systemUptime >= deadline }) else { throw StorageOptimizationError.changed }
                     }
                     let trashed = try recycler(stagedURL)
                     // A successful recycler must remove the staged entry.

@@ -68,3 +68,6 @@ __pycache__/
 
 # Local scan results and verification evidence must stay on this Mac.
 build/aster/verification/
+
+# Generated local verification executables.
+build/aster/verify-*

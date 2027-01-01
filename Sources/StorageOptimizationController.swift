@@ -4,7 +4,15 @@ import Darwin
 /// One user-initiated operation at a time. Results and recovery receipts stay
 /// in memory; hiding cancels analysis, never a file transaction already started.
 final class StorageOptimizationController {
-    let environment: StorageOptimizationEnvironment
+    private let baseEnvironment: StorageOptimizationEnvironment
+    private var extraScopes: [StorageOptimizationScope] = []
+    var environment: StorageOptimizationEnvironment {
+        StorageOptimizationEnvironment(home: baseEnvironment.home, scopes: baseEnvironment.scopes + extraScopes, applicationRoots: baseEnvironment.applicationRoots)
+    }
+    private(set) var toolsReport: StorageToolsReport?
+    private(set) var keptPaths: [String] = []
+    private(set) var keepError: String?
+    private let keepStore: StorageKeepListStore
     private(set) var report = StorageOptimizationReport()
     private(set) var isAnalyzing = false
     private(set) var isRemoving = false
@@ -16,7 +24,7 @@ final class StorageOptimizationController {
     private var token: StorageOptimizationCancellation?
     private let worker: (@escaping () -> Void) -> Void
     private let recycler: StorageOptimizationTrash.Recycler
-    private let scanner: (StorageOptimizationEnvironment, StorageOptimizationCancellation, (scope: String, components: [String])?) -> StorageOptimizationReport
+    private let scanner: ((StorageOptimizationEnvironment, StorageOptimizationCancellation, (scope: String, components: [String])?) -> StorageOptimizationReport)?
     private let applicationInventory: () -> StorageOptimizationApps
     private let liveApps: () -> Set<String>
     private let isFixture: Bool
@@ -28,17 +36,25 @@ final class StorageOptimizationController {
          scanner: ((StorageOptimizationEnvironment, StorageOptimizationCancellation, (scope: String, components: [String])?) -> StorageOptimizationReport)? = nil,
          applicationInventory: (() -> StorageOptimizationApps)? = nil,
          liveApps: (() -> Set<String>)? = nil, fixture: Bool = false) {
-        self.environment = environment; self.recycler = recycler; self.isFixture = fixture
+        self.baseEnvironment = environment;
+        self.keepStore = StorageKeepListStore(home: fixture ? nil : environment.home); self.recycler = recycler; self.isFixture = fixture
         let queue = DispatchQueue(label: "Aster.storage-optimization", qos: .utility)
         self.worker = worker ?? { action in queue.async(execute: action) }
-        self.scanner = scanner ?? { StorageOptimizationScanner.scan(environment: $0, cancellation: $1, inspecting: $2) }
+        self.scanner = scanner
         self.applicationInventory = applicationInventory ?? {
             StorageOptimizationApps.read(roots: environment.applicationRoots, cancellation: StorageOptimizationCancellation())
         }
+        do { keptPaths = try keepStore.load() }
+        catch { keepError = "Keep list unavailable. Removal is disabled until the private list can be read."; status = keepError! }
         self.liveApps = liveApps ?? { Set(NSWorkspace.shared.runningApplications.compactMap { $0.bundleIdentifier?.lowercased() }) }
     }
 
-    var selectedEntries: [StorageOptimizationEntry] { report.entries.filter { selected.contains($0.id) } }
+    var selectedEntries: [StorageOptimizationEntry] {
+        var seen = Set<String>()
+        // Tool results carry the reviewed file proof. Prefer them over a
+        // same-path, metadata-only entry retained in the category overview.
+        return ((toolsReport?.entries ?? []) + report.entries).filter { selected.contains($0.id) && seen.insert($0.id).inserted }
+    }
     var busy: Bool { isAnalyzing || isRemoving }
     var allowsFileActions: Bool { !isFixture }
 
@@ -61,9 +77,10 @@ final class StorageOptimizationController {
         let cancellation = StorageOptimizationCancellation()
         token = cancellation; isAnalyzing = true; status = "Analyzing local metadata… Closing Storage cancels this scan."
         onChange?()
-        let scan = scanner, environment = environment
+        let scan = scanner, environment = inspecting == nil ? baseEnvironment : environment, kept = keptPaths
         worker { [weak self] in
-            let value = scan(environment, cancellation, inspecting)
+            let value = scan?(environment, cancellation, inspecting)
+                ?? StorageOptimizationScanner.scan(environment: environment, cancellation: cancellation, keptPaths: kept, inspecting: inspecting)
             Self.onMain {
                 guard let self, self.token === cancellation else { return }
                 self.token = nil; self.isAnalyzing = false
@@ -106,7 +123,7 @@ final class StorageOptimizationController {
 
     @discardableResult func select(_ entry: StorageOptimizationEntry) -> Bool {
         precondition(Thread.isMainThread)
-        guard !busy, entry.removalAllowed, report.entries.contains(entry) else { return false }
+        guard !busy, canSelect(entry), (report.entries + (toolsReport?.entries ?? [])).contains(entry) else { return false }
         if selected.contains(entry.id) { selected.remove(entry.id) }
         else {
             guard selected.count < 16 else { status = "Review up to 16 items at a time."; onChange?(); return false }
@@ -118,7 +135,7 @@ final class StorageOptimizationController {
     /// Called only by the explicit confirmation on the reviewed selection page.
     func removeSelected() {
         precondition(Thread.isMainThread)
-        guard !busy, !isFixture else { return }
+        guard !busy, !isFixture, keepError == nil else { return }
         let entries = selectedEntries
         guard !entries.isEmpty else { return }
         let running = StorageOptimizationApps(identifiers: liveApps())
@@ -134,10 +151,16 @@ final class StorageOptimizationController {
             }
         }
         isRemoving = true; status = "Moving reviewed items to Trash…"; onChange?()
-        let environment = environment, recycler = recycler, readApps = applicationInventory
+        let environment = environment, recycler = recycler, readApps = applicationInventory, keepStore = keepStore
         worker { [weak self] in
             var apps = readApps(); apps.identifiers.formUnion(registered)
-            let value = StorageOptimizationTrash.remove(entries, environment: environment, apps: apps, recycler: recycler)
+            let value: StorageOptimizationRemovalResult
+            do {
+                let kept = try keepStore.load()
+                value = StorageOptimizationTrash.remove(entries, environment: environment, apps: apps, kept: kept, recycler: recycler)
+            } catch {
+                value = StorageOptimizationRemovalResult(failures: ["Keep list could not be verified; nothing was moved."])
+            }
             Self.onMain {
                 guard let self else { return }
                 self.isRemoving = false; self.selected.removeAll()
@@ -145,6 +168,7 @@ final class StorageOptimizationController {
                 self.recoveryLocations.append(contentsOf: value.recoveryLocations)
                 let removed = Set(value.receipts.map { $0.entry.id })
                 self.report.entries.removeAll { removed.contains($0.id) }
+                self.toolsReport?.entries.removeAll { removed.contains($0.id) }
                 self.status = "Moved \(value.receipts.count) item(s) to Trash. \(value.failures.first ?? "Space is not released until you empty Trash in Finder.")"
                 self.onChange?()
             }
@@ -166,6 +190,72 @@ final class StorageOptimizationController {
                 guard let self else { return }
                 self.receipts = retained; self.isRemoving = false
                 self.status = failures == 0 ? "Items restored. Analyze again to refresh the report." : "Some items could not be restored. Use Finder or the recovery folder; existing data was not overwritten."
+                self.onChange?()
+            }
+        }
+    }
+
+
+    func canSelect(_ entry: StorageOptimizationEntry) -> Bool {
+        guard keepError == nil else { return false }
+        // Fixtures have no real scope and never reach a filesystem action.
+        if isFixture { return entry.removalAllowed }
+        return StorageOptimizationTrash.eligible(entry, environment: environment,
+            apps: StorageOptimizationApps(identifiers: [], complete: report.inventoryComplete), kept: keptPaths)
+    }
+
+    func keep(_ url: URL) {
+        guard !busy, allowsFileActions else { return }
+        updateKept(Array(Set(keptPaths + [url.standardizedFileURL.path])))
+    }
+
+    func unkeep(_ path: String) { guard !busy else { return }; updateKept(keptPaths.filter { $0 != path }) }
+
+    private func updateKept(_ paths: [String]) {
+        guard keepError == nil else { status = keepError ?? "Keep list unavailable."; onChange?(); return }
+        do {
+            try keepStore.save(paths); keptPaths = try keepStore.load(); selected.removeAll()
+            status = "Keep list saved locally. Scan again to refresh results."
+        } catch { keepError = "Keep list could not be saved. Removal is disabled."; status = keepError! }
+        onChange?()
+    }
+
+    func analyzeTool(_ tool: StorageOptimizationTool, folder: URL? = nil) {
+        precondition(Thread.isMainThread)
+        guard !busy else { return }
+        if tool == .leftovers || tool == .caches { analyze(); return }
+        guard tool == .footprints || tool == .largeFiles || tool == .duplicates else { return }
+        var roots = baseEnvironment.scopes.filter { $0.rule == .personal }
+        if let folder {
+            guard StorageFilePolicy.reviewRootAllowed(folder, home: environment.home), extraScopes.count < 256 else {
+                status = "Choose a personal folder outside app libraries and system locations."; onChange?(); return
+            }
+            let scope = StorageOptimizationScope(id: "files-" + UUID().uuidString, title: folder.lastPathComponent, url: folder, rule: .reviewFiles)
+            extraScopes.append(scope); roots = [scope]
+        }
+        selected.removeAll()
+        let cancellation = StorageOptimizationCancellation()
+        token = cancellation; isAnalyzing = true
+        status = tool == .duplicates ? "Comparing file bytes locally… Closing Storage cancels this scan." : "Analyzing local files…"
+        onChange?()
+        let environment = environment, kept = keptPaths, overview = report, fixture = isFixture
+        worker { [weak self] in
+            let value = fixture ? StorageToolsReport(tool: tool, note: "Synthetic UI diagnostic; no host files read.")
+                : StorageOptimizationTools.scan(tool, environment: environment, roots: roots, kept: kept, cancellation: cancellation, overview: overview)
+            Self.onMain {
+                guard let self, self.token === cancellation else { return }
+                self.token = nil; self.isAnalyzing = false
+                if !cancellation.isCancelled {
+                    let retained = Set(self.receipts.map { $0.entry.scopeID } + self.report.entries.map(\.scopeID)
+                        + self.history.flatMap { $0.entries.map(\.scopeID) } + value.scopes.map(\.id))
+                    self.extraScopes.removeAll { !retained.contains($0.id) }
+                    self.extraScopes.append(contentsOf: value.scopes.filter { scope in !self.environment.scopes.contains { $0.id == scope.id } })
+                    self.toolsReport = value
+                    if value.partial {
+                        self.status = tool == .footprints ? "Partial app sizes. Inspect an app folder for a narrower breakdown."
+                            : "Partial results: access, time or read limits reached. Choose a narrower folder."
+                    } else { self.status = "Analysis complete. Review paths before selecting anything." }
+                } else { self.status = "Analysis stopped. Previous results retained." }
                 self.onChange?()
             }
         }

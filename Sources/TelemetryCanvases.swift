@@ -73,6 +73,8 @@ final class StorageCanvas: HUDDesignCanvas {
     private let controller: StorageController
     private let optimization: StorageOptimizationView
     private var showsOptimization = false
+    override var isPresentingPanel: Bool { showsOptimization && optimization.chooser != nil }
+    override var isInputLocked: Bool { super.isInputLocked || isPresentingPanel }
     private var observer: UUID?
     /// Every reading, the disk's name and the counter update in place; the
     /// volume menu lists the disks when it opens.

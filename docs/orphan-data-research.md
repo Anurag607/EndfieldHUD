@@ -119,3 +119,12 @@ Source: [Apple external app installation](https://support.apple.com/guide/app-st
 
 No third-party cleaner was installed, executed, decompiled or benchmarked for this
 research. Runtime analysis remains local; the web research happens outside Aster.
+
+## Core tools delivered inside Storage Optimization
+
+The selected core scope is implemented as Aster-owned, local code: app footprints,
+leftovers, cache review, large files, byte-verified duplicates and keep/ignore
+paths. Commercial cleaner binaries/SDKs are not embedded. App bundle uninstall,
+browser history, startup control, software updates and malware detection are
+outside this scope. See [tool behavior](storage-and-activity.md#tools-inside-storage-optimization-macos)
+and [verification and security limits](storage-tools-review.md).

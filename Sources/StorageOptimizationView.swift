@@ -98,9 +98,11 @@ final class StorageOptimizationView {
         scroll.setContentHeight(CGFloat(entries.count) * 66)
         for (index, entry) in entries.enumerated() {
             let partial = entry.isPartial ? "At least " : ""
-            let detail = partial + Self.bytes(entry.allocatedBytes) + " allocated / " + Self.bytes(entry.logicalBytes) + " logical"
+            let ownership = entry.appDataFinding.map { " / " + $0.ownership.title } ?? ""
+            let detail = partial + Self.bytes(entry.allocatedBytes) + " allocated / " + Self.bytes(entry.logicalBytes) + " logical" + ownership
             let row = HUDRowPlate(id: "optimization:item:" + entry.id, title: Self.safe(entry.title), sublabel: detail,
                                  variant: .nav(chevron: "›"), width: HUDMetric.box.width - 12, height: 58, env: env)
+            if let finding = entry.appDataFinding { row.label += ", " + finding.ownership.title }
             row.layer.frame.origin = CGPoint(x: 0, y: CGFloat(index) * 66)
             row.onActivate = { [weak self] in
                 guard let self, self.canAct else { return }; self.item = entry; self.navigate()

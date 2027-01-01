@@ -11,6 +11,7 @@
 | `Sources/HUDPeripheralInstruments.swift` | Passive screen-margin instruments using existing snapshots |
 | `Sources/StorageOptimizationModel.swift` | Scan scopes, category model, identities and cancellation |
 | `Sources/StorageOptimizationFileSystem.swift` | Local-only, descriptor-relative path checks and private recovery records |
+| `Sources/StorageAppDataFinding.swift` | Report-only game/download evidence, owner status and bounded macOS app registration corroboration |
 | `Sources/StorageOptimizationScanner.swift` | Bounded metadata scan, app inventory and conservative categorization |
 | `Sources/StorageOptimizationTrash.swift` | Rechecked eligibility, exclusive staging, native Trash and conflict-safe restore |
 | `Sources/StorageOptimizationController.swift` | One worker, explicit selection, running-app checks and in-memory session state |

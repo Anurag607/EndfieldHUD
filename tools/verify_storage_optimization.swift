@@ -63,6 +63,7 @@ struct StorageOptimizationVerification {
         check(!StorageOptimizationApps.read(roots: [appsRoot], cancellation: StorageOptimizationCancellation()).complete,
               "Special-file bundle metadata fails closed without blocking")
         try manager.removeItem(at: malformed.deletingLastPathComponent())
+        try verifyGameDownloads(root: root, appsRoot: appsRoot)
         let report = scan()
         func entry(_ name: String) -> StorageOptimizationEntry { report.entries.first { $0.title == name }! }
         check(entry("BuildCache").bucket == .caches && entry("BuildCache").removalAllowed, "Known scoped cache is reviewable")
@@ -146,6 +147,85 @@ struct StorageOptimizationVerification {
         check(!fixture.allowsFileActions && fixture.receipts.isEmpty, "UI fixture cannot reveal or mutate host files")
         try verifyController(environment: environment, report: report)
         print("PASS: \(checks) storage optimization checks; synthetic files only, networking denied")
+    }
+
+    private static func verifyGameDownloads(root: URL, appsRoot: URL) throws {
+        let manager = FileManager.default
+        let library = root.appendingPathComponent("GameLibrary")
+        let support = root.appendingPathComponent("GameSupport")
+        let personal = root.appendingPathComponent("GamePersonal")
+        func folder(_ base: URL, _ path: String) throws -> URL {
+            let url = base.appendingPathComponent(path)
+            try manager.createDirectory(at: url, withIntermediateDirectories: true)
+            return url
+        }
+        func sparse(_ directory: URL, _ name: String, _ size: Int64) throws {
+            let file = open(directory.appendingPathComponent(name).path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
+            guard file >= 0 else { throw StorageOptimizationError.unavailable }
+            defer { close(file) }
+            guard ftruncate(file, size) == 0 else { throw StorageOptimizationError.unavailable }
+        }
+        let wuthering = try folder(library, "com.example.WutheringWaves/Data/Library/Client/Content/Paks")
+        try sparse(wuthering, "download.ucas", 2 * StorageAppDataDetection.largeBytes)
+        _ = try folder(library, "com.example.NTE/Data/Documents/Patcher")
+        let opaque = try folder(library, "com.opaquevendor.RetainedPayload")
+        try sparse(opaque, "payload.dat", 2 * StorageAppDataDetection.largeBytes)
+        _ = try folder(library, "UnrelatedLibraryFolder/Paks")
+        let activeGame = try folder(appsRoot, "Arcade.app/Contents")
+        try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": "com.arcadevendor.Arcade",
+            "LSApplicationCategoryType": "public.app-category.action-games"], format: .binary, options: 0)
+            .write(to: activeGame.appendingPathComponent("Info.plist"))
+        _ = try folder(support, "com.arcadevendor.Arcade")
+        let anonymous = try folder(support, "com.payloadvendor.Client/Assets")
+        try sparse(anonymous, "patch.pak", StorageAppDataDetection.largePayloadBytes)
+        try Data("ordinary settings".utf8).write(to: support.appendingPathComponent("com.example.NTE.plist"))
+        let ordinary = try folder(support, "com.browser.Electron")
+        try sparse(ordinary, "locale.pak", 1_024)
+        _ = try folder(personal, "com.example.NTE/Paks")
+        let environment = StorageOptimizationEnvironment(home: root, scopes: [
+            StorageOptimizationScope(id: "library-apps", title: "Library app folders", url: library, rule: .libraryApps),
+            StorageOptimizationScope(id: "support", title: "App support", url: support, rule: .leftovers),
+            StorageOptimizationScope(id: "personal", title: "Personal", url: personal, rule: .personal)
+        ], applicationRoots: [appsRoot])
+        var limits = StorageOptimizationLimits(); limits.maximumSeconds = 30; limits.secondsPerScope = 5
+        let apps = StorageOptimizationApps.read(roots: [appsRoot], cancellation: StorageOptimizationCancellation())
+        let report = StorageOptimizationScanner.scan(environment: environment, cancellation: StorageOptimizationCancellation(), limits: limits, inventory: apps)
+        func entry(_ name: String, scope: String? = nil) -> StorageOptimizationEntry {
+            report.entries.first { $0.title == name && (scope == nil || $0.scopeID == scope) }!
+        }
+        let game = entry("com.example.WutheringWaves")
+        check(game.bucket == .games && game.appDataFinding?.ownership == .notFound, "Direct Library game downloads report possible absent owner")
+        check(!game.removalAllowed && game.logicalBytes! > game.allocatedBytes!, "Game payload stays report-only and sparse allocation stays distinct")
+        check(game.appDataFinding!.evidence.contains("Unreal asset container"), "Nested Unreal package metadata propagates to the game root")
+        check(entry("com.example.NTE", scope: "library-apps").bucket == .games, "NTE path token is recognized without a vendor bundle-ID catalog")
+        check(entry("com.opaquevendor.RetainedPayload").appDataFinding?.kind == .largeAppData,
+              "Large opaque reverse-domain payloads are reported without inventing a game identity")
+        check(!entry("com.opaquevendor.RetainedPayload").removalAllowed, "New direct Library scope is report-only")
+        check(!report.entries.contains { $0.title == "UnrelatedLibraryFolder" }, "Direct Library scan does not descend into unrelated folders")
+        check(apps.gameIdentifiers.contains("com.arcadevendor.arcade"), "Local Info.plist game category is inventoried")
+        check(entry("com.arcadevendor.Arcade").appDataFinding?.ownership == .matchingApp
+              && entry("com.arcadevendor.Arcade").bucket == .games, "Installed game data is not reported as an orphan")
+        check(entry("com.payloadvendor.Client").bucket == .games, "Large game-style payload detected without a recognizable game folder name")
+        check(entry("com.example.NTE.plist").appDataFinding == nil, "A small settings file is not reported as a downloaded game folder")
+        let preferences = StorageOptimizationScope(id: "preferences", title: "Preferences", url: support, rule: .leftovers)
+        check(StorageAppDataDetection.finding(scope: preferences, components: ["com.example.NTE"], allocated: 0, logical: 0,
+            indicators: ["game name in folder path"], apps: apps) == nil, "Preferences are excluded from game-download inference")
+        check(entry("com.browser.Electron").appDataFinding == nil, "Small generic .pak resources are not game-download evidence")
+        check(entry("com.example.NTE", scope: "personal").bucket == .personal, "Personal folders are not reclassified by game-looking names")
+        let incomplete = StorageOptimizationApps(identifiers: [], complete: false)
+        let unknown = StorageOptimizationScanner.scan(environment: environment, cancellation: StorageOptimizationCancellation(), limits: limits, inventory: incomplete)
+        check(unknown.entries.first { $0.id == game.id }?.appDataFinding?.ownership == .unknown, "Incomplete app inventory never proves an orphan")
+        let related = StorageAppDataDetection.finding(scope: environment.scopes[0], components: ["com.example.NTE"], allocated: 0, logical: 0,
+            indicators: [], apps: StorageOptimizationApps(identifiers: ["com.example.OtherApp"]))!
+        check(related.ownership == .relatedVendor, "A related vendor app keeps ownership uncertain")
+        check(related.recheckingRegistration(.found).ownership == .registeredApp, "A registered app outside scanned roots prevents an orphan claim")
+        check(game.appDataFinding!.recheckingRegistration(.unavailable).ownership == .unknown, "Disconnected or stale registered paths remain uncertain")
+        check(game.appDataFinding!.recheckingRegistration(.unchecked).ownership == .unknown, "Lookup limits never become orphan evidence")
+        check(!StorageAppDataDetection.hasGameName(["com.international.product"]), "NTE matching requires a complete path token")
+        check(!StorageOptimizationTrash.eligible(game, environment: environment, apps: apps), "Game reports cannot enter the Trash workflow")
+        let cancelled = StorageOptimizationCancellation(); cancelled.cancel()
+        check(StorageAppRegistrationLookup(deadline: .greatestFiniteMagnitude, cancellation: cancelled).lookup("com.example.NTE") == .unchecked,
+              "Cancellation prevents even a host registration lookup")
     }
 
     private static func verifyController(environment: StorageOptimizationEnvironment, report: StorageOptimizationReport) throws {

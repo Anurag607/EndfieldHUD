@@ -23,7 +23,7 @@ enum StorageOptimizationBucket: String, CaseIterable {
         case .leftovers: return "The app was not found in the local inventory. This is a clue, not proof: these folders may contain personal or shared data."
         case .applications: return "Active app data and unrecognized folders. Review in Finder or use the owning app's storage controls."
         case .developer: return "SDKs, archives, tools and project data. Use the owning tool to manage these; archives are not disposable caches."
-        case .games: return "Game libraries and virtual disks are retained. Sparse files can have a much larger logical size than allocated size."
+        case .games: return "Possible game downloads, game libraries and virtual disks are reported for manual review. App-match status and detection evidence appear in item details; nothing here is removed by Aster."
         case .personal: return "Your documents and downloads are retained. Inspect them in Finder before deciding what you still need."
         case .protected: return "Apple-managed, shared, linked or cloud-only data is excluded from removal. No elevated access is requested."
         case .unavailable: return "Missing folders, denied access and scan limits are shown explicitly. Unavailable does not mean empty."
@@ -54,7 +54,7 @@ struct StorageOptimizationIdentity: Equatable, Hashable {
 }
 
 struct StorageOptimizationScope {
-    enum Rule { case caches, leftovers, developer, personal, shared, wholeCache }
+    enum Rule { case caches, leftovers, libraryApps, developer, personal, shared, wholeCache }
     let id: String
     let title: String
     let url: URL
@@ -77,6 +77,7 @@ struct StorageOptimizationEnvironment {
             scope("npm", "npm download cache", ".npm/_cacache", .wholeCache),
             scope("gradle", "Gradle caches", ".gradle/caches", .wholeCache),
             scope("derived", "Xcode Derived Data", "Library/Developer/Xcode/DerivedData", .wholeCache),
+            scope("library-apps", "Direct Library app folders", "Library", .libraryApps),
             scope("support", "Application Support", "Library/Application Support", .leftovers),
             scope("containers", "App containers", "Library/Containers", .leftovers),
             scope("preferences", "Preferences", "Library/Preferences", .leftovers),
@@ -117,6 +118,7 @@ struct StorageOptimizationEntry: Equatable {
     let identity: StorageOptimizationIdentity?
     let removalAllowed: Bool
     let bundleIdentifier: String?
+    var appDataFinding: StorageAppDataFinding? = nil
     var isDirectory: Bool { identity?.kind == S_IFDIR }
 }
 

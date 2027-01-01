@@ -26,7 +26,7 @@ enum StorageOptimizationTrash {
 
     static func eligible(_ entry: StorageOptimizationEntry, environment: StorageOptimizationEnvironment,
                          apps: StorageOptimizationApps) -> Bool {
-        guard entry.removalAllowed, !entry.isPartial, entry.identity != nil,
+        guard entry.removalAllowed, entry.appDataFinding == nil, !entry.isPartial, entry.identity != nil,
               let scope = environment.scope(entry.scopeID) else { return false }
         let name = entry.components.last ?? scope.title
         let result = StorageOptimizationScanner.classification(scope: scope, name: name, components: entry.components, apps: apps)

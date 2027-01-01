@@ -13,6 +13,7 @@ struct StorageOptimizationLimits {
 struct StorageOptimizationApps {
     var identifiers = Set<String>()
     var complete = true
+    var gameIdentifiers = Set<String>()
 
     func mayOwn(_ identifier: String) -> Bool {
         let value = identifier.lowercased()
@@ -24,7 +25,7 @@ struct StorageOptimizationApps {
         }
     }
 
-    private static func bundleIdentifier(at url: URL) -> String? {
+    private static func bundleInfo(at url: URL) -> (identifier: String, isGame: Bool)? {
         guard let bundle = try? StorageOptimizationFileSystem.openDirectory(url.appendingPathComponent("Contents")) else { return nil }
         defer { close(bundle) }
         let file = openat(bundle, "Info.plist", O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
@@ -46,7 +47,10 @@ struct StorageOptimizationApps {
         }
         guard complete, let value = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
               let identifier = value["CFBundleIdentifier"] as? String, !identifier.isEmpty, identifier.utf8.count <= 1024 else { return nil }
-        return identifier
+        let category = value["LSApplicationCategoryType"] as? String ?? ""
+        let isGame = category == "public.app-category.games"
+            || (category.hasPrefix("public.app-category.") && category.hasSuffix("-games"))
+        return (identifier, isGame)
     }
 
     static func read(roots: [URL], cancellation: StorageOptimizationCancellation) -> Self {
@@ -78,8 +82,10 @@ struct StorageOptimizationApps {
                 guard info.st_mode & S_IFMT == S_IFDIR, info.st_flags & UInt32(SF_DATALESS) == 0 else { continue }
                 let child = url.appendingPathComponent(name)
                 if child.pathExtension.lowercased() == "app" {
-                    if let identifier = bundleIdentifier(at: child) { result.identifiers.insert(identifier.lowercased()) }
-                    else { result.complete = false }
+                    if let info = bundleInfo(at: child) {
+                        result.identifiers.insert(info.identifier.lowercased())
+                        if info.isGame { result.gameIdentifiers.insert(info.identifier.lowercased()) }
+                    } else { result.complete = false }
                 } else if depth < 2 { walk(child, depth: depth + 1) }
             }
         }
@@ -90,7 +96,12 @@ struct StorageOptimizationApps {
 
 enum StorageOptimizationScanner {
     private struct Object: Hashable { let device: dev_t; let inode: ino_t }
-    private struct Measurement { var allocated: Int64 = 0; var logical: Int64 = 0; var partial = false }
+    private struct Measurement {
+        var allocated: Int64 = 0
+        var logical: Int64 = 0
+        var partial = false
+        var gameIndicators = Set<String>()
+    }
 
     static func name(_ item: UnsafeMutablePointer<dirent>) -> String {
         withUnsafePointer(to: &item.pointee.d_name) {
@@ -137,6 +148,11 @@ enum StorageOptimizationScanner {
                 return (.protected, "Unrecognized system cache entry; retained for manual review.", false, nil)
             }
             return (.caches, "Cached data may rebuild or download again. Review its contents and close related apps first.", isTopLevel, identifier)
+        case .libraryApps:
+            if let identifier, !apps.mayOwn(identifier) {
+                return (.leftovers, "Direct Library app folder; its owner was not found. It may contain downloaded content or saves. Report only; inspect in Finder.", false, identifier)
+            }
+            return (.applications, "Direct Library app data. Owner may still be installed; inspect in Finder. Removal is disabled.", false, identifier)
         case .leftovers:
             if let identifier, !apps.mayOwn(identifier) {
                 return (.leftovers, apps.complete ? "App not found in scanned application locations. Review contents: this may still be useful app or helper data."
@@ -153,6 +169,8 @@ enum StorageOptimizationScanner {
                      inventory: StorageOptimizationApps? = nil, inspecting: (scope: String, components: [String])? = nil) -> StorageOptimizationReport {
         let apps = inventory ?? StorageOptimizationApps.read(roots: environment.applicationRoots, cancellation: cancellation)
         let start = ProcessInfo.processInfo.systemUptime
+        // Injected inventories stay isolated: tests never query host registrations.
+        let registrations = inventory == nil ? StorageAppRegistrationLookup(deadline: start + max(0, limits.maximumSeconds), cancellation: cancellation) : nil
         var count = 0, result = StorageOptimizationReport()
         result.inventoryComplete = apps.complete
         func exhausted() -> Bool {
@@ -177,12 +195,24 @@ enum StorageOptimizationScanner {
                 let shortPath = url.path.hasPrefix(environment.home.path + "/") ? "~" + url.path.dropFirst(environment.home.path.count) : url.path
                 let classification = Self.classification(scope: scope, name: name, components: relative, apps: apps)
                 let available = forced == nil && info != nil
+                let isDirectory = info.map { $0.st_mode & S_IFMT == S_IFDIR } == true
+                var finding = available && isDirectory && classification.0 != .games ? size.flatMap {
+                    StorageAppDataDetection.finding(scope: scope, components: relative, allocated: $0.allocated,
+                        logical: $0.logical, indicators: $0.gameIndicators, apps: apps)
+                } : nil
+                if let value = finding, value.ownership != .matchingApp,
+                   let identifier = relative.compactMap(Self.bundleIdentifier).first, let registrations {
+                    finding = value.recheckingRegistration(registrations.lookup(identifier))
+                }
+                let bucket: StorageOptimizationBucket
+                if finding?.kind == .gameDownloads { bucket = .games }
+                else { bucket = forced == nil ? classification.0 : forcedBucket }
                 return StorageOptimizationEntry(id: scope.id + ":" + relative.joined(separator: "/"), scopeID: scope.id,
-                    components: relative, title: name, displayPath: String(shortPath), bucket: forced == nil ? classification.0 : forcedBucket,
-                    reason: forced ?? classification.1, allocatedBytes: available ? size?.allocated : nil,
+                    components: relative, title: name, displayPath: String(shortPath), bucket: bucket,
+                    reason: forced ?? finding?.explanation ?? classification.1, allocatedBytes: available ? size?.allocated : nil,
                     logicalBytes: available ? size?.logical : nil, isPartial: size?.partial ?? true,
-                    identity: info.map(StorageOptimizationIdentity.init), removalAllowed: available && classification.2 && info?.st_uid == getuid()
-                        && size?.partial == false, bundleIdentifier: classification.3)
+                    identity: info.map(StorageOptimizationIdentity.init), removalAllowed: finding == nil && available && classification.2 && info?.st_uid == getuid()
+                        && size?.partial == false, bundleIdentifier: classification.3, appDataFinding: finding)
             }
             guard !exhausted(), let descriptor = try? StorageOptimizationFileSystem.openDirectory(root) else {
                 result.entries.append(entry(scope.title, relative: components, info: nil, size: nil,
@@ -201,6 +231,8 @@ enum StorageOptimizationScanner {
                 let allocated = max(0, Int64(info.st_blocks)).multipliedReportingOverflow(by: 512)
                 guard !allocated.overflow else { value.partial = true; return value }
                 value.allocated = allocated.partialValue
+                value.gameIndicators = StorageAppDataDetection.indicators(name: name, isDirectory: kind == S_IFDIR,
+                    logicalBytes: max(0, info.st_size))
                 if kind == S_IFREG { value.logical = max(0, info.st_size); return value }
                 guard depth < max(0, limits.maximumDepth) else { value.partial = true; return value }
                 let child = openat(parent, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
@@ -226,6 +258,7 @@ enum StorageOptimizationScanner {
                     if bytes.overflow || logical.overflow { value.partial = true }
                     else { value.allocated = bytes.partialValue; value.logical = logical.partialValue }
                     value.partial = value.partial || part.partial
+                    value.gameIndicators.formUnion(part.gameIndicators)
                 }
                 return value
             }
@@ -248,9 +281,16 @@ enum StorageOptimizationScanner {
                 guard let item = readdir(directory) else { if errno != 0 { scopePartial = true }; break }
                 let name = Self.name(item)
                 guard name != ".", name != ".." else { continue }
-                count += 1; children += 1
+                count += 1
                 var info = stat()
                 guard fstatat(descriptor, name, &info, AT_SYMLINK_NOFOLLOW) == 0 else { scopePartial = true; continue }
+                // This scope examines only direct reverse-domain app folders;
+                // unrelated Library directories are not recursively scanned.
+                if scope.rule == .libraryApps && components.isEmpty {
+                    guard bundleIdentifier(name) != nil,
+                          info.st_mode & S_IFMT == S_IFDIR || info.st_mode & S_IFMT == S_IFLNK else { continue }
+                }
+                children += 1
                 let relative = components + [name]
                 let classification = Self.classification(scope: scope, name: name, components: relative, apps: apps)
                 if classification.0 == .protected || info.st_mode & S_IFMT == S_IFLNK || info.st_flags & UInt32(SF_DATALESS) != 0 {

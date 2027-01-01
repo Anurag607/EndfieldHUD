@@ -110,3 +110,25 @@ No real user caches or app data are removed during verification. Synthetic tests
 cannot prove the absence of every race or app-specific data dependency. Aster
 neither requests Full Disk Access nor bypasses macOS Trash privacy restrictions;
 it addresses only the specific item URL returned by its own Trash transaction.
+
+## Retained game and large app-data reports
+
+The direct `~/Library` scope is restricted to reverse-domain directories and
+links; unrelated siblings are not recursively scanned there. App category and
+asset-name evidence may indicate downloaded game data, but are not ownership or
+safe-deletion proofs. All new game/download and large-data findings are report-
+only and explicitly rejected by the Trash eligibility check. This prevents the
+new heuristics from widening cleanup authority.
+
+App registration uses the documented thread-safe `NSWorkspace` lookup, cached
+and capped at 32 candidates within the scan's cooperative time budget. A linked,
+remote, inaccessible or missing registered path is not opened recursively and
+leaves ownership uncertain. Stale registration, disconnected disks, an incomplete
+inventory, fabricated filenames and game saves mixed with downloads remain
+limitations. No private container API, asset-content parser, archive extraction,
+remote rule service, background watcher or persistent app-inventory history is
+added. The existing kernel network denial and Recording privacy continue to apply.
+
+Guided by CodeGuard file-handling-and-uploads, privacy-data-protection and
+write-memory-safe-systems-code. See [the research comparison](orphan-data-research.md)
+for vendor documentation and [validation](game-data-review.md) for test scope.

@@ -16,7 +16,7 @@ entire selected disk. Opening the page alone starts no scan.
 | Possible app leftovers | Reverse-domain items in Application Support, Containers, Preferences and Saved Application State whose app/vendor was not found | Complete candidates only, after another app inventory check |
 | Application data | Installed-app data and folders with an uncertain owner | Retained; inspect in Finder |
 | Developer data | SDKs, toolchains, archives and project-related data | Retained; manage in the owning tool |
-| Games and virtual machines | Recognized game libraries, compatibility tools and virtual disks | Retained; use the owning application's controls |
+| Games and virtual machines | Possible downloaded game assets, game libraries, compatibility tools and virtual disks | Retained; use the owning application's controls |
 | Personal files | Documents and Downloads | Retained; inspect in Finder |
 | System and shared data | Apple-managed, hidden, group-container, recognized cloud-client, linked and cloud-only entries | Excluded from removal; protected entries are not measured recursively |
 | Unscanned or unavailable | Missing folders, permission restrictions and scan limits | Never treated as empty or reclaimable |
@@ -102,3 +102,31 @@ Overview shows CPU, RAM, network and disk activity graphs. Apps shows a sortable
 list of running applications with available usage readings. Scroll through the
 list and switch tabs without leaving the HUD. Unavailable readings show a dash.
 The HUD does not terminate applications from this section.
+
+## Large retained game downloads
+
+Analysis also examines direct reverse-domain app folders under `~/Library`.
+It reports possible game-download directories found by local app game-category
+metadata, folder-name hints, asset directory names, Unreal `.ucas`/`.utoc` files,
+and `.pak`/`.obb`/`.bundle` files with at least 128 MiB logical size. These folder reports exclude Preferences and Saved Application State. They are
+heuristics; game assets can coexist with saves, screenshots and settings.
+
+Opaque reverse-domain folders in Application Support, Containers and the direct
+Library app scope are also reported when their logical or allocated size reaches
+1 GiB, even without game evidence. Aster does not invent a game identity
+for them. Open Item Details for the full path, size and ownership evidence.
+Matching app, macOS registration, related vendor, possible leftover and unverified
+ownership are shown separately. Registration is checked only for detected
+candidates, at most 32 lookups per scan; unavailable registered paths and lookup
+limits remain uncertain. No app is launched by the lookup.
+
+The new direct Library scope and every detected game/download or large-data
+finding are **report-only**. Use Finder or the owning game's uninstaller to review
+them; their removal controls are disabled in Aster. Incomplete scans or an absent
+app registration do not prove that the app was removed, especially when an
+external application disk is disconnected. No game archive or personal file
+contents are read, unpacked or decrypted. The bounded app metadata scan and
+existing local-only protections remain in place.
+
+See [research and cleaner comparison](orphan-data-research.md) for sources,
+commercial-cleaner behavior, implemented signals and approaches considered.

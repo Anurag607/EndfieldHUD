@@ -138,6 +138,7 @@ def main():
             run(['xcrun', 'swiftc', '-swift-version', '5', '-warnings-as-errors',
                  ROOT / 'Sources/LocalOnlyPolicy.swift',
                  ROOT / 'Sources/StorageOptimizationModel.swift',
+                 ROOT / 'Sources/StorageAppDataFinding.swift',
                  ROOT / 'Sources/StorageOptimizationFileSystem.swift',
                  ROOT / 'Sources/StorageOptimizationScanner.swift',
                  ROOT / 'Sources/StorageOptimizationTrash.swift',

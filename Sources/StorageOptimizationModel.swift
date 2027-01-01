@@ -54,7 +54,7 @@ struct StorageOptimizationIdentity: Equatable, Hashable {
 }
 
 struct StorageOptimizationScope {
-    enum Rule { case caches, leftovers, libraryApps, developer, personal, shared, wholeCache, reviewFiles, appBundles }
+    enum Rule { case caches, leftovers, libraryApps, developer, personal, shared, wholeCache, reviewFiles, appBundles, inspection }
     let id: String
     let title: String
     let url: URL
@@ -65,6 +65,7 @@ struct StorageOptimizationEnvironment {
     let home: URL
     let scopes: [StorageOptimizationScope]
     let applicationRoots: [URL]
+    var startupRoots: [URL] = []
 
     static func current() -> Self {
         let reportedHome = FileManager.default.homeDirectoryForCurrentUser
@@ -98,7 +99,8 @@ struct StorageOptimizationEnvironment {
             }
         }
         return Self(home: home, scopes: scopes, applicationRoots: [URL(fileURLWithPath: "/Applications"),
-            URL(fileURLWithPath: "/System/Applications"), home.appendingPathComponent("Applications")])
+            URL(fileURLWithPath: "/System/Applications"), home.appendingPathComponent("Applications")], startupRoots: [home.appendingPathComponent("Library/LaunchAgents"),
+                URL(fileURLWithPath: "/Library/LaunchAgents"), URL(fileURLWithPath: "/Library/LaunchDaemons")])
     }
 
     func scope(_ id: String) -> StorageOptimizationScope? { scopes.first { $0.id == id } }

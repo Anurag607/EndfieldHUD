@@ -2,7 +2,7 @@ import Foundation
 import Darwin
 
 enum StorageOptimizationTool: String, CaseIterable {
-    case footprints, leftovers, caches, largeFiles, duplicates, keepList
+    case footprints, leftovers, caches, largeFiles, duplicates, keepList, diskBreakdown, oldDownloads, trashReview, startupItems
     var title: String {
         switch self {
         case .footprints: return "App footprints"
@@ -10,6 +10,10 @@ enum StorageOptimizationTool: String, CaseIterable {
         case .caches: return "Cache review"
         case .largeFiles: return "Large files"
         case .duplicates: return "Exact duplicates"
+        case .diskBreakdown: return "Disk breakdown"
+        case .oldDownloads: return "Downloads / installers"
+        case .trashReview: return "Trash review"
+        case .startupItems: return "Login / startup review"
         case .keepList: return "Keep / ignore list"
         }
     }
@@ -20,6 +24,10 @@ enum StorageOptimizationTool: String, CaseIterable {
         case .caches: return "Review cache candidates individually. Games, protected data and your kept paths remain excluded."
         case .largeFiles: return "Find files of at least 100 MiB in Downloads, Documents or a folder you choose. Nothing is preselected."
         case .duplicates: return "Compare file bytes locally. One copy per group is retained; matching content does not mean a file is unnecessary."
+        case .diskBreakdown: return "Explore measured folder sizes on a local volume or folder. This breakdown is read-only; partial estimates are not total disk usage."
+        case .oldDownloads: return "Review installers and files modified at least 90 days ago. Age does not mean unwanted. Active download files are skipped."
+        case .trashReview: return "Review the local home Trash without emptying it. macOS may deny access; Finder remains available for manual review."
+        case .startupItems: return "Review classic launch configurations locally. Configuration does not prove a service is running. Manage login/background items in macOS Settings."
         case .keepList: return "Kept paths and their descendants are excluded from scans and removal. This private list stays on this Mac."
         }
     }
@@ -42,7 +50,7 @@ struct StorageFileReference: Equatable {
 }
 
 struct StorageFileReview: Equatable {
-    enum Purpose { case largeFile, duplicate }
+    enum Purpose { case largeFile, duplicate, download }
     let purpose: Purpose
     var group: String? = nil
     var keeper: StorageFileReference? = nil
@@ -62,6 +70,7 @@ struct StorageToolsReport {
     var date = Date()
     var partial = false
     var note = ""
+    var appData: [String: [StorageOptimizationEntry]] = [:]
 }
 
 /// Shared policy for scans and independently rechecked removal. A selected root
@@ -82,6 +91,7 @@ enum StorageFilePolicy {
     static func kept(_ path: String, paths: [String]) -> Bool { paths.contains { contains($0, path) } }
     static func excludedName(_ name: String) -> Bool {
         name.hasPrefix(".") || ["library", "applications", "system", "node_modules"].contains(name.lowercased())
+            || ["download", "crdownload", "part", "partial", "tmp"].contains(URL(fileURLWithPath: name).pathExtension.lowercased())
             || packageExtensions.contains(URL(fileURLWithPath: name).pathExtension.lowercased())
             || StorageOptimizationFileSystem.displayText(name) != name
     }
@@ -92,6 +102,12 @@ enum StorageFilePolicy {
         return !protected.contains { contains($0, url.path) }
             && !url.pathComponents.dropFirst().contains(where: excludedName)
     }
+    static func downloadCandidate(_ entry: StorageOptimizationEntry) -> Bool {
+        guard let identity = entry.identity, identity.kind == S_IFREG, identity.size >= 0 else { return false }
+        let ext = URL(fileURLWithPath: entry.title).pathExtension.lowercased()
+        let age = Date().timeIntervalSince1970 - Double(identity.modifiedSeconds)
+        return ["dmg", "pkg", "iso", "ipsw", "xip"].contains(ext) || age >= 90 * 86_400
+    }
     static func reviewable(_ entry: StorageOptimizationEntry, environment: StorageOptimizationEnvironment, kept: [String]) -> Bool {
         guard let scope = environment.scope(entry.scopeID), scope.rule == .personal || scope.rule == .reviewFiles,
               reviewRootAllowed(scope.url, home: environment.home), !entry.components.isEmpty,
@@ -101,6 +117,7 @@ enum StorageFilePolicy {
               let review = entry.fileReview else { return false }
         switch review.purpose {
         case .largeFile: return identity.size >= largeMinimum
+        case .download: return downloadCandidate(entry)
         case .duplicate:
             guard let keeper = review.keeper, keeper.identity.kind == S_IFREG,
                   identity.size >= duplicateMinimum, identity.size <= duplicateMaximum,

@@ -67,3 +67,5 @@ are preserved. Bundled game artwork, fonts and third-party components retain the
 own terms. This unofficial fork is not affiliated with the original game owners.
 
 Storage cleaner tools are under **Storage → Optimize Storage → Tools**: app footprints, possible leftovers, cache review, large files, exact duplicates and keep/ignore paths. See [storage behavior and limits](docs/storage-and-activity.md#tools-inside-storage-optimization-macos).
+
+The expanded [cleaner feature map](docs/cleaner-feature-map.md) covers disk breakdown, downloads/installers, read-only Trash/startup review, fresh associated app data and report sorting. All remain inside Storage Optimization.

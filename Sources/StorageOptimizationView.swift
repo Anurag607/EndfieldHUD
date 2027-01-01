@@ -11,6 +11,8 @@ final class StorageOptimizationView {
     var toolsMenu = false
     var toolPage: StorageOptimizationTool?
     var toolFolder: URL?
+    var appDataOwner: StorageOptimizationEntry?
+    var toolSort = StorageToolSort.size
     var chooser: NSOpenPanel?
     var bucket: StorageOptimizationBucket?
     var item: StorageOptimizationEntry?
@@ -32,7 +34,7 @@ final class StorageOptimizationView {
     func build(_ page: HUDDesignPage, canvas: HUDDesignCanvas) {
         self.canvas = canvas
         let title = canvas.context.recordingMode ? "Storage Optimization" : (item != nil ? "Item Details"
-            : (reviewing ? "Review Selection" : (folderTrail.isEmpty ? bucket?.title ?? toolPage?.title ?? (toolsMenu ? "Optimization Tools" : "Storage Optimization") : "Folder Contents")))
+            : (reviewing ? "Review Selection" : (folderTrail.isEmpty ? appDataOwner.map { "App Data: " + $0.title } ?? bucket?.title ?? toolPage?.title ?? (toolsMenu ? "Optimization Tools" : "Storage Optimization") : "Folder Contents")))
         canvas.header.configure(crumbs: ["STORAGE", "OPTIMIZE"], code: "SYS-10O",
             title: HUDModuleTitle(english: title, legacyText: title, localized: title), counter: controller.busy ? "BUSY" : "LOCAL", showsBack: true)
         canvas.wireBack(page) { [weak self] in self?.back() }
@@ -44,6 +46,7 @@ final class StorageOptimizationView {
         if let item { buildItem(item, page: page) }
         else if reviewing { buildReview(page) }
         else if let folder = folderTrail.last { buildFolder(folder, page: page) }
+        else if let appDataOwner { buildAppData(appDataOwner, page: page) }
         else if let bucket { buildList(bucket, page: page) }
         else if let toolPage { buildTool(toolPage, page: page) }
         else if toolsMenu { buildTools(page) }
@@ -96,7 +99,7 @@ final class StorageOptimizationView {
              y: 128, height: 20, size: 10.5, in: page)
         button("Back to overview", id: "overview", x: 0, y: 154, page: page, enabled: !controller.busy) { [weak self] in
             guard let self, self.canAct else { return }
-            self.folderTrail.removeAll(); self.bucket = nil; self.item = nil
+            self.folderTrail.removeAll(); self.bucket = nil; self.item = nil; self.appDataOwner = nil
             self.controller.restoreOverview(); self.navigate(back: true)
         }
         reviewButton(page, y: 154)
@@ -155,6 +158,11 @@ final class StorageOptimizationView {
                 guard let self, self.canAct else { return }; _ = self.controller.select(entry)
             }
         } else { text("Retained for manual review; removal is disabled for this item.", y: 382, height: 38, size: 11, in: page) }
+        if controller.toolsReport?.appData[entry.id] != nil {
+            button("Related app data", id: "appData", x: 196, y: 424, page: page, enabled: !controller.busy) { [weak self] in
+                guard let self, self.canAct else { return }; self.appDataOwner = entry; self.item = nil; self.navigate()
+            }
+        }
         button("Keep / ignore path", id: "keepItem", x: 0, y: 424, page: page,
                enabled: !controller.busy && controller.allowsFileActions && controller.keepError == nil) { [weak self] in
             guard let self, self.canAct, let url = try? StorageOptimizationFileSystem.url(for: entry, in: self.controller.environment) else { return }
@@ -208,10 +216,10 @@ final class StorageOptimizationView {
         }
     }
 
-    func text(_ value: String, y: CGFloat, height: CGFloat, size: CGFloat = 12, in page: HUDDesignPage) {
+    func text(_ value: String, y: CGFloat, height: CGFloat, size: CGFloat = 12, width: CGFloat = HUDMetric.box.width, in page: HUDDesignPage) {
         let label = HUDTextLayer(value, style: HUDTextStyle(size: size, weight: .regular, color: HUDColor.foreground(0.84), lineHeight: 1.3))
         label.maximumLines = max(1, Int(height / (size * 1.3)))
-        label.lineFrame = CGRect(x: 0, y: y, width: HUDMetric.box.width, height: height)
+        label.lineFrame = CGRect(x: 0, y: y, width: width, height: height)
         page.layer.addSublayer(label)
         let readout = HUDReadout(id: "optimization:text:\(Int(y))", label: "Storage analysis", value: value,
                                  frame: label.lineFrame, env: env)
@@ -244,9 +252,10 @@ final class StorageOptimizationView {
         else if let folder = folderTrail.last {
             guard !controller.busy else { return }
             folderTrail.removeLast()
-            bucket = folderTrail.isEmpty && toolPage == nil ? folder.bucket : nil
+            bucket = folderTrail.isEmpty && toolPage == nil && appDataOwner == nil ? folder.bucket : nil
             controller.restoreParent(); navigate(back: true)
         }
+        else if appDataOwner != nil { appDataOwner = nil; navigate(back: true) }
         else if bucket != nil { bucket = nil; navigate(back: true) }
         else if toolPage != nil { controller.cancelAnalysis(); toolPage = nil; toolFolder = nil; navigate(back: true) }
         else if toolsMenu { toolsMenu = false; navigate(back: true) }

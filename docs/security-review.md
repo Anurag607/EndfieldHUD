@@ -138,3 +138,5 @@ for vendor documentation and [validation](game-data-review.md) for test scope.
 The follow-up adds bounded local file comparison and private keep rules inside
 Storage Optimization. See [the scoped security report and verification](storage-tools-review.md).
 The kernel network-deny policy and report-only game-data boundary remain in place.
+
+See the [foreground and expanded-cleaner review](foreground-and-cleaner-review.md) for launch/cursor correction, read-only disk/Trash/startup scopes and fresh app-data verification.

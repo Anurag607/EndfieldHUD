@@ -93,7 +93,7 @@ enum StorageOptimizationHUDVerification {
         var checked = 0
         press("optimization:tools")
         wait({ ids().contains("optimization:tool:footprints") }) {
-            precondition(StorageOptimizationTool.allCases.allSatisfy { ids().contains("optimization:tool:" + $0.rawValue) }, "All six tools live within optimization")
+            precondition(StorageOptimizationTool.allCases.allSatisfy { ids().contains("optimization:tool:" + $0.rawValue) }, "All ten tools live within optimization")
             checked += 1
             func route(_ index: Int) {
                 guard index < StorageOptimizationTool.allCases.count else {
@@ -112,8 +112,20 @@ enum StorageOptimizationHUDVerification {
                         precondition(!overlay.storage.optimization.busy, "Fixture scan completes without host reads")
                         checked += 1
                     }
-                    press("back")
-                    wait({ ids().contains("optimization:tool:footprints") }) { route(index + 1) }
+                    func returnToTools() {
+                        press("back")
+                        wait({ ids().contains("optimization:tool:footprints") }) { route(index + 1) }
+                    }
+                    if tool == .footprints {
+                        press("optimization:item:fixture-app")
+                        wait({ ids().contains("optimization:appData") }) {
+                            checked += 1; press("optimization:appData")
+                            wait({ ids().contains("optimization:item:fixture-related") }) {
+                                checked += 1; press("back")
+                                wait({ ids().contains("optimization:scanTool") }) { returnToTools() }
+                            }
+                        }
+                    } else { returnToTools() }
                 }
             }
             route(0)

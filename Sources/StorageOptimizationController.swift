@@ -7,7 +7,7 @@ final class StorageOptimizationController {
     private let baseEnvironment: StorageOptimizationEnvironment
     private var extraScopes: [StorageOptimizationScope] = []
     var environment: StorageOptimizationEnvironment {
-        StorageOptimizationEnvironment(home: baseEnvironment.home, scopes: baseEnvironment.scopes + extraScopes, applicationRoots: baseEnvironment.applicationRoots)
+        StorageOptimizationEnvironment(home: baseEnvironment.home, scopes: baseEnvironment.scopes + extraScopes, applicationRoots: baseEnvironment.applicationRoots, startupRoots: baseEnvironment.startupRoots)
     }
     private(set) var toolsReport: StorageToolsReport?
     private(set) var keptPaths: [String] = []
@@ -49,11 +49,15 @@ final class StorageOptimizationController {
         self.liveApps = liveApps ?? { Set(NSWorkspace.shared.runningApplications.compactMap { $0.bundleIdentifier?.lowercased() }) }
     }
 
+    private var availableEntries: [StorageOptimizationEntry] {
+        let related = toolsReport.map { report in report.appData.keys.sorted().flatMap { report.appData[$0] ?? [] } } ?? []
+        return (toolsReport?.entries ?? []) + related + report.entries
+    }
     var selectedEntries: [StorageOptimizationEntry] {
         var seen = Set<String>()
         // Tool results carry the reviewed file proof. Prefer them over a
         // same-path, metadata-only entry retained in the category overview.
-        return ((toolsReport?.entries ?? []) + report.entries).filter { selected.contains($0.id) && seen.insert($0.id).inserted }
+        return availableEntries.filter { selected.contains($0.id) && seen.insert($0.id).inserted }
     }
     var busy: Bool { isAnalyzing || isRemoving }
     var allowsFileActions: Bool { !isFixture }
@@ -123,7 +127,7 @@ final class StorageOptimizationController {
 
     @discardableResult func select(_ entry: StorageOptimizationEntry) -> Bool {
         precondition(Thread.isMainThread)
-        guard !busy, canSelect(entry), (report.entries + (toolsReport?.entries ?? [])).contains(entry) else { return false }
+        guard !busy, canSelect(entry), availableEntries.contains(entry) else { return false }
         if selected.contains(entry.id) { selected.remove(entry.id) }
         else {
             guard selected.count < 16 else { status = "Review up to 16 items at a time."; onChange?(); return false }
@@ -168,7 +172,11 @@ final class StorageOptimizationController {
                 self.recoveryLocations.append(contentsOf: value.recoveryLocations)
                 let removed = Set(value.receipts.map { $0.entry.id })
                 self.report.entries.removeAll { removed.contains($0.id) }
-                self.toolsReport?.entries.removeAll { removed.contains($0.id) }
+                if var tools = self.toolsReport {
+                    tools.entries.removeAll { removed.contains($0.id) }
+                    for key in Array(tools.appData.keys) { tools.appData[key]?.removeAll { removed.contains($0.id) } }
+                    self.toolsReport = tools
+                }
                 self.status = "Moved \(value.receipts.count) item(s) to Trash. \(value.failures.first ?? "Space is not released until you empty Trash in Finder.")"
                 self.onChange?()
             }
@@ -224,15 +232,23 @@ final class StorageOptimizationController {
         precondition(Thread.isMainThread)
         guard !busy else { return }
         if tool == .leftovers || tool == .caches { analyze(); return }
-        guard tool == .footprints || tool == .largeFiles || tool == .duplicates else { return }
+        guard tool != .keepList, extraScopes.count < 512 else { return }
         var roots = baseEnvironment.scopes.filter { $0.rule == .personal }
-        if let folder {
-            guard StorageFilePolicy.reviewRootAllowed(folder, home: environment.home), extraScopes.count < 256 else {
+        let inspection = tool == .diskBreakdown || tool == .trashReview || tool == .startupItems
+        if tool == .startupItems {
+            roots = baseEnvironment.startupRoots.map {
+                StorageOptimizationScope(id: "startup-" + UUID().uuidString, title: $0.path, url: $0, rule: .inspection)
+            }
+        } else if inspection || tool == .oldDownloads || folder != nil {
+            let root = folder ?? (tool == .trashReview ? baseEnvironment.home.appendingPathComponent(".Trash")
+                : (tool == .oldDownloads ? baseEnvironment.home.appendingPathComponent("Downloads") : baseEnvironment.home))
+            guard inspection || StorageFilePolicy.reviewRootAllowed(root, home: environment.home) else {
                 status = "Choose a personal folder outside app libraries and system locations."; onChange?(); return
             }
-            let scope = StorageOptimizationScope(id: "files-" + UUID().uuidString, title: folder.lastPathComponent, url: folder, rule: .reviewFiles)
-            extraScopes.append(scope); roots = [scope]
+            roots = [StorageOptimizationScope(id: "review-" + UUID().uuidString, title: root.lastPathComponent,
+                url: root, rule: inspection ? .inspection : .reviewFiles)]
         }
+        extraScopes.append(contentsOf: roots.filter { baseEnvironment.scope($0.id) == nil })
         selected.removeAll()
         let cancellation = StorageOptimizationCancellation()
         token = cancellation; isAnalyzing = true
@@ -240,7 +256,7 @@ final class StorageOptimizationController {
         onChange?()
         let environment = environment, kept = keptPaths, overview = report, fixture = isFixture
         worker { [weak self] in
-            let value = fixture ? StorageToolsReport(tool: tool, note: "Synthetic UI diagnostic; no host files read.")
+            let value = fixture ? Self.fixtureToolReport(tool)
                 : StorageOptimizationTools.scan(tool, environment: environment, roots: roots, kept: kept, cancellation: cancellation, overview: overview)
             Self.onMain {
                 guard let self, self.token === cancellation else { return }
@@ -259,6 +275,21 @@ final class StorageOptimizationController {
                 self.onChange?()
             }
         }
+    }
+
+    private static func fixtureToolReport(_ tool: StorageOptimizationTool) -> StorageToolsReport {
+        var report = StorageToolsReport(tool: tool, note: "Synthetic UI diagnostic; no host files read.")
+        guard tool == .footprints else { return report }
+        var info = stat(); info.st_mode = S_IFDIR; info.st_uid = getuid(); info.st_ino = 700
+        let app = StorageOptimizationEntry(id: "fixture-app", scopeID: "fixture", components: ["Sample.app"],
+            title: "Sample App", displayPath: "/AsterFixture/Sample.app", bucket: .applications,
+            reason: "Isolated UI fixture", allocatedBytes: 1_000, logicalBytes: 2_000, isPartial: false,
+            identity: StorageOptimizationIdentity(info), removalAllowed: false, bundleIdentifier: "local.fixture.app")
+        let data = StorageOptimizationEntry(id: "fixture-related", scopeID: "fixture", components: ["Cache"],
+            title: "Related cache", displayPath: "/AsterFixture/Cache", bucket: .caches,
+            reason: "Isolated UI fixture", allocatedBytes: 1_000, logicalBytes: 2_000, isPartial: false,
+            identity: StorageOptimizationIdentity(info), removalAllowed: true, bundleIdentifier: "local.fixture.app")
+        report.entries = [app]; report.appData[app.id] = [data]; return report
     }
 
     private static func onMain(_ action: @escaping () -> Void) {

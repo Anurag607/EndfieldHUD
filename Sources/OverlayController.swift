@@ -347,7 +347,11 @@ final class OverlayController: NSObject {
         eventRecorder = SystemEventRecorder(log: log)
         let size = ChargeIndicatorView.canvasSize
         panel = PositionPanel(contentRect: NSRect(origin: .zero, size: size),
-                              styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+                              // The interactive HUD explicitly activates its application. A
+                              // nonactivating panel conflicts with that foreground handoff.
+                              // Passive battery display still cannot become key (allowsKey
+                              // is false) and uses orderFrontRegardless without activation.
+                              styleMask: [.borderless], backing: .buffered, defer: false)
         root = PositionCanvas(frame: NSRect(origin: .zero, size: size))
         indicator = ChargeIndicatorView(frame: NSRect(origin: .zero, size: size))
         super.init()

@@ -579,6 +579,7 @@ final class HUDSourceWatchView: NSView {
         if window == nil { cancelBannerPointer(); pressed = nil }
         observers.forEach { NotificationCenter.default.removeObserver($0) }; observers.removeAll()
         if let window {
+            updateTrackingAreas()
             for name in [NSApplication.willResignActiveNotification, NSApplication.willHideNotification,
                          NSApplication.willTerminateNotification, NSMenu.didBeginTrackingNotification] {
                 observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
@@ -1262,7 +1263,7 @@ final class HUDSourceWatchView: NSView {
         bannerPointerPixels = nil; frameBuilder.cancelWidgetBannerPointer()
     }
     /// Cursor ownership follows the visible HUD, not whether its controls have
-    /// enabled yet. A nonactivating panel can be key while NSApp is inactive.
+    /// enabled yet. Key-window ownership is authoritative during AppKit activation.
     var presentedSourceCursor: NSCursor? {
         guard playback.phase != .concealed, !isHiddenOrHasHiddenAncestor,
               let window, window.isVisible, !window.isMiniaturized,

@@ -16,14 +16,23 @@ enum StorageOptimizationTools {
                      roots: [StorageOptimizationScope], kept: [String], cancellation: StorageOptimizationCancellation,
                      overview: StorageOptimizationReport) -> StorageToolsReport {
         if tool == .footprints { return footprints(environment: environment, kept: kept, cancellation: cancellation, overview: overview) }
+        if tool == .diskBreakdown || tool == .trashReview || tool == .startupItems {
+            return StorageReadOnlyTools.scan(tool, environment: environment, roots: roots, kept: kept, cancellation: cancellation)
+        }
         var result = StorageToolsReport(tool: tool, scopes: roots)
         let walker = StorageFileWalker(cancellation: cancellation, kept: kept)
         var files: [StorageOptimizationEntry] = []
         for scope in roots {
             guard StorageFilePolicy.reviewRootAllowed(scope.url, home: environment.home) else { result.partial = true; continue }
             let value = walker.walk(scope: scope, personal: true,
-                minimum: tool == .duplicates ? StorageFilePolicy.duplicateMinimum : StorageFilePolicy.largeMinimum)
+                minimum: tool == .oldDownloads ? 0 : (tool == .duplicates ? StorageFilePolicy.duplicateMinimum : StorageFilePolicy.largeMinimum))
             files.append(contentsOf: value.entries); result.partial = result.partial || value.partial
+        }
+        if tool == .oldDownloads {
+            files = files.filter(StorageFilePolicy.downloadCandidate).map { entry in
+                var value = explaining(entry, reason: "Installer or file modified at least 90 days ago. Review before removing; it may still be needed.")
+                value.fileReview = StorageFileReview(purpose: .download); return value
+            }
         }
         if tool == .duplicates {
             result.entries = duplicates(files, environment: environment, cancellation: cancellation, partial: &result.partial)
@@ -31,7 +40,8 @@ enum StorageOptimizationTools {
         } else {
             result.entries = Array(files.sorted { ($0.logicalBytes ?? 0) > ($1.logicalBytes ?? 0) }.prefix(700))
             result.partial = result.partial || files.count > 700
-            result.note = "Files ≥100 MiB / up to 700 results / links, packages, app data and cloud-only files skipped."
+            result.note = tool == .oldDownloads ? "Installers or modified ≥90 days ago / up to 700 results / no automatic selection or deletion."
+                : "Files ≥100 MiB / up to 700 results / links, packages, app data and cloud-only files skipped."
         }
         return result
     }
@@ -95,6 +105,11 @@ enum StorageOptimizationTools {
                                    overview: StorageOptimizationReport, seconds: TimeInterval = 20) -> StorageToolsReport {
         let apps = StorageOptimizationApps.read(roots: environment.applicationRoots, cancellation: cancellation)
         var result = StorageToolsReport(tool: .footprints, partial: !apps.complete)
+        let dataScopes = environment.scopes.filter { $0.rule == .caches || $0.rule == .leftovers || $0.rule == .libraryApps || $0.rule == .shared }
+        let dataEnvironment = StorageOptimizationEnvironment(home: environment.home, scopes: dataScopes, applicationRoots: [])
+        let dataReport = dataScopes.isEmpty ? overview : StorageOptimizationScanner.scan(environment: dataEnvironment,
+            cancellation: cancellation, inventory: apps, keptPaths: kept)
+        result.partial = result.partial || dataReport.isPartial
         let walker = StorageFileWalker(cancellation: cancellation, kept: kept, seconds: seconds)
         for app in apps.applications.sorted(by: { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) {
             guard !cancellation.isCancelled, result.entries.count < 200 else { result.partial = true; break }
@@ -104,7 +119,7 @@ enum StorageOptimizationTools {
             // the authenticated bundle can still be inspected individually.
             let value = walker.stopped ? nil : walker.walk(scope: scope, personal: false)
             result.scopes.append(scope); result.partial = result.partial || (value?.partial ?? true)
-            let data = overview.entries.filter { $0.bundleIdentifier?.lowercased() == app.identifier }
+            let data = dataReport.entries.filter { $0.bundleIdentifier?.lowercased() == app.identifier }
             let paths = data.prefix(3).map(\.displayPath).joined(separator: "\n")
             let dataBytes = data.reduce(Int64(0)) { total, entry in
                 let sum = total.addingReportingOverflow(entry.allocatedBytes ?? 0)
@@ -112,15 +127,16 @@ enum StorageOptimizationTools {
             }
             let measuredData = data.contains { $0.allocatedBytes != nil }
             let dataSize = measuredData ? "\(dataBytes) allocated bytes (estimates may overlap)" : "size not measured"
-            let dataSummary = overview.date == nil ? "App data not analyzed. Run Analyze storage first."
-                : "\(data.count) exact-identifier data item(s) in the last overview; \(dataSize).\n\(paths)"
+            let dataSummary = dataReport.date == nil ? "App data not analyzed. Run Analyze storage first."
+                : "\(data.count) exact-identifier data item(s) in this data scan; \(dataSize).\n\(paths)"
+            result.appData[scope.id + ":bundle"] = data
             result.entries.append(StorageOptimizationEntry(id: scope.id + ":bundle", scopeID: scope.id, components: [], title: app.name,
                 displayPath: app.url.path, bucket: .applications,
                 reason: "App bundle estimate; read-only. Exact identifier: \(app.identifier).\n\(dataSummary)\nUse the app’s uninstaller or Finder to remove its bundle.",
                 allocatedBytes: value?.allocated, logicalBytes: value?.logical, isPartial: value?.partial ?? true,
                 identity: app.identity, removalAllowed: false, bundleIdentifier: app.identifier))
         }
-        result.note = "Unmeasured sizes stay visible; inspect a bundle for detail. Data matches use the last overview; shared vendor data is not attributed."
+        result.note = "Unmeasured sizes stay visible; inspect a bundle for detail. App-data drill-down uses a fresh bounded scan; shared vendor data is not attributed."
         return result
     }
 }

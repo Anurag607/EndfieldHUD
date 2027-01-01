@@ -142,6 +142,7 @@ enum StorageOptimizationScanner {
         let isTopLevel = components.count == 1
         switch scope.rule {
         case .shared: return (.protected, "Shared data is retained.", false, identifier)
+        case .inspection: return (.personal, "Read-only usage/configuration inspection. No removal authority is granted by this scan.", false, identifier)
         case .appBundles: return (.applications, "Application bundle; manage in Finder or its official uninstaller.", false, identifier)
         case .reviewFiles, .personal: return (.personal, "Personal data; inspect in Finder before deciding what to keep.", false, identifier)
         case .developer: return (.developer, "Toolchains, archives and SDKs are retained. Manage them in the owning tool.", false, identifier)

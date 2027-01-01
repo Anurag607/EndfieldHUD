@@ -140,16 +140,21 @@ The existing eight-category overview and review/Trash/Restore flow remain availa
 
 | Tool | What it reports | Removal behavior |
 | --- | --- | --- |
-| App footprints | Installed bundle names/identifiers and measured bundle sizes; exact-identifier data matches from the last overview, with separate data estimates and paths | Read-only. Inspect the actual bundle or Show in Finder; use its official uninstaller/Finder |
+| App footprints | Installed bundle names/identifiers and measured bundle sizes; a fresh bounded scan for exact-identifier data matches, with Related app data drill-down and separate estimates | Read-only. Inspect the actual bundle or Show in Finder; use its official uninstaller/Finder |
 | App leftovers | Existing possible-leftover category, including retained game/app download evidence | Only complete eligible small leftovers can enter the existing review flow; games, direct Library and large app-data findings stay report-only |
 | Cache review | Existing rebuildable-cache category with an Analyze action | Individual review, selection, confirmation and recoverable Trash |
 | Large files | Regular personal files of at least 100 MiB logical size in Downloads/Documents or one chosen local folder | Explicit review/Trash; nothing preselected |
 | Exact duplicates | Files 1 MiB–1 GiB each, grouped by size, full SHA-256 and full byte equality | A fixed retained copy cannot be selected. Each other copy requires review; the keeper and bytes are checked again before and after staging |
 | Keep / ignore list | Paths you have explicitly excluded, including descendants | Add from the picker or Item Details. Removing an exclusion never deletes files |
+| Disk breakdown | Allocated/logical estimates of a local folder or volume's direct children; nested inspection | Read-only; bounded estimates, not full disk/System Data reconciliation |
+| Downloads / installers | Regular installers or files modified at least 90 days ago, in Downloads or a chosen personal folder | The same explicit review/Trash/Restore transaction; age does not imply disposable |
+| Trash review | Real home Trash items when macOS permits; Finder handoff otherwise | Read-only; no emptying or permanent deletion |
+| Login / startup review | Classic LaunchAgents/LaunchDaemons and macOS Settings handoff | Read-only; does not execute, disable or edit startup items |
 
-Run the main **Analyze storage** first for app-data association in App footprints;
-its displayed data matches come from that overview and may need refreshing.
-Bundle totals exclude data totals. Shared vendor data is never automatically
+
+App footprints performs a fresh bounded data scan alongside bundle sizing.
+Open **Related app data** from Item Details to inspect the actual associated
+paths. Bundle totals exclude data totals. Shared vendor data is never automatically
 attributed to one app. App footprint inspection shows actual bundle children.
 A missing application never proves its remaining data is disposable.
 
@@ -192,3 +197,19 @@ private text/actions, cancels scans and closes a pending folder picker.
 Only reviewed selections enter the durable Trash transaction described above.
 No app uninstaller, browser-history cleaner, startup manager, malware scanner,
 software updater, memory cleaner, automatic purge or commercial SDK is added.
+
+
+The ten-tool launcher fits within the existing Storage Optimization screen.
+Reports can be sorted by allocated size, name or modification time; duplicate
+groups retain their keeper/copy ordering. The startup reader caps each plist at
+1 MiB, total bytes at 8 MiB and parsing work at three seconds after the bounded
+metadata scan. It shows only the program, label and configuration flags; argument
+values after the executable and environment variables are never displayed or
+saved. Classic launch configuration is not a complete inventory of macOS's
+modern login/background-item database. Use **Login Item settings** for that view.
+
+Disk/Trash/startup scans have separate read-only scopes. A selected local volume
+never gains cleanup authority through Disk breakdown. The metadata scan is capped
+at 12 seconds, four seconds per root, 200 results and the existing traversal limits.
+Denied home Trash access remains unavailable; Aster does not request Full Disk
+Access or use a private bypass. See the [commercial-workflow comparison](cleaner-feature-map.md).

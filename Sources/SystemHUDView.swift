@@ -620,6 +620,10 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             sourceWatch?.conceal()
             sourceOverviewPresented = false
         } else {
+            // Install before deployment, rather than waiting for AppKit's first
+            // mouse/layout pass. The key-window cursor owner must exist during
+            // the opening animation as well as after it.
+            updateTrackingAreas()
             installClickFeedbackMonitor()
             installSettingsCaptureMonitor()
             if interactionEnabled { scheduleVisibleMotion(); headerClock.setActive(true) }
@@ -1455,7 +1459,7 @@ final class SystemHUDView: NSView, HUDControlFeedbackHost {
             addTrackingArea(area); tracking = area
         }
         // Cursor updates require key-window tracking; activeAlways suppresses
-        // them. Keep hover tracking independent for the nonactivating panel.
+        // them. Keep hover tracking independent from the key-window cursor owner.
         if cursorTracking == nil {
             let area = NSTrackingArea(rect: .zero,
                 options: [.cursorUpdate, .activeInKeyWindow, .inVisibleRect], owner: self)

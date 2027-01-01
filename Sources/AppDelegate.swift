@@ -57,6 +57,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        // AppKit completes process activation after this launch callback returns.
+        // Opening the HUD here races that handoff and can leave a visible panel
+        // without key-window ownership. Start on the next main-loop turn.
+        DispatchQueue.main.async { [weak self] in self?.startApplication() }
+    }
+
+    private func startApplication() {
         let args = CommandLine.arguments
         if args.contains("--ui-test") && args.contains("--minigame-smoke-test") {
             configureSystemOverlay()

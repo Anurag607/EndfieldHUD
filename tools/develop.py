@@ -139,7 +139,7 @@ def main():
                  ROOT / 'Sources/LocalOnlyPolicy.swift',
                  ROOT / 'Sources/StorageOptimizationModel.swift',
                  *sorted((ROOT / 'Sources').glob('StorageFile*.swift')),
-                 ROOT / 'Sources/StorageKeepList.swift',
+                 ROOT / 'Sources/StorageKeepList.swift', ROOT / 'Sources/StorageReadOnlyTools.swift',
                  ROOT / 'Sources/StorageOptimizationTools.swift',
                  ROOT / 'Sources/StorageAppDataFinding.swift',
                  ROOT / 'Sources/StorageOptimizationFileSystem.swift',
@@ -152,7 +152,7 @@ def main():
             run(['xcrun', 'swiftc', '-swift-version', '5', '-warnings-as-errors',
                  ROOT / 'Sources/LocalOnlyPolicy.swift', ROOT / 'Sources/StorageOptimizationModel.swift',
                  *sorted((ROOT / 'Sources').glob('StorageFile*.swift')),
-                 ROOT / 'Sources/StorageKeepList.swift', ROOT / 'Sources/StorageOptimizationTools.swift',
+                 ROOT / 'Sources/StorageKeepList.swift', ROOT / 'Sources/StorageReadOnlyTools.swift', ROOT / 'Sources/StorageOptimizationTools.swift',
                  ROOT / 'Sources/StorageAppDataFinding.swift', ROOT / 'Sources/StorageOptimizationFileSystem.swift',
                  ROOT / 'Sources/StorageOptimizationScanner.swift', ROOT / 'Sources/StorageOptimizationTrash.swift',
                  ROOT / 'Sources/StorageOptimizationController.swift', ROOT / 'tools/verify_storage_tools.swift', '-o', storage_tools])

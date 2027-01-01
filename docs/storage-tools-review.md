@@ -1,5 +1,9 @@
 # Storage Optimization tools review
 
+This records the initial six-tool release (`a79c65b`). The cursor/lifecycle
+limitation below is resolved, and the tools expanded to ten, in the
+[current foreground and cleaner review](foreground-and-cleaner-review.md).
+
 ## Delivered scope
 
 The six core tools are reachable only through **Storage → Optimize Storage →

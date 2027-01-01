@@ -3,7 +3,7 @@
 // (HUDSettingsCanvas, HUDIconTile) over the shared design library
 // (modules/hud_design_page.hpp). Four canvases (System, Display with its
 // Modules, HUD elements, Battery alert and App icon pages, Hotkeys, About
-// with its Credits page) share one SettingsController (modules/settings.hpp), which
+// screens) share one SettingsController (modules/settings.hpp), which
 // keeps the preference transactions; this canvas presents and edits them.
 //
 // What stays on the host side (tools/settings_preview.hpp): the platform
@@ -98,7 +98,7 @@ public:
     void showImportError(std::string);
     bool capturingShortcut()const noexcept;
     void cancelCapture();
-    std::string_view section()const noexcept;  // "main", "overlay", "battery", "icons", "credits", "modules" (tests)
+    std::string_view section()const noexcept;  // "main", "overlay", "battery", "icons", "modules" (tests)
     // Display > Modules > Arrange on HUD (isArrangingModules): never saved;
     // it turns off on Back, on leaving the page or the HUD, and in buildPage
     // whenever the section is not Modules.
@@ -128,7 +128,7 @@ public:
     std::optional<double> nextWakeTime(double)const override;
     void wake(double)override;
 private:
-    enum class Section:std::uint8_t{main,overlay,battery,icons,credits,modules};
+    enum class Section:std::uint8_t{main,overlay,battery,icons,modules};
     struct Structure {
         Section section;core::Language language;std::string languageSetting;std::vector<SettingsDisplay> displays;
         // About's update phase and latest version bind in place (the Mac keys
@@ -187,7 +187,7 @@ private:
     void buildBattery(design::Page&);std::string shownDisplayMode()const;
     design::RowPlate& logoRow(design::Page&);void openLogoMenu(const design::Dropdown&);
     void buildIcons(design::Page&);void buildHotkeys(design::Page&);
-    void buildAbout(design::Page&);void buildCredits(design::Page&);design::Layer& aboutHero(design::Page&);
+    void buildAbout(design::Page&);design::Layer& aboutHero(design::Page&);
     void checkForUpdates();void scheduleCheckStep();void renderUpdateStrip(bool animated);
     double stack(const std::vector<design::RowPlate*>&,design::Layer& parent,design::Page&,double top,double width=design::metric::boxWidth);
     design::RowPlate& row(const std::string& id,const std::string& title,std::vector<design::Layer*> cluster,design::Page&,

@@ -189,7 +189,7 @@ void run(const std::filesystem::path& shader, const std::filesystem::path& resou
 // on, update status "Up to date": the stamp) at a held design density: the
 // real switches (core::ModulePresentation, directional leave and entrance)
 // System -> Display -> Hotkeys -> About, the update check moving checking ->
-// current while About is shown, Credits and a credit link, back, the feedback
+// current while About is shown, the feedback
 // and GitHub links, Check (published synchronously, as the windowsUpdates
 // area does), away and back; then a close and a fresh opening straight on
 // About. Every owner call runs each frame at 60 Hz with upload and collected,
@@ -350,14 +350,9 @@ void aboutTour(const std::filesystem::path& shader, const std::filesystem::path&
     // The daily check runs while About is shown: checking, then the stamp again.
     where = "About checking"; settings.controller().setUpdateStatus(status(Phase::checking)); play(.8);
     where = "About current"; settings.controller().setUpdateStatus(status(Phase::current)); play(1.2);
-    act(core::Module::about, "credits", "Credits"); play(1.2);
-    check(about.section() == "credits", "Credits opens");
-    act(core::Module::about, "credit:1:open", "Credit link"); play(.6);
-    where = "Credits back"; call("back", [&] { const auto back = about.page().back; back(); }); play(1.2);
-    check(about.section() == "main", "Back returns to About");
     act(core::Module::about, "feedback:open", "Feedback link"); play(.6);
     act(core::Module::about, "github:open", "GitHub link"); play(.6);
-    check(links.size() == 3 && links[1].find("qq.com") != std::string::npos, "The links open (the questionnaire in Simplified Legacy)");
+    check(links.size() == 2 && links[0].find("qq.com") != std::string::npos, "The links open (the questionnaire in Simplified Legacy)");
     act(core::Module::about, "updates", "Check"); play(1.5);
     check(checksAsked == 1, "Check asks the area");
     where = "Check current"; settings.controller().setUpdateStatus(status(Phase::current)); play(1.5);

@@ -18,7 +18,7 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
     private var displays: [HUDDisplayDescriptor] = []
     private var observer: UUID?
     private var screenObserver: NSObjectProtocol?
-    private enum Section: Equatable { case main, overlay, battery, icons, credits, modules }
+    private enum Section: Equatable { case main, overlay, battery, icons, modules }
     private var section: Section = .main
     /// What the current page's layout depends on; anything else updates the
     /// existing controls in place (toggles keep their knob animation).
@@ -174,7 +174,6 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
         case (.display, .icons): buildIcons(page)
         case (.display, _): buildDisplay(page)
         case (.hotkeys, _): buildHotkeys(page)
-        case (.about, .credits): buildCredits(page)
         default: buildAbout(page)
         }
     }
@@ -951,33 +950,8 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
         page.add(spoken)
         updateCells = cells; updateText = status; updateSpoken = spoken
         renderUpdateStrip(animated: false)
-        let scroll = page.scrollArea(id: "about", frame: CGRect(x: 0, y: strip.frame.maxY + 10, width: HUDMetric.box.width,
-                                                                height: HUDMetric.box.height - strip.frame.maxY - 10))
-        var rows: [HUDRowPlate] = []
-        rows.append(valueRow("networkPolicy", "Network", "Local-only; remote services disabled", page))
-        rows.append(valueRow("author", L10n.text("Author"), about.author, page))
-        rows.append(valueRow("license", L10n.text("License"), about.licenseName, page))
-        rows.append(navRow("credits", L10n.text("Credits"), page) { [weak self] in self?.go(.credits, forward: true) })
-        scroll.setContentHeight(stack(rows, in: scroll.content, page: page, top: 0, width: HUDMetric.box.width - 10))
-        page.restoreOffset(of: scroll)
         header.configure(crumbs: ["ABOUT"], code: "SYS-04", title: HUDModuleTitle("About", "About"),
                          counter: "v" + (about.version.components(separatedBy: " ").first ?? about.version), showsBack: false)
-    }
-
-    private func buildCredits(_ page: HUDDesignPage) {
-        var rows: [HUDRowPlate] = []
-        for (index, credit) in controller.about.credits.enumerated() {
-            var cluster: [CALayer] = [], controls: [HUDControl] = []
-            if let url = credit.url {
-                let open = linkButton("credit:\(index)", credit.name, url)
-                cluster.append(open.layer); controls.append(open)
-            }
-            rows.append(row("credit:\(index)", credit.name, cluster, page, sublabel: credit.role, controls: controls))
-        }
-        stack(rows, in: page.layer, page: page, top: HUDMetric.headerHeight)
-        header.configure(crumbs: ["ABOUT", "CREDITS"], code: "SYS-04", title: HUDModuleTitle("Credits", "Credits"),
-                         counter: HUDFormat.pad2(rows.count), showsBack: true)
-        wireBack(page) { [weak self] in self?.go(.main, forward: false) }
     }
 
     /// The hero plate (spec §3.5): tri-strip, ENDFIELD. INDUSTRIES bar, name, version.
@@ -1168,14 +1142,6 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
         return field
     }
 
-    /// `[ value ]` readout with grey brackets (spec §2.7), min-width 0.
-    /// A row with a bracketed value, which VoiceOver reads as the row's text.
-    private func valueRow(_ id: String, _ title: String, _ value: String, _ page: HUDDesignPage) -> HUDRowPlate {
-        let plate = row(id, title, [readout(value)], page)
-        spokenValue(id, on: plate, value, page)
-        return plate
-    }
-
     /// Exposes a row's drawn value to VoiceOver over the whole plate.
     @discardableResult
     private func spokenValue(_ id: String, on plate: HUDRowPlate, _ value: String, _ page: HUDDesignPage) -> HUDReadout {
@@ -1203,16 +1169,6 @@ final class HUDSettingsCanvas: HUDDesignCanvas {
     }
 
 
-
-    private func linkButton(_ id: String, _ label: String, _ url: URL) -> HUDIconButton {
-        let button = HUDIconButton(id: id + ":open", label: label, icon: .ext, style: .light, env: env)
-        button.onActivate = { [weak self] in
-            self?.controller.openLink(url)
-            if url.host == "github.com" { self?.toast(icon: .ext, "Opening GitHub", "Opening GitHub", detail: String(url.path.dropFirst())) }
-            else { self?.toast(icon: .ext, "Opening link", "Opening link", detail: url.host ?? url.absoluteString) }
-        }
-        return button
-    }
 
     // MARK: Titles
 

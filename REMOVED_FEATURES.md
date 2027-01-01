@@ -6,6 +6,7 @@ no remote implementation is hidden behind an opt-in switch in this version.
 
 | Feature | Removed behavior | Replacement | Components |
 | --- | --- | --- | --- |
+| About metadata rows | Network, Author, Credits and License rows and the Credits subpage | App/version plate and local build status; required notices remain in the bundle/repository | macOS `HUDSettingsCanvas.swift`, Windows `settings_canvas.*` |
 | Release discovery | GitHub API requests, scheduled update checks and release notifications | Local-only status in About | `HUDGitHubRelease.swift`, `HUDUpdateController.swift`, Windows `update_platform.cpp` |
 | Self-updates | Sparkle downloads, upstream feed trust, installation and relaunch | Build a reviewed checkout manually | `Info.plist`, `updates/`, `HUDUpdateController.swift` |
 | Account Linking page and controls | Entire linking page, navigation tile, Connect action, credential access, sync controller, header Sanity gauge/recovery popover and profile sync locks | Editable local Personal Profile; no linking interface | Former macOS `HypergryphAccount*.swift`, `HUDAccount*.swift`; Windows account sources, dedicated tests, preview assets and registration removed |

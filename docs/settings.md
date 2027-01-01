@@ -8,7 +8,9 @@ Recording mode hides private HUD content for presentations; it does not create
 a recording. Local features request OS permissions where needed. Review optional
 audio capture, music automation, Accessibility and notifications in OS settings.
 
-About shows the version and credits. Remote update checks, automatic downloads,
+About shows the app/version plate and local update status. Network, author,
+credits and license rows are omitted; required license files remain distributed.
+Remote update checks, automatic downloads,
 external feedback forms and release links are disabled. Build a reviewed checkout
 manually to update. See the [feature catalog](feature-catalog.md) for retained
 features and [removed features](../REMOVED_FEATURES.md) for intentional omissions.

@@ -302,7 +302,6 @@ std::string_view SettingsCanvas::section() const noexcept {
     case Section::overlay: return "overlay";
     case Section::battery: return "battery";
     case Section::icons: return "icons";
-    case Section::credits: return "credits";
     case Section::modules: return "modules";
     case Section::main: break;
     }
@@ -328,7 +327,7 @@ void SettingsCanvas::buildPage(d::Page& page) {
         }
         break;
     case core::Module::hotkeys: buildHotkeys(page); break;
-    default: section_ == Section::credits ? buildCredits(page) : buildAbout(page); break;
+    default: buildAbout(page); break;
     }
 }
 void SettingsCanvas::go(Section next, bool forward) {
@@ -1116,34 +1115,13 @@ void SettingsCanvas::buildAbout(d::Page& page) {
     const auto feedbackTitle = text("BUG Report/Suggestions", "BUG Report/Suggestions");
     auto& feedback = linkButton(page, "feedback", feedbackTitle, settingsFeedbackURL(env().language));
     rows.push_back(&row("feedback", feedbackTitle, {&feedback.layer()}, page, {}, {&feedback}));
-    rows.push_back(&valueRow("author", text("Author", "Author"), about.author, page));
     if (!about.repository.empty()) {
         auto& open = linkButton(page, "github", "GitHub", about.repository);
         rows.push_back(&row("github", "GitHub", {&open.layer()}, page, {}, {&open}));
     }
-    rows.push_back(&valueRow("license", text("License", "License"), about.license, page));
-    rows.push_back(&navRow("credits", text("Credits", "Credits"), page, [this] { go(Section::credits, true); }));
     scroll.setContentHeight(stack(rows, scroll.content(), page, 0, d::metric::boxWidth - 10));
     page.restoreOffset(scroll);
     header().configure({"ABOUT"}, "SYS-04", title("About", "About"), "v" + split(about.version, " ").front(), false);
-}
-// buildCredits (:839-854).
-void SettingsCanvas::buildCredits(d::Page& page) {
-    std::vector<d::RowPlate*> rows;
-    const auto credits = settingsCredits(env().language);
-    for (std::size_t index = 0; index < credits.size(); ++index) {
-        const auto& credit = credits[index];
-        std::vector<d::Layer*> cluster;
-        std::vector<d::Control*> controls;
-        if (!credit.url.empty()) {
-            auto& open = linkButton(page, "credit:" + std::to_string(index), credit.name, credit.url);
-            cluster.push_back(&open.layer()); controls.push_back(&open);
-        }
-        rows.push_back(&row("credit:" + std::to_string(index), credit.name, cluster, page, credit.role, controls));
-    }
-    stack(rows, page.layer(), page, d::metric::headerHeight);
-    header().configure({"ABOUT", "CREDITS"}, "SYS-04", title("Credits", "Credits"), d::format::pad2(std::int64_t(rows.size())), true);
-    wireBack(page, [this] { go(Section::main, false); });
 }
 // The hero plate (spec §3.5, :856-886): tri-strip, ENDFIELD. INDUSTRIES bar, name, version.
 d::Layer& SettingsCanvas::aboutHero(d::Page& page) {

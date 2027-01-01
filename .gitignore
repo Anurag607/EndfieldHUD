@@ -1,5 +1,5 @@
 .DS_Store
-// build/
+# Build outputs remain tracked.
 dist/
 .build/
 *.dSYM/
@@ -65,3 +65,6 @@ __pycache__/
 
 # Release history is kept locally.
 /CHANGELOG.md
+
+# Local scan results and verification evidence must stay on this Mac.
+build/aster/verification/

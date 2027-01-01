@@ -43,11 +43,22 @@ commercial-cleaner documentation, false positives and external-disk limits.
   agreed. The broader inherited portable-suite limits remain in
   [the earlier review](english-local-review.md).
 - Logs and aggregate actual-data results stay under the ignored
-  `build/aster/verification/game-data/` directory. No host filenames or inventory
-  dump are committed. Final diff checks and Python syntax checks pass.
+  `build/aster/verification/game-data/` directory. No scan filenames or inventory
+  dump are committed by this reporting change. Final diff checks and Python syntax checks pass.
 
 The game fixtures use fictional app identifiers and owned sparse files; they do
 not install games or download their assets. Research reports of individual game
 paths are community evidence, not a universal vendor guarantee. No actual user
 data is removed during verification, and no whole-repository 100% correctness
 or independent numerical quality certification is claimed.
+
+## Concurrent remote update
+
+The remote advanced to `0b0aa58` during verification, adding build-artifact
+tracking and an editor setting. Integration preserved that work; it changed no
+runtime source or build-tool source relative to the verified reporting commit.
+The tracked release executable was refreshed from the exact verified build above.
+Local build outputs were preserved under the operator's private local artifact
+directory before integration, and verification reports were restored with a
+specific `.gitignore` exclusion. No verification logs or actual-data reports are
+included in the artifact update.

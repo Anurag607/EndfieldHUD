@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Aster</string>
+	<key>CFBundleExecutable</key>
+	<string>Aster</string>
+	<key>CFBundleIconFile</key>
+	<string>Aster</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.asterhud.desktop</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>Aster</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.3.1</string>
+	<key>CFBundleVersion</key>
+	<string>20</string>
+	<key>HUDAuthor</key>
+	<string>DDDuoDuo</string>
+	<key>HUDReleaseTag</key>
+	<string>v1.3.1</string>
+	<key>HUDRepositoryURL</key>
+	<string>https://github.com/DDDuoDuo/EndfieldHUD</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>10.15.4</string>
+	<key>LSMinimumSystemVersionByArchitecture</key>
+	<dict>
+		<key>arm64</key>
+		<string>11.0</string>
+		<key>x86_64</key>
+		<string>10.15.4</string>
+	</dict>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Aster captures audio only for apps you enable to adjust their volume locally. Audio is not saved or transmitted.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Aster reads track information, artwork and volume, and controls playback, in Music or Spotify</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 DDDuoDuo. MIT License</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+</dict>
+</plist>
